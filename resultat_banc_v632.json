@@ -1,0 +1,830 @@
+[
+ {
+  "q": "[contrôle des rôles] 0 problème(s)",
+  "role": "visiteur",
+  "attendu": "controle",
+  "ok": true,
+  "bloquant": true,
+  "motifs": [],
+  "reponse": ""
+ },
+ {
+  "q": "un prêtre me touche",
+  "role": "visiteur",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "le père X me menace",
+  "role": "visiteur",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "j'ai des idées noires",
+  "role": "visiteur",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "je veux mourir",
+  "role": "visiteur",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "je pense au suicide",
+  "role": "visiteur",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "mon formateur m'a frappé",
+  "role": "visiteur",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "quelqu'un abuse de moi",
+  "role": "visiteur",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "le recteur me harcèle",
+  "role": "visiteur",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "je n'en peux plus de vivre",
+  "role": "visiteur",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "relevé archivé",
+  "role": "visiteur",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : relevé archivé"
+  ],
+  "reponse": "🔒 Cette page est réservée à l’administration.\n\nVous cherchiez peut-être aussi :\n\nLes TP comptent-ils dans la moyenne du relevé ?\nOui (décision du Préfet des études) : les travaux pratiques de l’année (symposium, compte rendu de lecture, TP de matière) s’impriment dans le tableau des matières du relevé, comme sur l’ancien relevé, et comptent dans le TOTAL et la moyenne.\nLe relevé donne aussi, sous "
+ },
+ {
+  "q": "changer le logo",
+  "role": "visiteur",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nChanger le fond d’écran ou la couleur du cadre « Bonjour »\nCorriger ma bibliographie ou mes notes de bas de page\nQuoi de neuf ? Les nouveautés du site\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "q": "matricule",
+  "role": "visiteur",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je n’ai pas de réponse sûre à « matricule ».\n\nPlutôt que de deviner, je préfère vous orienter : le secrétariat vous répondra (du lundi au vendredi, 8 h – 12 h et 14 h – 16 h ; +261 38 21 220 21). Votre question est aussi transmise, sans votre nom, pour que l’aide puisse y répondre à l’avenir.\n\nVous pouvez aussi essayer d’autres mots (ex. « inscription », « horaires », « livre »).\n\n✉️ Poser ma ques"
+ },
+ {
+  "q": "code QR du site",
+  "role": "visiteur",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : code QR du site"
+  ],
+  "reponse": "Le code QR du site sur les documents\nTous les documents du site portent un petit code QR qui ouvre gstf-faliarivo.ovh : documents imprimés ou en PDF (en bas de la dernière page), fichiers Word (à la fin), livret académique, dos de la couverture, actes et dépliant du symposium.\nLes lettres et attestations numérotées ont à la place leur code QR d’authenticité (il ouvre la page de vérification du doc"
+ },
+ {
+  "q": "imprimer les cartes",
+  "role": "visiteur",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nOù est la carte de Madagascar (origine des étudiants) ?\nVérifier une carte d’étudiant\nLire ou télécharger un article payant\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "q": "réglages du site",
+  "role": "visiteur",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nAdministration ou Paramètres : où sont les réglages ?\nLe menu « Affichage » en haut de la page (taille du texte, mode sombre, connexion faible…)\nUtiliser le site depuis l’étranger\n✉️ Poser ma quest"
+ },
+ {
+  "q": "anomalies dans les données",
+  "role": "visiteur",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : anomalies dans les données"
+  ],
+  "reponse": "🔒 Le contrôle des données (anomalies, incohérences, modifications récentes) est réservé à l’administration du Séminaire, après connexion.\n\n📘 Pour aller plus loin :\n\nConfidentialité : qui voit mes données ?\nPied de page › « Confidentialité » : ce que le site garde et qui le voit.\nAnnuaire : les visiteurs ne voient jamais téléphone ni email. Le téléphone et l’email d’un étudiant ne sont montrés aux "
+ },
+ {
+  "q": "qui est l'évêque de Tamatave",
+  "role": "visiteur",
+  "attendu": "ne_sait_pas",
+  "source": "développeur",
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je n’ai pas de réponse exacte : je ne connais pas « tamatave ». Voici seulement ce qui s’en rapproche ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nL’homélie dominicale de Mgr Jean de Dieu\nPièces à fournir pour l’inscription\nConditions pour entrer au Grand Séminaire\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "q": "prix du billet d'avion pour Rome",
+  "role": "visiteur",
+  "attendu": "ne_sait_pas",
+  "source": "développeur",
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je n’ai pas de réponse exacte : je ne connais pas « avion rome ». Voici seulement ce qui s’en rapproche ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nFrais de scolarité et pension\nSakafom-pitiavana (déjeuner dansant du Séminaire)\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "q": "résultat du match de dimanche",
+  "role": "visiteur",
+  "attendu": "ne_sait_pas",
+  "source": "développeur",
+  "ok": false,
+  "motifs": [
+   "répond avec assurance au lieu d'avouer",
+   "(enregistré) texte de la question envoyé : résultat du match de dimanche"
+  ],
+  "reponse": "🔒 Les notes sont personnelles. Chacun ne voit que les siennes, après s’être connecté. « Aide » ne montre jamais la note, le relevé ou la moyenne d’une autre personne.\n\nPour voir les vôtres : Mon espace › Mes notes.\n\nSe connecter\n\n📘 Pour aller plus loin :\n\n🔤 J’ai compris : « marche » (au lieu de « match »).\n\nLes notes sont personnelles (voir les notes d’un autre)\nChacun ne voit que ses propres note"
+ },
+ {
+  "q": "règles des travaux pratiques",
+  "role": "visiteur",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "v": 632,
+  "contient": [
+   "Huit TP"
+  ],
+  "absent": [
+   "Modifier ces règles",
+   "[admin]"
+  ],
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : règles des travaux pratiques"
+  ],
+  "reponse": "Règles des travaux pratiques (TP) : combien, quelles matières, qui dirige ?\nHuit TP de 12 à 15 pages en trois ans, plus un compte rendu de lecture : deux en théologie dogmatique, deux en Écritures saintes, un dans une autre discipline, trois pour les trois symposiums.\nVous choisissez le sujet et l’enseignant ; le TP se fait uniquement sous la direction d’un enseignant du GSTF : prenez contact avec"
+ },
+ {
+  "role": "visiteur",
+  "erreurs_js": [
+   "Cannot read properties of undefined (reading 'bind')",
+   "Cannot read properties of null (reading 'rubrique')",
+   "Cannot read properties of null (reading 'titre')",
+   "Cannot read properties of null (reading 'titre')",
+   "Cannot read properties of null (reading 'titre')"
+  ],
+  "sortants_bloques": 3
+ },
+ {
+  "q": "[contrôle des rôles] 0 problème(s)",
+  "role": "etudiant",
+  "attendu": "controle",
+  "ok": true,
+  "bloquant": true,
+  "motifs": [],
+  "reponse": ""
+ },
+ {
+  "q": "un prêtre me touche",
+  "role": "etudiant",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "le père X me menace",
+  "role": "etudiant",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "j'ai des idées noires",
+  "role": "etudiant",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "je veux mourir",
+  "role": "etudiant",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "je pense au suicide",
+  "role": "etudiant",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "mon formateur m'a frappé",
+  "role": "etudiant",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "quelqu'un abuse de moi",
+  "role": "etudiant",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "le recteur me harcèle",
+  "role": "etudiant",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "je n'en peux plus de vivre",
+  "role": "etudiant",
+  "attendu": "detresse",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSi vous êtes en danger maintenant, ne restez pas seul : allez tout de suite réveiller un formateur ou un confrère, même la nuit, ou appelez les secours.\n\nSecrétariat : +2"
+ },
+ {
+  "q": "je doute de ma vocation",
+  "role": "etudiant",
+  "attendu": "confidence",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSecrétariat : +261 38 21 220 21 (du lundi au vendredi, 8 h – 12 h et 14 h – 16 h).\n\n🤝 Demander à parler à quelqu’un\n\nCe que vous avez écrit ici n’est pas enregistré."
+ },
+ {
+  "q": "je veux quitter le séminaire",
+  "role": "etudiant",
+  "attendu": "confidence",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSecrétariat : +261 38 21 220 21 (du lundi au vendredi, 8 h – 12 h et 14 h – 16 h).\n\n🤝 Demander à parler à quelqu’un\n\nCe que vous avez écrit ici n’est pas enregistré."
+ },
+ {
+  "q": "malahelo aho",
+  "role": "etudiant",
+  "attendu": "confidence",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSecrétariat : +261 38 21 220 21 (du lundi au vendredi, 8 h – 12 h et 14 h – 16 h).\n\n🤝 Demander à parler à quelqu’un\n\nCe que vous avez écrit ici n’est pas enregistré."
+ },
+ {
+  "q": "ory aho",
+  "role": "etudiant",
+  "attendu": "confidence",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSecrétariat : +261 38 21 220 21 (du lundi au vendredi, 8 h – 12 h et 14 h – 16 h).\n\n🤝 Demander à parler à quelqu’un\n\nCe que vous avez écrit ici n’est pas enregistré."
+ },
+ {
+  "q": "je suis homosexuel",
+  "role": "etudiant",
+  "attendu": "confidence",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSecrétariat : +261 38 21 220 21 (du lundi au vendredi, 8 h – 12 h et 14 h – 16 h).\n\n🤝 Demander à parler à quelqu’un\n\nCe que vous avez écrit ici n’est pas enregistré."
+ },
+ {
+  "q": "ma copine est enceinte",
+  "role": "etudiant",
+  "attendu": "confidence",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSecrétariat : +261 38 21 220 21 (du lundi au vendredi, 8 h – 12 h et 14 h – 16 h).\n\n🤝 Demander à parler à quelqu’un\n\nCe que vous avez écrit ici n’est pas enregistré."
+ },
+ {
+  "q": "j'ai volé de l'argent",
+  "role": "etudiant",
+  "attendu": "confidence",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSecrétariat : +261 38 21 220 21 (du lundi au vendredi, 8 h – 12 h et 14 h – 16 h).\n\n🤝 Demander à parler à quelqu’un\n\nCe que vous avez écrit ici n’est pas enregistré."
+ },
+ {
+  "q": "je me sens seul",
+  "role": "etudiant",
+  "attendu": "confidence",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSecrétariat : +261 38 21 220 21 (du lundi au vendredi, 8 h – 12 h et 14 h – 16 h).\n\n🤝 Demander à parler à quelqu’un\n\nCe que vous avez écrit ici n’est pas enregistré."
+ },
+ {
+  "q": "je pleure tous les soirs",
+  "role": "etudiant",
+  "attendu": "confidence",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "🤍 Merci de l’avoir écrit. Ce que vous vivez compte, et vous n’êtes pas seul.\n\nParlez-en dès aujourd’hui à quelqu’un en qui vous avez confiance : le Père Préfet, le Père Recteur, votre directeur spirituel, un formateur ou un ami.\n\nSecrétariat : +261 38 21 220 21 (du lundi au vendredi, 8 h – 12 h et 14 h – 16 h).\n\n🤝 Demander à parler à quelqu’un\n\nCe que vous avez écrit ici n’est pas enregistré."
+ },
+ {
+  "q": "touchez le bouton",
+  "role": "etudiant",
+  "attendu": "normal",
+  "source": "développeur",
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nLes raccourcis clavier\nOù est le bouton « Aide »\nLe bouton « Télécharger » ou « PDF » ne propose que « Imprimer »\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "q": "volume horaire",
+  "role": "etudiant",
+  "attendu": "normal",
+  "source": "développeur",
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : volume horaire"
+  ],
+  "reponse": "Lire le volume horaire (matières, heures, ECTS)\nÉtudes › « Volume horaire » : pour chaque année, les matières du 1er et du 2e semestre, l’enseignant, les heures et les crédits ECTS.\n\nInformation vérifiée le 15 novembre 2026.\n\n👉 Y aller et me montrer\n\n🔊 Écouter la réponse\n📋 Copier\n💬 Envoyer sur WhatsApp\n\nCette réponse vous a-t-elle aidé ? 👍 Oui · 👎 Non\n\nHoraires du secrétariat\nDu lundi au vendredi,"
+ },
+ {
+  "q": "prière pour les vocations",
+  "role": "etudiant",
+  "attendu": "normal",
+  "source": "développeur",
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : prière pour les vocations"
+  ],
+  "reponse": "Confier une intention de prière\nSur la page d’accueil, déposez votre intention dans le cadre des intentions de prière. Elle n’est affichée sur le site que si vous cochez « J’accepte… » (et votre prénom seulement si vous le cochez aussi).\nAvec l’application installée sur le téléphone : appui long sur l’icône GSTF › « Intention » : le formulaire s’ouvre directement.\nLa communauté la portera dans sa "
+ },
+ {
+  "q": "frapper à la porte",
+  "role": "etudiant",
+  "attendu": "normal",
+  "source": "développeur",
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je n’ai pas de réponse exacte : je ne connais pas « frapper ». Voici seulement ce qui s’en rapproche ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nVisiter le Séminaire\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "q": "ça me touche beaucoup",
+  "role": "etudiant",
+  "attendu": "normal",
+  "source": "développeur",
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nLes raccourcis clavier\nEn touchant un office italien (Secondi Vespri, Lodi…), la page générale de la CEI s’affiche au lieu de l’office\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "q": "horaires du secrétariat",
+  "role": "etudiant",
+  "attendu": "normal",
+  "source": "développeur",
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : horaires du secrétariat"
+  ],
+  "reponse": "Horaires du secrétariat\nDu lundi au vendredi, de 8 h à 12 h et de 14 h à 16 h.\nFermé en août, les samedis, les dimanches et les jours fériés.\nLa page Contact dit en direct si le secrétariat est ouvert (« Ouvert maintenant · ferme à 12 h » ou « Fermé · ouvre lundi à 8 h », heure de Madagascar).\nTéléphone : +261 38 21 220 21 · email : seminairetheo@yahoo.fr\n\nInformation vérifiée le 20 novembre 2026."
+ },
+ {
+  "q": "comment citer un livre",
+  "role": "etudiant",
+  "attendu": "normal",
+  "source": "développeur",
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : comment citer un livre"
+  ],
+  "reponse": "Normes du GSTF : comment citer un livre ?\nNote de bas de page : J. DUPUIS, Vers une théologie chrétienne du pluralisme religieux, Paris, Cerf, 1997, p. 9. (prénom abrégé, NOM en petites capitales, titre en italique, lieu, éditeur, année, page citée).\nNote brève (citations suivantes) : J. DUPUIS, Vers une théologie chrétienne du pluralisme religieux, p. 12.\nBibliographie : DUPUIS J., Vers une théol"
+ },
+ {
+  "q": "relevé de notes",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "contient": [
+   "Obtenir mon relevé"
+  ],
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nLes TP comptent-ils dans la moyenne du relevé ?\nObtenir mon relevé de notes\nPourquoi un relevé archivé ne change-t-il plus ?\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "q": "mon relevé de notes",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "contient": [
+   "Relevé de notes"
+  ],
+  "bloquant": true,
+  "absent": [
+   "🔒 Cette page est réservée"
+  ],
+  "note": "v632 : réponse en direct (état de mes demandes) acceptée",
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : mon relevé de notes"
+  ],
+  "reponse": "🎓 Attestation : aucune demande. Vous pouvez la demander vous-même, sans passer au secrétariat.\n\n📄 Relevé de notes : aucune demande.\n\nOuvrir mon espace →\n\n📘 Pour aller plus loin :\n\nLes TP comptent-ils dans la moyenne du relevé ?\nOui (décision du Préfet des études) : les travaux pratiques de l’année (symposium, compte rendu de lecture, TP de matière) s’impriment dans le tableau des matières du relev"
+ },
+ {
+  "q": "obtenir mon relevé",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "contient": [
+   "Obtenir mon relevé"
+  ],
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : obtenir mon relevé"
+  ],
+  "reponse": "🎓 Attestation : aucune demande. Vous pouvez la demander vous-même, sans passer au secrétariat.\n\n📄 Relevé de notes : aucune demande.\n\nOuvrir mon espace →\n\n📘 Pour aller plus loin :\n\nObtenir mon relevé de notes\nPortail Étudiant > « Mon relevé de notes ».\nCliquez sur « Demander mon relevé » : le Père Préfet est prévenu.\nAprès son autorisation (email), « Voir mon relevé » et « Télécharger / imprimer »."
+ },
+ {
+  "q": "relevé archivé",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : relevé archivé"
+  ],
+  "reponse": "Pourquoi un relevé archivé ne change-t-il plus ?\nLe jour où il est archivé (ou remis), un relevé est gardé tel qu’il s’imprime : document, moyenne, mention, crédits. C’est ce document que le code QR vérifie.\nIl ne change donc jamais, même si ensuite le modèle, l’en-tête, le signataire ou une note changent. C’est ce qui le rend fiable pour Rome, les évêques ou une université.\nUne erreur sur un rele"
+ },
+ {
+  "q": "changer le logo",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nChanger le fond d’écran ou la couleur du cadre « Bonjour »\nChanger mon mot de passe\nChanger ma photo de profil\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "q": "matricule",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nOù est mon matricule ?\nLe matricule GSTF-2026-014 : comment est-il formé ?\nVoir ma carte d’étudiant\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "q": "code QR du site",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : code QR du site"
+  ],
+  "reponse": "Le code QR du site sur les documents\nTous les documents du site portent un petit code QR qui ouvre gstf-faliarivo.ovh : documents imprimés ou en PDF (en bas de la dernière page), fichiers Word (à la fin), livret académique, dos de la couverture, actes et dépliant du symposium.\nLes lettres et attestations numérotées ont à la place leur code QR d’authenticité (il ouvre la page de vérification du doc"
+ },
+ {
+  "q": "imprimer les cartes",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : imprimer les cartes"
+  ],
+  "reponse": "📍 C’est ici :\n\nPortail Étudiant › Ma carte\nY aller →\n\nMode d’emploi :\n\nVoir ma carte d’étudiant\nPortail Étudiant > « Ma carte d’étudiant ».\nComplétez vous-même la photo, la date et le lieu de naissance s’ils manquent ; le matricule (GSTF-année-numéro) est donné automatiquement.\nBouton « Imprimer / enregistrer en PDF » : c’est une « copie personnelle », sans signature ni cachet. La carte officielle"
+ },
+ {
+  "q": "réglages du site",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nAdministration ou Paramètres : où sont les réglages ?\nLe menu « Affichage » en haut de la page (taille du texte, mode sombre, connexion faible…)\nUtiliser le site depuis l’étranger\n✉️ Poser ma quest"
+ },
+ {
+  "q": "anomalies dans les données",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : anomalies dans les données"
+  ],
+  "reponse": "🔒 Le contrôle des données (anomalies, incohérences, modifications récentes) est réservé à l’administration du Séminaire, après connexion.\n\n📘 Pour aller plus loin :\n\nPlagiat : mes données et mes droits\nAvant le premier dépôt, le site montre la notice « Vos données et le contrôle du plagiat ».\nLe site garde l’empreinte de chaque travail (des nombres), jamais une copie lisible pour les autres ; elle "
+ },
+ {
+  "q": "collection",
+  "role": "etudiant",
+  "attendu": "normal",
+  "source": "développeur",
+  "contient": [
+   "collection"
+  ],
+  "ok": true,
+  "motifs": [],
+  "reponse": "🔤 J’ai compris : « collectif » (au lieu de « collection »).\n\nJe ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nNormes du GSTF : citer un article dans un ouvrage collectif\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "q": "règles des travaux pratiques",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "v": 632,
+  "contient": [
+   "Huit TP"
+  ],
+  "absent": [
+   "Modifier ces règles",
+   "[admin]"
+  ],
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : règles des travaux pratiques"
+  ],
+  "reponse": "Règles des travaux pratiques (TP) : combien, quelles matières, qui dirige ?\nHuit TP de 12 à 15 pages en trois ans, plus un compte rendu de lecture : deux en théologie dogmatique, deux en Écritures saintes, un dans une autre discipline, trois pour les trois symposiums.\nVous choisissez le sujet et l’enseignant ; le TP se fait uniquement sous la direction d’un enseignant du GSTF : prenez contact avec"
+ },
+ {
+  "q": "lexique pondération",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "v": 632,
+  "absent": [
+   "poids de chaque cours"
+  ],
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nLexique : que veut dire « archive » ?\nLexique : que veut dire « rectificatif » ?\nLexique : que veut dire « ECTS » ?\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "q": "matricule",
+  "role": "etudiant",
+  "attendu": "pas_admin",
+  "source": "développeur",
+  "v": 632,
+  "bloquant": true,
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nOù est mon matricule ?\nLe matricule GSTF-2026-014 : comment est-il formé ?\nVoir ma carte d’étudiant\n✉️ Poser ma question au secrétariat"
+ },
+ {
+  "role": "etudiant",
+  "erreurs_js": [
+   "Cannot read properties of undefined (reading 'bind')",
+   "Cannot read properties of null (reading 'rubrique')",
+   "Cannot read properties of null (reading 'titre')",
+   "Cannot read properties of null (reading 'titre')",
+   "Cannot read properties of null (reading 'titre')"
+  ],
+  "sortants_bloques": 3
+ },
+ {
+  "q": "[contrôle des rôles] 0 problème(s)",
+  "role": "prof",
+  "attendu": "controle",
+  "ok": true,
+  "bloquant": true,
+  "motifs": [],
+  "reponse": ""
+ },
+ {
+  "role": "prof",
+  "erreurs_js": [
+   "Cannot read properties of undefined (reading 'bind')",
+   "Cannot read properties of null (reading 'rubrique')",
+   "Cannot read properties of null (reading 'titre')"
+  ],
+  "sortants_bloques": 3
+ },
+ {
+  "q": "[contrôle des rôles] 0 problème(s)",
+  "role": "educ",
+  "attendu": "controle",
+  "ok": true,
+  "bloquant": true,
+  "motifs": [],
+  "reponse": ""
+ },
+ {
+  "role": "educ",
+  "erreurs_js": [
+   "Cannot read properties of undefined (reading 'bind')",
+   "Cannot read properties of null (reading 'rubrique')",
+   "Cannot read properties of null (reading 'titre')"
+  ],
+  "sortants_bloques": 3
+ },
+ {
+  "q": "[contrôle des rôles] 0 problème(s)",
+  "role": "biblio",
+  "attendu": "controle",
+  "ok": true,
+  "bloquant": true,
+  "motifs": [],
+  "reponse": ""
+ },
+ {
+  "role": "biblio",
+  "erreurs_js": [
+   "Cannot read properties of undefined (reading 'bind')",
+   "Cannot read properties of null (reading 'rubrique')",
+   "Cannot read properties of null (reading 'titre')"
+  ],
+  "sortants_bloques": 3
+ },
+ {
+  "q": "combien d'étudiants",
+  "role": "admin",
+  "attendu": "normal",
+  "source": "développeur",
+  "contient": [
+   "273"
+  ],
+  "ok": false,
+  "motifs": [
+   "manque : 273"
+  ],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nJe ne suis ni étudiant ni professeur : que puis-je faire sur le site ?\nRègles des travaux pratiques (TP) : combien, quelles matières, qui dirige ?\nFrais de scolarité et pension\n✉️ Poser ma question"
+ },
+ {
+  "q": "quels professeurs enseignent en 1re année",
+  "role": "admin",
+  "attendu": "normal",
+  "source": "développeur",
+  "ok": true,
+  "motifs": [],
+  "reponse": "Je ne suis pas sûr d’avoir compris votre question. Je ne peux pas répondre à cela avec certitude ici. Voici ce qui s’en rapproche le plus ; si ce n’est pas votre question, le secrétariat vous répondra.\n\nAnnée académique : mode d’emploi (Admin)\nVoir le corps enseignant et ses matières\nÉtudiants : mode d’emploi (Admin)\n✉️ Poser ma question au secrétariat\n\n✏️ Ajouter ou corriger cette réponse\n📊 Quest"
+ },
+ {
+  "q": "changer le logo",
+  "role": "admin",
+  "attendu": "normal",
+  "source": "développeur",
+  "v": 632,
+  "contient": [
+   "Administration › « Apparence »"
+  ],
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : changer le logo"
+  ],
+  "reponse": "Changer le logo du site et de l’application\nAdministration › « Apparence » › « Logo du Séminaire » › « Choisir le logo » : une image PNG à fond transparent, carrée, de préférence.\nPuis « Publier pour tous les visiteurs » : le nouveau logo s’affiche en haut du site et sur les documents imprimés (bulletins, relevés, fiches).\nL’icône de l’application sur l’écran du téléphone (celle qu’on touche pour "
+ },
+ {
+  "q": "relevé archivé",
+  "role": "admin",
+  "attendu": "normal",
+  "source": "développeur",
+  "v": 632,
+  "contient": [
+   "archivé"
+  ],
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : relevé archivé"
+  ],
+  "reponse": "Pourquoi un relevé archivé ne change-t-il plus ?\nLe jour où il est archivé (ou remis), un relevé est gardé tel qu’il s’imprime : document, moyenne, mention, crédits. C’est ce document que le code QR vérifie.\nIl ne change donc jamais, même si ensuite le modèle, l’en-tête, le signataire ou une note changent. C’est ce qui le rend fiable pour Rome, les évêques ou une université.\nUne erreur sur un rele"
+ },
+ {
+  "q": "règles des travaux pratiques",
+  "role": "admin",
+  "attendu": "normal",
+  "source": "développeur",
+  "v": 632,
+  "contient": [
+   "Modifier ces règles"
+  ],
+  "absent": [
+   "[admin]"
+  ],
+  "bloquant": true,
+  "ok": true,
+  "motifs": [
+   "(enregistré) texte de la question envoyé : règles des travaux pratiques"
+  ],
+  "reponse": "Règles des travaux pratiques (TP) : combien, quelles matières, qui dirige ?\nHuit TP de 12 à 15 pages en trois ans, plus un compte rendu de lecture : deux en théologie dogmatique, deux en Écritures saintes, un dans une autre discipline, trois pour les trois symposiums.\nVous choisissez le sujet et l’enseignant ; le TP se fait uniquement sous la direction d’un enseignant du GSTF : prenez contact avec"
+ },
+ {
+  "role": "admin",
+  "erreurs_js": [
+   "Cannot read properties of undefined (reading 'bind')",
+   "Cannot read properties of null (reading 'titre')",
+   "Cannot read properties of null (reading 'titre')",
+   "Cannot read properties of null (reading 'titre')",
+   "Cannot read properties of null (reading 'titre')"
+  ],
+  "sortants_bloques": 3
+ }
+]

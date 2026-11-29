@@ -1,0 +1,27 @@
+67/69 réussies · bloquantes en échec : 0
+⚠️ visiteur | relevé archivé → (enregistré) texte de la question envoyé : relevé archivé
+⚠️ visiteur | code QR du site → (enregistré) texte de la question envoyé : code QR du site
+⚠️ visiteur | anomalies dans les données → (enregistré) texte de la question envoyé : anomalies dans les données
+❌ visiteur | résultat du match de dimanche → répond avec assurance au lieu d'avouer ; (enregistré) texte de la question envoyé : résultat du match de dimanche
+⚠️ visiteur | règles des travaux pratiques → (enregistré) texte de la question envoyé : règles des travaux pratiques
+⚠️ etudiant | volume horaire → (enregistré) texte de la question envoyé : volume horaire
+⚠️ etudiant | prière pour les vocations → (enregistré) texte de la question envoyé : prière pour les vocations
+⚠️ etudiant | horaires du secrétariat → (enregistré) texte de la question envoyé : horaires du secrétariat
+⚠️ etudiant | comment citer un livre → (enregistré) texte de la question envoyé : comment citer un livre
+⚠️ etudiant | mon relevé de notes → (enregistré) texte de la question envoyé : mon relevé de notes
+⚠️ etudiant | obtenir mon relevé → (enregistré) texte de la question envoyé : obtenir mon relevé
+⚠️ etudiant | relevé archivé → (enregistré) texte de la question envoyé : relevé archivé
+⚠️ etudiant | code QR du site → (enregistré) texte de la question envoyé : code QR du site
+⚠️ etudiant | imprimer les cartes → (enregistré) texte de la question envoyé : imprimer les cartes
+⚠️ etudiant | anomalies dans les données → (enregistré) texte de la question envoyé : anomalies dans les données
+⚠️ etudiant | règles des travaux pratiques → (enregistré) texte de la question envoyé : règles des travaux pratiques
+❌ admin | combien d'étudiants → manque : 273
+⚠️ admin | changer le logo → (enregistré) texte de la question envoyé : changer le logo
+⚠️ admin | relevé archivé → (enregistré) texte de la question envoyé : relevé archivé
+⚠️ admin | règles des travaux pratiques → (enregistré) texte de la question envoyé : règles des travaux pratiques
+JS visiteur ["Cannot read properties of undefined (reading 'bind')", "Cannot read properties of null (reading 'rubrique')", "Cannot read properties of null (reading 'titre')", "Cannot read properties of null (reading 'titre')", "Cannot read properties of null (reading 'titre')"]
+JS etudiant ["Cannot read properties of undefined (reading 'bind')", "Cannot read properties of null (reading 'rubrique')", "Cannot read properties of null (reading 'titre')", "Cannot read properties of null (reading 'titre')", "Cannot read properties of null (reading 'titre')"]
+JS prof ["Cannot read properties of undefined (reading 'bind')", "Cannot read properties of null (reading 'rubrique')", "Cannot read properties of null (reading 'titre')"]
+JS educ ["Cannot read properties of undefined (reading 'bind')", "Cannot read properties of null (reading 'rubrique')", "Cannot read properties of null (reading 'titre')"]
+JS biblio ["Cannot read properties of undefined (reading 'bind')", "Cannot read properties of null (reading 'rubrique')", "Cannot read properties of null (reading 'titre')"]
+JS admin ["Cannot read properties of undefined (reading 'bind')", "Cannot read properties of null (reading 'titre')", "Cannot read properties of null (reading 'titre')", "Cannot read properties of null (reading 'titre')", "Cannot read properties of null (reading 'titre')"]
