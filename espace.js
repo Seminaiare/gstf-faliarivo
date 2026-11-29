@@ -2725,29 +2725,35 @@ function skCss26(){const e=(n,a)=>/^#[0-9a-f]{6}$/i.test(String(n||""))?n:a,t=sk
 .skc-lg{position:absolute;left:9mm;top:9mm;width:12mm;height:12mm;object-fit:contain}
 .skc-th{position:absolute;right:9mm;top:9mm;width:10mm;height:13mm;object-fit:contain}
 .skc-c{position:absolute;left:10mm;right:10mm;top:9.5mm;text-align:center}
-.skc-tx{font-size:9.2pt;line-height:1.42;padding:0 13mm}
-.skc-ti{font-family:Lobster,cursive;color:${n};font-size:27pt;line-height:1.05;margin-top:2.5mm}
-.skc-da{font-size:12.5pt;font-weight:700;color:${n};margin-top:2mm}
-.skc-li{font-size:9.6pt;line-height:1.42}
-.skc-in{display:inline-block;text-align:left;font-size:9.4pt;line-height:1.6;margin-top:2.5mm}
+.skc-tx{font-size:7.8pt;line-height:1.35;padding:0 14mm;color:#333}
+.skc-ti{font-family:Lobster,cursive;color:${n};font-size:27pt;line-height:1.05;margin-top:2mm}
+.skc-ti span{font-size:13pt;vertical-align:middle}
+.skc-da{font-size:15pt;font-weight:700;margin-top:1.5mm}
+.skc-he{font-size:11pt;font-weight:700}
+.skc-li{font-size:9pt;line-height:1.35;margin-top:.5mm}
+.skc-in{display:inline-block;text-align:left;font-size:8.8pt;line-height:1.5;margin-top:2mm;max-width:100mm;color:#222}.skc-in span{display:inline-block;padding-left:1.1em;text-indent:-1.1em}
+.skc-me{position:absolute;left:38mm;right:44mm;bottom:11mm;text-align:center;font-style:italic;font-size:8pt;color:#333}
 .skc-nu{position:absolute;right:10mm;bottom:10mm;background:${s};color:#fff;border-radius:4mm;padding:.7mm 4mm;font-weight:700;font-size:10.5pt;white-space:nowrap}
 </style>`}
-function skBillet26(e){if(e==null)return'<div class="skc"></div>';const t=skVendeur(e),s=t.nom||"……………………",n=Math.max(7,Math.min(9.4,9.4*34/(s.length+12)));return`<div class="skc"><div class="skc-ph" style="background-image:url('${skImg().seminaire}')"></div><div class="skc-vo"></div>
+function skBillet26(e){if(e==null)return'<div class="skc"></div>';const t=skVendeur(e),s=t.nom||"……………………";return`<div class="skc"><div class="skc-ph" style="background-image:url('${skImg().seminaire}')"></div><div class="skc-vo"></div>
 <img class="skc-lg" src="icon-512.png" alt=""><img class="skc-th" src="sk-therese-2026.png" alt="">
 <div class="skc-c"><div class="skc-tx">${esc(SK.texte_billet)}</div>
-<div class="skc-ti">${esc(SK.titre)}</div>
+<div class="skc-ti"><span>♫ </span>${esc(SK.titre)}<span> ♫</span></div>
 <div class="skc-da">${esc(skDateMg26(SK.date))}</div>
-<div class="skc-li">manomboka amin’ny ${esc(SK.heure_mg)} atoandro,<br>ao amin’ny ${esc(SK.salle)}</div>
-<div class="skc-in">❖ Fandraisana anjara : <b>${esc(skAr(SK.montant))}</b><br><span style="font-size:${n.toFixed(1)}pt">❖ Responsable : ${esc(s)}</span><br>❖ Tél : ${esc(t.tel)}</div></div>
-<div class="skc-nu">Billet N° ${String(e).padStart(4,"0")}</div></div>`}
+<div class="skc-he">manomboka amin’ny ${esc(SK.heure_mg)} atoandro</div>
+<div class="skc-li">ao amin’ny ${esc(SK.salle)}</div>
+<div class="skc-in"><span>❖ Fandraisana anjara : <b>${esc(skAr(SK.montant))}</b></span><br><span>❖ Responsable : ${esc(s)}${t.tel?` · <b style="white-space:nowrap;font-weight:400">${esc(t.tel)}</b>`:""}</span>${SK.contact_jour?`<br><span>❖ ☎ ${esc(skDateMg26(SK.date).replace(/^Ny \S+ /,""))} : <span style="white-space:nowrap;padding:0;text-indent:0">${esc(SK.contact_jour)}</span></span>`:""}</div></div>
+${SK.mention_entree?`<div class="skc-me">${esc(SK.mention_entree)}</div>`:""}<div class="skc-nu">Billet N° ${String(e).padStart(4,"0")}</div></div>`}
 function skRectos26(e){const t=[];for(let s=0;s<e.length;s+=4){const n=e.slice(s,s+4);for(;n.length<4;)n.push(null);t.push(`<div class="skc-f sk-p">${n.map(skBillet26).join("")}</div>`)}return skCss26()+t.join("")}
-/* v624 : verso « Comme 2026 » (même dessin sur les 4 billets de la feuille ; fond dessiné, sans photo) */
-const SK_FOND26=(()=>{const r=(x,y,k,c1,c2)=>`<g transform="translate(${x} ${y}) scale(${k})"><circle r="10" fill="${c1}"/><path d="M-7 -2Q0 -11 7 -2Q2 4 -7 -2Z" fill="${c2}" opacity=".55"/><path d="M-5 3Q0 -6 5 3Q0 8 -5 3Z" fill="${c2}" opacity=".7"/><circle r="2.2" fill="${c2}"/></g>`,f=(x,y,a)=>`<path d="M${x} ${y}q6 -3 12 0q-6 3 -12 0z" fill="#B9A27A" opacity=".55" transform="rotate(${a} ${x} ${y})"/>`,o=[[34,8,1.6],[40,30,1],[52,14,.8],[14,40,.6],[120,96,.9],[128,82,.5]].map(([x,y,k])=>`<circle cx="${x}" cy="${y}" r="${k}" fill="#C9A35B" opacity=".7"/>`).join("");return"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148.5 105" preserveAspectRatio="none"><defs><radialGradient id="g" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FBF1EE"/><stop offset="1" stop-color="#F3D9D3"/></radialGradient></defs><rect width="148.5" height="105" fill="url(#g)"/><ellipse cx="40" cy="82" rx="30" ry="9" fill="#F2C9C9" opacity=".45"/><ellipse cx="22" cy="28" rx="22" ry="13" fill="#F4CFCB" opacity=".5"/>${f(108,8,-20)}${f(116,18,10)}${f(100,22,-40)}${f(10,88,200)}${f(22,96,170)}${r(132,12,1.15,"#F1C6C8","#D98C99")}${r(118,6,.75,"#F5E1D3","#C9A35B")}${r(140,28,.7,"#F5E1D3","#D9A79A")}${r(12,94,1.05,"#F5E1D3","#D9A79A")}${r(28,100,.7,"#F1C6C8","#D98C99")}${o}<rect x="1.5" y="1.5" width="145.5" height="102" fill="none" stroke="#C9A35B" stroke-width=".35"/></svg>`)})();
-function skVerso26(){const e="#7A3E14";return`<div class="skc"><div class="skc-ph" style="background-image:url('${SK_FOND26}');background-size:100% 100%"></div>
+/* v629 : verso « Comme 2026 », solennel, aux deux couleurs des Réglages (comme le recto et l’enveloppe) : fond ivoire, double filet, verset, « Fanasana » et le titre, remerciement, logo */
+function skVerso26(){const w=(b,g)=>/^#[0-9a-f]{6}$/i.test(String(b||""))?b:g,p=skPalette(),c=w(p.c1,"#1F3A7A"),d=w(p.c2,"#B3202A"),o=`<g fill="none" stroke="${d}" stroke-width="1.2" opacity=".85"><path d="M2 20 Q2 2 20 2"/><path d="M6 20 Q6 6 20 6"/><circle cx="12" cy="12" r="2.5" fill="${d}"/></g>`;return`<div class="skc" style="background:#FBF7EE">
 <div style="position:absolute;inset:0;${SK.verso_sens==="droit"?"":"transform:rotate(180deg);"}">
-<div style="position:absolute;left:9mm;right:22mm;top:9mm;font-style:italic;font-weight:700;font-size:10.5pt;line-height:1.3;color:#2B2422">${esc(SK.verset)} ${esc(SK.verset_ref)}</div>
-<div style="position:absolute;left:0;right:0;top:36mm;text-align:center;color:${e};font-family:Mulish,'Noto Sans',Arial,sans-serif;line-height:1.1"><div style="font-size:30pt">Fanasana</div><div style="font-size:30pt">${esc(SK.titre)}</div></div>
-<img src="icon-512.png" alt="" style="position:absolute;right:9mm;bottom:8mm;width:20mm;height:20mm;object-fit:contain;background:#fff;border-radius:50%;padding:1.5mm"></div></div>`}
+<div style="position:absolute;inset:4mm;border:.5mm solid ${d};border-radius:2mm"></div><div style="position:absolute;inset:5.5mm;border:.2mm solid ${d};border-radius:1.5mm;opacity:.7"></div>
+<svg style="position:absolute;left:4mm;top:4mm;width:22mm;height:22mm" viewBox="0 0 40 40">${o}</svg><svg style="position:absolute;right:4mm;bottom:4mm;width:22mm;height:22mm;transform:rotate(180deg)" viewBox="0 0 40 40">${o}</svg>
+<div style="position:absolute;left:14mm;right:14mm;top:13mm;text-align:center;font-style:italic;font-size:13pt;line-height:1.3;color:${c}">${esc(SK.verset)}<div style="font-size:9pt;font-style:normal;margin-top:.5mm;color:#555">${esc(SK.verset_ref)}</div></div>
+<div style="position:absolute;left:0;right:0;top:37mm;text-align:center;line-height:1.05;color:${c}"><div style="font-family:Mulish,'Noto Sans',Arial,sans-serif;font-size:15pt;letter-spacing:.6mm;text-transform:uppercase;font-weight:700;color:${d}">Fanasana</div><div style="font-family:Lobster,cursive;font-size:28pt">${esc(SK.titre)}</div></div>
+${SK.remerciement_billet?`<div style="position:absolute;left:18mm;right:18mm;top:66mm;text-align:center;font-style:italic;font-size:10.5pt;line-height:1.35;color:${c}">${esc(SK.remerciement_billet)}</div>`:""}
+<img src="icon-512.png" alt="" style="position:absolute;left:50%;bottom:7mm;width:16mm;height:16mm;object-fit:contain;transform:translateX(-50%);background:#fff;border-radius:50%;padding:1.2mm;box-shadow:0 0 0 .3mm ${d}"></div></div>`}
 function skVersos26(e){return skCss26()+Array.from({length:Math.max(1,e)},()=>`<div class="skc-f sk-p">${Array(4).fill(0).map(skVerso26).join("")}</div>`).join("")}
 function skRectos(e){const t=[];for(let s=0;s<e.length;s+=6){const n=e.slice(s,s+6);for(;n.length<6;)n.push(null);t.push(`<div class="skb-f sk-p">${n.map(skBillet).join("")}</div>`)}return SK_CSS_B+t.join("")}
 function skVersos(e){return SK_CSS_B+Array.from({length:Math.max(1,e)},()=>`<div class="skb-f sk-p">${Array(6).fill(0).map(skBilletVerso).join("")}</div>`).join("")}
