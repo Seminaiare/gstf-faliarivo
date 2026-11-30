@@ -51,14 +51,15 @@ CLE_PUBLIQUE = "sb_publishable_o9nFSTGscnNs3K14ADejxA_X6hPgTDW"   # clé publiqu
 
 FB_TAILLE, FB_HAUT_ENTETE = (1640, 624), 592      # Facebook n'affiche que les lignes 6 à 615 : 592 y tient
 YT_TAILLE, YT_HAUT_ENTETE = (2560, 1440), 419     # bande YouTube visible : lignes 508 à 931 (423 px)
-MISE_EN_PAGE = "677"                               # à changer si la pose change : l'empreinte change aussi
+MISE_EN_PAGE = "678"                               # à changer si la pose change : l'empreinte change aussi
 # 677 : formats « toute la largeur » (thème marial). Seuls ces réglages changent ; tout le reste vient du site.
 FORMATS = {
-    "facebook": {"haut": 487, "css": "body .mar-tete .mar-titre{top:26px!important} body .mar-hd{right:215px!important}"},
-    "youtube":  {"haut": 353, "css": "body .mar-tete .mar-titre{top:16px!important}"},
+    "facebook": {"haut": 487, "logo": 215, "css": "body .mar-tete .mar-titre{top:26px!important} body .mar-hd{right:215px!important}"},
+    "youtube":  {"haut": 353, "logo": None, "css": "body .mar-tete .mar-titre{top:16px!important}"},
 }
 FB_LARGEUR = (1640, 624)
 YT_ENTETE = (1546, 426)
+YT_MEDAILLON_HAUT = 300      # 678 : logo (gauche) et sainte Thérèse (droite) dans les deux côtés de la bande YouTube
 JPEG = {"format": "JPEG", "quality": 95, "subsampling": 0, "optimize": True}
 
 
@@ -117,12 +118,33 @@ def capturer():
         if s == ".mar-tete":
             for nom, f in FORMATS.items():
                 css = "body .mar-tete{min-height:0!important;height:%dpx!important} %s" % (f["haut"], f["css"])
+                # 678 : le logo du Séminaire (celui du site), dans le même médaillon que sainte Thérèse, en miroir
+                page.evaluate("""g=>{const t=document.querySelector('.mar-tete');let c=t.querySelector('.mar-hd-logo');
+                    if(!c){const hd=t.querySelector('.mar-hd');c=hd.cloneNode(true);c.classList.add('mar-hd-logo');
+                      const im=c.querySelector('img');const src=(document.querySelector('img[alt="Logo du Grand Séminaire"]')||{}).src||'';
+                      im.src=(typeof APPARENCE!=='undefined'&&APPARENCE.logo&&typeof photoUrl==='function')?photoUrl(APPARENCE.logo):src;
+                      im.alt='Logo du Grand Séminaire';im.style.cssText='object-fit:contain!important;object-position:50% 50%!important;background:#fff;transform:scale(.86)';
+                      t.appendChild(c)}
+                    const hd=t.querySelector('.mar-hd:not(.mar-hd-logo)');const cs=getComputedStyle(hd);
+                    c.style.cssText=g===null?'display:none':'position:absolute;top:'+cs.top+';right:auto;left:'+g+'px;z-index:2';}""", f["logo"])
+                page.wait_for_function("()=>{const i=document.querySelector('.mar-hd-logo img');return i&&i.complete&&i.naturalWidth>0}", timeout=20000)
                 page.evaluate("""css=>{let st=document.getElementById('bannFormat');if(!st){st=document.createElement('style');
                     st.id='bannFormat';document.head.appendChild(st)}st.textContent=css;
                     document.querySelector('.mar-tete').scrollIntoView({block:'center'})}""", css)
                 page.wait_for_timeout(1200)
                 formats[nom] = Image.open(io.BytesIO(el.screenshot(animations="disabled"))).convert("RGB")
                 log(f"Format {nom} : {formats[nom].size[0]}×{formats[nom].size[1]} px.")
+            # 678 : les deux médaillons seuls, sur fond transparent, pour les côtés de la bande YouTube
+            page.evaluate("""()=>{const t=document.querySelector('.mar-tete');const c=t.querySelector('.mar-hd-logo');c.style.display='';
+                let st=document.getElementById('bannSeul');if(!st){st=document.createElement('style');st.id='bannSeul';document.head.appendChild(st)}
+                st.textContent='html,body{background:transparent!important} body *{visibility:hidden!important} .mar-med,.mar-med *{visibility:visible!important}';}""")
+            page.wait_for_timeout(600)
+            for nom, sel, logo_vu in (("logo", ".mar-hd-logo .mar-med", "visible"), ("therese", ".mar-hd:not(.mar-hd-logo) .mar-med", "hidden")):
+                page.evaluate("v=>{const c=document.querySelector('.mar-hd-logo');c.style.setProperty('display',v==='visible'?'block':'none','important')}", logo_vu)
+                page.wait_for_timeout(300)
+                m = page.query_selector(sel)
+                formats["med_" + nom] = Image.open(io.BytesIO(m.screenshot(animations="disabled", omit_background=True))).convert("RGBA")
+                log(f"Médaillon {nom} : {formats['med_' + nom].size[0]}×{formats['med_' + nom].size[1]} px.")
         nav.close()
     rgb = tuple(int(x) for x in re.findall(r"\d+", fond)[:3]) if fond and "rgb" in fond else (246, 250, 255)
     if fond and "rgba" in fond and fond.strip().endswith(", 0)"):     # fond transparent
@@ -166,11 +188,20 @@ def poser_largeur(img, fond):
     return tampon.getvalue()
 
 
-def poser_bande(img, fond):
-    """YouTube 677 : l'en-tête au rapport de la zone sûre la remplit, centré dans la bande visible."""
+def poser_bande(img, fond, medaillons=None):
+    """YouTube 677 : l'en-tête au rapport de la zone sûre la remplit, centré dans la bande visible.
+    678 : le logo dans le côté gauche, sainte Thérèse dans le côté droit (visibles sur ordinateur et télévision)."""
     W, H = YT_TAILLE
     toile = Image.new("RGB", (W, H), fond)
-    toile.paste(img.resize(YT_ENTETE, Image.LANCZOS), ((W - YT_ENTETE[0]) // 2, (H - YT_ENTETE[1]) // 2))
+    x0 = (W - YT_ENTETE[0]) // 2
+    toile.paste(img.resize(YT_ENTETE, Image.LANCZOS), (x0, (H - YT_ENTETE[1]) // 2))
+    for cle, centre in (("logo", x0 // 2), ("therese", W - x0 // 2)):
+        m = (medaillons or {}).get(cle)
+        if m is None:
+            continue
+        h = YT_MEDAILLON_HAUT; w = round(m.width * h / m.height)
+        m = m.resize((w, h), Image.LANCZOS)
+        toile.paste(m, (centre - w // 2, H // 2 - h // 2), m)
     tampon = io.BytesIO(); toile.save(tampon, **JPEG)
     return tampon.getvalue()
 
@@ -202,7 +233,7 @@ def main():
     emp = empreinte(tete)
     if formats:                                          # thème marial : toute la largeur (677)
         fb = poser_largeur(formats["facebook"], fond)
-        yt = poser_bande(formats["youtube"], fond)
+        yt = poser_bande(formats["youtube"], fond, {"logo": formats.get("med_logo"), "therese": formats.get("med_therese")})
     else:                                                # autre en-tête : pose 676
         fb = poser(tete, fond, FB_TAILLE, FB_HAUT_ENTETE)
         yt = poser(tete, fond, YT_TAILLE, YT_HAUT_ENTETE)
