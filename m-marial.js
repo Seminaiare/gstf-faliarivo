@@ -536,7 +536,7 @@ html.mar-sombre body.th-marial .acc-perso .salut{color:#DCE6F4}
 html.mar-sombre body.th-marial .perso-bloc{background:#16213A!important;border-color:#26375A}
 html.mar-sombre body.th-marial #persoLit{background:#1B2D4D!important}
 html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!important;color:#DCE6F4!important}
-@media print{.mar-tete,.mar-angelus,#accMarialTuiles{display:none!important}}
+@media (min-width:800px){body .mar-tete{min-height:620px!important}body .mar-tete .mar-maison{height:73%!important;background-position:center 62%!important}body .mar-tete .mar-titre .s{font-size:1.15rem!important}body .mar-tete .mar-titre{top:96px!important;left:120px!important;right:120px!important}body .mar-tete .mar-titre .t{font-size:clamp(2rem,3.4vw,2.9rem)!important}.mar-tete{--sy:7%;--sx:78%;--hz:36%}body .mar-gloire .mar-colombe{width:64px!important;height:49px!important}body .mar-gloire .mar-soleil{width:230px!important;height:230px!important}body .mar-tete .mar-ciel::after{background:radial-gradient(ellipse 14% 5% at 12% 12%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),radial-gradient(ellipse 10% 3.5% at 20% 9%,rgba(255,255,255,.8),rgba(255,255,255,0) 70%),radial-gradient(ellipse 12% 4% at 46% 6%,rgba(255,250,235,.75),rgba(255,255,255,0) 70%),radial-gradient(ellipse 16% 4% at 60% 20%,rgba(255,244,214,.7),rgba(255,255,255,0) 70%)!important}} @media print{.mar-tete,.mar-angelus,#accMarialTuiles{display:none!important}}
 `;
     document.head.appendChild(s);
   }
@@ -549,7 +549,7 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
   }
   function enTete(conf, l) {
     const [c1, c2] = ciel(l, conf), orn = teinteOrnements(l, conf), petit = matchMedia("(max-width: 799px)").matches;
-    let photo = (petit || (typeof LEGER !== "undefined" && LEGER)) ? "marial-maison4-m.webp" : "marial-maison4.webp";
+    let photo = (petit || (typeof LEGER !== "undefined" && LEGER)) ? "marial-maison5-m.webp" : "marial-maison5.webp";
     try { if (conf.photo && typeof photoUrl === "function") photo = photoUrl(conf.photo); } catch (e) {}
     const imm = estImmaculee(l), pat = estPatronne();
     let fete = "";
