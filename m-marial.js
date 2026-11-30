@@ -1,4 +1,4 @@
-/* GSTF : morceau « marial », chargé à la demande (v651 ; v652 : Rosaire ; v653 : palette claire bleu et or ; v654 : logo seulement dans la barre du haut).
+/* GSTF : morceau « marial », chargé à la demande (v651 ; v652 : Rosaire ; v653 : palette claire bleu et or ; v654 : logo seulement dans la barre du haut ; v655 : chaque mystère avec Parole de Dieu et dizaine).
    Thème « Marial 2027 (comme le billet) » : en-tête composé par les angles (logo étoilé en haut à gauche,
    sainte Thérèse en haut à droite, lys en bas, ornements dorés aux quatre coins), maison du Séminaire en aquarelle,
    temps liturgique et couleur du jour, Angélus (Regina Caeli au temps pascal), grandes fêtes, fête patronale de chacun,
@@ -169,6 +169,23 @@
       ["La Pentecôte", "Ac 2, 1-4", "l’ouverture à l’Esprit Saint"], ["L’Assomption de Marie", "Lc 1, 48-49", "la grâce d’une bonne mort"],
       ["Le Couronnement de Marie au Ciel", "Ap 12, 1", "la confiance en Marie"]] }
   };
+  /* Parole de Dieu de chaque mystère : Bible néo-Crampon Libre © 2022 Fraternité de Tibériade, CC BY-SA 4.0 (ebible.org) ; extraits choisis. */
+  const PAROLE = {"joyeux": [["Lc 1, 30-33.38", "L’ange lui dit : « Ne crains pas, Marie, car tu as trouvé grâce devant Dieu. Voici que tu concevras en ton sein, et tu enfanteras un fils, et tu lui donneras le nom de Jésus. Il sera grand, on l’appellera le Fils du Très-Haut ; le Seigneur Dieu lui donnera le trône de David son père ; il régnera éternellement sur la maison de Jacob, et son règne n’aura pas de fin. » […] Marie dit alors : « Voici la servante du Seigneur, qu’il me soit fait selon ta parole. » Et l’ange la quitta."], ["Lc 1, 41-44", "Or, dès qu’Élisabeth eut entendu la salutation de Marie, l’enfant tressaillit dans son sein, et elle fut remplie du Saint-Esprit. Et élevant la voix, elle s’écria : « Tu es bénie entre les femmes, et le fruit de tes entrailles est béni. Et d’où m’est-il donné que la mère de mon Seigneur vienne à moi ? Car ta voix, lorsque tu m’as saluée, n’a pas plus tôt frappé mes oreilles, que mon enfant a tressailli de joie dans mon sein."], ["Lc 2, 6-7.10-11", "Or, pendant qu’ils étaient en ce lieu, le temps où elle devait enfanter s’accomplit. Et elle mit au monde son fils premier-né, l’enveloppa de langes et le coucha dans une crèche, parce qu’il n’y avait pas de place pour eux dans l’hôtellerie. […] Mais l’ange leur dit : « Ne craignez pas, car je vous annonce une nouvelle qui sera pour tout le peuple une grande joie. Il vous est né aujourd’hui, dans la ville de David, un Sauveur, qui est le Christ Seigneur."], ["Lc 2, 22.28-32", "Puis, lorsque les jours de leur purification furent accomplis, selon la loi de Moïse, Marie et Joseph portèrent l’Enfant à Jérusalem pour le présenter au Seigneur, […] lui aussi, il le reçut entre ses bras, et bénit Dieu en disant : « Maintenant, ô Maître, tu laisses partir ton serviteur En paix, selon ta parole ; Puisque mes yeux ont vu ton salut, Que tu as préparé à la face de tous les peuples : Lumière qui doit dissiper les ténèbres des Nations Et gloire d’Israël, ton peuple. »"], ["Lc 2, 46.48-49.51", "Au bout de trois jours, ils le trouvèrent dans le temple, assis au milieu des docteurs, les écoutant et les interrogeant. […] En le voyant, ils furent étonnés ; et sa mère lui dit : « Mon enfant, pourquoi as-tu agi ainsi avec nous ? Ton père et moi, nous te cherchions tout affligés. » Et il leur répondit : « Pourquoi me cherchiez-vous ? Ne saviez-vous pas qu’il faut que je sois aux choses de mon Père ? » […] Alors il descendit avec eux, et vint à Nazareth, et il leur était soumis. Et sa mère conservait toutes ces choses dans son cœur."]], "lumineux": [["Mt 3, 16-17", "Jésus ayant été baptisé sortit aussitôt de l’eau, et voilà que les cieux lui furent ouverts, et il vit l’Esprit de Dieu descendre comme une colombe et venir sur lui. Et du ciel une voix disait : « Celui-ci est mon Fils bien-aimé, en qui j’ai mis mes complaisances. »"], ["Jn 2, 3-5.11", "Le vin étant venu à manquer, la mère de Jésus lui dit : « Ils n’ont pas de vin. » Jésus lui répondit : « Femme, qu’est-ce que cela pour moi et toi ? Mon heure n’est pas encore venue. » Sa mère dit aux serviteurs : « Faites tout ce qu’il vous dira. » […] Tel fut, à Cana de Galilée, le premier des signes que fit Jésus, et il manifesta sa gloire, et ses disciples crurent en lui."], ["Mc 1, 14-15", "Après que Jean eut été mis en prison, Jésus vint en Galilée, prêchant l’Évangile du royaume de Dieu. Et il disait : « Le temps est accompli, et le royaume de Dieu est proche ; repentez-vous et croyez à l’Évangile. »"], ["Lc 9, 28-29.35", "Environ huit jours après qu’il eut dit ces paroles, Jésus prit avec lui Pierre, Jacques et Jean, et monta sur la montagne pour prier. Pendant qu’il priait, l’aspect de son visage changea, et ses vêtements devinrent éblouissants de blancheur. […] Et de la nuée sortit une voix qui disait : « Celui-ci est mon Fils bien-aimé, écoutez-le. »"], ["Lc 22, 19-20", "Puis il prit du pain, et ayant rendu grâces, il le rompit et le leur donna, en disant : « Ceci est mon corps, qui est donné pour vous : faites ceci en mémoire de moi. » Il fit de même pour la coupe, après le souper, disant : « Cette coupe est la nouvelle alliance en mon sang, lequel est versé pour vous."]], "douloureux": [["Lc 22, 41-44", "Puis il s’éloigna d’eux à la distance d’un jet de pierre ; et s’étant mis à genoux, il priait, disant : « Père, si tu veux, éloigne de moi ce calice ! Cependant que ce ne soit pas ma volonté, mais la tienne qui se fasse. » Alors lui apparut du ciel un ange qui le fortifiait. Et se trouvant en agonie, il priait plus instamment, et sa sueur devint comme des gouttes de sang découlant jusqu’à terre."], ["Jn 19, 1", "Alors Pilate prit Jésus et le fit flageller."], ["Mt 27, 28-29", "L’ayant dépouillé de ses vêtements, ils jetèrent sur lui un manteau d’écarlate. Ils tressèrent une couronne d’épines, qu’ils posèrent sur sa tête, et lui mirent un roseau dans la main droite ; puis, fléchissant le genou devant lui, ils lui disaient par dérision : « Salut, roi des Juifs. »"], ["Jn 19, 16-17", "Alors il le leur livra pour être crucifié. Et ils prirent Jésus et l’emmenèrent. Jésus, portant sa croix, arriva hors de la ville au lieu nommé Calvaire, en Hébreu Golgotha ;"], ["Lc 23, 33-34.46", "Lorsqu’ils furent arrivés au lieu appelé Calvaire, ils l’y crucifièrent, ainsi que les malfaiteurs, l’un à droite, l’autre à gauche. Mais Jésus disait : « Père, pardonnez-leur, car ils ne savent ce qu’ils font. » Se partageant ensuite ses vêtements, ils les tirèrent au sort. […] Et Jésus s’écria d’une voix forte : « Père, je remets mon esprit entre vos mains. » En disant ces mots, il expira."]], "glorieux": [["Mc 16, 5-7", "Entrant alors dans le sépulcre, elles virent un jeune homme assis à droite, vêtu d’une robe blanche, et elles furent saisies de frayeur. Mais il leur dit : « Ne vous effrayez pas ; vous cherchez Jésus de Nazareth, le crucifié : il est ressuscité, il n’est pas ici ; voici le lieu où on l’avait mis. Mais allez dire à ses disciples et à Pierre qu’il vous précède en Galilée ; c’est là que vous le verrez, comme il vous l’a dit. »"], ["Ac 1, 8-9", "Mais lorsque le Saint-Esprit descendra sur vous, vous serez revêtus de force et vous me rendrez témoignage à Jérusalem, dans toute la Judée, dans la Samarie, et jusqu’aux extrémités de la terre. » Après qu’il eut ainsi parlé, il fut élevé en leur présence, et une nuée le déroba à leurs yeux."], ["Ac 2, 1-4", "Le jour de la Pentecôte étant arrivé, ils étaient tous ensemble en un même lieu. Tout à coup il vint du ciel un bruit comme celui d’un vent qui souffle avec force et il remplit toute la maison où ils étaient assis. Et ils virent paraître comme des langues de feu qui se partagèrent et se posèrent sur chacun d’eux. Ils furent tous remplis du Saint-Esprit, et ils se mirent à parler d’autres langues, selon que l’Esprit-Saint leur donnait de s’exprimer."], ["Lc 1, 46-50", "Et Marie dit : « Mon âme glorifie le Seigneur. Et mon esprit tressaille de joie en Dieu, mon Sauveur, Parce qu’il a jeté les yeux sur la bassesse de sa servante. Voici, en effet, que désormais toutes les générations m’appelleront bienheureuse, Parce qu’il a fait en moi de grandes choses, Celui qui est puissant, Et dont le nom est saint, Et dont la miséricorde s’étend d’âge en âge, Sur ceux qui le craignent."], ["Ap 12, 1", "Puis il parut dans le ciel un grand signe : une femme revêtue du soleil, la lune sous ses pieds, et une couronne de douze étoiles sur sa tête."]]};
+  const PR = n => (PRIERES_CHAPELET.find(p => p[0].startsWith(n)) || ["", ""])[1];
+  function dizaineHtml(cle, i) {
+    const m = ROSAIRE[cle].m[i], w = (PAROLE[cle] || [])[i] || ["", ""], id = cle + i;
+    return `<div class="mar-diz">
+      <p class="mar-diz-annonce">${i + 1}<sup>${i ? "e" : "er"}</sup> mystère : nous contemplons <b>${e_(m[0].replace(/^L[ae’'] ?/, s => s.toLowerCase()))}</b>.</p>
+      <div class="mar-diz-parole"><p class="mar-diz-k">📖 Parole de Dieu · ${e_(w[0])}</p><p>${e_(w[1])}</p></div>
+      <p class="mar-diz-fruit">🌹 Demandons la grâce de <b>${e_(m[2])}</b>.</p>
+      <details class="mar-diz-pr" open><summary>Notre Père</summary><p>${e_(PR("Notre Père"))}</p></details>
+      <div class="mar-diz-ave"><p class="mar-diz-k">Je vous salue, Marie (× 10) <span class="mar-cpt" data-cpt="${id}">0 / 10</span></p>
+        <div class="mar-grains" role="group" aria-label="Compter les Je vous salue Marie">${Array.from({ length: 10 }, (_, k) => `<button type="button" class="mar-grain" data-grain="${id}" data-k="${k}" aria-label="Je vous salue Marie ${k + 1}" aria-pressed="false"></button>`).join("")}<button type="button" class="mar-grain-raz" data-raz="${id}" aria-label="Recommencer la dizaine">↺</button></div>
+        <p class="mar-av">${e_(PR("Je vous salue"))}</p></div>
+      <details class="mar-diz-pr" open><summary>Gloire au Père</summary><p>${e_(PR("Gloire"))}</p></details>
+      <details class="mar-diz-pr" open><summary>Ô mon Jésus</summary><p>${e_(PR("Ô mon Jésus"))}</p></details>
+    </div>`;
+  }
   function mysteresDuJour() {
     const j = new Date(auj() + "T12:00:00").getDay();
     if (j === 0) { const t = (lit() || {}).temps || ""; if (/Avent|Noël/.test(t)) return "joyeux"; if (/Carême|Semaine sainte/.test(t)) return "douloureux"; return "glorieux"; }
@@ -186,17 +203,26 @@
     const r = ROSAIRE[cle], duJour = cle === mysteresDuJour();
     return `<div class="mar-ros-tete"><div><p class="mar-ros-k">${duJour ? "Aujourd’hui" : "Le Rosaire"} · ${e_(r.jours)}</p><h3 class="mar-ros-t">${e_(r.nom)}</h3></div><button type="button" class="mar-ros-x" data-ros-fermer aria-label="Fermer le Rosaire">✕</button></div>
       <div class="mar-ros-choix" role="group" aria-label="Choisir les mystères">${Object.keys(ROSAIRE).map(k => `<button type="button" data-ros="${k}" class="${k === cle ? "on" : ""}" aria-pressed="${k === cle}">${e_(ROSAIRE[k].nom.replace("Mystères ", ""))}</button>`).join("")}</div>
-      <ol class="mar-ros-liste">${r.m.map((m, i) => `<li><span class="mar-ros-n">${i + 1}</span><div><b>${e_(m[0])}</b><small>${e_(m[1])} · Fruit du mystère : ${e_(m[2])}</small></div></li>`).join("")}</ol>
+      <p class="mar-ros-aide">Touchez un mystère pour l’ouvrir : Parole de Dieu, Notre Père, dix Je vous salue Marie (avec un compteur), Gloire au Père.</p>
+      <ol class="mar-ros-liste">${r.m.map((m, i) => `<li><details class="mar-myst"${i === 0 ? " open" : ""}><summary><span class="mar-ros-n">${i + 1}</span><span class="mar-myst-t"><b>${e_(m[0])}</b><small>${e_((PAROLE[cle] || [])[i] ? PAROLE[cle][i][0] : m[1])} · Fruit du mystère : ${e_(m[2])}</small></span><span class="mar-myst-ch" aria-hidden="true">▾</span></summary>${dizaineHtml(cle, i)}</details></li>`).join("")}</ol>
       <details class="mar-ros-com"><summary>Comment prier le chapelet</summary>
         <ol class="mar-ros-etapes"><li>Faire le signe de la croix et dire le <b>Credo</b>.</li><li>Un <b>Notre Père</b>, trois <b>Je vous salue, Marie</b> (pour la foi, l’espérance et la charité), un <b>Gloire au Père</b>.</li>
         <li>Pour chacun des cinq mystères : l’annoncer et le méditer, puis un <b>Notre Père</b>, dix <b>Je vous salue, Marie</b>, un <b>Gloire au Père</b> et, si l’on veut, <b>Ô mon Jésus</b>.</li><li>Terminer par le <b>Salve Regina</b>.</li></ol>
         ${PRIERES_CHAPELET.map(p => `<details class="mar-ros-pr"><summary>${e_(p[0])}</summary><p>${e_(p[1])}</p></details>`).join("")}
-      </details>`;
+      </details>
+      <p class="mar-ros-src">Textes bibliques : Sainte Bible néo-Crampon Libre © 2022 Fraternité de Tibériade, licence CC BY-SA 4.0 (eBible.org) ; extraits choisis pour le Rosaire.</p>`;
   }
   function ouvrirRosaire(cle) {
     const z = document.getElementById("marRosaire"); if (!z) return;
     z.innerHTML = rosaireHtml(cle || mysteresDuJour()); z.hidden = false;
     z.querySelectorAll("[data-ros]").forEach(b => b.addEventListener("click", () => ouvrirRosaire(b.dataset.ros)));
+    const maj = id => { const n = z.querySelectorAll(`[data-grain="${id}"][aria-pressed="true"]`).length, c = z.querySelector(`[data-cpt="${id}"]`); c && (c.textContent = n + " / 10", c.classList.toggle("fini", n === 10)); };
+    z.querySelectorAll("[data-grain]").forEach(g => g.addEventListener("click", () => {
+      const id = g.dataset.grain, k = +g.dataset.k;
+      z.querySelectorAll(`[data-grain="${id}"]`).forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.k <= k && !(+x.dataset.k === k && g.getAttribute("aria-pressed") === "true" && !z.querySelector(`[data-grain="${id}"][data-k="${k + 1}"][aria-pressed="true"]`)))));
+      maj(id);
+    }));
+    z.querySelectorAll("[data-raz]").forEach(b => b.addEventListener("click", () => { z.querySelectorAll(`[data-grain="${b.dataset.raz}"]`).forEach(x => x.setAttribute("aria-pressed", "false")); maj(b.dataset.raz); }));
     const f = z.querySelector("[data-ros-fermer]"); f && f.addEventListener("click", () => { z.hidden = true; z.innerHTML = ""; });
     if (!cle) z.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -304,15 +330,36 @@ body.th-marial #accHeroBar{justify-content:center}
 .mar-ros-liste{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .mar-ros-liste li{display:flex;gap:12px;align-items:flex-start;background:#FFFFFF;border:1px solid #DCE8F7;border-radius:12px;padding:10px 12px}
 .mar-ros-n{flex:none;width:28px;height:28px;border-radius:50%;background:#EAF4FF;box-shadow:0 0 0 1px #F0C64E;display:flex;align-items:center;justify-content:center;font-family:var(--mar-titre);color:var(--mar-bleu)}
-.mar-ros-liste b{font-family:var(--mar-titre);font-weight:400;font-size:1.08rem;color:var(--mar-bleu);display:block}
-.mar-ros-liste small{display:block;color:#5B6475;font-size:.82rem;margin-top:2px}
+.mar-myst-t b{font-family:var(--mar-titre);font-weight:400;font-size:1.08rem;color:var(--mar-bleu);display:block}
+.mar-diz b{font-weight:700;color:var(--mar-bleu)}
+.mar-myst-t small{display:block;color:#5B6475;font-size:.82rem;margin-top:2px}
+.mar-ros-aide{font-size:.85rem;color:#5B6475;margin:0 0 10px}
+.mar-ros-liste li{display:block!important;padding:0!important}
+.mar-myst>summary{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;cursor:pointer;list-style:none}
+.mar-myst>summary::-webkit-details-marker{display:none}
+.mar-myst-t{flex:1;min-width:0}.mar-myst-ch{color:#2366E0;transition:transform .2s}.mar-myst[open] .mar-myst-ch{transform:rotate(180deg)}
+.mar-diz{padding:0 14px 14px 52px;font-size:.95rem;line-height:1.6}
+.mar-diz-annonce{margin:2px 0 10px}
+.mar-diz-parole{background:#F6FAFF;border-left:3px solid #F0C64E;border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.mar-diz-k{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A6A12;margin-bottom:4px}
+.mar-diz-fruit{margin:0 0 10px}
+.mar-diz-pr{border-top:1px solid #DCE8F7;padding:8px 0}.mar-diz-pr summary{cursor:pointer;font-family:var(--mar-titre);color:#2366E0;font-size:1.02rem}.mar-diz-pr p{margin-top:6px}
+.mar-diz-ave{border-top:1px solid #DCE8F7;padding:10px 0}
+.mar-cpt{margin-left:6px;color:#2366E0;font-weight:700;letter-spacing:0;text-transform:none}.mar-cpt.fini::after{content:" ✓"}
+.mar-grains{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0 8px}
+.mar-grain{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid #8EC5FF;background:#fff;padding:0}
+.mar-grain[aria-pressed=true]{background:#2366E0;border-color:#F0C64E}
+.mar-grain-raz{border:2px solid #F0C64E;border-radius:999px;background:#fff;color:#2366E0;padding:1px 10px;font-weight:700}
+.mar-ros-src{margin-top:12px;font-size:.72rem;color:#5B6475}
+html.mar-sombre .mar-diz-parole{background:#0F1724}html.mar-sombre .mar-grain{background:#16213A}
+@media (max-width:520px){.mar-diz{padding:0 10px 12px 12px}}
 .mar-ros-com{margin-top:12px}.mar-ros-com>summary{cursor:pointer;font-weight:700;color:var(--mar-bleu)}
 .mar-ros-etapes{margin:8px 0 8px 1.2rem;font-size:.92rem;line-height:1.55}.mar-ros-etapes li{margin:.25rem 0}
 .mar-ros-pr{border-top:1px solid #DCE8F7;padding:8px 2px}.mar-ros-pr summary{cursor:pointer;font-family:var(--mar-titre);color:var(--mar-bleu);font-size:1.02rem}
 .mar-ros-pr p{margin-top:6px;font-size:.93rem;line-height:1.6}
 html.mar-sombre .mar-rosaire,html.mar-sombre .mar-ros-liste li{background:#16213A;border-color:#2a3446}
-html.mar-sombre .mar-ros-t,html.mar-sombre .mar-ros-liste b,html.mar-sombre .mar-ros-com>summary,html.mar-sombre .mar-ros-pr summary{color:#DCE6F4}
-html.mar-sombre .mar-ros-liste small{color:#AEB7C6}html.mar-sombre .mar-ros-choix button,html.mar-sombre .mar-ros-x{background:#16213A;color:#DCE6F4}
+html.mar-sombre .mar-ros-t,html.mar-sombre .mar-myst-t b,html.mar-sombre .mar-ros-com>summary,html.mar-sombre .mar-ros-pr summary{color:#DCE6F4}
+html.mar-sombre .mar-myst-t small{color:#AEB7C6}html.mar-sombre .mar-ros-choix button,html.mar-sombre .mar-ros-x{background:#16213A;color:#DCE6F4}
 html.mar-sombre .mar-ros-choix button.on{background:#2366E0;color:#fff}
 .mar-fete{margin-top:.3rem;font-family:var(--mar-titre);font-size:1.05rem;color:#8A6A12}
 /* Cadre « Bonjour » : même contenu, habillage marial */
