@@ -1,4 +1,4 @@
-/* GSTF : morceau « marial », chargé à la demande (v651 ; v652 : Rosaire ; v653 : palette claire bleu et or).
+/* GSTF : morceau « marial », chargé à la demande (v651 ; v652 : Rosaire ; v653 : palette claire bleu et or ; v654 : logo seulement dans la barre du haut).
    Thème « Marial 2027 (comme le billet) » : en-tête composé par les angles (logo étoilé en haut à gauche,
    sainte Thérèse en haut à droite, lys en bas, ornements dorés aux quatre coins), maison du Séminaire en aquarelle,
    temps liturgique et couleur du jour, Angélus (Regina Caeli au temps pascal), grandes fêtes, fête patronale de chacun,
@@ -235,7 +235,6 @@
     s.textContent = `
 body.th-marial{--mar-bleu:${MAR_BLEU};--mar-or:${MAR_OR};--mar-titre:Marcellus,'Cormorant Garamond',Georgia,serif}
 body.th-marial #heroBanner{display:none!important}
-body.th-marial:has(#panel-accueil:not([hidden])) #siteLogo{display:none!important}
 body.th-marial [data-tab],body.th-marial [data-ft]{--tc:var(--accent)!important}
 body.th-marial [data-adm][aria-pressed=true],body.th-marial .seg button[aria-pressed=true]{box-shadow:0 2px 6px rgba(35,102,224,.25)}
 body.th-marial .login-saint strong,body.th-marial .dv-C .dv-L{color:var(--accent)}
@@ -338,6 +337,7 @@ body.th-marial .h2,body.th-marial h2.h2{font-family:var(--mar-titre);font-weight
  .mar-tete .mar-maison{height:78%}
  .mar-bas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
  .mar-bas .mar-angelus,.mar-bas .mar-temps{margin-top:12px}
+ .mar-bas>:only-child{grid-column:1/-1}
  .mar-tu{min-height:150px;padding:16px}.mar-tu .n{font-size:1.35rem}
 }
 html.mar-sombre .mar-tete .mar-ciel{filter:brightness(.42) saturate(.8)}
@@ -382,7 +382,6 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
       <div class="mar-ray"></div>
       ${conf.aquarelle ? `<div class="mar-maison" style="background-image:${voile ? `linear-gradient(rgba(246,250,255,${voile}),rgba(246,250,255,${voile})),` : ""}url('${e_(photo)}')${conf.photo ? ";filter:sepia(.25) saturate(.7) brightness(1.12) contrast(.9)" : ""}"></div>` : ""}
       ${conf.coins ? `<div class="mar-cadre">${coin("hg", orn)}${coin("hd", orn)}${coin("bg", orn)}${coin("bd", orn)}</div>` : ""}
-      <div class="mar-hg">${logoHtml(conf)}</div>
       <div class="mar-hd">${therese(pat ? "1er octobre" : "Ste Thérèse")}</div>
       ${conf.lys ? `<svg class="mar-lys g" viewBox="0 0 46 150" aria-hidden="true"><use href="#marLys"/></svg><svg class="mar-lys d" viewBox="0 0 46 150" aria-hidden="true"><use href="#marLys"/></svg>` : ""}
       <div class="mar-titre">${pat ? `<div class="t mar-dv">Sainte Thérèse de l’Enfant-Jésus</div><div class="s">Patronne du Séminaire · 1<sup>er</sup> octobre</div>` : devise ? `<div class="t mar-dv">« ${e_(devise)} »</div><div class="s">${e_(ref)}</div>` : `<div class="t">${e_(titre)}</div><div class="s">${e_(sous)}</div>`}${fete ? `<div class="f">${e_(fete)}</div>` : ""}</div>
@@ -405,7 +404,7 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
     const dim = d.getDay() === 0;
     const fete = (l.fete || (dim && !/^\d+e? dimanche/i.test(l.libelle || "") ? l.libelle : "") || "").split(/[,(]/)[0].replace(/ de la (bienheureuse )?Vierge Marie$/i, "").trim();
     const rang = p === LITP.marial ? "Fête mariale" : l.fete ? (l.rang || "Fête") : dim ? (/Pâques|Pentecôte/.test(l.libelle || "") ? "Solennité" : "") : "Férie";
-    const etoiles = mar ? `<svg class="mar-bt-et" viewBox="0 0 60 16" aria-hidden="true">${[6, 20, 34, 48].map((x, i) => `<path transform="translate(${x} ${i % 2 ? 9 : 6}) scale(${i % 2 ? .8 : 1.1})" d="M0 -4 L1.1 -1.1 4 0 1.1 1.1 0 4 -1.1 1.1 -4 0 -1.1 -1.1Z" fill="${MAR_OR}"/>`).join("")}</svg>` : "";
+    const etoiles = mar && conf.etoiles ? `<svg class="mar-bt-et" viewBox="0 0 60 16" aria-hidden="true">${[6, 20, 34, 48].map((x, i) => `<path transform="translate(${x} ${i % 2 ? 9 : 6}) scale(${i % 2 ? .8 : 1.1})" d="M0 -4 L1.1 -1.1 4 0 1.1 1.1 0 4 -1.1 1.1 -4 0 -1.1 -1.1Z" fill="${MAR_OR}"/>`).join("")}</svg>` : "";
     return `<div class="mar-temps" style="background:${p.f};border-color:${p.b};color:${p.t}">${etoiles}${conf.saisons ? symbole(l, p) : ""}<div class="mar-bt-g"><div class="a">${e_(a)}</div><div class="b">${e_(b)}</div>${fete ? `<div class="fe">${e_(fete)}</div>` : ""}</div>
       <div class="j"><b>${e_(jour.toUpperCase())}</b><span>${e_(date)}</span>${rang ? `<i>${e_(rang)}</i>` : ""}</div></div>`;
   }
