@@ -1,0 +1,47 @@
+# GSTF — met à jour la couverture Facebook et la bannière YouTube
+# pour qu'elles restent identiques à l'en-tête du site.
+name: Bannières Facebook et YouTube
+
+on:
+  push:                       # à chaque publication d'une version du site
+    branches: [main, master]
+    paths-ignore: ["outils/bannieres/**"]
+  schedule:                   # 4 contrôles par jour (heure de Madagascar : 00 h 23, 06 h 23, 12 h 23, 18 h 23)
+    - cron: "23 3,9,15,21 * * *"
+  workflow_dispatch:          # bouton « Run workflow » dans l'onglet Actions
+    inputs:
+      forcer:
+        description: "Renvoyer même si rien n'a changé"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read              # GitHub ne garde aucune clé Facebook ni YouTube
+
+concurrency:
+  group: bannieres-reseaux
+  cancel-in-progress: false
+
+jobs:
+  bannieres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer le navigateur
+        run: |
+          pip install --quiet playwright==1.49.1 pillow requests
+          python -m playwright install --with-deps chromium
+
+      - name: Photographier l'en-tête et publier
+        env:
+          BANNIERES_SECRET: ${{ secrets.BANNIERES_SECRET }}
+          FORCER: ${{ github.event.inputs.forcer == 'true' && '1' || '0' }}
+        run: python outils/bannieres/bannieres.py
