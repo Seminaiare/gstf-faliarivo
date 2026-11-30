@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""
+GSTF — Bannières Facebook et YouTube identiques à l'en-tête du site.
+
+Principe (validé par le préfet des études le 30/11/2026, « 20 sur 20 ») :
+  l'en-tête du site est photographié TEL QUEL (aucune retouche, aucun
+  déplacement), puis seulement mis à l'échelle et posé sur la couleur de
+  fond du site :
+    - Facebook : 1640 × 624, en-tête haut de 592 px, centré ;
+    - YouTube  : 2560 × 1440, en-tête haut de 399 px, centré dans la
+      bande visible sur ordinateur et téléphone (zone sûre 1546 × 423).
+
+GitHub n'envoie que les images et leur empreinte à la fonction « inviter »
+de Supabase, qui garde les jetons Facebook et YouTube et ne change une
+image que si l'en-tête a changé.
+
+Secret GitHub : BANNIERES_SECRET (le même que dans Supabase ; il ne permet
+que de changer les bannières). FORCER=1 pour renvoyer quand même.
+
+Essai local sans rien publier :  python3 bannieres.py --essai DOSSIER
+"""
+import base64, hashlib, io, json, os, re, sys, time
+
+import requests
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+SITE = os.environ.get("SITE", "https://gstf-faliarivo.ovh/").rstrip("/") + "/"
+SELECTEURS = [".mar-tete", "#heroBanner"]      # thème marial, sinon en-tête classique
+FONCTION = "https://lznusbdqkzcxhskgdyip.supabase.co/functions/v1/inviter"
+CLE_PUBLIQUE = "sb_publishable_o9nFSTGscnNs3K14ADejxA_X6hPgTDW"   # clé publique du site (déjà visible dans index.html)
+
+FB_TAILLE, FB_HAUT_ENTETE = (1640, 624), 592
+YT_TAILLE, YT_HAUT_ENTETE = (2560, 1440), 399
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+# ---------------------------------------------------------------- 1. attendre la mise en ligne
+def attendre_version():
+    """Après une publication, attendre que le site en ligne annonce la même version que le dépôt."""
+    try:
+        txt = open("index.html", encoding="utf-8").read()
+    except OSError:
+        return
+    m = re.search(r"window\.GSTF_V\s*=\s*(\d+)", txt)
+    if not m:
+        return
+    voulue = int(m.group(1))
+    for i in range(30):                                  # jusqu'à 15 minutes
+        try:
+            v = requests.get(SITE + "version.json", params={"t": time.time()}, timeout=20).json().get("v")
+        except Exception:
+            v = None
+        if v == voulue:
+            log(f"Site en ligne en version {v}.")
+            return
+        log(f"Le site affiche {v}, on attend {voulue}…")
+        time.sleep(30)
+    log("Version attendue pas encore en ligne : on capture quand même le site actuel.")
+
+
+# ---------------------------------------------------------------- 2. photographier l'en-tête tel quel
+def capturer():
+    with sync_playwright() as p:
+        chemin = os.environ.get("NAVIGATEUR")
+        nav = p.chromium.launch(**({"executable_path": chemin} if chemin else {}))
+        page = nav.new_page(viewport={"width": 1280, "height": 900}, device_scale_factor=3,
+                            reduced_motion="reduce", locale="fr-FR", timezone_id="Indian/Antananarivo")
+        page.goto(SITE + "?banniere=" + str(int(time.time())), wait_until="networkidle", timeout=90000)
+        page.evaluate("document.fonts.ready")
+        page.wait_for_timeout(3000)
+        el, s = None, None
+        for sel in SELECTEURS:
+            e = page.query_selector(sel)
+            if e and e.is_visible():
+                el, s = e, sel
+                break
+        if not el:
+            raise SystemExit("En-tête introuvable sur la page d'accueil.")
+        page.evaluate("()=>{const e=document.querySelector('" + s + "');e.scrollIntoView({block:'center'})}")
+        page.wait_for_timeout(800)
+        fond = page.evaluate("getComputedStyle(document.body).backgroundColor")
+        png = el.screenshot(animations="disabled")
+        nav.close()
+    rgb = tuple(int(x) for x in re.findall(r"\d+", fond)[:3]) if fond and "rgb" in fond else (246, 250, 255)
+    if fond and "rgba" in fond and fond.strip().endswith(", 0)"):     # fond transparent
+        rgb = (246, 250, 255)
+    tete = Image.open(io.BytesIO(png)).convert("RGB")
+    log(f"En-tête « {s} » capturé : {tete.size[0]}×{tete.size[1]} px, fond {rgb}.")
+    return tete, rgb
+
+
+def empreinte(tete):
+    """Empreinte robuste : ignore les écarts de rendu d'un pixel près."""
+    petit = tete.resize((96, 53), Image.LANCZOS)
+    data = bytes(v >> 3 for v in petit.tobytes())
+    return hashlib.sha256(data).hexdigest()[:16]
+
+
+def poser(tete, fond, taille, haut):
+    W, H = taille
+    w = round(tete.width * haut / tete.height)
+    toile = Image.new("RGB", (W, H), fond)
+    toile.paste(tete.resize((w, haut), Image.LANCZOS), ((W - w) // 2, (H - haut) // 2))
+    tampon = io.BytesIO()
+    toile.save(tampon, "JPEG", quality=93, optimize=True)
+    return tampon.getvalue()
+
+
+# ---------------------------------------------------------------- 3. envoi à la fonction « inviter » de Supabase
+def envoyer(fb, yt, emp, forcer):
+    """Les jetons Facebook et YouTube restent dans Supabase : GitHub n'envoie que les images."""
+    r = requests.post(FONCTION, timeout=300, headers={
+        "apikey": CLE_PUBLIQUE, "Authorization": "Bearer " + CLE_PUBLIQUE,
+        "x-bannieres": os.environ["BANNIERES_SECRET"], "Content-Type": "application/json"},
+        data=json.dumps({"action": "bannieres_reseaux", "empreinte": emp, "forcer": forcer,
+                         "facebook": base64.b64encode(fb).decode(), "youtube": base64.b64encode(yt).decode()}))
+    try:
+        rep = r.json()
+    except ValueError:
+        raise SystemExit(f"Réponse illisible de Supabase ({r.status_code}) : {r.text[:300]}")
+    return r.status_code, rep
+
+
+# ---------------------------------------------------------------- programme
+def main():
+    essai = "--essai" in sys.argv
+    if not essai and os.environ.get("GITHUB_EVENT_NAME") == "push":
+        attendre_version()
+
+    tete, fond = capturer()
+    emp = empreinte(tete)
+    fb = poser(tete, fond, FB_TAILLE, FB_HAUT_ENTETE)
+    yt = poser(tete, fond, YT_TAILLE, YT_HAUT_ENTETE)
+    log(f"Empreinte de l'en-tête : {emp}")
+
+    if essai:
+        d = sys.argv[sys.argv.index("--essai") + 1] if len(sys.argv) > sys.argv.index("--essai") + 1 else "."
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, "facebook.jpg"), "wb").write(fb)
+        open(os.path.join(d, "youtube.jpg"), "wb").write(yt)
+        log(f"Essai : images écrites dans {d}, rien n'a été publié.")
+        return
+
+    if not os.environ.get("BANNIERES_SECRET"):
+        raise SystemExit("Secret BANNIERES_SECRET absent dans GitHub.")
+    code, rep = envoyer(fb, yt, emp, os.environ.get("FORCER") == "1")
+    log(f"Réponse de Supabase ({code}) : " + json.dumps(rep, ensure_ascii=False))
+    for nom in ("facebook", "youtube"):
+        x = rep.get(nom) or {}
+        if x.get("deja"):
+            log(f"{nom} : déjà à jour.")
+        elif x.get("ok"):
+            log(f"{nom} : nouvelle image posée.")
+        else:
+            log(f"{nom} : PAS changé — {x.get('erreur') or rep.get('erreur') or 'raison inconnue'}")
+    if code != 200 or rep.get("erreur"):
+        raise SystemExit("Échec de l'appel à Supabase.")
+    if not rep.get("facebook", {}).get("ok"):
+        raise SystemExit("Facebook n'a pas été mis à jour.")    # YouTube peut attendre d'être relié
+
+
+if __name__ == "__main__":
+    main()
