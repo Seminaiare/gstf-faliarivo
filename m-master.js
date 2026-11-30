@@ -8,7 +8,7 @@
    Base : 202_memoires_master.sql ; comptes : fonction « master2 ».
    v674 : mise aux normes du GSTF à partir du Word déposé : PDF A4 (Paged.js) et Word (.docx), dans le navigateur. */
 (() => {
-  const M2 = { mem: [], dem: [], dep: [], jour: [], sel: null, filtre: "cours", q: "", prefet: null };
+  const M2 = { mem: [], dem: [], dep: [], jour: [], sel: null, filtre: "cours", q: "", prefet: null, comm: [], reg: null, notesAdm: {}, appl: {}, rem: {}, langue: {}, pagesVues: {}, pdfPour: null, onglet: "suivi", comm203: null, reg203: null };
   const ETAPES = [
     ["inscrit", "Inscrit"], ["depose", "Déposé"], ["a_corriger", "À corriger"], ["a_valider", "À valider par vous"],
     ["pret", "Prêt à imprimer"], ["soutenu", "Soutenu"], ["archive", "Archivé"],
@@ -71,6 +71,16 @@
 .m2 label.ch{display:block;font-size:13px}.m2 label.ch span{display:block;font-weight:600;margin-bottom:3px}
 .m2 .gf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (max-width:760px){.m2 .g2,.m2 .gf{grid-template-columns:1fr}.m2 .cache-tel{display:none}.m2 .frise div{font-size:9.5px}}
+.m2 .m2-ong{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:4px 0 14px}
+.m2 .m2-ong button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;font-weight:600;font-size:13.5px;color:var(--muted);white-space:nowrap;cursor:pointer}
+.m2 .m2-ong button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
+.m2 .h4m{margin:0 0 6px;font-size:14.5px}
+.m2 .m2-diff{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;margin-top:6px}
+.m2 .m2-diff p{margin:0 0 6px;padding:4px 6px;border-radius:4px}.m2 .m2-diff .da{background:#e8f6ec}.m2 .m2-diff .dr{background:#fdecec;text-decoration:line-through;color:#7a1f24}.m2 .m2-diff .dm{background:#f4f6fa}
+.m2 .m2-diff ins{background:#c9ecd4;text-decoration:none}.m2 .m2-diff del{background:#f7cfcf;color:#7a1f24}
+.m2 .m2-jury{display:grid;grid-template-columns:.8fr 1.6fr;gap:4px;padding:6px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+.m2 table.m2-notes td{padding:5px 4px;border-bottom:1px solid var(--line);font-size:13.5px}.m2 table.m2-notes td+td{white-space:nowrap}.m2 table.m2-notes input{width:80px;display:inline-block}
+
 #m2Dlg{max-width:min(600px,calc(100vw - 24px));width:100%;border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--surface);color:var(--ink)}
 #m2Dlg::backdrop{background:#0006}
 </style>`);
@@ -162,6 +172,15 @@
     if (e) throw e;
     M2.mem = m.data || []; M2.dem = d.data || []; M2.dep = p.data || []; M2.jour = j.data || [];
     M2.prefet = pr && pr.data === true;
+    /* v675 : commentaires, réglages, notes de l’administration (203_master_parcours.sql) */
+    const [c, r, na] = await Promise.all([
+      sb.from("m2_commentaires").select("*").order("le", { ascending: false }).then((x) => x, (x) => ({ error: x })),
+      sb.from("m2_reglages").select("valeur").eq("cle", "master2").maybeSingle().then((x) => x, (x) => ({ error: x })),
+      sb.from("m2_notes_admin").select("*").then((x) => x, (x) => ({ error: x })),
+    ]);
+    M2.comm203 = !c.error; M2.reg203 = !r.error;
+    M2.comm = c.data || []; M2.reg = (r.data && r.data.valeur) || null;
+    M2.notesAdm = {}; (na.data || []).forEach((x) => { M2.notesAdm[x.memoire_id] = x.texte; });
   }
   window.renderAdminMaster2 = async function renderAdminMaster2(garder) {
     styleUneFois();
@@ -180,6 +199,7 @@
     const dernier = (id) => M2.dep.find((x) => x.memoire_id === id);
     el.innerHTML = `<div class="m2" style="display:flex;flex-direction:column;gap:14px">
       <p style="margin:0;color:var(--muted);max-width:62rem">Les mémoires de Master II. <b style="color:var(--ink)">L’étudiant dépose son travail</b> (Word, PDF ou photos) depuis « Mon mémoire » ; vous suivez chaque mémoire jusqu’à l’archivage. <b style="color:var(--ink)">La validation « prêt à imprimer » est réservée au Préfet des études.</b> La mise aux normes (page de titre, sigles, sommaire, table des matières, PDF A4 et Word) se fait d’un clic à partir du dernier Word déposé.</p>
+      ${vueEnsemble()}
       <div class="ligne">
         <div class="cpt"><b>${encours.length}</b><span>mémoire(s) en cours</span></div>
         <div class="cpt"><b>${n("depose")}</b><span>dépôt(s) à lire</span></div>
@@ -197,6 +217,7 @@
       <div class="carte" style="padding:6px 10px 2px">${liste.length ? `<table><thead><tr><th>Étudiant</th><th>Titre du mémoire</th><th class="cache-tel">Directeur</th><th>Étape</th><th class="cache-tel">Dernier dépôt</th></tr></thead><tbody>${liste.map((m) => { const dd = dernier(m.id); return `<tr data-m="${m.id}" class="${M2.sel === m.id ? "sel" : ""}"><td><b>${esc(nomComplet(m))}</b><div class="tm">${esc(m.diocese)}</div></td><td>${esc(m.titre || "—")}<div class="tm">${esc(m.specialite)}</div></td><td class="cache-tel">${esc(m.directeur || "—")}</td><td><span class="pill ${PILL[m.etape] || "p-gris"}">${esc(lblEtape(m.etape))}</span>${m.user_id ? "" : '<div class="tm">pas de compte</div>'}</td><td class="cache-tel">${dd ? `v${dd.version} · ${esc(fmtDate(dd.depose_le.slice(0, 10), { day: "numeric", month: "short" }))}` : "—"}</td></tr>`; }).join("")}</tbody></table>` : `<p class="tm" style="padding:10px">${M2.mem.length ? "Aucun mémoire dans cette liste." : "Aucun mémoire pour l’instant. Les étudiants demandent un compte depuis Mon espace › Étudiant, ou vous créez le mémoire avec « ＋ Nouveau mémoire »."}</p>`}</div>
       <div id="m2Fiche"></div></div>`;
     el.querySelector("#m2Nouveau").addEventListener("click", () => formulaireMemoire(null));
+    brancherVue(el);
     el.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { M2.filtre = b.dataset.f; dessinerAdmin(el); }));
     const qi = el.querySelector("#m2Q");
     qi.addEventListener("input", () => { M2.q = qi.value; clearTimeout(M2.t); M2.t = setTimeout(() => { dessinerAdmin(el); const z = el.querySelector("#m2Q"); z.focus(); z.setSelectionRange(z.value.length, z.value.length); }, 250); });
@@ -229,13 +250,15 @@
       <div class="gf" style="margin-top:10px">${choix("specialite", "Spécialité", SPECIALITES.includes(v.specialite) ? SPECIALITES : [v.specialite, ...SPECIALITES], v.specialite)}
       ${champ("directeur", "Directeur de mémoire", v.directeur || "", 'maxlength="120"')}
       ${champ("annee", "Année académique", v.annee || "", 'maxlength="9" placeholder="2026-2027"')}</div>
-      ${m ? `<label class="ch" style="margin-top:10px"><span>Note de l’administration (l’étudiant ne la voit pas)</span><textarea class="field" data-k="note_admin" rows="2">${esc(m.note_admin || "")}</textarea></label>` : ""}
+      ${m ? `<label class="ch" style="margin-top:10px"><span>Note de l’administration (l’étudiant ne la voit pas)</span><textarea class="field" data-k="note_admin" rows="2">${esc(M2.notesAdm[m.id] || m.note_admin || "")}</textarea></label>` : ""}
       <div class="flex flex-wrap gap-2 mt-4"><button class="btn" type="submit">💾 Enregistrer</button><button class="btn btn-ghost" type="button" data-fermer>Annuler</button></div></form>`);
     d.querySelector("#m2MemForm").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const p = lireChamps(d);
       if (p.prenoms.length < 2 || p.nom.length < 2) { toast("Nom incomplet", "Écrivez le prénom et le nom.", "warn"); return; }
       p.maj_le = new Date().toISOString();
+      const noteAdm = p.note_admin; delete p.note_admin;
+      if (m && noteAdm !== undefined) { const na = await sb.from("m2_notes_admin").upsert({ memoire_id: m.id, texte: noteAdm, maj_le: p.maj_le }); if (na.error) { if (deps203(na.error)) p.note_admin = noteAdm; else { toast("Note non enregistrée", errText(na.error), "bad"); return; } } }
       const r = m ? await sb.from("m2_memoires").update(p).eq("id", m.id).select("id").single() : await sb.from("m2_memoires").insert(p).select("id").single();
       if (r.error) { toast("Non enregistré", errText(r.error), "bad"); return; }
       d.close(); M2.sel = r.data.id; toast("Enregistré", m ? "" : "Créez maintenant son compte avec « 🔑 Créer le compte »."); renderAdminMaster2(true);
@@ -253,7 +276,8 @@
       <p class="tm" style="margin:2px 0 0">${esc(nomComplet(m))}${m.diocese ? " · " + esc(m.diocese) : ""} · directeur : ${esc(m.directeur || "—")}${m.telephone ? ` · <a href="${esc(waLien(m.telephone))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${m.email_perso ? ` · <a href="mailto:${esc(m.email_perso)}">${esc(m.email_perso)}</a>` : ""}</p>
       <div class="frise">${ETAPES.map(([k, l], j) => `<div class="${j < i ? "ok" : j === i ? "ici" : ""}">${esc(k === "a_valider" ? "À valider" : l)}</div>`).join("")}</div>
       ${boiteNormes(deps, m, false)}
-      <div class="g2"><div>
+      ${barreOnglets()}
+      <div data-pan="suivi"><div class="g2"><div>
         <h4 style="margin:0 0 6px;font-size:14.5px">Dépôts de l’étudiant (${deps.length})</h4>
         ${deps.length ? `<ul class="liste">${deps.map((x) => `<li><b>v${x.version}</b><span style="flex:1 1 200px">${esc(x.nom_fichier)} <span class="tm">· ${esc(taille(x.taille))} · ${esc(quand(x.depose_le))}</span>${x.commentaire ? `<br><span class="tm">« ${esc(x.commentaire)} »</span>` : ""}</span><button type="button" class="linkbtn text-sm" data-ouvrir="${esc(x.chemin)}">Ouvrir</button></li>`).join("")}</ul>` : '<p class="tm">Aucun dépôt pour l’instant.</p>'}
         <p style="margin:10px 0 0"><label class="btn btn-ghost btn-sm" style="cursor:pointer">📤 Déposer à sa place<input type="file" id="m2AdmFichier" accept="${TYPES}" hidden></label></p>
@@ -272,11 +296,13 @@
           ${bouton("archive", "🗄 Archiver")}
         </div>
         ${M2.prefet ? "" : '<p class="tm" style="margin:6px 0 0">La validation « prêt à imprimer » est réservée au Préfet des études.</p>'}
-        ${m.note_admin ? `<div class="remarque" style="border-color:var(--gold)"><b class="tm">Note de l’administration</b><br>${esc(m.note_admin)}</div>` : ""}
+        ${M2.notesAdm[m.id] || m.note_admin ? `<div class="remarque" style="border-color:var(--gold)"><b class="tm">Note de l’administration</b><br>${esc(M2.notesAdm[m.id] || m.note_admin)}</div>` : ""}
         <p class="ligne" style="margin:14px 0 0"><button type="button" class="btn btn-ghost btn-sm" id="m2Modif">✏️ Modifier les informations</button></p>
-      </div></div></div>`;
+      </div></div></div>
+      ${ONGLETS.slice(1).map(([k]) => `<div data-pan="${k}" hidden></div>`).join("")}</div>`;
     box.querySelectorAll("[data-ouvrir]").forEach((b) => b.addEventListener("click", () => ouvrirFichier(b.dataset.ouvrir)));
     brancherNormes(box, deps, m);
+    brancherOnglets(box, m, deps);
     box.querySelector("#m2Modif").addEventListener("click", () => formulaireMemoire(m));
     const c = box.querySelector("#m2Compte"), mp = box.querySelector("#m2Mdp");
     c && c.addEventListener("click", async () => { c.disabled = true; try { const r = await appelFonction({ action: "creer_compte", memoire_id: m.id }); await renderAdminMaster2(true); ficheAcces(m, r); } catch (e) { c.disabled = false; toast("Compte non créé", errText(e), "bad"); } });
@@ -343,6 +369,7 @@
     const ordre = ["inscrit", "depose", "a_valider", "pret", "soutenu", "archive"];
     const pos = me.etape === "a_corriger" ? 1 : ordre.indexOf(me.etape);
     const remarques = jour.filter((x) => x.remarque && x.etape !== "depose");
+    const cartes = await cartesEtudiant(me, deps).catch(() => "");
     box.innerHTML = `<p class="eyebrow" style="margin:0">Portail Étudiant · Master II</p>
       <h2 data-titre-page class="font-display text-3xl font-semibold" style="margin:2px 0 4px">Mon mémoire</h2>
       <p class="tm" style="margin:0 0 14px">${esc(me.titre || "Titre à préciser")} · directeur : ${esc(me.directeur || "—")}</p>
@@ -354,6 +381,7 @@
         <input class="field" id="m2Com" style="margin-top:10px" maxlength="1000" placeholder="Un mot pour le Préfet des études (facultatif)"></div>`}
         <p class="tm" style="margin:8px 0 0">${deps.length ? `Dernier dépôt : version ${deps[0].version}, ${esc(quand(deps[0].depose_le))} ✓` : "Aucun dépôt pour l’instant."}</p></div>
       ${boiteNormes(deps, me, true)}
+      ${cartes}
       <div class="carte" style="margin-bottom:12px"><p style="margin:0 0 6px;font-weight:700">Où en est mon mémoire</p><ol class="etu-etapes">
         ${ordre.map((k, x) => `<li class="${x < pos ? "ok" : x === pos ? "ici" : ""}"><b class="r">${x < pos ? "✓" : x + 1}</b>${esc(x === pos ? ETAPES_ETU[me.etape] : ETAPES_ETU[k].split(" :")[0])}</li>`).join("")}</ol></div>
       ${remarques.length ? `<div class="carte" style="margin-bottom:12px"><p style="margin:0;font-weight:700">Remarques du Séminaire</p>${remarques.slice(0, 8).map((x) => `<div class="remarque"><span class="tm">${esc((ETAPES_ETU[x.etape] || x.etape).split(" :")[0])} · ${esc(quand(x.le))}</span><br>${esc(x.remarque)}</div>`).join("")}</div>` : ""}
@@ -361,6 +389,7 @@
       <p class="tm">Les normes : <a href="/preparer-son-memoire.html" target="_blank" rel="noopener">🎓 Préparer son mémoire</a> · <button type="button" class="linkbtn" id="m2Pw">🔑 Changer mon mot de passe</button></p>`;
     box.querySelectorAll("[data-ouvrir]").forEach((b) => b.addEventListener("click", () => ouvrirFichier(b.dataset.ouvrir)));
     brancherNormes(box, deps, me);
+    brancherEtudiant(box, me, deps);
     box.querySelector("#m2Pw").addEventListener("click", () => { window.scrollTo(0, 0); showPwPanel("change"); });
     const f = box.querySelector("#m2Fichier");
     f && f.addEventListener("change", async () => {
@@ -779,12 +808,12 @@ setTimeout(() => { if (!window.GSTF_PAGES && !document.querySelector('.pagedjs_p
   /* --- 5. branchements : télécharger le dépôt, rapport, boutons --- */
   const CACHE = {};
   const estWord = (d) => /\.docx$/i.test(d.nom_fichier || d.chemin || "");
-  async function preparer(dep) {
-    if (CACHE[dep.id]) return CACHE[dep.id];
+  async function preparer(dep, appliquer) {
+    if (CACHE[dep.id]) return appliquer && M2.appl[dep.id] ? appliquerNormes(CACHE[dep.id], remarquesNormes(CACHE[dep.id])) : CACHE[dep.id];
     const { data, error } = await sb.storage.from("memoires").download(dep.chemin);
     if (error || !data) throw new Error("Fichier introuvable : " + errText(error));
-    const R = analyser(await lireWord(await data.arrayBuffer()));
-    return (CACHE[dep.id] = R);
+    CACHE[dep.id] = analyser(await lireWord(await data.arrayBuffer()));
+    return preparer(dep, appliquer);
   }
   function rapportHtml(R) {
     const r = R.rapport, t = r.titres;
@@ -804,7 +833,7 @@ setTimeout(() => { if (!window.GSTF_PAGES && !document.querySelector('.pagedjs_p
     const w = window.open("", "_blank");
     if (w) w.document.write('<p style="font:16px system-ui;padding:20px">⏳ Lecture du Word et mise aux normes…</p>');
     try {
-      const R = await preparer(dep), logo = await logoPng();
+      const R = await preparer(dep, true), logo = await logoPng(); M2.pdfPour = m.id;
       const u = URL.createObjectURL(new Blob([htmlNormes(R, m, logo && logo.dataUrl)], { type: "text/html;charset=utf-8" }));
       if (w) w.location.href = u; else location.href = u;
       setTimeout(() => URL.revokeObjectURL(u), 120000);
@@ -814,7 +843,7 @@ setTimeout(() => { if (!window.GSTF_PAGES && !document.querySelector('.pagedjs_p
   async function telechargerWordNormes(dep, m) {
     toast("Préparation du Word aux normes…", "Quelques secondes.");
     try {
-      const R = await preparer(dep), logo = await logoPng(), b = await wordNormes(R, m, logo);
+      const R = await preparer(dep, true), logo = await logoPng(), b = await wordNormes(R, m, logo);
       const nom = `Memoire_${sansAcc(m.nom || "").replace(/[^\w]+/g, "_")}_aux_normes_v${dep.version}.docx`;
       telecharger(nom, b);
       toast("Word aux normes prêt", "À l’ouverture, Word demande de mettre à jour les champs : répondez « Oui » (sommaire et table des matières).");
@@ -843,6 +872,497 @@ setTimeout(() => { if (!window.GSTF_PAGES && !document.querySelector('.pagedjs_p
       b.disabled = false;
     }));
   }
+
+  /* =====================================================================
+     v675 : TOUT LE PARCOURS (203_master_parcours.sql)
+     c. rédaction : remarques de normes, langue (Grammalecte), commentaires, comparaison
+     d. validation et plagiat, bon à tirer
+     e. soutenance : jury, convocations, annonce, grille, notes, procès-verbal, attestation
+     f. impression : résumés, pages, dos, devis, couverture
+     g. archives, liste publique, vue d'ensemble, échéances, statistiques
+     ===================================================================== */
+  const REG_DEF = {
+    echeances: { projet: "", depot: "", soutenance_debut: "", soutenance_fin: "" },
+    seuil_plagiat: 15,
+    grille: [["Fond : problématique, maîtrise des sources, argumentation", 10], ["Forme : méthodologie et normes du GSTF", 5], ["Exposé et réponses au jury", 5]],
+    impression: { prix_face: 100, prix_reliure: 6000, grammage: 80 },
+  };
+  const reg = () => ({ ...REG_DEF, ...(M2.reg || {}), echeances: { ...REG_DEF.echeances, ...((M2.reg || {}).echeances || {}) }, impression: { ...REG_DEF.impression, ...((M2.reg || {}).impression || {}) } });
+  const MENTIONS = [[16, "Très bien"], [14, "Bien"], [12, "Assez bien"], [10, "Passable"], [0, "Ajourné"]];
+  const mentionDe = (n) => (n == null || isNaN(n) ? "" : MENTIONS.find(([s]) => n >= s)[1]);
+  const n2 = (x) => (x == null || x === "" || isNaN(x) ? "" : (Math.round(Number(x) * 100) / 100).toLocaleString("fr-FR"));
+  const dateLongue = (d) => { try { return new Date(d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch { return ""; } };
+  const heure = (d) => { try { return new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", " h "); } catch { return ""; } };
+  const joursAvant = (iso) => Math.ceil((new Date(iso + "T23:59:59") - Date.now()) / 864e5);
+  const deps203 = (e) => /m2_commentaires|m2_reglages|m2_notes_admin|resume_fr|schema cache|does not exist|column/i.test((e && e.message) || "");
+  const MSG_203 = '<p class="tm">Exécutez d’abord <b>203_master_parcours.sql</b> dans Supabase (SQL Editor).</p>';
+
+  /* --- outils d'impression (documents A4 avec signature et cachet) --- */
+  async function signatureHtml(largeur = 42) {
+    try { if (typeof chargerSignatures === "function") await chargerSignatures(); const s = typeof maSignature === "function" ? maSignature() : null; return s ? sigHtml(s, largeur) : ""; } catch { return ""; }
+  }
+  function imprimerDoc(titre, corps, css = "", format = "210mm 297mm", marges = "20mm 20mm 18mm 25mm") {
+    const w = window.open("", "_blank");
+    const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>
+@page { size: ${format}; margin: ${marges}; }
+html { font: 12pt/1.45 'Times New Roman', 'Liberation Serif', Tinos, Times, serif; color: #000; } body { margin: 0; }
+h1 { font-size: 15pt; text-align: center; text-transform: uppercase; margin: 5mm 0 6mm; letter-spacing: .03em; }
+.entete { display: flex; align-items: center; gap: 5mm; border-bottom: .8pt solid #000; padding-bottom: 3mm; font-weight: bold; font-size: 10.5pt; text-transform: uppercase; line-height: 1.3; }
+.entete img { width: 18mm; height: 18mm; object-fit: contain; }
+table.t { border-collapse: collapse; width: 100%; margin: 3mm 0; } .t td, .t th { border: .6pt solid #333; padding: 1.2mm 2mm; vertical-align: top; text-align: left; } .t th { background: #eee; }
+.sig-z { position: relative; display: inline-block; vertical-align: middle; } .sig-z .sig-img { display: block; width: 100%; height: auto; position: relative; }
+.sig-z .sig-cachet { position: absolute; left: 50%; top: 50%; opacity: .88; mix-blend-mode: multiply; max-width: none; }
+.signatures { display: flex; justify-content: space-between; gap: 8mm; margin-top: 7mm; break-inside: avoid; } .signatures > div { flex: 1; text-align: center; min-height: 24mm; }
+.droite { text-align: right; } .centre { text-align: center; } .petit { font-size: 10pt; } .muet { color: #555; }
+#barre { position: fixed; top: 0; left: 0; right: 0; background: #1d4fb8; color: #fff; font: 600 14px system-ui, sans-serif; padding: 9px 14px; display: flex; gap: 10px; align-items: center; }
+#barre button { font: 600 14px system-ui, sans-serif; padding: 5px 12px; border: 0; border-radius: 8px; cursor: pointer; }
+@media screen { body { background: #e9edf3; padding: 56px 0 20px; } .feuille { background: #fff; margin: 0 auto; box-shadow: 0 2px 8px #0003; padding: 20mm 20mm 18mm 25mm; box-sizing: border-box; } }
+@media print { #barre { display: none; } .feuille { padding: 0; } }
+${css}
+</style></head><body><div id="barre"><span>${esc(titre)}</span><button onclick="window.print()">🖨 Imprimer / Enregistrer en PDF</button></div><div class="feuille">${corps}</div></body></html>`;
+    const u = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    if (w) w.location.href = u; else location.href = u;
+    setTimeout(() => URL.revokeObjectURL(u), 120000);
+  }
+  const entete = () => `<div class="entete"><img src="${location.origin}/logo-144.webp" alt=""><div>Université Catholique de Madagascar<br>Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus – Faliarivo</div></div>`;
+
+  /* --- texte du Word (pour la langue, le plagiat, la comparaison) --- */
+  const texteRuns = (rr) => rr.map((r) => (r.note ? "" : r.x || "")).join("").replace(/\s+/g, " ").trim();
+  function paragraphes(R) { return R.blocs.filter((b) => b.runs).map((b) => texteRuns(b.runs)).filter(Boolean); }
+  function notesDe(R) { const n = []; R.blocs.forEach((b) => (b.runs || []).forEach((r) => { if (r.note) n.push(texteRuns(r.note)); })); return n; }
+  const texteComplet = (R) => [...paragraphes(R), ...notesDe(R)].join("\n");
+
+  /* --- c1. remarques de normes (sur le Word) --- */
+  function remarquesNormes(R) {
+    const out = [], vus = new Set();
+    const add = (avant, apres, pourquoi, ctx) => { const k = avant + "→" + apres; if (vus.has(k)) return; vus.add(k); out.push({ avant, apres, pourquoi, ctx }); };
+    const tous = [...R.blocs.filter((b) => b.runs && b.t !== "h").map((b) => b.runs), ...R.blocs.flatMap((b) => (b.runs || []).filter((r) => r.note).map((r) => r.note))];
+    for (const runs of tous) {
+      const t = texteRuns(runs);
+      const MOIS = /^\s*(1er\s+)?(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\b/i;
+      if (typeof acteNormesTexte === "function") acteNormesTexte(t).forEach(([a, b, c]) => { const i = t.indexOf(a); if (i >= 0 && MOIS.test(t.slice(i + a.length))) return; /* « Lumen gentium, 21 novembre 1964 » est une date, pas un numéro */ add(a, b, c, t); });
+      // appel de note après la ponctuation
+      runs.forEach((r, k) => { if (r.note && k > 0 && runs[k - 1].x != null && /[.,;:!?]$/.test(runs[k - 1].x.trimEnd()) && !/\.\.\.$|…$/.test(runs[k - 1].x)) { const fin = runs[k - 1].x.trimEnd(); add(fin.slice(-25) + "¹", fin.slice(-25, -1) + "¹" + fin.slice(-1), "l’appel de note se place avant la ponctuation", t); } });
+      // espace avant ; ? !
+      for (const m of t.matchAll(/([A-Za-zÀ-ÿ»)])([;?!])(?=\s|$)/g)) add(m[0], m[1] + " " + m[2], "typographie française : une espace avant ; ? !", t);
+      // n° devant un numéro de paragraphe
+      for (const m of t.matchAll(/\b(n°|N°)\s?(\d{1,4})/g)) if (/\b(LG|GS|DV|SC|CEC|PO|OT|PDV|EG)\b\s*$/.test(t.slice(0, m.index))) add(m[0], m[2], "document du Magistère : sigle et numéro, sans « n° »", t);
+    }
+    return out;
+  }
+  function appliquerNormes(R, rem) {
+    if (!rem.length) return R;
+    const remplace = (x) => { let s = x; rem.forEach((c) => { if (!c.avant.includes("¹")) s = s.split(c.avant).join(c.apres); }); return s; };
+    const fixe = (runs) => {
+      const r = runs.map((y) => (y.note ? { note: fixe(y.note) } : { ...y, x: remplace(y.x) }));
+      for (let k = 1; k < r.length; k++) if (r[k].note && r[k - 1].x != null) { const m = r[k - 1].x.match(/^([\s\S]*?)([.,;:!?])(\s*)$/); if (m && !/\.\.$/.test(m[1])) { r[k - 1] = { ...r[k - 1], x: m[1] }; r.splice(k + 1, 0, { x: m[2] + m[3] }); } }
+      return r;
+    };
+    return { ...R, blocs: R.blocs.map((b) => (b.runs ? { ...b, runs: fixe(b.runs) } : b)), dedicace: R.dedicace.map((b) => ({ ...b, runs: fixe(b.runs) })), remerciements: R.remerciements.map((b) => ({ ...b, runs: fixe(b.runs) })) };
+  }
+  const remHtml = (rem, max = 60) => rem.length ? `<ul class="liste">${rem.slice(0, max).map((c) => `<li><span style="flex:1 1 0;min-width:0"><s style="color:#a1262b">${esc(c.avant)}</s> → <b>${esc(c.apres)}</b> <span class="tm">· ${esc(c.pourquoi)}</span></span></li>`).join("")}</ul>${rem.length > max ? `<p class="tm">… et ${rem.length - max} autre(s).</p>` : ""}` : '<p class="tm">✓ Rien à signaler : références bibliques, sigles, guillemets, appels de note et ponctuation sont aux normes.</p>';
+
+  /* --- c2. comparaison de deux dépôts Word --- */
+  function lcs(a, b, egal) {
+    const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = egal(a[i], b[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const out = []; let i = 0, j = 0;
+    while (i < n && j < m) { if (egal(a[i], b[j])) { out.push(["=", a[i], b[j]]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) out.push(["-", a[i++]]); else out.push(["+", b[j++]]); }
+    while (i < n) out.push(["-", a[i++]]); while (j < m) out.push(["+", b[j++]]);
+    return out;
+  }
+  function diffMots(a, b) {
+    const A = a.split(/\s+/), B = b.split(/\s+/);
+    if (A.length * B.length > 250000) return `<del>${esc(a)}</del> <ins>${esc(b)}</ins>`;
+    return lcs(A, B, (x, y) => x === y).map(([o, x, y]) => (o === "=" ? esc(x) : o === "-" ? `<del>${esc(x)}</del>` : `<ins>${esc(x)}</ins>`)).join(" ");
+  }
+  function comparer(Ra, Rb) {
+    const a = paragraphes(Ra), b = paragraphes(Rb);
+    const d = a.length * b.length > 4e6 ? null : lcs(a, b, (x, y) => x === y);
+    if (!d) return { trop: 1 };
+    // rapprocher un « - » suivi d'un « + » proche : paragraphe modifié
+    const res = []; let aj = 0, re = 0, mo = 0;
+    for (let k = 0; k < d.length; k++) {
+      if (d[k][0] === "-" && d[k + 1] && d[k + 1][0] === "+") { const x = d[k][1], y = d[k + 1][1]; const comm = lcs(x.split(" "), y.split(" "), (p, q) => p === q).filter((z) => z[0] === "=").length; if (comm > Math.min(x.split(" ").length, y.split(" ").length) * 0.4) { res.push(["~", diffMots(x, y)]); mo++; k++; continue; } }
+      if (d[k][0] === "-") { res.push(["-", esc(d[k][1])]); re++; } else if (d[k][0] === "+") { res.push(["+", esc(d[k][1])]); aj++; }
+    }
+    return { res, aj, re, mo, motsA: a.join(" ").split(/\s+/).length, motsB: b.join(" ").split(/\s+/).length };
+  }
+
+  /* --- onglets de la fiche (administration) --- */
+  const ONGLETS = [["suivi", "Suivi"], ["redaction", "2 · Rédaction"], ["validation", "4 · Validation"], ["soutenance", "5 · Soutenance"], ["impression", "6 · Impression"], ["archives", "7 · Archives"]];
+  function barreOnglets() { return `<div class="m2-ong" role="tablist">${ONGLETS.map(([k, l]) => `<button type="button" role="tab" data-ong="${k}" aria-selected="${(M2.onglet || "suivi") === k}">${l}</button>`).join("")}</div>`; }
+  function brancherOnglets(box, m, deps) {
+    const montrer = (k) => {
+      M2.onglet = k;
+      box.querySelectorAll("[data-ong]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.ong === k)));
+      box.querySelectorAll("[data-pan]").forEach((p) => { p.hidden = p.dataset.pan !== k; });
+      const p = box.querySelector(`[data-pan="${k}"]`);
+      if (k !== "suivi" && p && !p.dataset.fait) { p.dataset.fait = 1; (PANNEAUX[k] || (() => {}))(p, m, deps); }
+    };
+    box.querySelectorAll("[data-ong]").forEach((b) => b.addEventListener("click", () => montrer(b.dataset.ong)));
+    montrer(M2.onglet || "suivi");
+  }
+  const dernierWord = (deps) => deps.find((d) => /\.docx$/i.test(d.nom_fichier || d.chemin || ""));
+  const sansWord = (pourEtu) => `<p class="tm">Il faut un dépôt en <b>Word (.docx)</b>${pourEtu ? "" : " : demandez-le à l’étudiant"}.</p>`;
+
+  const PANNEAUX = {
+    /* c. Rédaction */
+    async redaction(p, m, deps) {
+      const w = dernierWord(deps), comms = M2.comm.filter((c) => c.memoire_id === m.id);
+      const words = deps.filter((d) => /\.docx$/i.test(d.nom_fichier || ""));
+      p.innerHTML = `<div class="g2"><div>
+        <h4 class="h4m">✍️ Remarques de normes ${w ? `<span class="tm">· Word v${w.version}</span>` : ""}</h4><div data-r="normes">${w ? "<p class='tm'>⏳ Lecture du Word…</p>" : sansWord()}</div>
+        <h4 class="h4m" style="margin-top:16px">🔤 Langue (Grammalecte, sur cet appareil)</h4>
+        <div data-r="langue">${w ? '<button type="button" class="btn btn-ghost btn-sm" data-act="langue">✓ Relire la langue</button><span class="tm"> La première fois, le correcteur (9 Mo) se télécharge.</span>' : sansWord()}</div>
+        <h4 class="h4m" style="margin-top:16px">⚖ Comparer deux dépôts</h4>
+        ${words.length > 1 ? `<div class="ligne"><select class="field" data-cmp="a" style="max-width:150px">${words.map((d, k) => `<option value="${d.id}" ${k === 1 ? "selected" : ""}>Word v${d.version}</option>`).join("")}</select> avec <select class="field" data-cmp="b" style="max-width:150px">${words.map((d, k) => `<option value="${d.id}" ${k === 0 ? "selected" : ""}>Word v${d.version}</option>`).join("")}</select><button type="button" class="btn btn-ghost btn-sm" data-act="comparer">Comparer</button></div><div data-r="cmp"></div>` : '<p class="tm">Il faut au moins deux dépôts Word.</p>'}
+      </div><div>
+        <h4 class="h4m">💬 Commentaires pour l’étudiant (${comms.length})</h4>
+        ${M2.comm203 === false ? MSG_203 : `<label class="ch"><span>Passage visé (facultatif)</span><input class="field" data-c="extrait" maxlength="400" placeholder="Ex. : chapitre III, 3.2, 2e paragraphe"></label>
+        <label class="ch" style="margin-top:6px"><span>Commentaire</span><textarea class="field" data-c="texte" rows="3" maxlength="3000" placeholder="Ex. : développer le lien avec Redemptor hominis 9."></textarea></label>
+        <p class="ligne" style="margin:6px 0 10px"><button type="button" class="btn btn-sm" data-act="commenter">💬 Ajouter le commentaire</button><span class="tm">L’étudiant le lit dans « Mon mémoire ».</span></p>
+        ${comms.length ? `<ul class="liste">${comms.map((c) => `<li><span style="flex:1 1 0;min-width:0">${c.fait ? "✅" : "⬜"} ${c.extrait ? `<i class="tm">${esc(c.extrait)}</i><br>` : ""}${esc(c.texte)}<br><span class="tm">${esc(quand(c.le))}${c.depot_version ? " · Word v" + c.depot_version : ""}${c.fait ? " · fait le " + esc(quand(c.fait_le)) : ""}</span></span><button type="button" class="linkbtn text-sm" data-supp="${c.id}">Retirer</button></li>`).join("")}</ul>` : ""}`}
+      </div></div>`;
+      const act = (k, f) => { const b = p.querySelector(`[data-act="${k}"]`); b && b.addEventListener("click", () => f(b)); };
+      if (w) preparer(w).then((R) => { const rem = remarquesNormes(R); M2.rem[w.id] = rem; p.querySelector('[data-r="normes"]').innerHTML = `${remHtml(rem)}${rem.length ? `<label class="tm" style="display:flex;gap:6px;margin-top:6px"><input type="checkbox" data-appl ${M2.appl[w.id] ? "checked" : ""}> Appliquer ces corrections au PDF et au Word aux normes</label><p class="ligne" style="margin-top:6px"><button type="button" class="btn btn-ghost btn-sm" data-act="envoyer-normes">✉️ Envoyer la liste à l’étudiant (commentaire)</button></p>` : ""}`;
+        const c = p.querySelector("[data-appl]"); c && c.addEventListener("change", () => { M2.appl[w.id] = c.checked; toast(c.checked ? "Corrections appliquées" : "Corrections retirées", "Pour le PDF et le Word aux normes."); });
+        act("envoyer-normes", () => commenter(m, w, `Normes du GSTF : ${rem.length} point(s) à corriger dans votre Word.\n` + rem.slice(0, 40).map((c) => `– « ${c.avant} » → « ${c.apres} » (${c.pourquoi})`).join("\n"), "Remarques de normes"));
+      }).catch((e) => { p.querySelector('[data-r="normes"]').innerHTML = `<p class="tm">${esc(errText(e))}</p>`; });
+      act("langue", async (b) => {
+        if (typeof acteRelireTexte !== "function") { toast("Correcteur indisponible", "Rechargez la page de l’administration.", "warn"); return; }
+        b.disabled = true; const z = p.querySelector('[data-r="langue"]'); z.innerHTML = "<p class='tm'>⏳ Relecture en cours… (jusqu’à une minute la première fois)</p>";
+        try {
+          const R = await preparer(w), t = paragraphes(R).concat(notesDe(R)).join("\n");
+          const L = (await acteRelireTexte(t, { ignorer: [m.nom, m.prenoms, ...String(m.directeur || "").split(/\s+/)] })).filter((x) => x.ligne >= 0);
+          const lignes = t.split("\n"), niv = { corriger: "🔴", regarder: "🟠", conseil: "🔵" };
+          M2.langue[m.id] = L.map((x) => ({ ...x, ctx: lignes[x.ligne] }));
+          z.innerHTML = `<p class="tm" style="margin:0 0 4px"><b>${L.length}</b> remarque(s).</p>${L.length ? `<ul class="liste">${L.slice(0, 80).map((x) => `<li><span style="flex:1 1 0;min-width:0">${niv[x.niveau] || "•"} …${esc(lignes[x.ligne].slice(Math.max(0, x.d - 30), x.d))}<mark>${esc(lignes[x.ligne].slice(x.d, x.f))}</mark>${esc(lignes[x.ligne].slice(x.f, x.f + 30))}… <span class="tm">${esc(x.msg || "")}${x.apres ? " → « " + esc(x.apres) + " »" : ""}</span></span></li>`).join("")}</ul>${L.length > 80 ? `<p class="tm">… et ${L.length - 80} autre(s).</p>` : ""}<p class="ligne" style="margin-top:6px"><button type="button" class="btn btn-ghost btn-sm" data-act="envoyer-langue">✉️ Envoyer à l’étudiant (commentaire)</button></p>` : ""}`;
+          act("envoyer-langue", () => commenter(m, w, `Langue (Grammalecte) : ${L.length} remarque(s).\n` + L.slice(0, 40).map((x) => `– « ${lignes[x.ligne].slice(x.d, x.f)} » : ${x.msg || ""}${x.apres ? " → « " + x.apres + " »" : ""}`).join("\n"), "Relecture de la langue"));
+        } catch (e) { z.innerHTML = `<p class="tm">Relecture impossible : ${esc(errText(e))}</p>`; }
+      });
+      act("comparer", async (b) => {
+        const A = words.find((d) => d.id === p.querySelector('[data-cmp="a"]').value), B = words.find((d) => d.id === p.querySelector('[data-cmp="b"]').value), z = p.querySelector('[data-r="cmp"]');
+        if (A === B) { z.innerHTML = '<p class="tm">Choisissez deux versions différentes.</p>'; return; }
+        b.disabled = true; z.innerHTML = "<p class='tm'>⏳ Lecture des deux Word…</p>";
+        try {
+          const c = comparer(await preparer(A), await preparer(B));
+          z.innerHTML = c.trop ? '<p class="tm">Textes trop longs pour la comparaison sur cet appareil.</p>' : `<p style="margin:6px 0"><b>Word v${A.version} → v${B.version}</b> : ${c.motsA.toLocaleString("fr-FR")} → ${c.motsB.toLocaleString("fr-FR")} mots · <span style="color:#1f6b3a">${c.aj} paragraphe(s) ajouté(s)</span> · <span style="color:#a1262b">${c.re} retiré(s)</span> · ${c.mo} modifié(s)</p>
+            <div class="m2-diff">${c.res.slice(0, 120).map(([o, h]) => `<p class="d${o === "+" ? "a" : o === "-" ? "r" : "m"}">${o === "+" ? "＋ " : o === "-" ? "－ " : "✎ "}${h}</p>`).join("") || '<p class="tm">Aucune différence dans le texte.</p>'}</div>`;
+        } catch (e) { z.innerHTML = `<p class="tm">${esc(errText(e))}</p>`; }
+        b.disabled = false;
+      });
+      act("commenter", async (b) => {
+        const t = p.querySelector('[data-c="texte"]').value.trim(), x = p.querySelector('[data-c="extrait"]').value.trim();
+        if (!t) { toast("Commentaire vide", "", "warn"); return; }
+        b.disabled = true; await commenter(m, w, t, x); b.disabled = false;
+      });
+      p.querySelectorAll("[data-supp]").forEach((b) => b.addEventListener("click", async () => {
+        if (!(await confirmer("Retirer ce commentaire ?", "<p>L’étudiant ne le verra plus.</p>", "Retirer", true))) return;
+        const { error } = await sb.from("m2_commentaires").delete().eq("id", b.dataset.supp);
+        error ? toast("Impossible", errText(error), "bad") : renderAdminMaster2(true);
+      }));
+    },
+
+    /* d. Validation et plagiat */
+    async validation(p, m, deps) {
+      const w = dernierWord(deps), R0 = reg(), seuil = Number(R0.seuil_plagiat) || 15;
+      const t = m.plagiat_taux;
+      p.innerHTML = `<div class="g2"><div>
+        <h4 class="h4m">🔍 Plagiat</h4>
+        ${m.plagiat_le ? `<p style="margin:0 0 6px">Dernier contrôle : <b style="color:${t >= seuil ? "#a1262b" : "#1f6b3a"}">${n2(t)} %</b> le ${esc(quand(m.plagiat_le))} <span class="tm">(seuil : ${seuil} %)</span></p>` : '<p class="tm" style="margin:0 0 6px">Pas encore contrôlé.</p>'}
+        ${w ? `<p class="ligne"><button type="button" class="btn btn-sm" data-act="plagiat">🔍 Vérifier le Word v${w.version}</button></p>
+        <p class="tm">Le rapport s’ouvre (base du Séminaire, anciens mémoires, articles, actes, internet). Notez ensuite le taux retenu :</p>
+        <p class="ligne"><input class="field" type="number" min="0" max="100" step="0.1" data-taux style="max-width:120px" value="${t ?? ""}" placeholder="%"><button type="button" class="btn btn-ghost btn-sm" data-act="taux">💾 Enregistrer le taux</button></p>` : sansWord()}
+      </div><div>
+        <h4 class="h4m">✅ Validation</h4>
+        <p style="margin:0 0 6px">Étape : <span class="pill ${PILL[m.etape] || "p-gris"}">${esc(lblEtape(m.etape))}</span>${m.valide_le ? ` · validé le ${esc(quand(m.valide_le))}` : ""}</p>
+        <ul class="liste">
+          <li>${w ? "✅" : "⬜"} Un Word déposé (pour la mise aux normes)</li>
+          <li>${m.plagiat_le ? (t < seuil ? "✅" : "⚠️") : "⬜"} Plagiat contrôlé ${m.plagiat_le ? `(${n2(t)} %)` : ""}</li>
+          <li>${M2.comm.filter((c) => c.memoire_id === m.id && !c.fait).length ? "⬜ " + M2.comm.filter((c) => c.memoire_id === m.id && !c.fait).length + " commentaire(s) pas encore marqué(s) « fait »" : "✅ Commentaires traités"}</li>
+          <li>${m.resume_fr ? "✅" : "⬜"} Résumé pour la 4e de couverture</li>
+        </ul>
+        <p class="ligne" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" data-act="bat">🖨 Bon à tirer à signer</button>
+        <button type="button" class="btn btn-sm" data-act="valider" ${M2.prefet ? 'style="background:#2f7a4a;border-color:#2f7a4a"' : 'disabled title="Réservé au Préfet des études"'}>✅ Valider : prêt à imprimer</button></p>
+      </div></div>`;
+      const act = (k, f) => { const b = p.querySelector(`[data-act="${k}"]`); b && b.addEventListener("click", () => f(b)); };
+      act("plagiat", async (b) => {
+        if (typeof rapportPlagiat !== "function") { toast("Plagiat indisponible", "Rechargez la page de l’administration.", "warn"); return; }
+        b.disabled = true;
+        try { const R = await preparer(w); rapportPlagiat({ texte: texteComplet(R), titre: m.titre || "Mémoire", auteur: nomComplet(m), exclure: (g) => sansAcc(String(g.titre || "")).toLowerCase() === sansAcc(String(m.titre || "")).toLowerCase() }); }
+        catch (e) { toast("Plagiat impossible", errText(e), "bad"); }
+        b.disabled = false;
+      });
+      act("taux", async () => {
+        const v = parseFloat(String(p.querySelector("[data-taux]").value).replace(",", "."));
+        if (isNaN(v) || v < 0 || v > 100) { toast("Taux invalide", "Entre 0 et 100.", "warn"); return; }
+        const { error } = await sb.from("m2_memoires").update({ plagiat_taux: v, plagiat_le: new Date().toISOString() }).eq("id", m.id);
+        error ? toast("Non enregistré", deps203(error) ? "Exécutez 203_master_parcours.sql." : errText(error), "bad") : (toast("Taux enregistré", v + " %"), renderAdminMaster2(true));
+      });
+      act("bat", async () => {
+        const sig = await signatureHtml(44);
+        imprimerDoc("Bon à tirer – " + (m.titre || ""), `${entete()}<h1>Bon à tirer</h1>
+          <table class="t"><tr><th style="width:38%">Mémoire</th><td><b>${esc(m.titre || "")}</b><br>Mémoire de Master II en ${esc(m.specialite || "")}</td></tr>
+          <tr><th>Candidat</th><td>${esc(nomComplet(m))}${m.diocese ? " (" + esc(m.diocese) + ")" : ""}</td></tr><tr><th>Directeur</th><td>${esc(m.directeur || "")}</td></tr>
+          <tr><th>Année académique</th><td>${esc(m.annee || "")}</td></tr><tr><th>Version validée</th><td>${w ? `Word v${w.version} déposé le ${esc(quand(w.depose_le))}` : "—"}</td></tr>
+          <tr><th>Nombre de pages (A4)</th><td>${m.pages || "……"}</td></tr><tr><th>Contrôle du plagiat</th><td>${m.plagiat_le ? `${n2(m.plagiat_taux)} % le ${esc(quand(m.plagiat_le))}` : "……"}</td></tr>
+          <tr><th>Mise aux normes du GSTF</th><td>Page de titre, sigles, sommaire, table des matières, mise en page A4 faites par le site</td></tr></table>
+          <p style="margin-top:8mm">Le mémoire ci-dessus est <b>bon pour l’impression</b> en <b>${m.exemplaires || 3}</b> exemplaire(s) relié(s).</p>
+          <div class="signatures"><div>L’étudiant<br><span class="petit muet">(lu et approuvé)</span></div><div>Faliarivo, le ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}<br>Le Préfet des études<br>${sig}</div></div>`);
+      });
+      act("valider", async (b) => {
+        if (!(await confirmer("Valider ce mémoire ?", `<p>« ${esc(m.titre || "")} » passe à <b>prêt à imprimer</b>. L’étudiant ne pourra plus déposer de nouvelle version.</p>`, "Valider"))) return;
+        b.disabled = true; const { error } = await sb.rpc("m2_etape", { p_memoire: m.id, p_etape: "pret", p_remarque: "Mémoire validé : prêt à imprimer." });
+        error ? (b.disabled = false, toast("Non validé", errMsg(error), "bad")) : (toast("Mémoire validé", "Prêt à imprimer."), renderAdminMaster2(true));
+      });
+    },
+
+    /* e. Soutenance */
+    async soutenance(p, m) {
+      const G = reg().grille, jury = (m.jury && m.jury.length ? m.jury : [{ role: "Président", nom: "" }, { role: "Directeur", nom: m.directeur || "" }, { role: "Lecteur", nom: "" }]);
+      const nj = m.notes_jury || {}, dt = m.soutenance_le ? new Date(m.soutenance_le) : null;
+      const loc = dt ? new Date(dt.getTime() - dt.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : "";
+      const ligneJury = (j, k) => `<div class="m2-jury" data-j="${k}"><input class="field" data-jk="role" value="${esc(j.role || "")}" placeholder="Rôle"><input class="field" data-jk="nom" value="${esc(j.nom || "")}" placeholder="Nom"><input class="field" data-jk="tel" value="${esc(j.tel || "")}" placeholder="Téléphone"><input class="field" data-jk="email" value="${esc(j.email || "")}" placeholder="Email"><label class="tm" style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" data-jk="confirme" ${j.confirme ? "checked" : ""}> a confirmé</label></div>`;
+      p.innerHTML = `<div class="g2"><div>
+        <h4 class="h4m">🗓 Organiser</h4>
+        <div class="gf"><label class="ch"><span>Date et heure</span><input class="field" type="datetime-local" data-s="quand" value="${loc}"></label><label class="ch"><span>Lieu</span><input class="field" data-s="lieu" value="${esc(m.soutenance_lieu || "Salle des conférences du Grand Séminaire")}"></label></div>
+        <p style="margin:10px 0 4px;font-weight:600;font-size:13px">Jury</p><div data-jurys>${jury.map(ligneJury).join("")}</div>
+        <p class="ligne" style="margin-top:6px"><button type="button" class="btn btn-ghost btn-sm" data-act="ajout-jury">＋ Membre</button><button type="button" class="btn btn-sm" data-act="enreg">💾 Enregistrer</button></p>
+        <h4 class="h4m" style="margin-top:14px">📨 Prévenir</h4>
+        <div data-conv>${dt ? "" : '<p class="tm">Enregistrez d’abord la date.</p>'}</div>
+      </div><div>
+        <h4 class="h4m">📝 Notes du jury <span class="tm">(grille à confirmer selon l’UCM : ⚙ Réglages)</span></h4>
+        <table class="m2-notes"><tbody>${G.map(([c, mx], k) => `<tr><td>${esc(c)}</td><td><input class="field" type="number" step="0.25" min="0" max="${mx}" data-n="${k}" value="${nj[k] ?? ""}"> / ${mx}</td></tr>`).join("")}
+        <tr><td><b>Note finale</b></td><td><b data-total>${n2(m.note_finale)}</b> / 20 · <span data-mention>${esc(m.mention || "")}</span></td></tr></tbody></table>
+        <p class="ligne" style="margin-top:6px"><button type="button" class="btn btn-sm" data-act="notes">💾 Enregistrer les notes</button>${m.etape !== "soutenu" && m.etape !== "archive" ? '<button type="button" class="btn btn-ghost btn-sm" data-act="soutenu">🎓 Marquer « soutenu »</button>' : ""}</p>
+        <h4 class="h4m" style="margin-top:14px">🖨 Documents</h4>
+        <p class="ligne"><button type="button" class="btn btn-ghost btn-sm" data-act="grille">Grille du jury</button><button type="button" class="btn btn-ghost btn-sm" data-act="pv">Procès-verbal</button><button type="button" class="btn btn-ghost btn-sm" data-act="attestation">Attestation de soutenance</button></p>
+      </div></div>`;
+      const act = (k, f) => { const b = p.querySelector(`[data-act="${k}"]`); b && b.addEventListener("click", () => f(b)); };
+      const lireJury = () => [...p.querySelectorAll("[data-j]")].map((r) => { const o = {}; r.querySelectorAll("[data-jk]").forEach((i) => { o[i.dataset.jk] = i.type === "checkbox" ? i.checked : i.value.trim(); }); return o; }).filter((j) => j.nom || j.role);
+      act("ajout-jury", () => { const z = p.querySelector("[data-jurys]"); z.insertAdjacentHTML("beforeend", ligneJury({ role: "Membre", nom: "" }, z.children.length)); });
+      act("enreg", async () => {
+        const q = p.querySelector('[data-s="quand"]').value;
+        const { error } = await sb.from("m2_memoires").update({ soutenance_le: q ? new Date(q).toISOString() : null, soutenance_lieu: p.querySelector('[data-s="lieu"]').value.trim(), jury: lireJury() }).eq("id", m.id);
+        error ? toast("Non enregistré", deps203(error) ? "Exécutez 203_master_parcours.sql." : errText(error), "bad") : (toast("Soutenance enregistrée", ""), renderAdminMaster2(true));
+      });
+      const calc = () => { let s = 0, mx = 0, plein = true; G.forEach(([, x], k) => { const v = parseFloat(String(p.querySelector(`[data-n="${k}"]`).value).replace(",", ".")); mx += x; if (isNaN(v)) plein = false; else s += Math.min(v, x); }); const f = plein && mx ? Math.round(s / mx * 20 * 100) / 100 : null; p.querySelector("[data-total]").textContent = f == null ? "…" : n2(f); p.querySelector("[data-mention]").textContent = mentionDe(f); return f; };
+      p.querySelectorAll("[data-n]").forEach((i) => i.addEventListener("input", calc));
+      act("notes", async () => {
+        const f = calc(), o = {}; G.forEach((_, k) => { const v = p.querySelector(`[data-n="${k}"]`).value; if (v !== "") o[k] = parseFloat(v.replace(",", ".")); });
+        const { error } = await sb.from("m2_memoires").update({ notes_jury: o, note_finale: f, mention: mentionDe(f) }).eq("id", m.id);
+        error ? toast("Non enregistré", errText(error), "bad") : (toast("Notes enregistrées", f == null ? "Notes incomplètes" : n2(f) + " / 20 · " + mentionDe(f)), renderAdminMaster2(true));
+      });
+      act("soutenu", async () => { const { error } = await sb.rpc("m2_etape", { p_memoire: m.id, p_etape: "soutenu", p_remarque: m.note_finale != null ? `Soutenu : ${n2(m.note_finale)}/20, mention ${m.mention}.` : "Soutenu." }); error ? toast("Impossible", errMsg(error), "bad") : (toast("Mémoire soutenu", ""), renderAdminMaster2(true)); });
+      // convocations
+      if (dt) {
+        const quandTxt = `${dateLongue(dt)} à ${heure(dt)}`, lieu = m.soutenance_lieu || "Grand Séminaire de Faliarivo";
+        const msg = (j) => `Bonjour${j && j.nom ? " " + j.nom : ""},\n${j ? `vous êtes ${String(j.role || "membre").toLowerCase()} du jury de la` : "votre"} soutenance du mémoire de Master II${j ? " de " + nomComplet(m) : ""} :\n« ${m.titre || ""} »\nLe ${quandTxt}, ${lieu}.\nGrand Séminaire de Théologie de Faliarivo – le Préfet des études.`;
+        const lien = (tel, email, txt, nom) => `${tel ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${esc(waLien(tel) + "?text=" + encodeURIComponent(txt))}">📲 ${esc(nom)}</a>` : ""}${email ? `<a class="btn btn-ghost btn-sm" href="${esc("mailto:" + email + "?subject=" + encodeURIComponent("Soutenance de mémoire – GSTF Faliarivo") + "&body=" + encodeURIComponent(txt))}">✉️ ${esc(nom)}</a>` : ""}`;
+        const annonce = `Soutenance de mémoire de Master II\n${nomComplet(m)} soutiendra son mémoire de Master II en ${m.specialite} :\n« ${m.titre || ""} »\nle ${quandTxt}, ${lieu}.\nJury : ${(m.jury || []).filter((j) => j.nom).map((j) => `${j.nom} (${String(j.role || "").toLowerCase()})`).join(", ")}.\nLa soutenance est publique.`;
+        p.querySelector("[data-conv]").innerHTML = `<p class="ligne">${(m.jury || []).map((j) => lien(j.tel, j.email, msg(j), j.nom || j.role)).join("")}${lien(m.telephone, m.email_perso, msg(null), "Étudiant")}</p>
+          <label class="ch" style="margin-top:8px"><span>Annonce publique (à copier dans Annonces, Actualités ou l’Agenda)</span><textarea class="field" rows="5" readonly data-annonce>${esc(annonce)}</textarea></label><p><button type="button" class="btn btn-ghost btn-sm" data-act="copier-annonce">📋 Copier l’annonce</button></p>`;
+        act("copier-annonce", async () => { try { await navigator.clipboard.writeText(annonce); toast("Annonce copiée", ""); } catch { toast("Copie impossible", "", "warn"); } });
+      }
+      const docSout = (titre, corps) => imprimerDoc(titre + " – " + nomComplet(m), `${entete()}<h1>${titre}</h1>${corps}`);
+      const tete = () => `<table class="t"><tr><th style="width:32%">Candidat</th><td>${esc(nomComplet(m))}${m.diocese ? " (" + esc(m.diocese) + ")" : ""}</td></tr><tr><th>Mémoire</th><td><b>${esc(m.titre || "")}</b><br>Master II en ${esc(m.specialite || "")} · ${esc(m.annee || "")}</td></tr><tr><th>Date et lieu</th><td>${m.soutenance_le ? esc(dateLongue(m.soutenance_le) + ", " + heure(m.soutenance_le)) : "……"} · ${esc(m.soutenance_lieu || "")}</td></tr></table>`;
+      act("grille", () => docSout("Grille d’évaluation du jury", `${tete()}<table class="t"><tr><th>Critère</th><th style="width:16%">Barème</th>${(m.jury || []).filter((j) => j.nom).map((j) => `<th style="width:14%">${esc(j.nom)}</th>`).join("") || "<th>Note</th>"}</tr>${G.map(([c, mx]) => `<tr><td>${esc(c)}</td><td>/ ${mx}</td>${(m.jury || []).filter((j) => j.nom).map(() => "<td></td>").join("") || "<td></td>"}</tr>`).join("")}<tr><th>Total</th><th>/ ${G.reduce((s, [, x]) => s + x, 0)}</th>${(m.jury || []).filter((j) => j.nom).map(() => "<td></td>").join("") || "<td></td>"}</tr></table><p class="petit muet">Note finale sur 20 = total ÷ ${G.reduce((s, [, x]) => s + x, 0)} × 20. Mentions : 10 Passable, 12 Assez bien, 14 Bien, 16 Très bien.</p><p>Observations du jury :</p><div style="border:.6pt solid #333;height:45mm"></div>`));
+      act("pv", async () => { const sig = await signatureHtml(44); docSout("Procès-verbal de soutenance", `${tete()}<p>Le jury, composé de :</p><ul>${(m.jury || []).filter((j) => j.nom).map((j) => `<li>${esc(j.nom)}, ${esc(String(j.role || "").toLowerCase())}</li>`).join("")}</ul>
+        <p>après avoir entendu l’exposé du candidat et ses réponses aux questions, lui attribue :</p>
+        <table class="t">${G.map(([c, mx], k) => `<tr><td>${esc(c)}</td><td style="width:22%">${nj[k] != null ? n2(nj[k]) : "……"} / ${mx}</td></tr>`).join("")}<tr><th>Note finale</th><th>${m.note_finale != null ? n2(m.note_finale) : "……"} / 20</th></tr><tr><th>Mention</th><th>${esc(m.mention || "……")}</th></tr></table>
+        <p>Décision : <b>${m.note_finale == null ? "……" : m.note_finale >= 10 ? "ADMIS" : "AJOURNÉ"}</b>.</p>
+        <div class="signatures">${(m.jury || []).filter((j) => j.nom).map((j) => `<div>${esc(j.role || "")}<br><span class="petit">${esc(j.nom)}</span></div>`).join("")}</div>
+        <div class="signatures"><div></div><div>Faliarivo, le ${m.soutenance_le ? new Date(m.soutenance_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "……"}<br>Le Préfet des études<br>${sig}</div></div>`); });
+      act("attestation", async () => { const sig = await signatureHtml(44); docSout("Attestation de soutenance", `<p style="margin-top:12mm;text-align:justify">Le Préfet des études du Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus de Faliarivo, studium affilié à l’Université Catholique de Madagascar, atteste que <b>${esc(nomComplet(m))}</b>${m.diocese ? ", du " + esc(m.diocese) : ""}, a soutenu publiquement, le ${m.soutenance_le ? esc(dateLongue(m.soutenance_le)) : "……"}, son mémoire de Master II en ${esc(m.specialite || "")} intitulé :</p><p class="centre" style="margin:6mm 10mm"><b>« ${esc(m.titre || "")} »</b></p><p>sous la direction de ${esc(m.directeur || "……")}, et a obtenu la note de <b>${m.note_finale != null ? n2(m.note_finale) : "……"}/20</b>, mention <b>${esc(m.mention || "……")}</b>.</p><p>En foi de quoi, la présente attestation lui est délivrée pour servir et valoir ce que de droit. Le diplôme est délivré par l’Université Catholique de Madagascar.</p><div class="signatures"><div></div><div>Faliarivo, le ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}<br>Le Préfet des études<br>${sig}</div></div>`); });
+    },
+
+    /* f. Impression */
+    async impression(p, m) {
+      const I = reg().impression;
+      p.innerHTML = `<div class="g2"><div>
+        <h4 class="h4m">📄 Résumés pour la 4e de couverture</h4>
+        <label class="ch"><span>Résumé en français (150 à 250 mots)</span><textarea class="field" rows="5" data-f="resume_fr" maxlength="4000">${esc(m.resume_fr || "")}</textarea></label>
+        <label class="ch" style="margin-top:6px"><span>Résumé en anglais (Abstract)</span><textarea class="field" rows="4" data-f="resume_en" maxlength="4000">${esc(m.resume_en || "")}</textarea></label>
+        <label class="ch" style="margin-top:6px"><span>Mots-clés (3 à 5, séparés par des virgules)</span><input class="field" data-f="mots_cles" maxlength="300" value="${esc(m.mots_cles || "")}"></label>
+        <p class="ligne" style="margin-top:6px"><button type="button" class="btn btn-sm" data-act="enreg">💾 Enregistrer</button><span class="tm">L’étudiant peut aussi les écrire dans « Mon mémoire ».</span></p>
+      </div><div>
+        <h4 class="h4m">🧮 Pages, dos et devis</h4>
+        <div class="gf"><label class="ch"><span>Pages A4 (du PDF aux normes)</span><input class="field" type="number" min="1" data-f="pages" value="${m.pages || M2.pagesVues[m.id] || ""}"></label><label class="ch"><span>Exemplaires</span><input class="field" type="number" min="1" data-f="exemplaires" value="${m.exemplaires || 3}"></label></div>
+        <div data-calc class="remarque"></div>
+        <p class="ligne" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" data-act="enreg2">💾 Enregistrer</button><select class="field" data-couv style="max-width:170px"><option value="bleu">Couverture bleue</option><option value="sobre">Couverture sobre (blanche)</option></select><button type="button" class="btn btn-sm" data-act="couv">🖼 PDF de la couverture</button></p>
+      </div></div>`;
+      const v = (k) => p.querySelector(`[data-f="${k}"]`).value;
+      const calc = () => {
+        const pg = parseInt(v("pages")) || 0, ex = parseInt(v("exemplaires")) || 1, f = Math.ceil(pg / 2), ep = (Number(I.grammage) || 80) / 800; // ≈ 0,1 mm la feuille de 80 g
+        const dos = Math.max(3, Math.round((f * ep + 1) * 10) / 10), prix = ex * (pg * (Number(I.prix_face) || 0) + (Number(I.prix_reliure) || 0));
+        p.querySelector("[data-calc]").innerHTML = pg ? `${pg} pages recto verso = <b>${f} feuilles</b> A4 ${I.grammage} g · dos d’environ <b>${String(dos).replace(".", ",")} mm</b> · ${pg > 80 ? "<b>reliure collée (thermocollée)</b> conseillée" : "reliure agrafée ou spirale possible"}.<br>Devis estimé : ${ex} × (${pg} × ${I.prix_face} Ar + ${I.prix_reliure} Ar de reliure) = <b>${prix.toLocaleString("fr-FR")} Ar</b> <span class="tm">(prix à régler dans ⚙ Réglages ; à confirmer avec l’imprimeur)</span>` : '<span class="tm">Ouvrez le « PDF A4 aux normes » : le nombre de pages se remplit tout seul.</span>';
+        return { pg, dos };
+      };
+      p.querySelectorAll("[data-f]").forEach((i) => i.addEventListener("input", calc)); calc();
+      const enreg = async (champs) => { const o = {}; champs.forEach((k) => { o[k] = ["pages", "exemplaires"].includes(k) ? (parseInt(v(k)) || null) : v(k).trim(); }); const { error } = await sb.from("m2_memoires").update(o).eq("id", m.id); error ? toast("Non enregistré", deps203(error) ? "Exécutez 203_master_parcours.sql." : errText(error), "bad") : (toast("Enregistré", ""), renderAdminMaster2(true)); };
+      p.querySelector('[data-act="enreg"]').addEventListener("click", () => enreg(["resume_fr", "resume_en", "mots_cles"]));
+      p.querySelector('[data-act="enreg2"]').addEventListener("click", () => enreg(["pages", "exemplaires"]));
+      p.querySelector('[data-act="couv"]').addEventListener("click", () => { const { pg, dos } = calc(); if (!pg) { toast("Nombre de pages manquant", "Ouvrez d’abord le PDF aux normes.", "warn"); return; } couverture({ ...m, resume_fr: v("resume_fr"), resume_en: v("resume_en"), mots_cles: v("mots_cles") }, dos, p.querySelector("[data-couv]").value); });
+    },
+
+    /* g. Archives */
+    async archives(p, m, deps) {
+      const w = dernierWord(deps), an = String(m.annee || new Date().getFullYear()).slice(-4);
+      const n = M2.mem.filter((x) => x.cote && x.cote.includes(an)).length + 1, cote = m.cote || `MÉM-M2 ${an}/${String(n).padStart(2, "0")}`;
+      p.innerHTML = `<div class="g2"><div>
+        <h4 class="h4m">🗄 Archiver</h4>
+        <ul class="liste">
+          <li>${["soutenu", "archive"].includes(m.etape) ? "✅" : "⬜"} Mémoire soutenu${m.soutenu_le ? " le " + esc(new Date(m.soutenu_le).toLocaleDateString("fr-FR")) : ""}</li>
+          <li>${m.accord_public ? "✅ L’auteur accepte que le titre paraisse dans la liste publique des mémoires soutenus" : "⬜ Pas d’accord pour la liste publique (l’étudiant le donne dans « Mon mémoire »)"}</li>
+          <li>${m.etape === "archive" ? "✅ Archivé le " + esc(quand(m.archive_le)) : "⬜ Pas encore archivé"}</li>
+        </ul>
+        <label class="ch" style="margin-top:8px"><span>Cote à la bibliothèque</span><input class="field" data-cote value="${esc(cote)}" maxlength="40"></label>
+        <p class="ligne" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" data-act="cote">💾 Enregistrer la cote</button><button type="button" class="btn btn-ghost btn-sm" data-act="fiche">🖨 Fiche de catalogue</button></p>
+        <p class="ligne"><button type="button" class="btn btn-ghost btn-sm" data-act="base" ${w ? "" : "disabled"}>➕ Ajouter à la base de plagiat</button>${m.etape !== "archive" ? `<button type="button" class="btn btn-sm" data-act="archiver" ${["soutenu"].includes(m.etape) ? "" : 'disabled title="Après la soutenance"'}>🗄 Archiver</button>` : ""}</p>
+        <p class="tm">La base de plagiat ne garde que des empreintes, jamais le texte lisible.</p>
+      </div><div>
+        <h4 class="h4m">🌍 Liste publique</h4>
+        <p class="tm" style="margin:0 0 6px">Elle paraît dans Études › Assistant de mémoire, pour que les futurs étudiants évitent les sujets déjà traités. Seulement le titre, l’auteur, l’année, le directeur et la spécialité, et seulement avec l’accord de l’auteur.</p>
+        <label class="tm" style="display:flex;gap:6px"><input type="checkbox" data-accord ${m.accord_public ? "checked" : ""}> L’auteur a donné son accord écrit</label>
+      </div></div>`;
+      const act = (k, f) => { const b = p.querySelector(`[data-act="${k}"]`); b && b.addEventListener("click", () => f(b)); };
+      act("cote", async () => { const { error } = await sb.from("m2_memoires").update({ cote: p.querySelector("[data-cote]").value.trim() }).eq("id", m.id); error ? toast("Non enregistré", errText(error), "bad") : (toast("Cote enregistrée", ""), renderAdminMaster2(true)); });
+      p.querySelector("[data-accord]").addEventListener("change", async (e) => { const { error } = await sb.from("m2_memoires").update({ accord_public: e.target.checked, accord_le: e.target.checked ? new Date().toISOString() : null }).eq("id", m.id); error ? toast("Non enregistré", errText(error), "bad") : toast(e.target.checked ? "Accord noté" : "Accord retiré", ""); });
+      act("fiche", () => imprimerDoc("Fiche de catalogue – " + (m.titre || ""), `${entete()}<h1>Fiche de catalogue</h1><table class="t">
+        <tr><th style="width:30%">Cote</th><td><b>${esc(p.querySelector("[data-cote]").value)}</b></td></tr><tr><th>Titre</th><td><b>${esc(m.titre || "")}</b></td></tr>
+        <tr><th>Auteur</th><td>${esc(nomComplet(m))}${m.diocese ? " (" + esc(m.diocese) + ")" : ""}</td></tr><tr><th>Directeur</th><td>${esc(m.directeur || "")}</td></tr>
+        <tr><th>Type</th><td>Mémoire de Master II en ${esc(m.specialite || "")}, Université Catholique de Madagascar – Grand Séminaire de Faliarivo</td></tr>
+        <tr><th>Année</th><td>${esc(m.annee || "")}${m.soutenu_le ? " · soutenu le " + esc(new Date(m.soutenu_le).toLocaleDateString("fr-FR")) : ""}</td></tr>
+        <tr><th>Description</th><td>${m.pages ? m.pages + " p." : "…… p."} ; 30 cm</td></tr><tr><th>Mots-clés</th><td>${esc(m.mots_cles || "")}</td></tr>
+        <tr><th>Résumé</th><td style="text-align:justify">${esc(m.resume_fr || "")}</td></tr></table>`));
+      act("base", async (b) => {
+        if (typeof plagAjouterTexte !== "function") { toast("Indisponible", "Rechargez la page de l’administration.", "warn"); return; }
+        b.disabled = true;
+        try { const R = await preparer(w); const ok = await plagAjouterTexte(`memoire_m2:${m.id}`, "import", nomComplet(m), m.titre || "", m.annee || "", texteComplet(R)); toast(ok ? "Ajouté à la base de plagiat" : "Texte trop court", ok ? "Empreintes seulement." : "", ok ? "ok" : "warn"); }
+        catch (e) { toast("Impossible", errText(e), "bad"); }
+        b.disabled = false;
+      });
+      act("archiver", async () => { if (!(await confirmer("Archiver ce mémoire ?", "<p>Il passe dans « Soutenus et archivés ». Pensez à la cote et à la base de plagiat.</p>", "Archiver"))) return; const { error } = await sb.rpc("m2_etape", { p_memoire: m.id, p_etape: "archive", p_remarque: "Mémoire archivé." }); error ? toast("Impossible", errMsg(error), "bad") : (toast("Archivé", ""), renderAdminMaster2(true)); });
+    },
+  };
+
+  async function commenter(m, w, texte, extrait) {
+    const { error } = await sb.from("m2_commentaires").insert({ memoire_id: m.id, depot_version: w ? w.version : null, texte: String(texte).slice(0, 3000), extrait: String(extrait || "").slice(0, 400) });
+    if (error) { toast("Non envoyé", deps203(error) ? "Exécutez 203_master_parcours.sql." : errText(error), "bad"); return false; }
+    toast("Commentaire envoyé", "L’étudiant le lit dans « Mon mémoire »."); renderAdminMaster2(true); return true;
+  }
+
+  /* --- f. couverture : 4e | dos | 1re, sur une seule feuille --- */
+  function couverture(m, dos, style) {
+    const bleu = style !== "sobre", g = gardeInfos(m), L = 2 * 210 + dos;
+    const fond = bleu ? "background:linear-gradient(180deg,#1d3f8f,#2366e0);color:#fff" : "background:#fff;color:#000";
+    const or = bleu ? "#f0c64e" : "#000";
+    imprimerDoc("Couverture – " + (m.titre || ""), `<div class="couv" style="width:${L}mm;height:297mm;${fond}">
+      <div class="q4"><div class="bloc"><p class="h">Résumé</p><p>${esc(m.resume_fr || "")}</p>${m.resume_en ? `<p class="h">Abstract</p><p>${esc(m.resume_en)}</p>` : ""}${m.mots_cles ? `<p><b>Mots-clés :</b> ${esc(m.mots_cles)}</p>` : ""}</div><p class="pied" style="color:${or}">Grand Séminaire de Théologie de Faliarivo · Université Catholique de Madagascar · ${esc(String(m.annee || "").replace("-", "–"))}</p></div>
+      <div class="dos" style="width:${dos}mm;${bleu ? "background:#183677;color:#f0c64e" : "border-left:.4pt solid #999;border-right:.4pt solid #999"}"><span style="font-size:${Math.min(11, Math.max(5, dos * 1.1)).toFixed(1)}pt">${esc((m.nom || "").toUpperCase())} · ${esc((m.titre || "").length > 70 ? (m.titre || "").slice(0, 68) + "…" : m.titre || "")} · ${esc(String(m.annee || "").slice(-4))}</span></div>
+      <div class="q1"><div class="inst"><img src="${location.origin}/logo-144.webp" alt=""><div>Université Catholique de Madagascar<br>Grand Séminaire de Théologie<br>Sainte Thérèse de l’Enfant-Jésus – Faliarivo</div></div>
+        <div class="titre">${esc(g.titre)}</div><div class="nature" style="color:${or}">${esc(g.nature)}</div>
+        <div class="noms">${esc(g.candidat)}<br><span class="petit">Sous la direction de ${esc(g.directeur)}</span></div><div class="an">${esc(g.annee)}</div></div>
+    </div>`, `.feuille { padding: 0 !important; width: max-content; } .couv { display: flex; font-family: 'Times New Roman', 'Liberation Serif', serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .q4, .q1 { width: 210mm; box-sizing: border-box; padding: 22mm 20mm; position: relative; } .q4 .bloc { font-size: 10.5pt; line-height: 1.4; text-align: justify; } .q4 .h { font-weight: bold; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 2mm; } .q4 p { margin: 0 0 4mm; }
+      .pied { position: absolute; left: 20mm; right: 20mm; bottom: 14mm; text-align: center; font-size: 9pt; }
+      .dos { display: flex; align-items: center; justify-content: center; } .dos span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; letter-spacing: .05em; font-weight: bold; }
+      .q1 { text-align: center; } .inst { display: flex; gap: 5mm; align-items: center; justify-content: center; font-weight: bold; font-size: 10.5pt; text-transform: uppercase; line-height: 1.35; } .inst img { width: 20mm; height: 20mm; object-fit: contain; background: #fff; border-radius: 50%; }
+      .titre { margin: 62mm 4mm 0; font-size: 19pt; font-weight: bold; line-height: 1.3; } .nature { margin-top: 10mm; font-style: italic; font-size: 13pt; } .noms { position: absolute; left: 0; right: 0; bottom: 40mm; font-size: 13pt; font-weight: bold; } .noms .petit { font-weight: normal; font-size: 11pt; } .an { position: absolute; left: 0; right: 0; bottom: 20mm; }`, `${L}mm 297mm`, "0");
+  }
+
+  /* --- g. vue d'ensemble, échéances, statistiques --- */
+  function vueEnsemble() {
+    const R0 = reg(), seuil = Number(R0.seuil_plagiat) || 15, al = [];
+    const dernierDep = (id) => M2.dep.find((x) => x.memoire_id === id);
+    M2.mem.forEach((m) => {
+      if (m.etape === "depose") { const d = dernierDep(m.id); al.push([0, "📥", `${esc(nomComplet(m))} : dépôt à lire${d ? ` (v${d.version}, ${esc(quand(d.depose_le))})` : ""}`, m.id]); }
+      if (m.plagiat_le && m.plagiat_taux >= seuil) al.push([0, "⚠️", `${esc(nomComplet(m))} : plagiat ${n2(m.plagiat_taux)} % (seuil ${seuil} %)`, m.id]);
+      if (["inscrit", "a_corriger"].includes(m.etape)) { const d = dernierDep(m.id), der = new Date((d && d.depose_le) || m.maj_le || m.cree_le), j = Math.floor((Date.now() - der) / 864e5); if (j >= 45) al.push([1, "🔕", `${esc(nomComplet(m))} : aucun dépôt depuis ${j} jours${m.telephone ? ` · <a target="_blank" rel="noopener" href="${esc(waLien(m.telephone) + "?text=" + encodeURIComponent(`Bonjour ${m.titre_rel || ""} ${m.prenoms}, où en est votre mémoire de Master II ? Pensez à déposer votre travail dans « Mon mémoire » sur le site du Séminaire.`))}">📲 rappel</a>` : ""}`, m.id]); }
+      if (m.etape === "pret" && !m.soutenance_le) al.push([1, "🎓", `${esc(nomComplet(m))} : validé, soutenance à organiser`, m.id]);
+      if (m.soutenance_le && m.etape === "pret") { const j = Math.ceil((new Date(m.soutenance_le) - Date.now()) / 864e5); if (j >= 0 && j <= 30) al.push([1, "🗓", `${esc(nomComplet(m))} : soutenance ${j ? "dans " + j + " jour(s)" : "aujourd’hui"} (${esc(dateLongue(m.soutenance_le))})${(m.jury || []).some((x) => x.nom && !x.confirme) ? " · jury pas encore confirmé" : ""}`, m.id]); }
+    });
+    const E = R0.echeances, ech = [["projet", "Remise des projets de mémoire"], ["depot", "Dépôt complet"], ["soutenance_debut", "Début des soutenances"], ["soutenance_fin", "Fin des soutenances"]].filter(([k]) => E[k]).map(([k, l]) => [l, E[k], joursAvant(E[k])]).filter((x) => x[2] >= -1);
+    al.sort((a, b) => a[0] - b[0]);
+    return `<div class="carte"><div class="ligne" style="justify-content:space-between"><h3 class="h2" style="font-size:17px;margin:0">Vue d’ensemble</h3><span class="ligne"><button type="button" class="btn btn-ghost btn-sm" id="m2Reglages">⚙ Échéances et réglages</button><button type="button" class="btn btn-ghost btn-sm" id="m2Stats">📊 Statistiques</button></span></div>
+      ${M2.reg203 === false ? MSG_203 : ""}
+      ${al.length ? `<ul class="liste">${al.slice(0, 15).map(([, ic, t, id]) => `<li style="flex-wrap:nowrap"><span style="width:20px;flex:none">${ic}</span><span style="flex:1 1 0;min-width:0">${t}</span><button type="button" class="linkbtn text-sm" data-voir="${id}">Voir</button></li>`).join("")}</ul>` : '<p class="tm" style="margin:6px 0 0">✓ Rien d’urgent.</p>'}
+      ${ech.length ? `<p class="tm" style="margin:8px 0 0">${ech.map(([l, d, j]) => `${esc(l)} : <b>${esc(new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }))}</b> (${j > 0 ? "dans " + j + " j" : j === 0 ? "aujourd’hui" : "passée"})`).join(" · ")}</p>` : '<p class="tm" style="margin:8px 0 0">Aucune échéance réglée pour l’année : « ⚙ Échéances et réglages ».</p>'}</div>`;
+  }
+  function brancherVue(el) {
+    el.querySelectorAll("[data-voir]").forEach((b) => b.addEventListener("click", () => { M2.sel = b.dataset.voir; M2.filtre = "tous"; renderAdminMaster2(true).then(() => { const f = $("#m2Fiche"); f && f.scrollIntoView({ behavior: "smooth" }); }); }));
+    const r = el.querySelector("#m2Reglages"), s = el.querySelector("#m2Stats");
+    r && r.addEventListener("click", dialogueReglages);
+    s && s.addEventListener("click", dialogueStats);
+  }
+  function dialogueReglages() {
+    const R0 = reg(), E = R0.echeances, I = R0.impression;
+    const d = dialogue(`<h2 class="h2 mb-2">Master II · échéances et réglages</h2><form id="m2RegF">
+      <p style="font-weight:600;margin:6px 0 4px">Échéances de l’année (rappelées aux étudiants dans « Mon mémoire »)</p>
+      <div class="gf"><label class="ch"><span>Projets de mémoire</span><input class="field" type="date" data-e="projet" value="${esc(E.projet)}"></label><label class="ch"><span>Dépôt complet</span><input class="field" type="date" data-e="depot" value="${esc(E.depot)}"></label>
+      <label class="ch"><span>Début des soutenances</span><input class="field" type="date" data-e="soutenance_debut" value="${esc(E.soutenance_debut)}"></label><label class="ch"><span>Fin des soutenances</span><input class="field" type="date" data-e="soutenance_fin" value="${esc(E.soutenance_fin)}"></label></div>
+      <p style="font-weight:600;margin:12px 0 4px">Plagiat</p><label class="ch"><span>Seuil d’alerte (%)</span><input class="field" type="number" min="1" max="100" data-x="seuil" value="${R0.seuil_plagiat}" style="max-width:120px"></label>
+      <p style="font-weight:600;margin:12px 0 4px">Grille du jury <span class="tm">(une ligne par critère : critère | barème)</span></p>
+      <textarea class="field" rows="4" data-x="grille">${esc(R0.grille.map(([c, x]) => c + " | " + x).join("\n"))}</textarea>
+      <p style="font-weight:600;margin:12px 0 4px">Impression</p><div class="gf"><label class="ch"><span>Prix d’une face A4 (Ar)</span><input class="field" type="number" min="0" data-i="prix_face" value="${I.prix_face}"></label><label class="ch"><span>Prix de la reliure (Ar)</span><input class="field" type="number" min="0" data-i="prix_reliure" value="${I.prix_reliure}"></label><label class="ch"><span>Papier (g/m²)</span><input class="field" type="number" min="60" max="120" data-i="grammage" value="${I.grammage}"></label></div>
+      <div class="flex flex-wrap gap-2 mt-4"><button class="btn" type="submit">💾 Enregistrer</button><button class="btn btn-ghost" type="button" data-fermer>Annuler</button></div></form>`);
+    d.querySelector("#m2RegF").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const e = {}; d.querySelectorAll("[data-e]").forEach((i) => { e[i.dataset.e] = i.value; });
+      const i = {}; d.querySelectorAll("[data-i]").forEach((x) => { i[x.dataset.i] = Number(x.value) || 0; });
+      const grille = d.querySelector('[data-x="grille"]').value.split("\n").map((l) => l.split("|").map((x) => x.trim())).filter((x) => x[0] && Number(x[1]) > 0).map(([c, x]) => [c, Number(x)]);
+      const valeur = { echeances: e, seuil_plagiat: Number(d.querySelector('[data-x="seuil"]').value) || 15, grille: grille.length ? grille : REG_DEF.grille, impression: i };
+      const { error } = await sb.from("m2_reglages").upsert({ cle: "master2", valeur, modifie_le: new Date().toISOString() });
+      if (error) { toast("Non enregistré", deps203(error) ? "Exécutez 203_master_parcours.sql." : errText(error), "bad"); return; }
+      d.close(); toast("Réglages enregistrés", ""); renderAdminMaster2(true);
+    });
+  }
+  function dialogueStats() {
+    const par = (f) => { const o = {}; M2.mem.forEach((m) => { const k = f(m) || "—"; o[k] = (o[k] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
+    const sout = M2.mem.filter((m) => ["soutenu", "archive"].includes(m.etape)), notes = sout.map((m) => m.note_finale).filter((x) => x != null);
+    const tab = (t, rows) => `<p style="font-weight:600;margin:12px 0 4px">${t}</p><table style="width:100%;font-size:13.5px">${rows.map(([k, v]) => `<tr><td style="padding:3px 0">${esc(k)}</td><td style="text-align:right"><b>${v}</b></td></tr>`).join("")}</table>`;
+    dialogue(`<h2 class="h2 mb-2">Master II · statistiques</h2><p>${M2.mem.length} mémoire(s) en tout · ${sout.length} soutenu(s)${notes.length ? ` · moyenne ${n2(notes.reduce((s, x) => s + x, 0) / notes.length)}/20` : ""}</p>
+      ${tab("Par année", par((m) => m.annee))}${tab("Par spécialité", par((m) => m.specialite))}${tab("Par directeur", par((m) => m.directeur))}${tab("Par étape", par((m) => lblEtape(m.etape)))}
+      <div class="mt-4"><button class="btn btn-ghost" type="button" data-fermer>Fermer</button></div>`);
+  }
+
+  /* --- page de l'étudiant : cartes en plus --- */
+  async function cartesEtudiant(me, deps) {
+    const [c, r] = await Promise.all([
+      sb.from("m2_commentaires").select("*").eq("memoire_id", me.id).order("le", { ascending: false }).then((x) => x, () => ({ data: [] })),
+      sb.from("m2_reglages").select("valeur").eq("cle", "master2").maybeSingle().then((x) => x, () => ({ data: null })),
+    ]);
+    const comms = c.data || [], E = { ...REG_DEF.echeances, ...((r.data && r.data.valeur && r.data.valeur.echeances) || {}) };
+    const ech = [["projet", "Remise du projet de mémoire"], ["depot", "Dépôt complet"], ["soutenance_debut", "Début des soutenances"], ["soutenance_fin", "Fin des soutenances"]].filter(([k]) => E[k] && joursAvant(E[k]) >= 0);
+    const ferme = ["soutenu", "archive"].includes(me.etape);
+    return `${me.soutenance_le ? `<div class="carte" style="margin-bottom:12px;border-color:#2f7a4a"><p style="margin:0;font-weight:700">🎓 Ma soutenance</p><p style="margin:4px 0 0">${esc(dateLongue(me.soutenance_le))} à ${esc(heure(me.soutenance_le))} · ${esc(me.soutenance_lieu || "")}</p>${(me.jury || []).filter((j) => j.nom).length ? `<p class="tm" style="margin:4px 0 0">Jury : ${(me.jury || []).filter((j) => j.nom).map((j) => `${esc(j.nom)} (${esc(String(j.role || "").toLowerCase())})`).join(", ")}</p>` : ""}${me.note_finale != null && ferme ? `<p style="margin:6px 0 0"><b>${n2(me.note_finale)}/20 · mention ${esc(me.mention)}</b></p>` : ""}</div>` : ""}
+      ${ech.length ? `<div class="carte" style="margin-bottom:12px"><p style="margin:0 0 4px;font-weight:700">📅 Échéances</p>${ech.map(([k, l]) => `<p style="margin:2px 0">${esc(l)} : <b>${esc(new Date(E[k]).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }))}</b> <span class="tm">(dans ${joursAvant(E[k])} jour(s))</span></p>`).join("")}</div>` : ""}
+      ${comms.length ? `<div class="carte" style="margin-bottom:12px"><p style="margin:0;font-weight:700">💬 Commentaires du Préfet des études (${comms.filter((x) => !x.fait).length} à faire)</p>${comms.map((x) => `<div class="remarque"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-fait="${x.id}" ${x.fait ? "checked" : ""} style="margin-top:4px"><span style="flex:1;min-width:0;white-space:pre-line">${x.extrait ? `<i class="tm">${esc(x.extrait)}</i>\n` : ""}${esc(x.texte)}<br><span class="tm">${esc(quand(x.le))}${x.depot_version ? " · sur le Word v" + x.depot_version : ""}${x.fait ? " · fait ✓" : ""}</span></span></label></div>`).join("")}</div>` : ""}
+      ${dernierWord(deps) ? `<div class="carte" style="margin-bottom:12px"><p style="margin:0;font-weight:700">✍️ Vérifier mon texte</p><p class="tm" style="margin:4px 0 6px">Références bibliques, sigles du Magistère, guillemets, appels de note, ponctuation. Corrigez dans votre Word, puis déposez-le de nouveau.</p><button type="button" class="btn btn-ghost btn-sm" id="m2Verif">✍️ Vérifier le Word v${dernierWord(deps).version}</button><div id="m2VerifR"></div></div>` : ""}
+      <div class="carte" style="margin-bottom:12px"><p style="margin:0;font-weight:700">📄 Résumé et mots-clés <span class="tm" style="font-weight:400">(4e de couverture)</span></p>
+        <label class="ch" style="margin-top:6px"><span>Résumé en français (150 à 250 mots)</span><textarea class="field" rows="5" id="m2RFr" maxlength="4000" ${ferme ? "disabled" : ""}>${esc(me.resume_fr || "")}</textarea></label>
+        <label class="ch" style="margin-top:6px"><span>Résumé en anglais (Abstract)</span><textarea class="field" rows="4" id="m2REn" maxlength="4000" ${ferme ? "disabled" : ""}>${esc(me.resume_en || "")}</textarea></label>
+        <label class="ch" style="margin-top:6px"><span>Mots-clés (3 à 5)</span><input class="field" id="m2RMc" maxlength="300" value="${esc(me.mots_cles || "")}" ${ferme ? "disabled" : ""}></label>
+        ${ferme ? "" : '<p style="margin:8px 0 0"><button type="button" class="btn btn-sm" id="m2RSave">💾 Enregistrer</button></p>'}
+        <label style="display:flex;gap:8px;margin-top:12px;font-size:13.5px"><input type="checkbox" id="m2Accord" ${me.accord_public ? "checked" : ""}> <span>J’accepte que le <b>titre</b> de mon mémoire, mon nom, l’année, le directeur et la spécialité paraissent dans la liste publique des mémoires soutenus au Séminaire (pas le texte).</span></label></div>`;
+  }
+  function brancherEtudiant(box, me, deps) {
+    box.querySelectorAll("[data-fait]").forEach((c) => c.addEventListener("change", async () => { const { error } = await sb.rpc("m2_commentaire_fait", { p_id: c.dataset.fait, p_fait: c.checked }); error ? (c.checked = !c.checked, toast("Impossible", errText(error), "bad")) : toast(c.checked ? "Marqué « fait »" : "Remis à faire", ""); }));
+    const v = box.querySelector("#m2Verif"); v && v.addEventListener("click", async () => { v.disabled = true; const z = box.querySelector("#m2VerifR"); z.innerHTML = '<p class="tm">⏳ Lecture du Word…</p>'; try { z.innerHTML = remHtml(remarquesNormes(await preparer(dernierWord(deps))), 80); } catch (e) { z.innerHTML = `<p class="tm">${esc(errText(e))}</p>`; } v.disabled = false; });
+    const s = box.querySelector("#m2RSave"); s && s.addEventListener("click", async () => { const { error } = await sb.rpc("m2_mon_resume", { p_fr: box.querySelector("#m2RFr").value.trim(), p_en: box.querySelector("#m2REn").value.trim(), p_mots: box.querySelector("#m2RMc").value.trim() }); error ? toast("Non enregistré", errMsg(error), "bad") : toast("Résumé enregistré", "Il ira sur la 4e de couverture."); });
+    const a = box.querySelector("#m2Accord"); a && a.addEventListener("change", async () => { const { error } = await sb.rpc("m2_mon_accord", { p_oui: a.checked }); error ? (a.checked = !a.checked, toast("Impossible", errText(error), "bad")) : toast(a.checked ? "Merci : accord enregistré" : "Accord retiré", ""); });
+  }
+
+  /* pages du PDF aux normes : la fenêtre les renvoie ici */
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin && e.origin !== "null") return;
+    const n = e.data && e.data.gstfMemoirePages; if (!n || !M2.pdfPour) return;
+    M2.pagesVues[M2.pdfPour] = n;
+    const m = M2.mem.find((x) => x.id === M2.pdfPour);
+    if (m && isAdmin() && m.pages !== n) sb.from("m2_memoires").update({ pages: n }).eq("id", m.id).then(({ error }) => { if (!error) { m.pages = n; toast("Nombre de pages noté", n + " pages A4"); } }, () => {});
+  });
+
   window.m2NormesTest = { analyser, htmlNormes, wordNormes, lireWord, rapportHtml };
 
   window.__M_master = 1;
