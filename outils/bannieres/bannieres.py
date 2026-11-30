@@ -118,28 +118,41 @@ def capturer():
         if s == ".mar-tete":
             for nom, f in FORMATS.items():
                 css = "body .mar-tete{min-height:0!important;height:%dpx!important} %s" % (f["haut"], f["css"])
-                # 678 : le logo du Séminaire (celui du site), dans le même médaillon que sainte Thérèse, en miroir
-                page.evaluate("""g=>{const t=document.querySelector('.mar-tete');let c=t.querySelector('.mar-hd-logo');
-                    if(!c){const hd=t.querySelector('.mar-hd');c=hd.cloneNode(true);c.classList.add('mar-hd-logo');
-                      const im=c.querySelector('img');const src=(document.querySelector('img[alt="Logo du Grand Séminaire"]')||{}).src||'';
-                      im.src=(typeof APPARENCE!=='undefined'&&APPARENCE.logo&&typeof photoUrl==='function')?photoUrl(APPARENCE.logo):src;
-                      im.alt='Logo du Grand Séminaire';im.style.cssText='object-fit:contain!important;object-position:50% 50%!important;background:#fff;transform:scale(.86)';
-                      t.appendChild(c)}
+                # 678 : le logo du Séminaire (celui du site), dans le même médaillon que sainte Thérèse, en miroir.
+                # Le logo est chargé de force (eager + decode) ; s'il ne charge pas, on continue sans lui.
+                ok = page.evaluate("""async g=>{const t=document.querySelector('.mar-tete');let c=t.querySelector('.mar-hd-logo');
+                    if(!c){const hd=t.querySelector('.mar-hd');c=hd.cloneNode(true);c.classList.add('mar-hd-logo');t.appendChild(c);
+                      const im=c.querySelector('img');im.alt='Logo du Grand Séminaire';im.loading='eager';im.decoding='sync';
+                      im.style.cssText='object-fit:contain!important;object-position:50% 50%!important;background:#fff;transform:scale(.86)';
+                      const nav=(document.querySelector('img[alt="Logo du Grand Séminaire"]')||{}).src||'';
+                      const pleine=(typeof APPARENCE!=='undefined'&&APPARENCE.logo&&typeof photoUrl==='function')?photoUrl(APPARENCE.logo):'';
+                      let charge=false;
+                      for(const src of [pleine,nav].filter(Boolean)){
+                        try{im.src=src;await Promise.race([im.decode(),new Promise((_,r)=>setTimeout(()=>r('lent'),25000))]);
+                            if(im.naturalWidth>0){charge=true;break}}catch(e){}
+                      }
+                      c.dataset.charge=charge?'1':'0';}
                     const hd=t.querySelector('.mar-hd:not(.mar-hd-logo)');const cs=getComputedStyle(hd);
-                    c.style.cssText=g===null?'display:none':'position:absolute;top:'+cs.top+';right:auto;left:'+g+'px;z-index:2';}""", f["logo"])
-                page.wait_for_function("()=>{const i=document.querySelector('.mar-hd-logo img');return i&&i.complete&&i.naturalWidth>0}", timeout=20000)
+                    const vu=c.dataset.charge==='1'&&g!==null;
+                    c.style.cssText=vu?'position:absolute;top:'+cs.top+';right:auto;left:'+g+'px;z-index:2':'display:none';
+                    return c.dataset.charge==='1';}""", f["logo"])
+                if not ok:
+                    log("Logo du site introuvable ou trop lent : images posées sans le logo.")
                 page.evaluate("""css=>{let st=document.getElementById('bannFormat');if(!st){st=document.createElement('style');
                     st.id='bannFormat';document.head.appendChild(st)}st.textContent=css;
                     document.querySelector('.mar-tete').scrollIntoView({block:'center'})}""", css)
                 page.wait_for_timeout(1200)
                 formats[nom] = Image.open(io.BytesIO(el.screenshot(animations="disabled"))).convert("RGB")
                 log(f"Format {nom} : {formats[nom].size[0]}×{formats[nom].size[1]} px.")
+            logo_charge = page.evaluate("()=>{const c=document.querySelector('.mar-hd-logo');return !!c&&c.dataset.charge==='1'}")
             # 678 : les deux médaillons seuls, sur fond transparent, pour les côtés de la bande YouTube
             page.evaluate("""()=>{const t=document.querySelector('.mar-tete');const c=t.querySelector('.mar-hd-logo');c.style.display='';
                 let st=document.getElementById('bannSeul');if(!st){st=document.createElement('style');st.id='bannSeul';document.head.appendChild(st)}
                 st.textContent='html,body{background:transparent!important} body *{visibility:hidden!important} .mar-med,.mar-med *{visibility:visible!important}';}""")
             page.wait_for_timeout(600)
             for nom, sel, logo_vu in (("logo", ".mar-hd-logo .mar-med", "visible"), ("therese", ".mar-hd:not(.mar-hd-logo) .mar-med", "hidden")):
+                if nom == "logo" and not logo_charge:
+                    continue
                 page.evaluate("v=>{const c=document.querySelector('.mar-hd-logo');c.style.setProperty('display',v==='visible'?'block':'none','important')}", logo_vu)
                 page.wait_for_timeout(300)
                 m = page.query_selector(sel)
