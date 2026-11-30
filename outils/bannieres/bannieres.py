@@ -11,6 +11,17 @@ Principe (validé par le préfet des études le 30/11/2026, « 20 sur 20 ») :
       centré dans la bande visible sur ordinateur et téléphone
       (lignes 508 à 931, zone sûre 1546 × 423).
 
+677 (choix du Préfet des études, 30/11 au soir : « 1 ») : la couverture et la
+bannière prennent TOUTE la largeur, comme l'en-tête sur le site. L'en-tête est
+dessiné par le code du site lui-même, dans un cadre moins haut ; seuls deux
+réglages changent : la devise remonte dans le ciel, et (Facebook) sainte
+Thérèse se rapproche du centre pour rester visible dans l'application.
+    - Facebook : en-tête de 1280 × 487 (rapport de la couverture), × 3, réduit
+      à 1640 × 624 ;
+    - YouTube  : en-tête de 1280 × 353 (rapport de la zone sûre), × 3, réduit
+      à 1546 × 426, centré dans la bande visible (lignes 507 à 933).
+Si l'accueil n'est pas au thème marial (#heroBanner), on garde la pose 676.
+
 676 : rien ne change dans l'en-tête. Seulement : en-tête YouTube 5 % plus
 grand (419 px, la bande en fait 423) ; images plus nettes (JPEG qualité 95
 sans sous-échantillonnage des couleurs : le bleu de la devise et l'or du
@@ -40,7 +51,14 @@ CLE_PUBLIQUE = "sb_publishable_o9nFSTGscnNs3K14ADejxA_X6hPgTDW"   # clé publiqu
 
 FB_TAILLE, FB_HAUT_ENTETE = (1640, 624), 592      # Facebook n'affiche que les lignes 6 à 615 : 592 y tient
 YT_TAILLE, YT_HAUT_ENTETE = (2560, 1440), 419     # bande YouTube visible : lignes 508 à 931 (423 px)
-MISE_EN_PAGE = "676"                               # à changer si la pose change : l'empreinte change aussi
+MISE_EN_PAGE = "677"                               # à changer si la pose change : l'empreinte change aussi
+# 677 : formats « toute la largeur » (thème marial). Seuls ces réglages changent ; tout le reste vient du site.
+FORMATS = {
+    "facebook": {"haut": 487, "css": "body .mar-tete .mar-titre{top:26px!important} body .mar-hd{right:215px!important}"},
+    "youtube":  {"haut": 353, "css": "body .mar-tete .mar-titre{top:16px!important}"},
+}
+FB_LARGEUR = (1640, 624)
+YT_ENTETE = (1546, 426)
 JPEG = {"format": "JPEG", "quality": 95, "subsampling": 0, "optimize": True}
 
 
@@ -74,10 +92,12 @@ def attendre_version():
 
 # ---------------------------------------------------------------- 2. photographier l'en-tête tel quel
 def capturer():
+    """Photographie l'en-tête tel quel (1280 de large) et, au thème marial, les deux formats « toute la largeur »."""
+    formats = {}
     with sync_playwright() as p:
         chemin = os.environ.get("NAVIGATEUR")
         nav = p.chromium.launch(**({"executable_path": chemin} if chemin else {}))
-        page = nav.new_page(viewport={"width": 1280, "height": 900}, device_scale_factor=3,
+        page = nav.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=3,
                             reduced_motion="reduce", locale="fr-FR", timezone_id="Indian/Antananarivo")
         page.goto(SITE + "?banniere=" + str(int(time.time())), wait_until="networkidle", timeout=90000)
         page.evaluate("document.fonts.ready")
@@ -94,13 +114,22 @@ def capturer():
         page.wait_for_timeout(800)
         fond = page.evaluate("getComputedStyle(document.body).backgroundColor")
         png = el.screenshot(animations="disabled")
+        if s == ".mar-tete":
+            for nom, f in FORMATS.items():
+                css = "body .mar-tete{min-height:0!important;height:%dpx!important} %s" % (f["haut"], f["css"])
+                page.evaluate("""css=>{let st=document.getElementById('bannFormat');if(!st){st=document.createElement('style');
+                    st.id='bannFormat';document.head.appendChild(st)}st.textContent=css;
+                    document.querySelector('.mar-tete').scrollIntoView({block:'center'})}""", css)
+                page.wait_for_timeout(1200)
+                formats[nom] = Image.open(io.BytesIO(el.screenshot(animations="disabled"))).convert("RGB")
+                log(f"Format {nom} : {formats[nom].size[0]}×{formats[nom].size[1]} px.")
         nav.close()
     rgb = tuple(int(x) for x in re.findall(r"\d+", fond)[:3]) if fond and "rgb" in fond else (246, 250, 255)
     if fond and "rgba" in fond and fond.strip().endswith(", 0)"):     # fond transparent
         rgb = (246, 250, 255)
     tete = Image.open(io.BytesIO(png)).convert("RGB")
     log(f"En-tête « {s} » capturé : {tete.size[0]}×{tete.size[1]} px, fond {rgb}.")
-    return tete, rgb
+    return tete, rgb, formats
 
 
 def empreinte(tete):
@@ -130,6 +159,22 @@ def poser(tete, fond, taille, haut):
     return tampon.getvalue()
 
 
+def poser_largeur(img, fond):
+    """Facebook 677 : l'en-tête au rapport de la couverture remplit toute l'image."""
+    toile = img.resize(FB_LARGEUR, Image.LANCZOS)
+    tampon = io.BytesIO(); toile.save(tampon, **JPEG)
+    return tampon.getvalue()
+
+
+def poser_bande(img, fond):
+    """YouTube 677 : l'en-tête au rapport de la zone sûre la remplit, centré dans la bande visible."""
+    W, H = YT_TAILLE
+    toile = Image.new("RGB", (W, H), fond)
+    toile.paste(img.resize(YT_ENTETE, Image.LANCZOS), ((W - YT_ENTETE[0]) // 2, (H - YT_ENTETE[1]) // 2))
+    tampon = io.BytesIO(); toile.save(tampon, **JPEG)
+    return tampon.getvalue()
+
+
 # ---------------------------------------------------------------- 3. envoi à la fonction « inviter » de Supabase
 def envoyer(fb, yt, emp, forcer):
     """Les jetons Facebook et YouTube restent dans Supabase : GitHub n'envoie que les images."""
@@ -153,10 +198,14 @@ def main():
     if not essai and os.environ.get("GITHUB_EVENT_NAME") == "push":
         attendre_version()
 
-    tete, fond = capturer()
+    tete, fond, formats = capturer()
     emp = empreinte(tete)
-    fb = poser(tete, fond, FB_TAILLE, FB_HAUT_ENTETE)
-    yt = poser(tete, fond, YT_TAILLE, YT_HAUT_ENTETE)
+    if formats:                                          # thème marial : toute la largeur (677)
+        fb = poser_largeur(formats["facebook"], fond)
+        yt = poser_bande(formats["youtube"], fond)
+    else:                                                # autre en-tête : pose 676
+        fb = poser(tete, fond, FB_TAILLE, FB_HAUT_ENTETE)
+        yt = poser(tete, fond, YT_TAILLE, YT_HAUT_ENTETE)
     log(f"Empreinte de l'en-tête : {emp}")
 
     if essai:
