@@ -1,4 +1,4 @@
-/* GSTF : morceau « marial », chargé à la demande (v651 ; v652 : Rosaire ; v653 : palette claire bleu et or ; v654 : logo seulement dans la barre du haut ; v655 : chaque mystère avec Parole de Dieu et dizaine).
+/* GSTF : morceau « marial », chargé à la demande (v651 ; v661 : colombe de l’Esprit Saint dans la gloire ; v652 : Rosaire ; v653 : palette claire bleu et or ; v654 : logo seulement dans la barre du haut ; v655 : chaque mystère avec Parole de Dieu et dizaine).
    Thème « Marial 2027 (comme le billet) » : en-tête composé par les angles (logo étoilé en haut à gauche,
    sainte Thérèse en haut à droite, lys en bas, ornements dorés aux quatre coins), maison du Séminaire en aquarelle,
    temps liturgique et couleur du jour, Angélus (Regina Caeli au temps pascal), grandes fêtes, fête patronale de chacun,
@@ -20,11 +20,11 @@
   /* ---------- Couleurs liturgiques ---------- */
   /* Palette liturgique (v653) : un bandeau pastel à la fois ; texte toujours dans la teinte foncée (lisible). */
   const LITP = {
-    violet: { nom: "Violet", b: "#A98BEA", t: "#6B3FCF", f: "#F1ECFC" },
-    or: { nom: "Blanc", b: "#F0C64E", t: "#8A6A12", f: "#FDF6E3" },
-    vert: { nom: "Vert", b: "#7FCF97", t: "#1F7A3E", f: "#EBF7EE" },
-    rouge: { nom: "Rouge", b: "#F49A9F", t: "#C2232D", f: "#FDEFF0" },
-    marial: { nom: "Marial", b: "#8EC5FF", t: "#2366E0", f: "#EDF6FF" }
+    violet: { nom: "Violet", b: "#A98BEA", t: "#6B3FCF", f: "#E7DFF9" },
+    or: { nom: "Blanc", b: "#F0C64E", t: "#8A6A12", f: "#FCF2D5" },
+    vert: { nom: "Vert", b: "#7FCF97", t: "#1F7A3E", f: "#E2F4E7" },
+    rouge: { nom: "Rouge", b: "#F49A9F", t: "#C2232D", f: "#FCE8E9" },
+    marial: { nom: "Marial", b: "#8EC5FF", t: "#2366E0", f: "#E6F2FF" }
   };
   const COUL = { violette: LITP.violet, rose: { ...LITP.violet, nom: "Rose" }, noire: { ...LITP.violet, nom: "Noir" }, blanche: LITP.or, verte: LITP.vert, rouge: LITP.rouge };
 
@@ -36,7 +36,7 @@
 
   /* Ciel de l’en-tête selon le temps (réglage « Couleurs du temps liturgique ») */
   /* Ciel clair et lumineux, toujours le même ; la couleur liturgique est portée par le bandeau du temps. */
-  const ciel = () => ["#DDEBFF", "#EEF5FF"];
+  const ciel = () => ["#BFD9FF", "#E4F0FF"];
   const teinteOrnements = () => MAR_OR;
 
   /* Symbole du temps : couronne de l’Avent (bougies allumées selon la semaine), étoile de Noël, croix du Carême,
@@ -62,7 +62,10 @@
   /* ---------- Dessins : lys, coins, étoiles, ruban ---------- */
   const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="marOr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7DB84"/><stop offset=".45" stop-color="#F0C64E"/><stop offset=".7" stop-color="#F6D671"/><stop offset="1" stop-color="#EBBE45"/></linearGradient>
-<g id="marLys"><path d="M23 150 C24 115 21 80 23 34" stroke="#F0C64E" stroke-width="2" fill="none"/><g fill="#FFFFFF" stroke="#F0C64E" stroke-width="1"><path d="M23 120 C11 112 6 102 3 92 C13 99 20 107 23 116Z"/><path d="M23 96 C35 90 40 80 43 71 C33 77 26 85 23 92Z"/><path d="M23 70 C14 66 10 58 9 50 C16 56 21 61 23 67Z"/></g><g fill="#FFFFFF" stroke="#8EC5FF" stroke-width=".9"><path d="M23 36 C13 31 5 21 2 8 C12 15 19 23 23 33Z"/><path d="M23 36 C33 31 41 21 44 8 C34 15 27 23 23 33Z"/><path d="M23 36 C19 24 20 11 23 1 C26 11 27 24 23 36Z"/></g><g stroke="#F0C64E" stroke-width=".8"><line x1="23" y1="31" x2="19" y2="16"/><line x1="23" y1="31" x2="27" y2="16"/></g><circle cx="19" cy="16" r="1.6" fill="#F0C64E"/><circle cx="27" cy="16" r="1.6" fill="#F0C64E"/></g>
+<linearGradient id="marTige" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9C27A"/><stop offset=".5" stop-color="#F3E3A8"/><stop offset="1" stop-color="#C9AE5E"/></linearGradient>
+<radialGradient id="marPetale" cx=".5" cy=".9" r=".9"><stop offset="0" stop-color="#FFFDF5"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDE5F0"/></radialGradient>
+<linearGradient id="marFeuille" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1DE9C"/><stop offset="1" stop-color="#C9AE5E"/></linearGradient>
+<g id="marLys"><path d="M23 150 C24 115 21 80 23 34" stroke="url(#marTige)" stroke-width="2.2" fill="none" stroke-linecap="round"/><g fill="url(#marFeuille)" opacity=".85"><path d="M23 120 C11 112 6 102 3 92 C13 99 20 107 23 116Z"/><path d="M23 96 C35 90 40 80 43 71 C33 77 26 85 23 92Z"/><path d="M23 70 C14 66 10 58 9 50 C16 56 21 61 23 67Z"/></g><g fill="url(#marPetale)" stroke="rgba(150,165,190,.55)" stroke-width=".5"><path d="M23 36 C13 31 5 21 2 8 C8 12 15 18 23 30Z"/><path d="M23 36 C33 31 41 21 44 8 C38 12 31 18 23 30Z"/><path d="M23 36 C18 24 19 11 23 1 C27 11 28 24 23 36Z"/><path d="M23 36 C16 30 12 22 11 14 C16 20 20 26 23 32Z" opacity=".9"/><path d="M23 36 C30 30 34 22 35 14 C30 20 26 26 23 32Z" opacity=".9"/></g><g stroke="#B8923A" stroke-width=".6" stroke-linecap="round"><line x1="23" y1="31" x2="18" y2="15"/><line x1="23" y1="31" x2="28" y2="15"/><line x1="23" y1="31" x2="23" y2="12"/></g><g fill="#B07A2A"><ellipse cx="18" cy="15" rx="1.3" ry="2"/><ellipse cx="28" cy="15" rx="1.3" ry="2"/><ellipse cx="23" cy="12" rx="1.3" ry="2"/></g></g>
 </defs></svg>`;
   const coin = (c, coul) => `<svg class="mar-coin ${c}" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="${coul}" stroke-width="1.3"><path d="M3 30 Q3 3 30 3"/><path d="M8 30 Q8 8 30 8"/></g><path d="M5 5 l1.6 3.6 3.6 1.6 -3.6 1.6 -1.6 3.6 -1.6 -3.6 -3.6 -1.6 3.6 -1.6z" fill="${coul}"/></svg>`;
   function couronne12() {
@@ -263,13 +266,13 @@ body.th-marial{--mar-bleu:${MAR_BLEU};--mar-or:${MAR_OR};--mar-titre:Marcellus,'
 body.th-marial #heroBanner{display:none!important}
 body.th-marial.mar-devise-tete #panel-accueil #deviseBloc{display:none!important}
 /* Lueur douce : rayons qui bougent très lentement, étoiles qui scintillent (jamais en version légère ni si l’on a demandé moins d’animations) */
-.mar-scint svg{position:absolute;width:12px;height:12px;opacity:.35}
+.mar-scint svg{position:absolute;width:12px;height:12px;opacity:.35;filter:blur(1.6px)}
 @media (min-width:800px){.mar-scint svg{width:16px;height:16px}}
 @media (prefers-reduced-motion:no-preference){
- body.th-marial:not(.mar-leger) .mar-tete .mar-ray{animation:marRay 16s ease-in-out infinite alternate;transform-origin:50% -30%}
+ body.th-marial:not(.mar-leger) .mar-tete .mar-ray{animation:marRay 16s ease-in-out infinite alternate;transform-origin:var(--sx) var(--sy)}
  body.th-marial:not(.mar-leger) .mar-scint svg{animation:marScint 5.5s ease-in-out infinite}
 }
-@keyframes marRay{from{transform:rotate(-2.5deg) scale(1.15)}to{transform:rotate(2.5deg) scale(1.15)}}
+@keyframes marRay{from{transform:rotate(-2deg) scale(1.2)}to{transform:rotate(2deg) scale(1.2)}}
 @keyframes marScint{0%,100%{opacity:.2;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
 /* Titres de section : un seul modèle partout (losange d’or, titre bleu en Marcellus, filet d’or de 2 px) */
 body.th-marial .h2{border-left:0!important;padding-left:0!important;font-family:var(--mar-titre);font-weight:400;color:#2366E0;display:flex;align-items:center;gap:.55rem;letter-spacing:.01em}
@@ -331,9 +334,91 @@ body.th-marial #accHeroBar{justify-content:center}
 .mar-tete.patronne .mar-med{filter:drop-shadow(0 0 10px rgba(226,192,106,.9))}
 .mar-temps{position:relative;display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 16px;border:2px solid;border-left-width:7px;border-radius:14px}
 .mar-sym{width:50px;height:44px;flex:none}
+.mar-lit{margin-top:12px;border-radius:16px;background:#FFFFFF;border:2px solid #F0C64E;overflow:hidden;box-shadow:0 4px 16px rgba(35,102,224,.08)}
+.mar-lit .mar-temps{margin-top:0;border-radius:0;border-width:0 0 2px 7px}
+.mar-temps .mar-coul{margin:6px 0 0}
+.mar-lit-bas{padding:12px 16px 16px}
+@media (max-width:799px){
+ .mar-lit .mar-temps{flex-wrap:wrap;align-items:flex-start;padding:12px 14px 14px}
+ .mar-lit .mar-temps .j{order:-1;flex:1 1 100%;margin:0 0 6px;text-align:left;display:flex;gap:6px;align-items:baseline}
+ .mar-lit .mar-temps .j b{font-size:.78rem;display:inline}.mar-lit .mar-temps .j span{font-size:.95rem;display:inline}
+ .mar-lit .mar-bt-g{flex:1 1 calc(100% - 64px);min-width:0}
+ .mar-lit .mar-temps .a{font-size:.74rem}
+ .mar-lit .mar-temps .b{font-size:1.45rem}
+}
+.mar-lit-k{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A6A12}
+.mar-lit-rep{font-size:.88rem;color:#5B6475;margin-top:2px}
+.mar-lit-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mar-lb{display:inline-flex;align-items:center;gap:6px;border:2px solid #F0C64E;border-radius:999px;padding:6px 14px;background:#fff;color:#2366E0;font-weight:700;font-size:.88rem;text-decoration:none}
+.mar-lb:hover{border-color:#8EC5FF;box-shadow:0 2px 10px rgba(142,197,255,.4)}
+.mar-lb svg{flex:none}
+body.th-marial #persoLit{display:none!important}
+.mar-emo{display:inline-block!important;width:1.05em;height:1.05em;flex:none;vertical-align:-.15em;margin-right:.35em;color:#2366E0}
+body.th-marial #litJour{display:none!important}
+/* v665 : décor plus naturel */
+.mar-tete .mar-coin{display:none}
+.mar-tete .mar-tete .mar-cadre{overflow:hidden}.mar-tete .mar-cadre::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-conic-gradient(from 150deg at var(--sx) var(--sy),rgba(255,240,190,0) 0deg,rgba(255,240,190,.38) 3deg,rgba(255,240,190,0) 7deg 14deg,rgba(255,255,255,.3) 16deg,rgba(255,255,255,0) 19deg 26deg);filter:blur(6px);mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 70% 90% at var(--sx) var(--sy),#000 5%,rgba(0,0,0,.45) 45%,transparent 78%);mask-image:radial-gradient(ellipse 70% 90% at var(--sx) var(--sy),#000 5%,rgba(0,0,0,.45) 45%,transparent 78%)}@media (max-width:799px){.mar-tete .mar-cadre::before{mix-blend-mode:normal;filter:blur(4px);background:repeating-conic-gradient(from 165deg at var(--sx) var(--sy),rgba(255,214,110,0) 0deg,rgba(255,214,110,.32) 2.5deg,rgba(255,214,110,0) 5deg 11deg,rgba(255,250,225,.55) 13deg,rgba(255,250,225,0) 16deg 23deg);-webkit-mask-image:radial-gradient(ellipse 100% 110% at var(--sx) var(--sy),#000 6%,rgba(0,0,0,.6) 55%,transparent 95%);mask-image:radial-gradient(ellipse 100% 110% at var(--sx) var(--sy),#000 6%,rgba(0,0,0,.6) 55%,transparent 95%)}}@media (prefers-color-scheme:dark){.mar-tete .mar-cadre::before{opacity:.5}}body .mar-tete .mar-maison{-webkit-mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.8) 8%,#000 16%)!important;mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.8) 8%,#000 16%)!important;filter:saturate(1.08) contrast(1.04)}.mar-tete .mar-maison::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,236,180,.28) 0%,rgba(255,236,180,.12) 30%,rgba(255,236,180,0) 50%);mix-blend-mode:overlay}.mar-tete .mar-ciel::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 22% 7% at 14% 16%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),radial-gradient(ellipse 16% 5% at 24% 13%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%),radial-gradient(ellipse 20% 6% at 52% 9%,rgba(255,250,235,.65),rgba(255,255,255,0) 70%),radial-gradient(ellipse 26% 6% at 62% 24%,rgba(255,244,214,.6),rgba(255,255,255,0) 70%),radial-gradient(ellipse 14% 4% at 92% 30%,rgba(255,240,200,.55),rgba(255,255,255,0) 70%);filter:blur(3px)}body .mar-tete .mar-maison::after{background:linear-gradient(105deg,rgba(40,60,110,.10) 0%,rgba(40,60,110,0) 35%,rgba(255,214,120,0) 55%,rgba(255,214,120,.22) 100%),radial-gradient(ellipse 60% 70% at var(--sx) 0%,rgba(255,221,120,.38),rgba(255,221,120,0) 70%)!important;mix-blend-mode:soft-light!important}@media (min-width:800px){.mar-tete .mar-cadre::before{mix-blend-mode:normal;filter:blur(5px);background:repeating-conic-gradient(from 160deg at var(--sx) var(--sy),rgba(255,214,110,0) 0deg,rgba(255,214,110,.28) 2.5deg,rgba(255,214,110,0) 5deg 11deg,rgba(255,250,225,.5) 13deg,rgba(255,250,225,0) 16deg 23deg);-webkit-mask-image:radial-gradient(ellipse 60% 110% at var(--sx) var(--sy),#000 6%,rgba(0,0,0,.55) 50%,transparent 90%);mask-image:radial-gradient(ellipse 60% 110% at var(--sx) var(--sy),#000 6%,rgba(0,0,0,.55) 50%,transparent 90%)}}.mar-gloire::after{content:"";position:absolute;left:0;top:0;width:420px;height:420px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,246,210,.55),rgba(255,236,180,.18) 35%,rgba(255,236,180,0) 65%);pointer-events:none;z-index:-1}.mar-gloire .mar-colombe{z-index:2}html.mar-sombre .mar-tete .mar-ciel::after{opacity:.25}.mar-tete .mar-titre .f{display:none!important}.mar-tete .mar-titre .t{white-space:nowrap}.mar-tete .mar-titre .s{font-style:italic}@media (max-width:799px){.mar-tete .mar-titre{left:12px!important;right:12px!important;top:108px!important}.mar-tete .mar-titre .t{font-size:clamp(1rem,5.6vw,1.6rem)!important}}.mar-cadre{outline:none!important;border:1.5px solid rgba(240,198,78,.9)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.mar-lys{filter:drop-shadow(0 3px 4px rgba(40,60,100,.28));opacity:.96}
+.mar-colombe{filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 3px 6px rgba(40,60,100,.18))!important}
+/* v660 : plus d’éclat */
+/* v663 : soleil levant, lointain, à moitié caché derrière la maison ; la colombe de l’Esprit Saint dans sa partie visible ; rayons qui montent dans le ciel */
+.mar-tete{--sy:6%;--sx:74%;--hz:40%}
+.mar-tete .mar-ciel{z-index:-4!important}
+.mar-gloire{position:absolute;left:var(--sx);top:var(--sy);width:0;height:0;z-index:-3}
+.mar-gloire .mar-soleil{position:absolute;left:0;top:0;width:150px;height:150px;transform:translate(-50%,-50%);background:radial-gradient(circle,#FFFFFF 0%,#FFFBEA 12%,rgba(255,236,170,.85) 20%,rgba(255,224,140,.45) 32%,rgba(255,224,140,.15) 50%,rgba(255,224,140,0) 70%)}
+.mar-colombe{position:absolute;left:0;top:0;width:40px;height:31px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 4px rgba(255,255,255,.95))}
+.mar-tete .mar-ray{z-index:-3!important;pointer-events:none;mix-blend-mode:normal;opacity:1!important;background:repeating-conic-gradient(from 0deg at var(--sx) var(--sy),rgba(255,226,150,.28) 0deg 4deg,rgba(255,255,255,0) 4deg 13deg,rgba(255,255,255,.32) 13deg 16deg,rgba(255,255,255,0) 16deg 27deg)!important;filter:blur(5px);-webkit-mask-image:radial-gradient(ellipse 80% 95% at var(--sx) var(--sy),#000 8%,rgba(0,0,0,.6) 40%,transparent 80%)!important;mask-image:radial-gradient(ellipse 80% 95% at var(--sx) var(--sy),#000 8%,rgba(0,0,0,.6) 40%,transparent 80%)!important}
+@media (min-width:800px){.mar-tete{--sy:7%;--sx:80%;--hz:28%}.mar-tete .mar-titre{top:30px!important}.mar-gloire .mar-soleil{width:190px;height:190px}.mar-colombe{width:48px;height:37px}}
+@media (prefers-reduced-motion:no-preference){body.th-marial:not(.mar-leger) .mar-gloire .mar-soleil{animation:marGloire 7s ease-in-out infinite}}
+@keyframes marGloire{0%,100%{opacity:.9;transform:translate(-50%,-50%) scale(.97)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+/* lumière dorée posée sur le toit et la façade */
+.mar-tete .mar-maison::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 85% at 80% 0%,rgba(255,221,120,.35),rgba(255,221,120,.1) 45%,rgba(255,221,120,0) 75%);mix-blend-mode:soft-light}
+.mar-titre,.mar-hd,.mar-lys{z-index:2}
+.mar-tete .mar-maison{-webkit-mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.25) 22%,rgba(0,0,0,.7) 36%,#000 46%)!important;mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.25) 22%,rgba(0,0,0,.7) 36%,#000 46%)!important}
+.mar-titre .t{text-shadow:0 1px 0 #fff,0 0 18px rgba(255,255,255,.9)}
+.mar-titre .s{text-shadow:0 0 10px rgba(255,255,255,.95)}
+/* barre du haut en bleu lumineux, filet d’or */
+body.th-marial header{background:linear-gradient(180deg,#2366E0,#1F5BD0)!important;color:#fff;border-bottom:3px solid #F0C64E!important}
+body.th-marial header h1,body.th-marial header .font-display,body.th-marial header .italic{color:#fff!important}
+body.th-marial header .text-muted,body.th-marial header .entete-adresse{color:rgba(255,255,255,.88)!important}
+body.th-marial header [data-tab]{--tc:#FFFFFF!important;color:#fff!important}
+body.th-marial header [data-tab][aria-selected=true]{box-shadow:inset 0 -3px 0 #F0C64E;background:rgba(255,255,255,.12)}
+body.th-marial header .rech-btn,body.th-marial header .btn,body.th-marial header button:not([data-tab]):not([data-langue]){color:#fff;border-color:rgba(255,255,255,.55)!important;background:rgba(255,255,255,.12)}
+body.th-marial header [data-tab]{background:transparent!important;border-color:transparent!important}
+body.th-marial header #langues{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.6)!important}
+body.th-marial header #langues button{color:#fff!important;background:transparent!important}
+body.th-marial header #langues button[aria-pressed=true]{background:#fff!important;color:#2366E0!important}
+body.th-marial header [aria-pressed=true],body.th-marial header .seg button[aria-pressed=true]{background:#fff!important;color:#2366E0!important}
+body.th-marial header #siteLogo{background:#fff;border-radius:50%;padding:3px;box-shadow:0 0 0 2px #F0C64E}
+body.th-marial header .cross:before,body.th-marial header .cross:after{background:#F0C64E}
+/* pastilles d’icônes en bleu plein */
+.mar-tu .pa{background:#2366E0!important;box-shadow:0 0 0 2px #fff,0 0 0 4px #F0C64E!important;color:#fff!important}
+/* cadre Bonjour en sable doré */
+body.th-marial .acc-perso{background:linear-gradient(180deg,#FFF6DC,#FFFBEF)!important}
+body.th-marial .perso-bloc{background:rgba(255,255,255,.85)!important}
+#accMarial #accPerso{margin-top:14px}
+@media (max-width:799px){body.th-marial #accHeroBar{padding:22px 44px}.mar-appel-t{font-size:1.4rem}.mar-appel-lys{width:24px;height:80px}.mar-appel-lys.g{left:10px}.mar-appel-lys.d{right:10px}}
+body.th-marial.mar-duo #persoCartes{grid-template-columns:minmax(0,1fr)!important}
+body.th-marial .acc-perso button,body.th-marial .acc-perso a,body.th-marial #accHeroBar button{display:inline-flex;align-items:center}
+body.th-marial #accHeroBar .btn .mar-emo{color:currentColor}
+/* 1. page centrée sur ordinateur (même marge à gauche qu’à droite) */
+@media (min-width:1024px){body.th-marial main.gutter{padding-left:76px}}
+/* 4. appel */
+body.th-marial #accHeroBar{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:26px 70px 24px;border:2px solid #F0C64E;border-radius:16px;background:linear-gradient(180deg,#EAF3FF,#F6FAFF 70%);overflow:hidden}
+.mar-appel{position:static;width:100%;text-align:center}.mar-appel p{text-align:center!important}
+.mar-appel-lys{position:absolute;bottom:6px;width:30px;height:98px;opacity:.95}.mar-appel-lys.g{left:16px}.mar-appel-lys.d{right:16px;transform:scaleX(-1)}
+.mar-appel-t{font-family:var(--mar-titre);font-size:1.6rem;color:#2366E0;line-height:1.2}
+.mar-appel-r{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A6A12;margin-top:4px}
+body.th-marial #accHeroBar .btn{border-radius:999px}
+body.th-marial #accHeroBar .btn-ghost{background:#fff;border:2px solid #F0C64E;color:#2366E0}
+/* 6. lisibilité */
+.mar-lit-rep{font-size:.95rem!important}
+body.th-marial .acc-perso .text-sm,body.th-marial .acc-perso .perso-bloc{font-size:.95rem}
+@media (min-width:1px){body.th-marial #accMarial+#accPerso{margin-top:-1.5rem}}
+html.mar-sombre .mar-lit{background:#16213A}html.mar-sombre .mar-lb{background:#16213A;color:#DCE6F4}html.mar-sombre .mar-lit-rep{color:#A9B8CF}
 .mar-bt-et{position:absolute;right:12px;top:-11px;width:78px;height:21px}
-.mar-temps .a{font-family:var(--mar-titre);font-size:.9rem;letter-spacing:.06em}
-.mar-temps .b{font-family:var(--mar-titre);font-size:1.45rem;line-height:1.1}
+.mar-temps .a{font-family:var(--mar-titre);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.mar-temps .b{font-family:var(--mar-titre);font-size:1.5rem;line-height:1.15;margin-top:2px}
 .mar-temps .fe{font-size:.86rem;font-weight:700;margin-top:3px}
 .mar-temps .j{margin-left:auto;text-align:right;font-family:var(--mar-titre);line-height:1.15}
 .mar-temps .j b{font-weight:400;font-size:.85rem;letter-spacing:.06em;display:block}.mar-temps .j span{font-size:1.15rem;display:block;white-space:nowrap}
@@ -354,7 +439,11 @@ body.th-marial #accHeroBar{justify-content:center}
 .mar-sec::after{content:"";flex:1;min-width:2rem;height:2px;border-radius:2px;background:linear-gradient(90deg,#F0C64E,rgba(240,198,78,0))}
 .mar-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
 .mar-tu{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--surface);border:1px solid #DCE8F7;border-radius:16px;padding:12px 11px;min-height:126px;box-shadow:0 2px 6px rgba(35,102,224,.07);color:var(--mar-bleu);cursor:pointer}
-.mar-tu:hover{border-color:#8EC5FF;box-shadow:0 4px 14px rgba(142,197,255,.35)}
+.mar-tu{transition:transform .2s,box-shadow .2s,border-color .2s}
+.mar-tu:hover{border-color:#8EC5FF;box-shadow:0 8px 20px rgba(142,197,255,.4);transform:translateY(-3px)}
+@media (prefers-reduced-motion:reduce){.mar-tu:hover{transform:none}}
+/* 5. six tuiles sur une rangée sur grand écran */
+@media (min-width:1100px){.mar-grille{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px}.mar-tu{min-height:132px!important;padding:14px!important}.mar-tu .n{font-size:1.15rem!important}}
 .mar-tu .pa{width:38px;height:38px;border-radius:50%;background:#EAF4FF;box-shadow:0 0 0 2px #8EC5FF;display:flex;align-items:center;justify-content:center;margin-bottom:8px;color:var(--mar-bleu)}
 .mar-tu .pa svg{width:20px;height:20px}
 .mar-tu .l{font-size:.66rem;font-weight:700;letter-spacing:.03em;color:#8A6A12;text-transform:uppercase}
@@ -423,10 +512,17 @@ body.th-marial .h2,body.th-marial h2.h2{font-family:var(--mar-titre);font-weight
  .mar-tete.sans-maison{min-height:250px}
  .mar-titre{left:180px;right:180px;top:58px}
  .mar-tete .mar-maison{height:78%}
- .mar-bas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+ .mar-bas{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
  .mar-bas .mar-angelus,.mar-bas .mar-temps{margin-top:12px}
  .mar-bas>:only-child{grid-column:1/-1}
  .mar-tu{min-height:150px;padding:16px}.mar-tu .n{font-size:1.35rem}
+ /* 2. liturgie (60 %) et Bonjour (40 %) côte à côte */
+ body.th-marial.mar-duo .mar-bas{grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:16px;align-items:start}
+ body.th-marial.mar-duo .mar-bas>.mar-angelus{grid-column:1}
+ body.th-marial.mar-duo #accPerso{grid-column:2;grid-row:1 / span 2;margin-top:12px!important}
+ body.th-marial.mar-duo #accPerso .perso-large{grid-column:1/-1}
+ /* 7. couronne plus grande */
+ .mar-lit .mar-sym{width:62px;height:54px}
 }
 html.mar-sombre .mar-tete .mar-ciel{filter:brightness(.42) saturate(.8)}
 html.mar-sombre .mar-tete .mar-maison{filter:brightness(.62) saturate(.8)}
@@ -453,7 +549,7 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
   }
   function enTete(conf, l) {
     const [c1, c2] = ciel(l, conf), orn = teinteOrnements(l, conf), petit = matchMedia("(max-width: 799px)").matches;
-    let photo = (petit || (typeof LEGER !== "undefined" && LEGER)) ? "marial-maison-m.webp" : "marial-maison.webp";
+    let photo = (petit || (typeof LEGER !== "undefined" && LEGER)) ? "marial-maison4-m.webp" : "marial-maison4.webp";
     try { if (conf.photo && typeof photoUrl === "function") photo = photoUrl(conf.photo); } catch (e) {}
     const imm = estImmaculee(l), pat = estPatronne();
     let fete = "";
@@ -463,12 +559,12 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
     const titre = (() => { try { const h = APPARENCE.hero && APPARENCE.hero.titre; return (h && (h[LANGUE] || h.fr)) || ""; } catch (e) { return ""; } })() || "Grand Séminaire de Théologie";
     const sous = (() => { try { const h = APPARENCE.hero && APPARENCE.hero.sous; return (h && (h[LANGUE] || h.fr)) || ""; } catch (e) { return ""; } })() || "Sainte Thérèse de l’Enfant-Jésus · Faliarivo";
     const devise = String(APPARENCE.devise || "").trim().replace(/^«\s*|\s*»$/g, "").replace(/[.\s]+$/, "");
-    const ref = [String(APPARENCE.devise_ref || "").trim().replace(/^[(\s]+|[)\s.]+$/g, ""), String(APPARENCE.devise_titre || "").trim()].filter(Boolean).join(" · ");
+    const ref = String(APPARENCE.devise_ref || "").trim().replace(/^[(\s]+|[)\s.]+$/g, "");
     const voile = Math.max(0, Math.min(80, Number(conf.voile) || 0)) / 100;
     return `<div class="mar-tete${pat ? " patronne" : ""}${conf.aquarelle ? "" : " sans-maison"}" role="img" aria-label="${e_(titre)} : la maison du Séminaire, sainte Thérèse et les lys">
-      <div class="mar-ciel" style="background:linear-gradient(180deg,${c1} 0%,${c2} 34%,#F6FAFF 78%)"></div>
-      <div class="mar-ray"></div>
-      <div class="mar-scint" aria-hidden="true">${[[14, 22, 0], [27, 9, 1.6], [70, 12, 3.1], [83, 28, .8], [44, 6, 2.3], [60, 30, 4], [33, 32, 3.6]].map(([x, y, d]) => `<svg style="left:${x}%;top:${y}%;animation-delay:${d}s" viewBox="-5 -5 10 10"><path d="M0 -4 L1.1 -1.1 4 0 1.1 1.1 0 4 -1.1 1.1 -4 0 -1.1 -1.1Z" fill="#F0C64E"/></svg>`).join("")}</div>
+      <div class="mar-ciel" style="background:linear-gradient(180deg,${c1} 0%,${c2} calc(var(--hz) - 28%),#FFF6E6 calc(var(--hz) - 6%),#FDEFC9 var(--hz),#F8F4EA calc(var(--hz) + 12%),#F6FAFF 100%)"></div>
+      <div class="mar-ray"></div><div class="mar-gloire" aria-hidden="true"><div class="mar-soleil"></div><svg class="mar-colombe" viewBox="0 0 160 124" aria-hidden="true"><defs><linearGradient id="marCol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F4F7FB"/><stop offset="1" stop-color="#DCE4EF"/></linearGradient><linearGradient id="marAile" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E4EAF3"/><stop offset=".6" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFDF2"/></linearGradient></defs><g fill="url(#marAile)"><path d="M74 60 C62 42 42 24 6 12 C16 22 20 26 25 30 C14 31 10 33 6 37 C19 38 27 40 33 43 C23 47 19 51 17 56 C33 53 50 55 70 66 Z"/><path d="M86 60 C98 42 118 24 154 12 C144 22 140 26 135 30 C146 31 150 33 154 37 C141 38 133 40 127 43 C137 47 141 51 143 56 C127 53 110 55 90 66 Z"/></g><g stroke="rgba(160,178,205,.45)" stroke-width=".8" fill="none" stroke-linecap="round"><path d="M25 30 C40 38 55 48 70 60"/><path d="M33 43 C46 48 58 54 70 63"/><path d="M135 30 C120 38 105 48 90 60"/><path d="M127 43 C114 48 102 54 90 63"/></g><path d="M72 46 C70 32 74 22 80 15 C86 22 90 32 88 46 Z" fill="url(#marAile)"/><ellipse cx="80" cy="66" rx="12.5" ry="23" fill="url(#marCol)"/><circle cx="80" cy="95" r="9.5" fill="url(#marCol)"/><path d="M77.5 103 L80 110 L82.5 103 Z" fill="#E9C46A"/></svg></div>
+      <div class="mar-scint" aria-hidden="true">${[[14, 22, 0], [27, 9, 1.6], [70, 12, 3.1], [83, 28, .8], [44, 6, 2.3], [60, 30, 4], [33, 32, 3.6]].map(([x, y, d]) => `<svg style="left:${x}%;top:${y}%;animation-delay:${d}s" viewBox="-5 -5 10 10"><circle r="3.2" fill="#FFF6D8"/></svg>`).join("")}</div>
       ${conf.aquarelle ? `<div class="mar-maison" style="background-image:${voile ? `linear-gradient(rgba(246,250,255,${voile}),rgba(246,250,255,${voile})),` : ""}url('${e_(photo)}')${conf.photo ? ";filter:sepia(.25) saturate(.7) brightness(1.12) contrast(.9)" : ""}"></div>` : ""}
       ${conf.coins ? `<div class="mar-cadre">${coin("hg", orn)}${coin("hd", orn)}${coin("bg", orn)}${coin("bd", orn)}</div>` : ""}
       <div class="mar-hd">${therese(pat ? "1er octobre" : "Ste Thérèse")}</div>
@@ -486,16 +582,39 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
     if (/pascal/i.test(t)) return ["TEMPS", "Pascal", COUL.blanche];
     return ["TEMPS", "Ordinaire", COUL.verte];
   }
+  /* v658 : une seule carte « Liturgie du jour » : bandeau pastel du temps (symbole, temps, saint, couleur, date),
+     repères (Psautier, mystères, année) et boutons. Le bloc « Liturgie du jour » du cadre Bonjour se masque. */
+  const ICL = {
+    saint: '<path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.5 7.5 16.8l.9-5L4.8 8.3l5-.7z"/>',
+    lect: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>',
+    office: '<path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/><circle cx="12" cy="13" r="4"/><path d="M4 21h16"/>',
+    rosaire: IC.rosaire
+  };
+  const ic = k => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICL[k]}</svg>`;
   function bandeTemps(conf, l) {
     if (!l) return "";
-    const d = new Date(auj() + "T12:00:00"), [a, b] = nomTemps(l), p = palette(l), mar = p === LITP.marial;
+    const d = new Date(auj() + "T12:00:00"), [a, b] = nomTemps(l), p = palette(l), mar = p === LITP.marial, dim = d.getDay() === 0;
     const jour = d.toLocaleDateString("fr-FR", { weekday: "long" }), date = d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
-    const dim = d.getDay() === 0;
-    const fete = (l.fete || (dim && !/^\d+e? dimanche/i.test(l.libelle || "") ? l.libelle : "") || "").split(/[,(]/)[0].replace(/ de la (bienheureuse )?Vierge Marie$/i, "").trim();
-    const rang = p === LITP.marial ? "Fête mariale" : l.fete ? (l.rang || "Fête") : dim ? (/Pâques|Pentecôte/.test(l.libelle || "") ? "Solennité" : "") : "Férie";
+    const titre = (l.fete || l.libelle || "").replace(/ de la (bienheureuse )?Vierge Marie$/i, "");
+    const vraie = (COUL[l.couleur] || LITP.vert).nom, rang = l.fete ? (l.rang || "Fête") : dim ? (/Pâques|Pentecôte/.test(l.libelle || "") ? "Solennité" : "Dimanche") : "Férie";
+    let rep = ""; try { rep = (typeof litReperes === "function" ? litReperes(auj(), l) : "").split(" · ").filter(x => !/^(\d|Temps|Avent|Carême|Noël)/.test(x)).join(" · "); } catch (e) {}
+    let lec = "", off = "";
+    try { lec = typeof lecturesUrl === "function" ? lecturesUrl(auj()) : ""; } catch (e) {}
+    try { off = typeof officeUrl === "function" ? officeUrl(auj(), typeof officeMaintenant === "function" ? officeMaintenant() : "laudes") : ""; } catch (e) {}
     const etoiles = mar && conf.etoiles ? `<svg class="mar-bt-et" viewBox="0 0 60 16" aria-hidden="true">${[6, 20, 34, 48].map((x, i) => `<path transform="translate(${x} ${i % 2 ? 9 : 6}) scale(${i % 2 ? .8 : 1.1})" d="M0 -4 L1.1 -1.1 4 0 1.1 1.1 0 4 -1.1 1.1 -4 0 -1.1 -1.1Z" fill="${MAR_OR}"/>`).join("")}</svg>` : "";
-    return `<div class="mar-temps" style="background:${p.f};border-color:${p.b};color:${p.t}">${etoiles}${conf.saisons ? symbole(l, p) : ""}<div class="mar-bt-g"><div class="a">${e_(a)}</div><div class="b">${e_(b)}</div>${fete ? `<div class="fe">${e_(fete)}</div>` : ""}</div>
-      <div class="j"><b>${e_(jour.toUpperCase())}</b><span>${e_(date)}</span>${rang ? `<i>${e_(rang)}</i>` : ""}</div></div>`;
+    return `<section class="mar-lit" aria-label="Liturgie du jour">
+      <div class="mar-temps" style="background:${p.f};border-color:${p.b};color:${p.t}">${etoiles}${conf.saisons ? symbole(l, p) : ""}
+        <div class="mar-bt-g"><div class="a">${e_(a)} ${e_(b)}</div><div class="b">${e_(titre)}</div>
+          <span class="mar-coul" style="color:${p.t};background:#FFFFFF;border:2px solid ${p.b}"><i style="background:${p.b}"></i>${e_(rang)} · ${e_(vraie)}</span></div>
+        <div class="j"><b>${e_(jour.toUpperCase())}</b><span>${e_(date)}</span></div></div>
+      <div class="mar-lit-bas"><p class="mar-lit-k">Liturgie du jour</p>${rep ? `<p class="mar-lit-rep">${e_(rep)}</p>` : ""}
+        <div class="mar-lit-btns">
+          <button type="button" class="mar-lb" data-mar-lit="saint">${ic("saint")}Saint du jour</button>
+          ${lec ? `<a class="mar-lb" href="${e_(lec)}" target="_blank" rel="noopener">${ic("lect")}Lectures</a>` : ""}
+          ${off ? `<a class="mar-lb" href="${e_(off)}" target="_blank" rel="noopener">${ic("office")}Prière du temps présent</a>` : ""}
+          <button type="button" class="mar-lb" data-mar-lit="rosaire">${ic("rosaire")}Rosaire · ${e_(mysteresDuJour())}</button>
+        </div></div>
+    </section>`;
   }
   function tuilesHtml(conf) {
     const ids = conf.tuiles.filter(k => TUILES[k]).slice(0, 9);
@@ -511,6 +630,9 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
     const l = lit(), conf = marConf();
     const pl = document.querySelector("#persoLit .font-semibold");
     if (pl && !pl.querySelector(".mar-coul")) pl.insertAdjacentHTML("beforeend", puceCouleur(l));
+    sansEmojis(document.getElementById("accPerso")); sansEmojis(document.getElementById("accHeroBar")); sansEmojis(document.getElementById("accAujourdhui"));
+    const ey = document.querySelector("#accPerso .eyebrow");
+    if (ey && /(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+\d/i.test(ey.textContent || "") && document.querySelector(".mar-lit")) ey.style.display = "none";
     const sal = document.querySelector("#accPerso .salut");
     if (conf.fete && sal && !document.querySelector("#accPerso .mar-fete")) { const f = maFete(); f && sal.insertAdjacentHTML("afterend", `<p class="mar-fete">🎉 Bonne fête, ${e_(f)} !</p>`); }
   }
@@ -519,13 +641,51 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
     const b = ev.target.closest && ev.target.closest('[data-lit="prieres"]');
     if (b && /Rosaire|Rosario|Mystères|Misteri/.test(b.textContent || "") && document.getElementById("marRosaire")) { ev.preventDefault(); ev.stopPropagation(); ouvrirRosaire(); }
   }, true);
+  const EMO = {
+    "📅": '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    "🗓": '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    "✏": '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+    "🔔": '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    "🎓": '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/>',
+    "❤": '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>',
+    "📖": '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>',
+    "✨": '<path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.5 7.5 16.8l.9-5L4.8 8.3l5-.7z"/>',
+    "🙏": '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>',
+    "📚": '<path d="M5 4h3v16H5zM10 4h3v16h-3z"/><path d="M15 5l3-1 3 15-3 1z"/>',
+    "📰": '<path d="M4 6h13v13H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 12h7M7 15h4"/>',
+    "📢": '<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+    "⏰": '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2"/>',
+    "📍": '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>'
+  };
+  const EMO_RE = /^\s*(\p{Extended_Pictographic})\uFE0F?\s*/u;
+  function sansEmojis(racine) {
+    if (!racine) return;
+    racine.querySelectorAll("button,a,.eyebrow,p,span,h2,h3").forEach(el => {
+      if (el.dataset.marEmo) return;
+      const t = [...el.childNodes].find(n => !(n.nodeType === 3 && !n.textContent.trim()));
+      if (!t || t.nodeType !== 3) return;
+      const m = t.textContent.match(EMO_RE);
+      if (m) {
+        el.dataset.marEmo = "1";
+        t.textContent = t.textContent.replace(EMO_RE, "");
+        const d = EMO[m[1]];
+        if (d) el.insertAdjacentHTML("afterbegin", `<svg class="mar-emo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`);
+      }
+    });
+    racine.querySelectorAll(".salut").forEach(el => { const t = el.lastChild; if (t && t.nodeType === 3) t.textContent = t.textContent.replace(/\s*(\p{Extended_Pictographic})\uFE0F?\s*$/u, ""); });
+  }
   let OBS = null;
   function observer() {
     if (OBS) return;
-    OBS = new MutationObserver(() => { clearTimeout(observer.t); observer.t = setTimeout(decorer, 30); });
-    ["#accPerso"].forEach(s => { const x = document.querySelector(s); x && OBS.observe(x, { childList: true }); });
+    OBS = new MutationObserver(() => { clearTimeout(observer.t); observer.t = setTimeout(() => { const p = document.getElementById("accPerso"); document.body.classList.toggle("mar-duo", !!(p && !p.hidden)); decorer(); }, 30); });
+    ["#accPerso"].forEach(s => { const x = document.querySelector(s); x && OBS.observe(x, { childList: true, attributes: true, attributeFilter: ["hidden"] }); });
   }
 
+  function appel() {
+    const h = document.getElementById("accHeroBar");
+    if (!h || h.querySelector(".mar-appel")) return;
+    h.insertAdjacentHTML("afterbegin", `<div class="mar-appel"><svg class="mar-appel-lys g" viewBox="0 0 46 150" aria-hidden="true"><use href="#marLys"/></svg><svg class="mar-appel-lys d" viewBox="0 0 46 150" aria-hidden="true"><use href="#marLys"/></svg><p class="mar-appel-t">« Me voici, envoyez-moi. »</p><p class="mar-appel-r">Is 6, 8 · Former les prêtres de demain</p></div>`);
+  }
   window.marialRendre = function () {
     const p = document.getElementById("panel-accueil");
     if (!p || !document.body.classList.contains("th-marial")) return;
@@ -541,15 +701,25 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
     if (!a) { a = document.createElement("div"); a.id = "accMarial"; p.insertBefore(a, p.firstElementChild); }
     let tu = document.getElementById("accMarialTuiles");
     if (!tu) { tu = document.createElement("div"); tu.id = "accMarialTuiles"; const ref = document.getElementById("accAujourdhui") || document.getElementById("accPerso"); ref ? ref.after(tu) : p.appendChild(tu); }
+    const perso = document.getElementById("accPerso");
     if (a.dataset.cle !== cle) {
+      if (perso && a.contains(perso)) a.after(perso);
       a.dataset.cle = cle;
       a.innerHTML = enTete(conf, l) + `<div class="mar-bas">${bandeTemps(conf, l)}${conf.angelus && heureAngelus() ? angelusHtml(l) : ""}</div>`;
       tu.innerHTML = tuilesHtml(conf);
       tu.querySelectorAll("[data-mar-go]").forEach(b => b.addEventListener("click", () => allerTuile(b.dataset.marGo)));
+      a.querySelectorAll("[data-mar-lit]").forEach(b => b.addEventListener("click", () => { try { b.dataset.marLit === "saint" ? ouvrirSaintDuJour() : ouvrirRosaire(); } catch (e) {} }));
+      const duo = a.querySelector(".mar-bas");
+      perso && duo && duo.appendChild(perso);
     }
-    observer(); decorer();
+    if (perso && !a.contains(perso)) { const duo = a.querySelector(".mar-bas"); duo && duo.appendChild(perso); }
+    document.body.classList.toggle("mar-duo", !!(perso && !perso.hidden));
+    appel(); observer(); decorer();
   };
   window.marialRetirer = function () {
+    const perso = document.getElementById("accPerso"), m = document.getElementById("accMarial");
+    perso && m && m.contains(perso) && m.after(perso);
+    document.querySelectorAll(".mar-appel,.mar-emo").forEach(x => x.remove());
     ["accMarial", "accMarialTuiles"].forEach(i => { const x = document.getElementById(i); x && x.remove(); });
     document.querySelectorAll(".mar-coul,.mar-fete").forEach(x => x.remove());
     document.body.classList.remove("mar-carrousel");
