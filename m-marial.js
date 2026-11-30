@@ -261,6 +261,46 @@
     s.textContent = `
 body.th-marial{--mar-bleu:${MAR_BLEU};--mar-or:${MAR_OR};--mar-titre:Marcellus,'Cormorant Garamond',Georgia,serif}
 body.th-marial #heroBanner{display:none!important}
+body.th-marial.mar-devise-tete #panel-accueil #deviseBloc{display:none!important}
+/* Lueur douce : rayons qui bougent très lentement, étoiles qui scintillent (jamais en version légère ni si l’on a demandé moins d’animations) */
+.mar-scint svg{position:absolute;width:12px;height:12px;opacity:.35}
+@media (min-width:800px){.mar-scint svg{width:16px;height:16px}}
+@media (prefers-reduced-motion:no-preference){
+ body.th-marial:not(.mar-leger) .mar-tete .mar-ray{animation:marRay 16s ease-in-out infinite alternate;transform-origin:50% -30%}
+ body.th-marial:not(.mar-leger) .mar-scint svg{animation:marScint 5.5s ease-in-out infinite}
+}
+@keyframes marRay{from{transform:rotate(-2.5deg) scale(1.15)}to{transform:rotate(2.5deg) scale(1.15)}}
+@keyframes marScint{0%,100%{opacity:.2;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
+/* Titres de section : un seul modèle partout (losange d’or, titre bleu en Marcellus, filet d’or de 2 px) */
+body.th-marial .h2{border-left:0!important;padding-left:0!important;font-family:var(--mar-titre);font-weight:400;color:#2366E0;display:flex;align-items:center;gap:.55rem;letter-spacing:.01em}
+body.th-marial .h2::before{content:"◆";color:#F0C64E;font-size:.55em;flex:none}
+body.th-marial .h2::after{content:"";flex:1;min-width:2rem;height:2px;border-radius:2px;background:linear-gradient(90deg,#F0C64E,rgba(240,198,78,0))}
+body.th-marial [data-titre-page]{font-family:var(--mar-titre)!important;font-style:normal!important;font-weight:400!important;color:#2366E0}
+body.th-marial .eyebrow{color:#8A6A12}
+/* Or doux pour le décor (filets, bordures) ; l’or foncé reste pour le texte */
+body.th-marial .lit-or{border:1px solid color-mix(in srgb,#F0C64E 55%,transparent)}
+body.th-marial .abo-carte{border-left:3px solid #F0C64E}
+body.th-marial .abo-invit{border-left:3px solid #F0C64E}
+body.th-marial .acc-parole{border-left:4px solid #F0C64E}
+body.th-marial .acc-int{border-left:2px solid #F0C64E}
+body.th-marial .ag-souv-c:hover,body.th-marial .ag-souv-c:focus-visible{border-color:#F0C64E}
+body.th-marial .art-ecrire,body.th-marial .art-rythme{border:1px dashed #F0C64E}
+body.th-marial .art-corps blockquote{border-left:3px solid #F0C64E}
+body.th-marial .ag-sem-auj{border-color:#F0C64E;box-shadow:0 0 0 1px #F0C64E inset}
+body.th-marial .ag-gc.ag-auj{box-shadow:inset 0 0 0 2px #F0C64E}
+body.th-marial .dv-D{border-left:4px solid #F0C64E}
+body.th-marial .cadre-info{border-left:4px solid #F0C64E}
+body.th-marial .art-achat{border:1px dashed color-mix(in srgb,#F0C64E 55%,var(--line))}
+body.th-marial .note-importee{border-color:#F0C64E!important}
+body.th-marial .priere-carte{border-left:3px solid #F0C64E}
+body.th-marial .pilier{border-top:3px solid #F0C64E}
+body.th-marial .rct{border-left:4px solid #F0C64E}
+body.th-marial .rct-texte .rct-cit{border-left:3px solid #F0C64E}
+body.th-marial .rct-sig img{border:2px solid #F0C64E}
+body.th-marial .prog-bref{border-left:4px solid #F0C64E}
+body.th-marial .pilier-cit{border-left:3px solid #F0C64E}
+body.th-marial .border-gold{border-color:#F0C64E}
+body.th-marial #accAppel{border-top-color:#F0C64E!important}
 body.th-marial [data-tab],body.th-marial [data-ft]{--tc:var(--accent)!important}
 body.th-marial [data-adm][aria-pressed=true],body.th-marial .seg button[aria-pressed=true]{box-shadow:0 2px 6px rgba(35,102,224,.25)}
 body.th-marial .login-saint strong,body.th-marial .dv-C .dv-L{color:var(--accent)}
@@ -308,9 +348,10 @@ body.th-marial #accHeroBar{justify-content:center}
 .mar-cloche{font-size:1.4rem}.mar-ouvrir{margin-left:auto;white-space:nowrap;flex:none;font-weight:700;font-size:.85rem;border:2px solid #F0C64E;border-radius:999px;padding:5px 12px;background:#fff}
 .mar-priere{padding:4px 18px 16px;font-size:.95rem;line-height:1.6;color:var(--ink)}
 .mar-priere p{margin-top:.6rem}.mar-av{font-style:italic;color:#5B6475}
-.mar-sec{display:flex;align-items:center;gap:8px;margin:4px 0 12px;font-family:var(--mar-titre);font-size:clamp(.78rem,3.4vw,1rem);color:#8A6A12;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.mar-sec{display:flex;align-items:center;gap:.55rem;margin:4px 0 14px;font-family:var(--mar-titre);font-size:1.65rem;color:#2366E0;line-height:1.15}
+.mar-sec::before{content:"◆"!important;flex:none!important;height:auto!important;background:none!important;color:#F0C64E;font-size:.55em}
 .mar-sec::before,.mar-sec::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#F0C64E)}
-.mar-sec::after{background:linear-gradient(90deg,#F0C64E,transparent)}
+.mar-sec::after{content:"";flex:1;min-width:2rem;height:2px;border-radius:2px;background:linear-gradient(90deg,#F0C64E,rgba(240,198,78,0))}
 .mar-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
 .mar-tu{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--surface);border:1px solid #DCE8F7;border-radius:16px;padding:12px 11px;min-height:126px;box-shadow:0 2px 6px rgba(35,102,224,.07);color:var(--mar-bleu);cursor:pointer}
 .mar-tu:hover{border-color:#8EC5FF;box-shadow:0 4px 14px rgba(142,197,255,.35)}
@@ -427,6 +468,7 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
     return `<div class="mar-tete${pat ? " patronne" : ""}${conf.aquarelle ? "" : " sans-maison"}" role="img" aria-label="${e_(titre)} : la maison du Séminaire, sainte Thérèse et les lys">
       <div class="mar-ciel" style="background:linear-gradient(180deg,${c1} 0%,${c2} 34%,#F6FAFF 78%)"></div>
       <div class="mar-ray"></div>
+      <div class="mar-scint" aria-hidden="true">${[[14, 22, 0], [27, 9, 1.6], [70, 12, 3.1], [83, 28, .8], [44, 6, 2.3], [60, 30, 4], [33, 32, 3.6]].map(([x, y, d]) => `<svg style="left:${x}%;top:${y}%;animation-delay:${d}s" viewBox="-5 -5 10 10"><path d="M0 -4 L1.1 -1.1 4 0 1.1 1.1 0 4 -1.1 1.1 -4 0 -1.1 -1.1Z" fill="#F0C64E"/></svg>`).join("")}</div>
       ${conf.aquarelle ? `<div class="mar-maison" style="background-image:${voile ? `linear-gradient(rgba(246,250,255,${voile}),rgba(246,250,255,${voile})),` : ""}url('${e_(photo)}')${conf.photo ? ";filter:sepia(.25) saturate(.7) brightness(1.12) contrast(.9)" : ""}"></div>` : ""}
       ${conf.coins ? `<div class="mar-cadre">${coin("hg", orn)}${coin("hd", orn)}${coin("bg", orn)}${coin("bd", orn)}</div>` : ""}
       <div class="mar-hd">${therese(pat ? "1er octobre" : "Ste Thérèse")}</div>
@@ -457,7 +499,7 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
   }
   function tuilesHtml(conf) {
     const ids = conf.tuiles.filter(k => TUILES[k]).slice(0, 9);
-    return `<div class="mar-sec">◆ Prier et vivre aujourd’hui ◆</div><div class="mar-grille">${ids.map(k => {
+    return `<h2 class="mar-sec">Prier et vivre aujourd’hui</h2><div class="mar-grille">${ids.map(k => {
       const t = TUILES[k]();
       return `<button type="button" class="mar-tu" data-mar-go="${e_(t.go)}"><span class="pa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || IC.prieres}</svg></span><span class="l">${e_(t.l)}</span><span class="n">${e_(t.n)}</span><span class="d">${e_(t.d)}</span></button>`;
     }).join("")}</div><section id="marRosaire" class="mar-rosaire" hidden aria-label="Le Rosaire"></section>`;
@@ -490,6 +532,8 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
     style();
     const conf = marConf(), l = lit();
     document.body.classList.toggle("mar-carrousel", !!conf.carrousel);
+    document.body.classList.toggle("mar-devise-tete", !estPatronne() && !!String(APPARENCE.devise || "").trim());
+    document.body.classList.toggle("mar-leger", typeof LEGER !== "undefined" && !!LEGER);
     try { document.documentElement.classList.toggle("mar-sombre", typeof estSombre === "function" && estSombre()); } catch (e) {}
     if (!document.getElementById("marDefs")) { const d = document.createElement("div"); d.id = "marDefs"; d.innerHTML = DEFS; document.body.appendChild(d); }
     const cle = JSON.stringify([conf, auj(), l && l.libelle, l && l.couleur, heureAngelus(), matchMedia("(max-width: 799px)").matches, APPARENCE.logo || "", APPARENCE.hero || "", typeof LANGUE !== "undefined" ? LANGUE : ""]);
