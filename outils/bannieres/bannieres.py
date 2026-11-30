@@ -7,8 +7,16 @@ Principe (validé par le préfet des études le 30/11/2026, « 20 sur 20 ») :
   déplacement), puis seulement mis à l'échelle et posé sur la couleur de
   fond du site :
     - Facebook : 1640 × 624, en-tête haut de 592 px, centré ;
-    - YouTube  : 2560 × 1440, en-tête haut de 399 px, centré dans la
-      bande visible sur ordinateur et téléphone (zone sûre 1546 × 423).
+    - YouTube  : 2560 × 1440, en-tête haut de 419 px (676 ; 399 avant),
+      centré dans la bande visible sur ordinateur et téléphone
+      (lignes 508 à 931, zone sûre 1546 × 423).
+
+676 : rien ne change dans l'en-tête. Seulement : en-tête YouTube 5 % plus
+grand (419 px, la bande en fait 423) ; images plus nettes (JPEG qualité 95
+sans sous-échantillonnage des couleurs : le bleu de la devise et l'or du
+cadre ne bavent plus) ; l'empreinte tient compte de la mise en page, pour
+que la nouvelle mise en page soit posée une fois, même si l'en-tête n'a
+pas changé.
 
 GitHub n'envoie que les images et leur empreinte à la fonction « inviter »
 de Supabase, qui garde les jetons Facebook et YouTube et ne change une
@@ -30,8 +38,10 @@ SELECTEURS = [".mar-tete", "#heroBanner"]      # thème marial, sinon en-tête c
 FONCTION = "https://lznusbdqkzcxhskgdyip.supabase.co/functions/v1/inviter"
 CLE_PUBLIQUE = "sb_publishable_o9nFSTGscnNs3K14ADejxA_X6hPgTDW"   # clé publique du site (déjà visible dans index.html)
 
-FB_TAILLE, FB_HAUT_ENTETE = (1640, 624), 592
-YT_TAILLE, YT_HAUT_ENTETE = (2560, 1440), 399
+FB_TAILLE, FB_HAUT_ENTETE = (1640, 624), 592      # Facebook n'affiche que les lignes 6 à 615 : 592 y tient
+YT_TAILLE, YT_HAUT_ENTETE = (2560, 1440), 419     # bande YouTube visible : lignes 508 à 931 (423 px)
+MISE_EN_PAGE = "676"                               # à changer si la pose change : l'empreinte change aussi
+JPEG = {"format": "JPEG", "quality": 95, "subsampling": 0, "optimize": True}
 
 
 def log(*a):
@@ -96,7 +106,7 @@ def capturer():
 def empreinte(tete):
     """Empreinte robuste : ignore les écarts de rendu d'un pixel près."""
     petit = tete.resize((96, 53), Image.LANCZOS)
-    data = bytes(v >> 3 for v in petit.tobytes())
+    data = MISE_EN_PAGE.encode() + bytes(v >> 3 for v in petit.tobytes())
     return hashlib.sha256(data).hexdigest()[:16]
 
 
@@ -116,7 +126,7 @@ def poser(tete, fond, taille, haut):
     toile = Image.new("RGB", (W, H), fond)
     toile.paste(tete.resize((w, haut), Image.LANCZOS), ((W - w) // 2, (H - haut) // 2))
     tampon = io.BytesIO()
-    toile.save(tampon, "JPEG", quality=93, optimize=True)
+    toile.save(tampon, **JPEG)
     return tampon.getvalue()
 
 
