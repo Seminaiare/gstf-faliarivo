@@ -100,6 +100,16 @@ def empreinte(tete):
     return hashlib.sha256(data).hexdigest()[:16]
 
 
+def miniature(jpeg, largeur=640, bande=False):
+    """Petite copie pour l'Administration (v672). YouTube : la bande visible sur ordinateur (2560 × 423)."""
+    im = Image.open(io.BytesIO(jpeg))
+    if bande:
+        im = im.crop((0, 508, 2560, 931))
+    im = im.resize((largeur, round(im.height * largeur / im.width)), Image.LANCZOS)
+    t = io.BytesIO(); im.save(t, "JPEG", quality=82, optimize=True)
+    return t.getvalue()
+
+
 def poser(tete, fond, taille, haut):
     W, H = taille
     w = round(tete.width * haut / tete.height)
@@ -117,7 +127,9 @@ def envoyer(fb, yt, emp, forcer):
         "apikey": CLE_PUBLIQUE, "Authorization": "Bearer " + CLE_PUBLIQUE,
         "x-bannieres": os.environ["BANNIERES_SECRET"], "Content-Type": "application/json"},
         data=json.dumps({"action": "bannieres_reseaux", "empreinte": emp, "forcer": forcer,
-                         "facebook": base64.b64encode(fb).decode(), "youtube": base64.b64encode(yt).decode()}))
+                         "facebook": base64.b64encode(fb).decode(), "youtube": base64.b64encode(yt).decode(),
+                         "facebook_mini": base64.b64encode(miniature(fb)).decode(),
+                         "youtube_mini": base64.b64encode(miniature(yt, bande=True)).decode()}))
     try:
         rep = r.json()
     except ValueError:
