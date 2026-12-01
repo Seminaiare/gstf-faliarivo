@@ -2,40 +2,24 @@
 """
 GSTF — Bannières Facebook et YouTube identiques à l'en-tête du site.
 
-Principe (validé par le préfet des études le 30/11/2026, « 20 sur 20 ») :
-  l'en-tête du site est photographié TEL QUEL (aucune retouche, aucun
-  déplacement), puis seulement mis à l'échelle et posé sur la couleur de
-  fond du site :
-    - Facebook : 1640 × 624, en-tête haut de 592 px, centré ;
-    - YouTube  : 2560 × 1440, en-tête haut de 419 px (676 ; 399 avant),
-      centré dans la bande visible sur ordinateur et téléphone
-      (lignes 508 à 931, zone sûre 1546 × 423).
+Principe du Préfet des études (30/11/2026) : IDENTIQUE AU SITE — même ciel, même maison, même ville,
+mêmes lys, même devise, mêmes couleurs et polices. Rien n'est déplacé ni retouché.
 
-677 (choix du Préfet des études, 30/11 au soir : « 1 ») : la couverture et la
-bannière prennent TOUTE la largeur, comme l'en-tête sur le site. L'en-tête est
-dessiné par le code du site lui-même, dans un cadre moins haut ; seuls deux
-réglages changent : la devise remonte dans le ciel, et (Facebook) sainte
-Thérèse se rapproche du centre pour rester visible dans l'application.
-    - Facebook : en-tête de 1280 × 487 (rapport de la couverture), × 3, réduit
-      à 1640 × 624 ;
-    - YouTube  : en-tête de 1280 × 353 (rapport de la zone sûre), × 3, réduit
-      à 1546 × 426, centré dans la bande visible (lignes 507 à 933).
-Si l'accueil n'est pas au thème marial (#heroBanner), on garde la pose 676.
+679 :
+  - Facebook (1640 × 624) : l'en-tête est dessiné par le code du site, à sa vraie hauteur (620 px)
+    et sur la largeur de la couverture (1628 px). Toutes les places et tailles sont celles du site ;
+    on voit seulement un peu plus de ville sur les côtés.
+  - YouTube (2560 × 1440) : au milieu, l'en-tête du site à sa vraie hauteur, au format de la zone
+    visible sur tous les écrans (2263 × 620 → 1546 × 424). Sur les côtés (vus sur ordinateur et
+    télévision) : l'aube de la barre du haut du site, avec à gauche le logo et le nom du Séminaire,
+    à droite le lieu et l'année, et le filet d'or avec son losange à la hauteur de la devise.
+    Textes, polices, couleurs, logo et fond viennent du site lui-même.
+  - Si l'accueil n'a pas l'en-tête marial (#heroBanner), on garde la pose 676 (en-tête posé tel quel).
+  - JPEG qualité 95 sans sous-échantillonnage ; empreinte liée à la mise en page (MISE_EN_PAGE).
 
-676 : rien ne change dans l'en-tête. Seulement : en-tête YouTube 5 % plus
-grand (419 px, la bande en fait 423) ; images plus nettes (JPEG qualité 95
-sans sous-échantillonnage des couleurs : le bleu de la devise et l'or du
-cadre ne bavent plus) ; l'empreinte tient compte de la mise en page, pour
-que la nouvelle mise en page soit posée une fois, même si l'en-tête n'a
-pas changé.
-
-GitHub n'envoie que les images et leur empreinte à la fonction « inviter »
-de Supabase, qui garde les jetons Facebook et YouTube et ne change une
-image que si l'en-tête a changé.
-
-Secret GitHub : BANNIERES_SECRET (le même que dans Supabase ; il ne permet
-que de changer les bannières). FORCER=1 pour renvoyer quand même.
-
+GitHub n'envoie que les images et leur empreinte à la fonction « inviter » de Supabase, qui garde
+les jetons Facebook et YouTube et ne change une image que si l'en-tête a changé.
+Secret GitHub : BANNIERES_SECRET. FORCER=1 pour renvoyer quand même.
 Essai local sans rien publier :  python3 bannieres.py --essai DOSSIER
 """
 import base64, hashlib, io, json, os, re, sys, time
@@ -51,16 +35,19 @@ CLE_PUBLIQUE = "sb_publishable_o9nFSTGscnNs3K14ADejxA_X6hPgTDW"   # clé publiqu
 
 FB_TAILLE, FB_HAUT_ENTETE = (1640, 624), 592      # Facebook n'affiche que les lignes 6 à 615 : 592 y tient
 YT_TAILLE, YT_HAUT_ENTETE = (2560, 1440), 419     # bande YouTube visible : lignes 508 à 931 (423 px)
-MISE_EN_PAGE = "678"                               # à changer si la pose change : l'empreinte change aussi
-# 677 : formats « toute la largeur » (thème marial). Seuls ces réglages changent ; tout le reste vient du site.
-FORMATS = {
-    "facebook": {"haut": 487, "logo": 215, "css": "body .mar-tete .mar-titre{top:26px!important} body .mar-hd{right:215px!important}"},
-    "youtube":  {"haut": 353, "logo": None, "css": "body .mar-tete .mar-titre{top:16px!important}"},
-}
-FB_LARGEUR = (1640, 624)
-YT_ENTETE = (1546, 426)
-YT_MEDAILLON_HAUT = 300      # 678 : logo (gauche) et sainte Thérèse (droite) dans les deux côtés de la bande YouTube
+MISE_EN_PAGE = "679"                               # à changer si la pose change : l'empreinte change aussi
 JPEG = {"format": "JPEG", "quality": 95, "subsampling": 0, "optimize": True}
+
+
+FB_LARGE = 1628                # largeur de l'en-tête pour Facebook (620 × 2,628 = rapport de la couverture)
+YT_MILIEU = 2263               # largeur de l'en-tête pour la zone visible YouTube (620 × 3,655)
+YT_BANDE = 3751                # largeur totale de la bande YouTube (620 × 6,05)
+YT_ZONE = (1546, 424)          # zone visible sur tous les écrans, centrée dans la bande (lignes 508 à 931)
+FONDU = 150                    # fondu entre l'en-tête et les côtés (px à l'échelle du site)
+ECHELLE = 2
+
+POLICES = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:'
+           'ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap">')
 
 
 def log(*a):
@@ -91,9 +78,87 @@ def attendre_version():
     log("Version attendue pas encore en ligne : on capture quand même le site actuel.")
 
 
-# ---------------------------------------------------------------- 2. photographier l'en-tête tel quel
+# ---------------------------------------------------------------- 2. dessiner avec le code du site
+def _image(png):
+    return Image.open(io.BytesIO(png))
+
+
+def _entete_large(nav, largeur, cacher=()):
+    """L'en-tête du site dessiné par la page elle-même, à 620 px de haut et à la largeur voulue."""
+    page = nav.new_page(viewport={"width": largeur + 10, "height": 900}, device_scale_factor=ECHELLE,
+                        reduced_motion="reduce", locale="fr-FR", timezone_id="Indian/Antananarivo")
+    page.goto(SITE + "?banniere=" + str(int(time.time())), wait_until="networkidle", timeout=90000)
+    page.evaluate("document.fonts.ready")
+    page.wait_for_timeout(3000)
+    if not page.query_selector(".mar-tete"):
+        page.close()
+        return None
+    css = ("html{overflow:hidden!important} body .mar-tete{position:fixed!important;left:0!important;top:0!important;"
+           "width:%dpx!important;max-width:none!important;z-index:2147483000!important}" % largeur)
+    css += "".join("body .mar-tete %s{display:none!important}" % c for c in cacher)
+    page.evaluate("css=>{const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);scrollTo(0,0)}", css)
+    page.wait_for_timeout(1500)
+    haut = page.evaluate("document.querySelector('.mar-tete').getBoundingClientRect().height")
+    png = page.screenshot(clip={"x": 0, "y": 0, "width": largeur, "height": haut}, animations="disabled")
+    page.close()
+    log(f"En-tête du site dessiné en {largeur}×{round(haut)}.")
+    return _image(png).convert("RGB")
+
+
+def _cotes_youtube(nav):
+    """Les côtés de la bande YouTube : l'aube de la barre du site, le logo et le nom, le lieu et l'année, le filet d'or."""
+    page = nav.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=ECHELLE)
+    page.goto(SITE, wait_until="networkidle", timeout=90000)
+    page.wait_for_timeout(1500)
+    s = page.evaluate("""()=>{const h=document.querySelector('header');const cs=getComputedStyle(h);
+        const lg=document.getElementById('siteLogo');
+        const tx=[...h.querySelectorAll('*')].filter(e=>e.children.length===0).map(e=>e.textContent.trim());
+        return {fond:cs.backgroundImage,logo:lg?lg.src:'',
+                nom:tx.find(t=>/^Grand S/.test(t))||'Grand Séminaire de Théologie',
+                sous:tx.find(t=>/^Sainte Th/.test(t))||'Sainte Thérèse de l’Enfant-Jésus',
+                annee:tx.find(t=>/^[0-9]{4}[–-][0-9]{4}$/.test(t))||''}}""")
+    page.close()
+    W, H, cote = YT_BANDE, 620, (YT_BANDE - YT_MILIEU) // 2
+    y = round(H * 0.215)
+    nom = s["nom"].replace(" de Th", "<br>de Th", 1)
+    annee = ("Année " + s["annee"]) if s["annee"] else ""
+    html = f"""<html><head>{POLICES}<style>
+      html,body{{margin:0;background:transparent}}
+      .c{{position:absolute;left:0;top:0;width:{W}px;height:{H}px}}
+      .bloc{{position:absolute;top:0;height:{H}px;width:{cote}px;display:flex;align-items:center;justify-content:center}}
+      .nom{{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;color:#2366E0;font-size:58px;line-height:1.05}}
+      .sous{{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;color:#8A6A12;font-size:44px;line-height:1.2}}
+      .lieu{{font-family:'Source Sans 3',system-ui,sans-serif;color:#5B6475;font-size:30px;letter-spacing:.04em;margin-top:10px}}
+      .marq{{display:flex;align-items:center;gap:26px}}
+      .marq img{{width:150px;height:150px;border-radius:50%;background:#fff;object-fit:contain;box-shadow:0 0 0 3px #F0C64E}}
+      .filet{{position:absolute;top:{y}px;height:2px}}
+      .losange{{position:absolute;top:{y-7}px;width:16px;height:16px;background:#F0C64E;transform:rotate(45deg)}}
+    </style></head><body>
+      <div id="aube" class="c" style="background:{s['fond']};background-color:#F6FAFF"></div>
+      <div id="signes" class="c" style="display:none">
+        <div class="bloc" style="left:0"><div class="marq">{'<img src="'+s['logo']+'">' if s['logo'] else ''}
+          <div><div class="nom">{nom}</div><div class="sous">{s['sous']}</div></div></div></div>
+        <div class="bloc" style="right:0"><div style="text-align:center"><div class="nom" style="font-size:52px">Faliarivo · Ambanidia</div>
+          <div class="sous">Antananarivo</div><div class="lieu">{annee}</div></div></div>
+        <div class="filet" style="left:60px;width:{cote-20}px;background:linear-gradient(90deg,rgba(240,198,78,0),#F0C64E)"></div>
+        <div class="losange" style="left:48px"></div>
+        <div class="filet" style="right:60px;width:{cote-20}px;background:linear-gradient(270deg,rgba(240,198,78,0),#F0C64E)"></div>
+        <div class="losange" style="right:48px"></div>
+      </div></body></html>"""
+    q = nav.new_page(viewport={"width": W, "height": H}, device_scale_factor=ECHELLE)
+    q.set_content(html, wait_until="networkidle")
+    q.evaluate("document.fonts.ready")
+    q.wait_for_timeout(1500)
+    aube = _image(q.screenshot(clip={"x": 0, "y": 0, "width": W, "height": H})).convert("RGB")
+    q.evaluate("()=>{document.getElementById('aube').style.display='none';document.getElementById('signes').style.display='block'}")
+    q.wait_for_timeout(500)
+    signes = _image(q.screenshot(clip={"x": 0, "y": 0, "width": W, "height": H}, omit_background=True)).convert("RGBA")
+    q.close()
+    return aube, signes
+
+
 def capturer():
-    """Photographie l'en-tête tel quel (1280 de large) et, au thème marial, les deux formats « toute la largeur »."""
+    """En-tête tel quel (empreinte, repli) et, au thème marial, les images 679."""
     formats = {}
     with sync_playwright() as p:
         chemin = os.environ.get("NAVIGATEUR")
@@ -115,39 +180,14 @@ def capturer():
         page.wait_for_timeout(800)
         fond = page.evaluate("getComputedStyle(document.body).backgroundColor")
         png = el.screenshot(animations="disabled")
+        page.close()
         if s == ".mar-tete":
-            for nom, f in FORMATS.items():
-                css = "body .mar-tete{min-height:0!important;height:%dpx!important} %s" % (f["haut"], f["css"])
-                # 678 : le logo du Séminaire (celui du site), dans le même médaillon que sainte Thérèse, en miroir
-                page.evaluate("""g=>{const t=document.querySelector('.mar-tete');let c=t.querySelector('.mar-hd-logo');
-                    if(!c){const hd=t.querySelector('.mar-hd');c=hd.cloneNode(true);c.classList.add('mar-hd-logo');
-                      const im=c.querySelector('img');const src=(document.querySelector('img[alt="Logo du Grand Séminaire"]')||{}).src||'';
-                      im.src=(typeof APPARENCE!=='undefined'&&APPARENCE.logo&&typeof photoUrl==='function')?photoUrl(APPARENCE.logo):src;
-                      im.alt='Logo du Grand Séminaire';im.style.cssText='object-fit:contain!important;object-position:50% 50%!important;background:#fff;transform:scale(.86)';
-                      t.appendChild(c)}
-                    const hd=t.querySelector('.mar-hd:not(.mar-hd-logo)');const cs=getComputedStyle(hd);
-                    c.style.cssText=g===null?'display:none':'position:absolute;top:'+cs.top+';right:auto;left:'+g+'px;z-index:2';}""", f["logo"])
-                page.wait_for_function("()=>{const i=document.querySelector('.mar-hd-logo img');return i&&i.complete&&i.naturalWidth>0}", timeout=20000)
-                page.evaluate("""css=>{let st=document.getElementById('bannFormat');if(!st){st=document.createElement('style');
-                    st.id='bannFormat';document.head.appendChild(st)}st.textContent=css;
-                    document.querySelector('.mar-tete').scrollIntoView({block:'center'})}""", css)
-                page.wait_for_timeout(1200)
-                formats[nom] = Image.open(io.BytesIO(el.screenshot(animations="disabled"))).convert("RGB")
-                log(f"Format {nom} : {formats[nom].size[0]}×{formats[nom].size[1]} px.")
-            # 678 : les deux médaillons seuls, sur fond transparent, pour les côtés de la bande YouTube
-            page.evaluate("""()=>{const t=document.querySelector('.mar-tete');const c=t.querySelector('.mar-hd-logo');c.style.display='';
-                let st=document.getElementById('bannSeul');if(!st){st=document.createElement('style');st.id='bannSeul';document.head.appendChild(st)}
-                st.textContent='html,body{background:transparent!important} body *{visibility:hidden!important} .mar-med,.mar-med *{visibility:visible!important}';}""")
-            page.wait_for_timeout(600)
-            for nom, sel, logo_vu in (("logo", ".mar-hd-logo .mar-med", "visible"), ("therese", ".mar-hd:not(.mar-hd-logo) .mar-med", "hidden")):
-                page.evaluate("v=>{const c=document.querySelector('.mar-hd-logo');c.style.setProperty('display',v==='visible'?'block':'none','important')}", logo_vu)
-                page.wait_for_timeout(300)
-                m = page.query_selector(sel)
-                formats["med_" + nom] = Image.open(io.BytesIO(m.screenshot(animations="disabled", omit_background=True))).convert("RGBA")
-                log(f"Médaillon {nom} : {formats['med_' + nom].size[0]}×{formats['med_' + nom].size[1]} px.")
+            formats["facebook"] = _entete_large(nav, FB_LARGE)
+            formats["youtube"] = _entete_large(nav, YT_MILIEU, cacher=(".mar-cadre",))
+            formats["cotes"] = _cotes_youtube(nav)
         nav.close()
     rgb = tuple(int(x) for x in re.findall(r"\d+", fond)[:3]) if fond and "rgb" in fond else (246, 250, 255)
-    if fond and "rgba" in fond and fond.strip().endswith(", 0)"):     # fond transparent
+    if fond and "rgba" in fond and fond.strip().endswith(", 0)"):
         rgb = (246, 250, 255)
     tete = Image.open(io.BytesIO(png)).convert("RGB")
     log(f"En-tête « {s} » capturé : {tete.size[0]}×{tete.size[1]} px, fond {rgb}.")
@@ -181,31 +221,6 @@ def poser(tete, fond, taille, haut):
     return tampon.getvalue()
 
 
-def poser_largeur(img, fond):
-    """Facebook 677 : l'en-tête au rapport de la couverture remplit toute l'image."""
-    toile = img.resize(FB_LARGEUR, Image.LANCZOS)
-    tampon = io.BytesIO(); toile.save(tampon, **JPEG)
-    return tampon.getvalue()
-
-
-def poser_bande(img, fond, medaillons=None):
-    """YouTube 677 : l'en-tête au rapport de la zone sûre la remplit, centré dans la bande visible.
-    678 : le logo dans le côté gauche, sainte Thérèse dans le côté droit (visibles sur ordinateur et télévision)."""
-    W, H = YT_TAILLE
-    toile = Image.new("RGB", (W, H), fond)
-    x0 = (W - YT_ENTETE[0]) // 2
-    toile.paste(img.resize(YT_ENTETE, Image.LANCZOS), (x0, (H - YT_ENTETE[1]) // 2))
-    for cle, centre in (("logo", x0 // 2), ("therese", W - x0 // 2)):
-        m = (medaillons or {}).get(cle)
-        if m is None:
-            continue
-        h = YT_MEDAILLON_HAUT; w = round(m.width * h / m.height)
-        m = m.resize((w, h), Image.LANCZOS)
-        toile.paste(m, (centre - w // 2, H // 2 - h // 2), m)
-    tampon = io.BytesIO(); toile.save(tampon, **JPEG)
-    return tampon.getvalue()
-
-
 # ---------------------------------------------------------------- 3. envoi à la fonction « inviter » de Supabase
 def envoyer(fb, yt, emp, forcer):
     """Les jetons Facebook et YouTube restent dans Supabase : GitHub n'envoie que les images."""
@@ -223,6 +238,34 @@ def envoyer(fb, yt, emp, forcer):
     return r.status_code, rep
 
 
+def _jpeg(toile):
+    tampon = io.BytesIO(); toile.convert("RGB").save(tampon, **JPEG)
+    return tampon.getvalue()
+
+
+def poser_facebook(img):
+    return _jpeg(img.resize(FB_TAILLE, Image.LANCZOS))
+
+
+def poser_youtube(milieu, cotes, fond):
+    aube, signes = cotes
+    W, H = aube.size
+    x0 = (W - milieu.width) // 2
+    f = FONDU * ECHELLE
+    ligne = Image.new("L", (milieu.width, 1), 255)
+    for i in range(f):                                   # fondu à gauche et à droite (sans numpy)
+        v = round(255 * i / (f - 1))
+        ligne.putpixel((i, 0), v); ligne.putpixel((milieu.width - 1 - i, 0), v)
+    masque = ligne.resize((milieu.width, milieu.height))
+    bande = aube.copy()
+    bande.paste(milieu, (x0, 0), masque)
+    bande.paste(signes, (0, 0), signes)
+    bande = bande.resize((YT_TAILLE[0], round(YT_TAILLE[0] * H / W)), Image.LANCZOS)
+    toile = Image.new("RGB", YT_TAILLE, fond)
+    toile.paste(bande, (0, (YT_TAILLE[1] - bande.height) // 2))
+    return _jpeg(toile)
+
+
 # ---------------------------------------------------------------- programme
 def main():
     essai = "--essai" in sys.argv
@@ -231,9 +274,9 @@ def main():
 
     tete, fond, formats = capturer()
     emp = empreinte(tete)
-    if formats:                                          # thème marial : toute la largeur (677)
-        fb = poser_largeur(formats["facebook"], fond)
-        yt = poser_bande(formats["youtube"], fond, {"logo": formats.get("med_logo"), "therese": formats.get("med_therese")})
+    if formats.get("facebook") is not None:              # thème marial : 679
+        fb = poser_facebook(formats["facebook"])
+        yt = poser_youtube(formats["youtube"], formats["cotes"], fond)
     else:                                                # autre en-tête : pose 676
         fb = poser(tete, fond, FB_TAILLE, FB_HAUT_ENTETE)
         yt = poser(tete, fond, YT_TAILLE, YT_HAUT_ENTETE)
