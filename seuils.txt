@@ -1,0 +1,8 @@
+# GSTF · seuils de la sauvegarde (dépôt privé gstf-sauvegarde)
+# Une ligne par table : nom, puis le nombre de lignes EN DESSOUS duquel la sauvegarde passe au rouge.
+# Chiffres relevés le 1er décembre 2026. Les mettre à jour quand une baisse est VOULUE
+# (fin d'année, nettoyage) : crayon « Edit », changer le nombre, « Commit changes ».
+releves_anciens 3431
+etudiants 268
+livres 5625
+comptes 319
