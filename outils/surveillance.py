@@ -4,7 +4,9 @@
 au propriétaire du dépôt. Lit seulement du public. Aucun secret.
 Sondes : 1. l’accueil répond en moins de 10 s ; 2. version.json contient un numéro ; 3. la base répond
 (une lecture publique légère) ; 4. le certificat HTTPS expire dans plus de 14 jours ; 5. la page légère
-« aujourdhui.html » porte la date du jour (après 3 h du matin à Madagascar ; si elle existe déjà)."""
+« aujourdhui.html » porte la date du jour (après 3 h du matin à Madagascar ; si elle existe déjà) ;
+6. (v690) un visiteur non connecté peut lire les articles publics : la base répond et en donne au moins un
+(le 1er décembre 2026, ce droit avait disparu et l’onglet Articles était vide pour les visiteurs)."""
 import json, re, socket, ssl, sys, time, urllib.request, datetime
 SITE = 'gstf-faliarivo.ovh'
 SB = 'https://lznusbdqkzcxhskgdyip.supabase.co'
@@ -28,6 +30,12 @@ def s2():
 def s3():
     st, b, _ = get(f'{SB}/rest/v1/reglages?select=cle&cle=eq.pied_page&limit=1', {'apikey': CLE, 'Authorization': 'Bearer ' + CLE})
     if st != 200 or not isinstance(json.loads(b), list): raise Exception(f'statut {st}')
+def s6():
+    try: st, b, _ = get(f'{SB}/rest/v1/articles?select=id&limit=1', {'apikey': CLE, 'Authorization': 'Bearer ' + CLE})
+    except urllib.error.HTTPError as e:
+        raise Exception(f'la base refuse la lecture des articles aux visiteurs (statut {e.code}) : voir le fichier SQL 205')
+    if st != 200 or not isinstance(json.loads(b), list) or not json.loads(b):
+        raise Exception(f'aucun article lisible par un visiteur (statut {st})')
 def s4():
     ctx = ssl.create_default_context()
     with socket.create_connection((SITE, 443), timeout=10) as s, ctx.wrap_socket(s, server_hostname=SITE) as t:
@@ -44,5 +52,5 @@ def s5():
     jour = f"{'1er' if mg.day == 1 else mg.day} {mois[mg.month - 1]} {mg.year}"
     if jour not in b.decode('utf-8', 'replace'):
         if mg.hour >= 3: raise Exception('la page légère n’a pas été refaite aujourd’hui')
-sonde('Accueil du site', s1); sonde('Version du site', s2); sonde('Base de données', s3); sonde('Certificat HTTPS', s4); sonde('Page légère du jour', s5)
+sonde('Accueil du site', s1); sonde('Version du site', s2); sonde('Base de données', s3); sonde('Certificat HTTPS', s4); sonde('Page légère du jour', s5); sonde('Articles lisibles par les visiteurs', s6)
 print('\n'.join(msg)); sys.exit(0 if ok else 1)
