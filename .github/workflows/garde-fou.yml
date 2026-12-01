@@ -36,7 +36,7 @@ jobs:
       - name: 1. Versions, empreintes, syntaxe, fichiers à leur place
         id: fichiers
         continue-on-error: true
-        run: python3 outils/garde_fou/verifier.py .
+        run: python3 outils/verifier.py .
 
       - name: Installer le navigateur
         run: |
@@ -46,17 +46,17 @@ jobs:
       - name: 2. Essai dans un navigateur (ordinateur et téléphone)
         id: navigateur
         continue-on-error: true
-        run: python3 outils/garde_fou/essai_page.py . captures
+        run: python3 outils/essai_page.py . captures
 
       - name: 3. Correcteur de bibliographie (exemples de la Méthodologie)
         id: correcteur
         continue-on-error: true
-        run: python3 outils/garde_fou/essai_correcteur.py .
+        run: python3 outils/essai_correcteur.py .
 
       - name: 4. Normes de la Méthodologie (les mêmes partout)
         id: normes
         continue-on-error: true
-        run: python3 outils/garde_fou/essai_normes.py .
+        run: python3 outils/essai_normes.py .
 
       - name: Captures d'écran
         if: always()
