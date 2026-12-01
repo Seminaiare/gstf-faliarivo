@@ -1,0 +1,68 @@
+{
+ "_": "GSTF · Les normes du cours de Méthodologie, en un seul endroit (v688). Chaque norme dit où elle est appliquée sur le site ; le garde-fou vérifie à chaque envoi que chaque endroit dit toujours la même chose. Pour changer une norme : la changer ici ET aux endroits indiqués (le garde-fou dira ce qui manque).",
+ "normes": [
+  {
+   "norme": "Texte : Times New Roman 12, interligne 1,5",
+   "ou": {
+    "preparer-son-memoire.html": "Times New Roman 12, interligne 1,5",
+    "m-master.js": "font: 12pt/1.5 'Times New Roman'"
+   }
+  },
+  {
+   "norme": "Notes de bas de page : Times New Roman 10, interligne simple",
+   "ou": {
+    "preparer-son-memoire.html": "Times New Roman 10, interligne simple",
+    "m-master.js": ".fn { float: footnote; font-size: 10pt;",
+    "m-references.js": "const taille = mode === \"notes\" ? 20 : 24;"
+   }
+  },
+  {
+   "norme": "Marges : 3,5 cm à gauche, 2,5 cm à droite et en haut, 2 cm en bas",
+   "ou": {
+    "preparer-son-memoire.html": "3,5 cm à gauche (reliure), 2,5 cm à droite et en haut, 2 cm en bas",
+    "m-master.js": "margin: 25mm 25mm 20mm 35mm;",
+    "m-master.js#word": "margin: { top: 1417, bottom: 1134, left: 1984, right: 1417",
+    "m-references.js": "margin: { left: 1984, right: 1417, top: 1417, bottom: 1134 }"
+   }
+  },
+  {
+   "norme": "Bibliographie : un tiret devant chaque référence, deuxième ligne en retrait de 1 cm",
+   "ou": {
+    "preparer-son-memoire.html": "un tiret devant chaque référence, deuxième ligne en retrait de 1 cm",
+    "m-master.js": ".bib { padding-left: 1cm; text-indent: -1cm;",
+    "m-references.js": "indent: mode === \"notes\" ? undefined : { left: 567, hanging: 567 }",
+    "app.js": "`<p style=\"margin:0 0 6pt 1cm;text-indent:-1cm\">${u.innerHTML}</p>`",
+    "app.js#tiret": "h:\"– \"+refTexte(o,\"biblio\",!0)"
+   }
+  },
+  {
+   "norme": "Note, 1re citation : prénom abrégé, NOM en petites capitales, titre en italique, lieu, éditeur, année, page",
+   "ou": {
+    "preparer-son-memoire.html": "prénom abrégé, nom en <span class=\"sc\">petites capitales</span>",
+    "outils/garde_fou/references_attendues.json": "J. DUPUIS, Vers une théologie chrétienne du pluralisme religieux, Paris, Cerf, 1997, p. 9."
+   }
+  },
+  {
+   "norme": "Bibliographie : NOM P., Titre, lieu, éditeur, année, pp.",
+   "ou": {
+    "preparer-son-memoire.html": "<span class=\"sc\">Nom</span> P., <i>Titre</i>, lieu, éditeur, année, pp.",
+    "outils/garde_fou/references_attendues.json": "DUPUIS J., Vers une théologie chrétienne du pluralisme religieux, Paris, Cerf, 1997."
+   }
+  },
+  {
+   "norme": "Rubriques de la bibliographie",
+   "ou": {
+    "preparer-son-memoire.html": "Bible et Tradition",
+    "app.js": "l(\"1. Bible et Tradition\"",
+    "app.js#pont": "l(\"2. Documents pontificaux\"",
+    "app.js#web": "l(\"4. Webographie\""
+   }
+  },
+  {
+   "norme": "Le Préfet des études a validé les normes de la bibliographie (liste de travail de la Bibliothèque)",
+   "ou": {
+    "app.js": "BIBLIO_NORMES_VALIDEES=!0"
+   }
+  }
+ ]
+}

@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""GSTF · Garde-fou : vérifie le dépôt après chaque envoi.
+
+Contrôles (aucun accès à la base, aucune clé) :
+  1. window.GSTF_V (index.html) = version.json = première entrée de nouveautes.js ;
+  2. chaque empreinte de GSTF_EMP et app.js?v= correspond au fichier envoyé ;
+  3. aucun fichier JavaScript du site n'a d'erreur de syntaxe (node --check) ;
+  4. les fichiers sont à leur place (ex. bannieres.py dans outils/bannieres/, pas à la racine).
+
+Sortie : 0 si tout va bien, 1 sinon. Le résumé est écrit en français dans le journal
+et dans la page du run (GITHUB_STEP_SUMMARY).
+Usage : python3 outils/garde_fou/verifier.py [dossier du dépôt]
+"""
+import hashlib, json, os, re, subprocess, sys
+
+RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+erreurs, avertis, bons = [], [], []
+
+# Fichiers qui n'ont rien à faire à la racine du dépôt : (nom, place correcte)
+MAL_PLACES = [
+    ("bannieres.py", "outils/bannieres/bannieres.py"),
+    ("verifier.py", "outils/garde_fou/verifier.py"),
+    ("essai_page.py", "outils/garde_fou/essai_page.py"),
+    ("sauvegarde.yml", ".github/workflows/sauvegarde.yml"),
+    ("garde-fou.yml", ".github/workflows/garde-fou.yml"),
+]
+
+
+def emp(chemin):
+    with open(chemin, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:10]
+
+
+def lire(nom):
+    with open(os.path.join(RACINE, nom), encoding="utf-8") as f:
+        return f.read()
+
+
+# 1. numéro de version
+try:
+    index = lire("index.html")
+except FileNotFoundError:
+    print("index.html introuvable : ce n'est pas le dépôt du site.")
+    sys.exit(1)
+m = re.search(r"window\.GSTF_V\s*=\s*(\d+)", index)
+v_index = int(m.group(1)) if m else None
+try:
+    v_json = int(json.loads(lire("version.json"))["v"])
+except Exception as e:
+    v_json = None
+    erreurs.append(f"version.json illisible ({e})")
+m = re.search(r"return\s*\[\s*\{\s*v\s*:\s*(\d+)", lire("nouveautes.js")) if os.path.exists(os.path.join(RACINE, "nouveautes.js")) else None
+v_nouv = int(m.group(1)) if m else None
+if v_index is None:
+    erreurs.append("window.GSTF_V introuvable dans index.html")
+elif v_json is not None and v_index != v_json:
+    erreurs.append(f"version différente : index.html dit {v_index}, version.json dit {v_json} (un des deux fichiers n'a pas été envoyé)")
+else:
+    bons.append(f"version {v_index} (index.html = version.json)")
+if v_nouv is not None and v_index is not None and v_nouv != v_index:
+    avertis.append(f"nouveautes.js commence par la version {v_nouv}, le site est en {v_index}")
+
+# 2. empreintes
+m = re.search(r"window\.GSTF_EMP\s*=\s*(\{[^}]*\})", index)
+table = json.loads(m.group(1)) if m else {}
+if not table:
+    erreurs.append("GSTF_EMP introuvable dans index.html")
+fausses = 0
+for nom, attendu in table.items():
+    p = os.path.join(RACINE, nom)
+    if not os.path.exists(p):
+        erreurs.append(f"{nom} : annoncé dans index.html mais absent du dépôt")
+        fausses += 1
+    elif emp(p) != attendu:
+        erreurs.append(f"{nom} : empreinte {emp(p)} au lieu de {attendu} (fichier d'un autre paquet, ou index.html pas renvoyé)")
+        fausses += 1
+m = re.search(r"app\.js\?v=([0-9a-f]{10})", index)
+if m and os.path.exists(os.path.join(RACINE, "app.js")) and emp(os.path.join(RACINE, "app.js")) != m.group(1):
+    erreurs.append(f"app.js : empreinte {emp(os.path.join(RACINE, 'app.js'))} au lieu de {m.group(1)} (app.js?v= dans index.html)")
+    fausses += 1
+if table and not fausses:
+    bons.append(f"{len(table) + 1} empreintes justes")
+
+# 3. syntaxe JavaScript (fichiers du site à la racine, et outils)
+js = sorted(f for f in os.listdir(RACINE) if f.endswith(".js")) + \
+     sorted(os.path.join("outils", f) for f in os.listdir(os.path.join(RACINE, "outils")) if f.endswith(".js")) \
+     if os.path.isdir(os.path.join(RACINE, "outils")) else sorted(f for f in os.listdir(RACINE) if f.endswith(".js"))
+mauvais = 0
+for f in js:
+    r = subprocess.run(["node", "--check", os.path.join(RACINE, f)], capture_output=True, text=True)
+    if r.returncode:
+        ligne = (r.stderr.strip().splitlines() or ["?"])
+        detail = next((l for l in ligne if "Error" in l), ligne[-1])
+        erreurs.append(f"{f} : erreur de syntaxe JavaScript ({detail.strip()[:160]})")
+        mauvais += 1
+if not mauvais:
+    bons.append(f"{len(js)} fichiers JavaScript sans erreur de syntaxe")
+
+# 4. fichiers à leur place
+for nom, place in MAL_PLACES:
+    if os.path.exists(os.path.join(RACINE, nom)):
+        msg = f"{nom} est à la racine du dépôt : sa place est {place}"
+        if os.path.exists(os.path.join(RACINE, place)) and emp(os.path.join(RACINE, nom)) != emp(os.path.join(RACINE, place)):
+            msg += " (et la copie à la racine est différente de celle en service : vérifiez laquelle est la bonne)"
+        erreurs.append(msg)
+
+# résumé
+lignes = ["## Garde-fou GSTF", ""]
+lignes += [f"- ✅ {b}" for b in bons]
+lignes += [f"- ⚠️ {a}" for a in avertis]
+lignes += [f"- ❌ {e}" for e in erreurs]
+lignes += ["", "**Résultat : " + ("tout est en ordre.**" if not erreurs else f"{len(erreurs)} problème(s) à corriger.**")]
+texte = "\n".join(lignes)
+print(texte)
+if os.environ.get("GITHUB_STEP_SUMMARY"):
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+        f.write(texte + "\n")
+sys.exit(1 if erreurs else 0)

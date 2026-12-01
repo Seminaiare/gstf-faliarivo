@@ -1,0 +1,7 @@
+# Tables que tout visiteur peut lire SANS connexion (vérifié le 1er décembre 2026).
+# Le contrôle de sécurité du lundi donne l'alerte si une AUTRE table devient lisible.
+# Pour en ajouter une : une ligne par table, seulement après avoir vérifié qu'elle ne contient
+# aucune donnée personnelle (noms d'étudiants, téléphones, notes, mémoires…).
+cours        # liste des cours : nom, crédits, heures, syllabus (3 cours inactifs visibles aussi : sans gravité)
+homelies     # homélies publiées ; celles marquées « non visibles » restent cachées (vérifié)
+livres       # catalogue de la bibliothèque (5 625 livres)
