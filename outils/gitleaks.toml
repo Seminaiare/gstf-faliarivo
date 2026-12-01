@@ -1,0 +1,35 @@
+# GSTF · Détecteur de secrets du garde-fou (gitleaks) — v691, 1er décembre 2026.
+# Règles par défaut de gitleaks (clés d'API, jetons, clés privées, adresses de base avec mot de passe…),
+# avec une seule exception : les DEUX clés PUBLIQUES du site, faites pour être publiques
+# (clé « publishable » de Supabase, clé publique VAPID des notifications).
+# Ne jamais ajouter ici une vraie clé secrète : une clé secrète se range dans les Secrets de GitHub ou de Supabase.
+title = "GSTF"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Clés publiques du site (faites pour être publiques)"
+regexTarget = "line"
+regexes = ['''sb_publishable_[A-Za-z0-9_-]{20,}''', '''VAPID_PUBLIC\s*[=:]''']
+
+# Règles propres au GSTF (en plus des règles par défaut)
+[[rules]]
+id = "gstf-adresse-base-avec-mot-de-passe"
+description = "Adresse de la base PostgreSQL / Supabase avec son mot de passe"
+regex = '''postgres(?:ql)?://[^:\s/'"]+:[^@\s'"]{6,}@'''
+
+[[rules]]
+id = "gstf-cle-secrete-supabase"
+description = "Clé secrète Supabase (sb_secret_…)"
+regex = '''sb_secret_[A-Za-z0-9_-]{20,}'''
+
+[[rules]]
+id = "gstf-jeton-jwt"
+description = "Jeton JWT (ancienne clé Supabase anon/service_role, ou jeton de session)"
+regex = '''eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'''
+
+[[rules]]
+id = "gstf-google-oauth"
+description = "Secret client ou jeton de rafraîchissement Google (Drive)"
+regex = '''(GOCSPX-[A-Za-z0-9_-]{20,}|1//0[A-Za-z0-9_-]{30,})'''

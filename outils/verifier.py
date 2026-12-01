@@ -5,7 +5,8 @@ Contrôles (aucun accès à la base, aucune clé) :
   1. window.GSTF_V (index.html) = version.json = première entrée de nouveautes.js ;
   2. chaque empreinte de GSTF_EMP et app.js?v= correspond au fichier envoyé ;
   3. aucun fichier JavaScript du site n'a d'erreur de syntaxe (node --check) ;
-  4. les fichiers sont à leur place (ex. bannieres.py dans outils/bannieres/, pas à la racine).
+  4. les fichiers sont à leur place (ex. bannieres.py dans outils/bannieres/, pas à la racine) ;
+  5. (v691) aucun fichier interne dans le dépôt public : notes, bancs, résultats, copies de base, clés.
 
 Sortie : 0 si tout va bien, 1 sinon. Le résumé est écrit en français dans le journal
 et dans la page du run (GITHUB_STEP_SUMMARY).
@@ -23,7 +24,25 @@ MAL_PLACES = [
     ("essai_page.py", "outils/garde_fou/essai_page.py"),
     ("sauvegarde.yml", ".github/workflows/sauvegarde.yml"),
     ("garde-fou.yml", ".github/workflows/garde-fou.yml"),
+    ("pages_articles.py", "outils/pages_articles.py"),
 ]
+
+# v691 : fichiers INTERNES qui n'ont rien à faire dans ce dépôt PUBLIC (notes, bancs, résultats, copies, données).
+# Leur place : à côté du paquet, ou dans le dépôt privé gstf-sauvegarde. Le garde-fou les refuse partout.
+INTERDITS = [
+    (r"(^|/)POUR_L_INGENIEUR", "note pour l'ingénieur"),
+    (r"(^|/)NOTES?[_ -][^/]*$", "note interne"),
+    (r"(^|/)LISEZ-MOI(_[^/]*)?\.txt$", "note de paquet (LISEZ-MOI)"),
+    (r"(^|/)resultats?_[^/]*$", "résultat de banc ou d'examen"),
+    (r"(^|/)banc[^/]*$", "banc d'essai"),
+    (r"(^|/)serie_[^/]*$", "série d'examen"),
+    (r"(^|/)exceptions_admin[^/]*$", "données du banc"),
+    (r"prototype", "prototype"),
+    (r"\.(sql|dump|backup|bak|chiffre|sqlite3?|db|csv|pem|key|p12|pfx|env)$", "fichier de base, de données ou de clé"),
+    (r"(^|/)\.env", "fichier de secrets"),
+    (r"(^|/)id_(rsa|ed25519)", "clé privée"),
+]
+XLSX_PERMIS = r"^Bibliotheque_inventaire_2010_rayon_[A-Z]\.xlsx$"
 
 
 def emp(chemin):
@@ -103,6 +122,25 @@ for nom, place in MAL_PLACES:
         if os.path.exists(os.path.join(RACINE, place)) and emp(os.path.join(RACINE, nom)) != emp(os.path.join(RACINE, place)):
             msg += " (et la copie à la racine est différente de celle en service : vérifiez laquelle est la bonne)"
         erreurs.append(msg)
+
+# 5. aucun fichier interne dans le dépôt public (v691)
+interdits = []
+for dossier, sous, fichiers in os.walk(RACINE):
+    sous[:] = [x for x in sous if x not in (".git", "node_modules", "captures")]
+    for nomf in fichiers:
+        rel = os.path.relpath(os.path.join(dossier, nomf), RACINE).replace(os.sep, "/")
+        if rel.endswith(".xlsx") and not re.match(XLSX_PERMIS, rel):
+            interdits.append(f"{rel} (tableur : peut contenir des données personnelles)")
+            continue
+        for motif, quoi in INTERDITS:
+            if re.search(motif, rel, re.I):
+                interdits.append(f"{rel} ({quoi})")
+                break
+if interdits:
+    for x in interdits:
+        erreurs.append(f"fichier interne dans le dépôt PUBLIC : {x} — à supprimer (sa place : à côté du paquet ou dans le dépôt privé)")
+else:
+    bons.append("aucun fichier interne (note, banc, résultat, copie, clé) dans le dépôt public")
 
 # résumé
 lignes = ["## Garde-fou GSTF", ""]
