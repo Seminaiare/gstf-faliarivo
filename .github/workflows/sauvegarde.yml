@@ -1,0 +1,70 @@
+# GSTF · Sauvegarde de la base, chaque dimanche.
+# - copie complète des tables du site (schéma public) + comptes de connexion (auth.users, auth.identities) ;
+# - CHIFFRÉE avant de quitter le robot (AES-256, mot de passe gardé dans les Secrets) :
+#   le dépôt est public, la copie n'est donc lisible que par qui connaît le mot de passe ;
+# - gardée 90 jours dans l'onglet Actions (« Artifacts »), à télécharger de temps en temps
+#   sur le Drive du Séminaire et sur un disque gardé au Séminaire.
+# Les fichiers déposés (mémoires, photos : « Photos et fichiers ») ne sont PAS dans cette copie.
+#
+# Secrets à créer (Settings › Secrets and variables › Actions › New repository secret) :
+#   SUPABASE_DB_URL         adresse de connexion « Session pooler » (Supabase › Connect), avec le mot de passe de la base
+#   SAUVEGARDE_MOT_DE_PASSE une longue phrase, notée aussi sur papier dans l'enveloppe scellée
+name: Sauvegarde de la base
+
+on:
+  schedule:
+    - cron: "13 23 * * 6"   # nuit du samedi au dimanche, 2 h 13 heure de Madagascar
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sauvegarde
+  cancel-in-progress: false
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Outils PostgreSQL 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17 >/dev/null
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: Copier la base
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          test -n "$DB" || { echo "❌ Secret SUPABASE_DB_URL manquant."; exit 1; }
+          D=$(date -u +%Y-%m-%d)
+          mkdir -p copie
+          P=/usr/lib/postgresql/17/bin
+          $P/pg_dump "$DB" --schema=public --no-owner --no-privileges -Fc -f copie/site_$D.dump
+          $P/pg_dump "$DB" --data-only --table=auth.users --table=auth.identities -Fc -f copie/comptes_$D.dump
+          $P/psql "$DB" -At -c "select 'Taille de la base : ' || pg_size_pretty(pg_database_size(current_database()))" | tee copie/LISEZ-MOI.txt
+          $P/psql "$DB" -At -c "select 'Tables du site : ' || count(*) from information_schema.tables where table_schema='public'" | tee -a copie/LISEZ-MOI.txt
+          echo "Copie du $D. Restaurer : voir LISEZ-MOI_outils.txt (pg_restore)." >> copie/LISEZ-MOI.txt
+          ls -la copie
+
+      - name: Chiffrer
+        env:
+          MDP: ${{ secrets.SAUVEGARDE_MOT_DE_PASSE }}
+        run: |
+          test ${#MDP} -ge 16 || { echo "❌ Secret SAUVEGARDE_MOT_DE_PASSE manquant ou trop court (16 caractères au moins)."; exit 1; }
+          D=$(date -u +%Y-%m-%d)
+          tar -czf - copie | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:MDP -out gstf_base_$D.tar.gz.chiffre
+          rm -rf copie
+          ls -la gstf_base_$D.tar.gz.chiffre
+          echo "## Sauvegarde du $D ✅" >> "$GITHUB_STEP_SUMMARY"
+          echo "Fichier chiffré : gstf_base_$D.tar.gz.chiffre ($(du -h gstf_base_$D.tar.gz.chiffre | cut -f1)), dans « Artifacts » ci-dessous, gardé 90 jours." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sauvegarde-base
+          path: gstf_base_*.tar.gz.chiffre
+          retention-days: 90
