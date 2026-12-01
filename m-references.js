@@ -46,7 +46,7 @@
         children: ms.map(run),
         spacing: { after: mode === "notes" ? 60 : 120, line: 240 },
         alignment: D.AlignmentType.JUSTIFIED,
-        indent: mode === "notes" ? undefined : { left: 709, hanging: 709 }, // 1,25 cm : deuxième ligne en retrait
+        indent: mode === "notes" ? undefined : { left: 567, hanging: 567 }, // 1 cm : deuxième ligne en retrait (comme la mise aux normes du mémoire)
       }));
     });
     const doc = new D.Document({
@@ -153,6 +153,51 @@
     return { html, nb, notes: notes.length };
   }
 
-  window.GSTF_REF = { word, wordDepuis, rapport, morceaux, bibleErreurs, siglesEmployes };
+  /* ---------- 6. Appliquer la Méthodologie au Word d'un mémoire (PDF et Word aux normes) ----------
+     Une note ou une référence n'est réécrite que si le correcteur la comprend entièrement
+     (auteur, titre, rien de « non reconnu ») et que la forme proposée est complète (pas de « … »,
+     ni « s. l. », « s. éd. », « s. d. », « [titre ?] ») : sinon, le texte de l'étudiant reste tel quel. */
+  const VERS_RUNS = (html) => morceaux(html).map((m) => ({ x: m.t, ...(m.i ? { i: 1 } : {}), ...(m.b ? { b: 1 } : {}), ...(m.pc ? { pc: 1 } : {}) }));
+  const TXT = (runs) => (runs || []).map((r) => (r.note ? "" : r.x || "")).join("").replace(/\s+/g, " ").trim();
+  const PLAT = (html) => morceaux(html).map((m) => m.t).join("").replace(/\s+/g, " ").trim();
+  const INCOMPLET = /…|\[titre \?\]|\bs\. (?:l|éd|d)\./;
+  const sur = (r) => r && r.titre && (r.aut.length || r.type === "pere") && !(r.reste && r.reste.length);
+  const egal = (a, b) => sans(a).replace(/[^a-z0-9]/g, "") === sans(b).replace(/[^a-z0-9]/g, "");
+  function appliquer(R) {
+    const changes = [], vus = new Map(); let prec = null, num = 0;
+    const note = (runs) => {
+      num++;
+      const t = TXT(runs);
+      if (!t || t.length < 6 || /\s;\s*(?=\p{Lu})/u.test(t) && !/;\s*(SCh|PG|PL|CCL|CSEL)\b/.test(t)) { prec = null; return runs; }
+      const r = analyserRef(t);
+      if (r.ibid) { if (!prec) return runs; const h = `<i>Ibid.</i>${r.page ? ", p. " + echap(r.page) + "." : ""}`; if (!egal(PLAT(h), t)) changes.push({ ou: "note " + num, avant: t, apres: PLAT(h) }); return VERS_RUNS(h); }
+      if (!sur(r)) { prec = r.titre ? r : null; return runs; }
+      const c = cleRef(r);
+      const h = prec && cleRef(prec) === c ? `<i>Ibid.</i>${r.page ? ", p. " + echap(r.page) + "." : ""}` : vus.has(c) ? refTexte(vus.get(c), "court", true, r.page) : refTexte(r, "note", true);
+      vus.has(c) || vus.set(c, r); prec = r;
+      if (INCOMPLET.test(PLAT(h))) return runs;
+      if (!egal(PLAT(h), t)) changes.push({ ou: "note " + num, avant: t, apres: PLAT(h) });
+      return VERS_RUNS(h);
+    };
+    const blocs = R.blocs.map((b) => (b.runs ? { ...b, runs: b.runs.map((x) => (x.note ? { note: note(x.note) } : x)) } : b));
+    /* bibliographie : du titre « Bibliographie » au titre suivant de même niveau (table des matières, index, annexes) */
+    const iB = blocs.findIndex((b) => b.t === "h" && /^bibliographie\b/i.test(TXT(b.runs)));
+    if (iB >= 0) for (let k = iB + 1; k < blocs.length; k++) {
+      const b = blocs[k];
+      if (b.t === "h") { if (/^(table des mati|index|annexe)/i.test(TXT(b.runs))) break; continue; }
+      if (!b.runs) continue;
+      const t = TXT(b.runs).replace(/^[-–•]\s*/, "");
+      if (t.length < 15) continue;
+      const r = analyserRef(t);
+      if (!sur(r)) continue;
+      const h = "– " + refTexte(r, "biblio", true);
+      if (INCOMPLET.test(PLAT(h))) continue;
+      if (!egal(PLAT(h), TXT(b.runs))) changes.push({ ou: "bibliographie", avant: TXT(b.runs), apres: PLAT(h) });
+      blocs[k] = { ...b, runs: VERS_RUNS(h) };
+    }
+    return { R: { ...R, blocs }, changes };
+  }
+
+  window.GSTF_REF = { word, wordDepuis, rapport, appliquer, morceaux, bibleErreurs, siglesEmployes };
   window.__M_references = 1;
 })();
