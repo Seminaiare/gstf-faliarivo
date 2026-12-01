@@ -23,4 +23,4 @@ jobs:
         env:
           SUPABASE_URL: https://lznusbdqkzcxhskgdyip.supabase.co
           SUPABASE_CLE_PUBLIQUE: ${{ secrets.SUPABASE_CLE_PUBLIQUE || 'sb_publishable_o9nFSTGscnNs3K14ADejxA_X6hPgTDW' }}  # clé PUBLIQUE, la même que dans le site
-        run: python3 outils/garde_fou/securite.py
+        run: python3 outils/securite.py
