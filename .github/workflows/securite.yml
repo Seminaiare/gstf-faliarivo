@@ -1,0 +1,26 @@
+# GSTF · Contrôle de sécurité, chaque lundi : que voit un visiteur anonyme dans la base ?
+# Lecture seule, avec la clé PUBLIQUE (déjà gardée dans les Secrets pour le réveil quotidien).
+# Le contenu des tables n'est jamais affiché : seulement « lisible » ou « fermée ».
+name: Contrôle de sécurité
+
+on:
+  schedule:
+    - cron: "41 4 * * 1"   # lundi, 7 h 41 heure de Madagascar
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  securite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Ce que voit un visiteur anonyme
+        env:
+          SUPABASE_URL: https://lznusbdqkzcxhskgdyip.supabase.co
+          SUPABASE_CLE_PUBLIQUE: ${{ secrets.SUPABASE_CLE_PUBLIQUE || 'sb_publishable_o9nFSTGscnNs3K14ADejxA_X6hPgTDW' }}  # clé PUBLIQUE, la même que dans le site
+        run: python3 outils/garde_fou/securite.py
