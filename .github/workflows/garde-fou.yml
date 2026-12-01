@@ -3,6 +3,7 @@
 # 2) le site s'ouvre vraiment dans un navigateur (accueil + Administration › Master II),
 # 3) le correcteur de bibliographie donne toujours les formes de la Méthodologie du GSTF,
 # 4) les normes (normes-gstf.json) sont les mêmes partout : page « Préparer son mémoire », Master II, correcteur,
+# 5) (v691) aucun secret (gitleaks) et aucun fichier interne (note, banc, résultat, copie de base) dans ce dépôt PUBLIC,
 #    avec une FAUSSE base : rien n'est lu ni écrit dans Supabase, aucune clé n'est utilisée.
 # En cas de problème, le run devient rouge et GitHub envoie un email.
 # Il ne bloque pas la mise en ligne (GitHub Pages publie de son côté) : il prévient en 2 à 3 minutes.
@@ -38,6 +39,23 @@ jobs:
         continue-on-error: true
         run: python3 outils/verifier.py .
 
+      - name: 5. Détecteur de secrets (gitleaks, version vérifiée)
+        id: secrets
+        continue-on-error: true
+        run: |
+          V=8.28.0
+          SHA=a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb
+          curl -fsSL -o gl.tgz "https://github.com/gitleaks/gitleaks/releases/download/v$V/gitleaks_${V}_linux_x64.tar.gz"
+          echo "$SHA  gl.tgz" | sha256sum -c - || { echo "❌ gitleaks téléchargé n'a pas la bonne empreinte : rien n'est lancé."; exit 1; }
+          tar -xzf gl.tgz gitleaks && rm gl.tgz
+          if ./gitleaks dir . --config outils/gitleaks.toml --no-banner --redact --log-level warn; then
+            echo "- ✅ aucun secret dans le dépôt (gitleaks $V)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- ❌ **SECRET DÉTECTÉ** (gitleaks) : voir le journal de cette étape. Retirer le fichier ET changer le secret (il a été publié)." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          rm -f gitleaks
+
       - name: Installer le navigateur
         run: |
           pip install --quiet playwright==1.49.1
@@ -69,7 +87,7 @@ jobs:
       - name: Verdict
         if: always()
         run: |
-          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ]; then
+          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.secrets.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ]; then
             echo "❌ Le garde-fou a trouvé un problème : voir le résumé du run (en haut de la page)."
             exit 1
           fi
