@@ -5,3 +5,4 @@
 cours        # liste des cours : nom, crédits, heures, syllabus (3 cours inactifs visibles aussi : sans gravité)
 homelies     # homélies publiées ; celles marquées « non visibles » restent cachées (vérifié)
 livres       # catalogue de la bibliothèque (5 625 livres)
+articles     # articles PUBLICS seulement (public, déjà parus, sans lecteurs choisis) ; le texte payant est à part (articles_payants, fermée). Rouvert par le 205, vérifié le 1er décembre 2026.
