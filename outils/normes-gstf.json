@@ -39,14 +39,14 @@
    "norme": "Note, 1re citation : prénom abrégé, NOM en petites capitales, titre en italique, lieu, éditeur, année, page",
    "ou": {
     "preparer-son-memoire.html": "prénom abrégé, nom en <span class=\"sc\">petites capitales</span>",
-    "outils/garde_fou/references_attendues.json": "J. DUPUIS, Vers une théologie chrétienne du pluralisme religieux, Paris, Cerf, 1997, p. 9."
+    "outils/references_attendues.json": "J. DUPUIS, Vers une théologie chrétienne du pluralisme religieux, Paris, Cerf, 1997, p. 9."
    }
   },
   {
    "norme": "Bibliographie : NOM P., Titre, lieu, éditeur, année, pp.",
    "ou": {
     "preparer-son-memoire.html": "<span class=\"sc\">Nom</span> P., <i>Titre</i>, lieu, éditeur, année, pp.",
-    "outils/garde_fou/references_attendues.json": "DUPUIS J., Vers une théologie chrétienne du pluralisme religieux, Paris, Cerf, 1997."
+    "outils/references_attendues.json": "DUPUIS J., Vers une théologie chrétienne du pluralisme religieux, Paris, Cerf, 1997."
    }
   },
   {
