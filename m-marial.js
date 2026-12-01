@@ -317,7 +317,7 @@ body.th-marial #accHeroBar{justify-content:center}
 .mar-tete .mar-cadre{position:absolute;inset:0;border:2px solid #F0C64E;border-radius:16px;outline:2px solid rgba(240,198,78,.55);outline-offset:-8px;pointer-events:none}
 .mar-coin{position:absolute;width:34px;height:34px}
 .mar-coin.hg{left:6px;top:6px}.mar-coin.hd{right:6px;top:6px;transform:scaleX(-1)}.mar-coin.bg{left:6px;bottom:6px;transform:scaleY(-1)}.mar-coin.bd{right:6px;bottom:6px;transform:scale(-1,-1)}
-.mar-hg{position:absolute;left:12px;top:14px}.mar-hd{position:absolute;right:18px;top:18px}
+.mar-hg{position:absolute;left:12px;top:14px}.mar-hd{position:absolute;right:7px;top:14px}
 .mar-logo{position:relative;width:84px;height:84px}.mar-logo svg{position:absolute;inset:0;width:100%;height:100%}
 .mar-logo img{position:absolute;left:50%;top:55%;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%;object-fit:contain}
 .mar-therese{width:74px}.mar-med{position:relative;width:64px;height:84px;margin:0 auto}
