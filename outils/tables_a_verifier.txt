@@ -9,6 +9,7 @@ actualites_versions
 agenda
 agenda_participants
 agenda_perso
+aide_admin
 aide_interne
 aide_personnel
 aide_questions
@@ -114,6 +115,7 @@ roles_demandes
 roles_journal
 roles_sup
 sakafo_billets
+sauvegarde_suivi
 seances
 securite_evenements
 signalements
