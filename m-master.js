@@ -8,7 +8,7 @@
    Base : 202_memoires_master.sql ; comptes : fonction « master2 ».
    v674 : mise aux normes du GSTF à partir du Word déposé : PDF A4 (Paged.js) et Word (.docx), dans le navigateur. */
 (() => {
-  const M2 = { mem: [], dem: [], dep: [], jour: [], sel: null, filtre: "cours", q: "", prefet: null, comm: [], reg: null, notesAdm: {}, appl: {}, rem: {}, langue: {}, pagesVues: {}, pdfPour: null, onglet: "suivi", comm203: null, reg203: null };
+  const M2 = { cpt: null, tri: "risque", mem: [], dem: [], dep: [], jour: [], sel: null, filtre: "cours", q: "", prefet: null, comm: [], reg: null, notesAdm: {}, appl: {}, rem: {}, langue: {}, pagesVues: {}, pdfPour: null, onglet: "suivi", comm203: null, reg203: null };
   const ETAPES = [
     ["inscrit", "Inscrit"], ["depose", "Déposé"], ["a_corriger", "À corriger"], ["a_valider", "À valider par vous"],
     ["pret", "Prêt à imprimer"], ["soutenu", "Soutenu"], ["archive", "Archivé"],
@@ -38,9 +38,21 @@
     document.head.insertAdjacentHTML("beforeend", `<style id="m2Style">
 .m2 .carte{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px #1018280a,0 2px 8px #1018280d;padding:16px}
 .m2 .ligne{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.m2 .cpt{flex:1 1 120px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.m2 .cpt b{display:block;font-size:22px;color:var(--accent);font-family:var(--font-title)}
+.m2 .cpt{flex:1 1 120px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.m2 .cpt:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.m2 .cpt[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.m2 .cpt b{display:block;font-size:22px;line-height:1.2;color:var(--accent);font-family:var(--font-body,inherit);font-weight:700;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
+.m2 .cpt.rouge b{color:#b42318}.m2 .cpt.zero b{color:var(--muted)}
 .m2 .cpt span{font-size:12.5px;color:var(--muted)}
+.m2 .met{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:1.3}
+.m2 .met i{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.m2 .met-0 i{background:#2f9e5a}.m2 .met-1 i{background:#e9a10a}.m2 .met-2 i{background:#d92d20}.m2 .met-x i{background:#c3c8d2}
+.m2 .meteo-carte{border-left:4px solid #c3c8d2;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--line) 25%,var(--surface));margin:10px 0 4px;font-size:13.5px}
+.m2 .meteo-carte.m-1{border-color:#e9a10a;background:#fff8e8}.m2 .meteo-carte.m-2{border-color:#d92d20;background:#fdf1f0}.m2 .meteo-carte.m-0{border-color:#2f9e5a;background:#eef8f1}
+.m2 .meteo-carte ul{margin:4px 0 0;padding-left:18px}
+.m2 .imp-apercu{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.m2 .imp-apercu td,.m2 .imp-apercu th{padding:4px 6px;font-size:12.5px}
+.m2 .imp-apercu tr.dbl td{color:var(--muted);text-decoration:line-through}
 .m2 table{width:100%;border-collapse:collapse;font-size:13.5px}
 .m2 th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
 .m2 td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -70,7 +82,8 @@
 .m2 .remarque{border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface));border-radius:6px;padding:8px 10px;font-size:13.5px;margin-top:8px}
 .m2 label.ch{display:block;font-size:13px}.m2 label.ch span{display:block;font-weight:600;margin-bottom:3px}
 .m2 .gf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media (max-width:760px){.m2 .g2,.m2 .gf{grid-template-columns:1fr}.m2 .cache-tel{display:none}.m2 .frise div{font-size:9.5px}}
+.m2 .seul-tel{display:none}
+@media (max-width:760px){.m2 .g2,.m2 .gf{grid-template-columns:1fr}.m2 .cache-tel{display:none}.m2 .seul-tel{display:block}.m2 .frise div{font-size:9.5px}}
 .m2 .m2-ong{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:4px 0 14px}
 .m2 .m2-ong button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;font-weight:600;font-size:13.5px;color:var(--muted);white-space:nowrap;cursor:pointer}
 .m2 .m2-ong button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
@@ -81,14 +94,16 @@
 .m2 .m2-jury{display:grid;grid-template-columns:.8fr 1.6fr;gap:4px;padding:6px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
 .m2 table.m2-notes td{padding:5px 4px;border-bottom:1px solid var(--line);font-size:13.5px}.m2 table.m2-notes td+td{white-space:nowrap}.m2 table.m2-notes input{width:80px;display:inline-block}
 
+#m2Dlg.large{max-width:min(860px,calc(100vw - 24px))}
 #m2Dlg{max-width:min(600px,calc(100vw - 24px));width:100%;border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--surface);color:var(--ink)}
 #m2Dlg::backdrop{background:#0006}
 </style>`);
   }
-  function dialogue(html) {
+  function dialogue(html, large) {
     styleUneFois();
     let d = document.getElementById("m2Dlg");
     if (!d) { document.body.insertAdjacentHTML("beforeend", '<dialog id="m2Dlg" class="m2"></dialog>'); d = document.getElementById("m2Dlg"); }
+    d.classList.toggle("large", !!large);
     d.innerHTML = html;
     d.querySelectorAll("[data-fermer]").forEach((b) => b.addEventListener("click", () => d.close()));
     if (!d.open) d.showModal();
@@ -194,31 +209,63 @@
     const encours = M2.mem.filter((m) => !["soutenu", "archive"].includes(m.etape));
     const n = (et) => M2.mem.filter((m) => m.etape === et).length;
     const q = M2.q.toLowerCase();
+    const MT = {}; M2.mem.forEach((m) => { MT[m.id] = meteo(m); });
+    const risque = encours.filter((m) => MT[m.id].niv >= 1), rouges = risque.filter((m) => MT[m.id].niv === 2).length;
+    const sansCompte = encours.filter((m) => !m.user_id);
     let liste = M2.filtre === "cours" ? encours : M2.filtre === "fini" ? M2.mem.filter((m) => ["soutenu", "archive"].includes(m.etape)) : M2.mem;
+    if (M2.cpt === "risque") liste = risque;
+    else if (M2.cpt && M2.cpt !== "cours") liste = M2.mem.filter((m) => m.etape === M2.cpt);
     if (q) liste = liste.filter((m) => [m.prenoms, m.nom, m.titre, m.directeur, m.diocese].join(" ").toLowerCase().includes(q));
+    const tri = M2.tri || "risque";
+    liste = liste.slice().sort(tri === "nom" ? (a, b) => (a.nom || "").localeCompare(b.nom || "", "fr") || (a.prenoms || "").localeCompare(b.prenoms || "", "fr")
+      : tri === "recent" ? (a, b) => String(b.maj_le || "").localeCompare(String(a.maj_le || ""))
+      : (a, b) => MT[b.id].niv - MT[a.id].niv || String(b.maj_le || "").localeCompare(String(a.maj_le || "")));
     const dernier = (id) => M2.dep.find((x) => x.memoire_id === id);
+    const cpt = (k, v, lbl, cls = "") => `<button type="button" class="cpt ${v ? cls : "zero"}" data-cpt="${k}" aria-pressed="${M2.cpt === k}"><b>${v}</b><span>${lbl}</span></button>`;
     el.innerHTML = `<div class="m2" style="display:flex;flex-direction:column;gap:14px">
       <p style="margin:0;color:var(--muted);max-width:62rem">Les mémoires de Master II. <b style="color:var(--ink)">L’étudiant dépose son travail</b> (Word, PDF ou photos) depuis « Mon mémoire » ; vous suivez chaque mémoire jusqu’à l’archivage. <b style="color:var(--ink)">La validation « prêt à imprimer » est réservée au Préfet des études.</b> La mise aux normes (page de titre, sigles, sommaire, table des matières, PDF A4 et Word) se fait d’un clic à partir du dernier Word déposé.</p>
       ${vueEnsemble()}
-      <div class="ligne">
-        <div class="cpt"><b>${encours.length}</b><span>mémoire(s) en cours</span></div>
-        <div class="cpt"><b>${n("depose")}</b><span>dépôt(s) à lire</span></div>
-        <div class="cpt"><b>${n("a_valider")}</b><span>à valider</span></div>
-        <div class="cpt"><b>${n("pret")}</b><span>prêt(s) à imprimer</span></div>
-        <div class="cpt"><b>${M2.dem.length}</b><span>demande(s) de compte</span></div>
+      <div class="ligne" style="align-items:stretch">
+        ${cpt("cours", encours.length, "mémoire(s) en cours")}
+        ${cpt("risque", risque.length, rouges ? `à surveiller (${rouges} en difficulté)` : "à surveiller", rouges ? "rouge" : "")}
+        ${cpt("depose", n("depose"), "dépôt(s) à lire")}
+        ${cpt("a_valider", n("a_valider"), "à valider")}
+        ${cpt("pret", n("pret"), "prêt(s) à imprimer")}
+        ${cpt("dem", M2.dem.length, "demande(s) de compte")}
       </div>
       <div class="ligne">
         <button type="button" class="btn" id="m2Nouveau">＋ Nouveau mémoire</button>
+        <button type="button" class="btn btn-ghost" id="m2Import">📥 Importer une liste</button>
+        ${sansCompte.length ? `<button type="button" class="btn btn-ghost" id="m2Comptes">🔑 Créer les comptes manquants (${sansCompte.length})</button>` : ""}
         <a class="btn btn-ghost" href="/preparer-son-memoire.html" target="_blank" rel="noopener">📏 Normes du mémoire</a>
-        <div class="seg" role="group" style="display:inline-flex;gap:4px">${[["cours", "En cours"], ["fini", "Soutenus et archivés"], ["tous", "Tous"]].map(([k, l]) => `<button type="button" class="btn btn-ghost btn-sm" data-f="${k}" aria-pressed="${M2.filtre === k}">${l}</button>`).join("")}</div>
-        <input class="field" id="m2Q" style="max-width:240px;margin-left:auto" placeholder="🔎 Étudiant, titre, directeur…" value="${esc(M2.q)}">
       </div>
-      ${M2.dem.length ? `<div class="carte"><h3 class="h2" style="font-size:17px;margin:0 0 6px">Demandes de compte (${M2.dem.length})</h3><ul class="liste">${M2.dem.map((x) => `<li><span style="flex:1 1 260px"><b>${esc([x.titre_rel, x.prenoms, x.nom].filter(Boolean).join(" "))}</b> <span class="tm">· ${esc(x.diocese || "—")} · ${esc(x.telephone || x.email_perso)}</span><br><span class="tm">${esc(x.titre || "titre non donné")}${x.directeur ? " · directeur : " + esc(x.directeur) : ""} · ${esc(quand(x.cree_le))}</span>${x.message ? `<br><span class="tm">« ${esc(x.message)} »</span>` : ""}</span><span class="ligne"><button type="button" class="btn btn-sm" data-acc="${x.id}">✓ Accepter et créer le compte</button><button type="button" class="btn btn-ghost btn-sm" data-ref="${x.id}">Refuser</button></span></li>`).join("")}</ul></div>` : ""}
-      <div class="carte" style="padding:6px 10px 2px">${liste.length ? `<table><thead><tr><th>Étudiant</th><th>Titre du mémoire</th><th class="cache-tel">Directeur</th><th>Étape</th><th class="cache-tel">Dernier dépôt</th></tr></thead><tbody>${liste.map((m) => { const dd = dernier(m.id); return `<tr data-m="${m.id}" class="${M2.sel === m.id ? "sel" : ""}"><td><b>${esc(nomComplet(m))}</b><div class="tm">${esc(m.diocese)}</div></td><td>${esc(m.titre || "—")}<div class="tm">${esc(m.specialite)}</div></td><td class="cache-tel">${esc(m.directeur || "—")}</td><td><span class="pill ${PILL[m.etape] || "p-gris"}">${esc(lblEtape(m.etape))}</span>${m.user_id ? "" : '<div class="tm">pas de compte</div>'}</td><td class="cache-tel">${dd ? `v${dd.version} · ${esc(fmtDate(dd.depose_le.slice(0, 10), { day: "numeric", month: "short" }))}` : "—"}</td></tr>`; }).join("")}</tbody></table>` : `<p class="tm" style="padding:10px">${M2.mem.length ? "Aucun mémoire dans cette liste." : "Aucun mémoire pour l’instant. Les étudiants demandent un compte depuis Mon espace › Étudiant, ou vous créez le mémoire avec « ＋ Nouveau mémoire »."}</p>`}</div>
+      <div class="ligne">
+        <div class="seg" role="group" style="display:inline-flex;gap:4px">${[["cours", "En cours"], ["fini", "Soutenus et archivés"], ["tous", "Tous"]].map(([k, l]) => `<button type="button" class="btn btn-ghost btn-sm" data-f="${k}" aria-pressed="${!M2.cpt && M2.filtre === k}">${l}</button>`).join("")}</div>
+        <input class="field" id="m2Q" style="flex:1 1 220px;max-width:320px" placeholder="🔎 Étudiant, titre, directeur…" value="${esc(M2.q)}">
+        <label class="tm" style="display:inline-flex;gap:6px;align-items:center">Trier <select class="field" id="m2Tri" style="width:auto;padding-top:4px;padding-bottom:4px">${[["risque", "à surveiller d’abord"], ["recent", "les plus récents"], ["nom", "par nom"]].map(([k, l]) => `<option value="${k}" ${tri === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        ${M2.cpt ? `<button type="button" class="linkbtn text-sm" id="m2CptX">✕ Enlever le filtre</button>` : ""}
+      </div>
+      ${M2.dem.length ? `<div class="carte" id="m2Dem"><h3 class="h2" style="font-size:17px;margin:0 0 6px">Demandes de compte (${M2.dem.length})</h3><ul class="liste">${M2.dem.map((x) => `<li><span style="flex:1 1 260px"><b>${esc([x.titre_rel, x.prenoms, x.nom].filter(Boolean).join(" "))}</b> <span class="tm">· ${esc(x.diocese || "—")} · ${esc(x.telephone || x.email_perso)}</span><br><span class="tm">${esc(x.titre || "titre non donné")}${x.directeur ? " · directeur : " + esc(x.directeur) : ""} · ${esc(quand(x.cree_le))}</span>${x.message ? `<br><span class="tm">« ${esc(x.message)} »</span>` : ""}</span><span class="ligne"><button type="button" class="btn btn-sm" data-acc="${x.id}">✓ Accepter et créer le compte</button><button type="button" class="btn btn-ghost btn-sm" data-ref="${x.id}">Refuser</button></span></li>`).join("")}</ul></div>` : ""}
+      <div class="carte" style="padding:6px 10px 2px">${liste.length ? `<table><thead><tr><th>Étudiant</th><th>Titre du mémoire</th><th class="cache-tel">Directeur</th><th>Étape</th><th class="cache-tel">Météo</th><th class="cache-tel">Dernier dépôt · échéance</th></tr></thead><tbody>${liste.map((m) => { const dd = dernier(m.id); return `<tr data-m="${m.id}" class="${M2.sel === m.id ? "sel" : ""}"><td><b>${esc(nomComplet(m))}</b><div class="tm">${esc(m.diocese)}</div></td><td>${esc(m.titre || "—")}<div class="tm">${esc(m.specialite)}</div></td><td class="cache-tel">${esc(m.directeur || "—")}</td><td><span class="pill ${PILL[m.etape] || "p-gris"}">${esc(lblEtape(m.etape))}</span><div class="seul-tel" style="margin-top:6px">${metPastille(MT[m.id])}</div></td><td class="cache-tel" style="min-width:150px">${metPastille(MT[m.id])}</td><td class="cache-tel">${dd ? `v${dd.version} · ${esc(fmtDate(dd.depose_le.slice(0, 10), { day: "numeric", month: "short" }))}` : "—"}${prochaine(m) ? `<div class="tm">${prochaineTxt(m)}</div>` : ""}</td></tr>`; }).join("")}</tbody></table>` : `<p class="tm" style="padding:10px">${M2.mem.length ? "Aucun mémoire dans cette liste." : "Aucun mémoire pour l’instant."}</p>${M2.mem.length ? "" : `<div style="padding:0 10px 12px"><p style="font-weight:600;margin:0 0 6px">Pour commencer</p><ol style="margin:0;padding-left:22px;font-size:13.5px;line-height:1.8;list-style:decimal">
+          <li>${reg().echeances.depot ? "✓ Échéances réglées" : `<button type="button" class="linkbtn" data-dem="cal">📅 Régler les échéances de l’année</button> (un calendrier vous est proposé)`}</li>
+          <li><button type="button" class="linkbtn" data-dem="imp">📥 Importer la liste des étudiants de Master II</button> (copier-coller depuis Excel), ou « ＋ Nouveau mémoire » un par un</li>
+          <li>Créer leurs comptes en une fois, puis leur envoyer l’identifiant par WhatsApp</li>
+          <li>Les étudiants peuvent aussi demander un compte eux-mêmes : Mon espace › Étudiant</li></ol></div>`}`}</div>
       <div id="m2Fiche"></div></div>`;
     el.querySelector("#m2Nouveau").addEventListener("click", () => formulaireMemoire(null));
+    el.querySelector("#m2Import").addEventListener("click", dialogueImport);
+    const bc = el.querySelector("#m2Comptes"); bc && bc.addEventListener("click", () => creerComptes(sansCompte));
+    el.querySelectorAll("[data-dem]").forEach((b) => b.addEventListener("click", () => (b.dataset.dem === "cal" ? dialogueReglages(true) : dialogueImport())));
     brancherVue(el);
-    el.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { M2.filtre = b.dataset.f; dessinerAdmin(el); }));
+    el.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { M2.filtre = b.dataset.f; M2.cpt = null; dessinerAdmin(el); }));
+    el.querySelectorAll("[data-cpt]").forEach((b) => b.addEventListener("click", () => {
+      const k = b.dataset.cpt;
+      if (k === "dem") { const c = el.querySelector("#m2Dem"); c ? c.scrollIntoView({ behavior: "smooth", block: "start" }) : toast("Aucune demande de compte", ""); return; }
+      M2.cpt = M2.cpt === k || k === "cours" ? null : k; if (k === "cours") M2.filtre = "cours";
+      dessinerAdmin(el);
+    }));
+    const cx = el.querySelector("#m2CptX"); cx && cx.addEventListener("click", () => { M2.cpt = null; dessinerAdmin(el); });
+    el.querySelector("#m2Tri").addEventListener("change", (ev) => { M2.tri = ev.target.value; dessinerAdmin(el); });
     const qi = el.querySelector("#m2Q");
     qi.addEventListener("input", () => { M2.q = qi.value; clearTimeout(M2.t); M2.t = setTimeout(() => { dessinerAdmin(el); const z = el.querySelector("#m2Q"); z.focus(); z.setSelectionRange(z.value.length, z.value.length); }, 250); });
     el.querySelectorAll("tr[data-m]").forEach((tr) => tr.addEventListener("click", () => { M2.sel = M2.sel === tr.dataset.m ? null : tr.dataset.m; dessinerAdmin(el); if (M2.sel) el.querySelector("#m2Fiche").scrollIntoView({ behavior: "smooth", block: "start" }); }));
@@ -265,6 +312,86 @@
     });
   }
 
+  /* ---------- import d'une liste (v681) : copier-coller depuis Excel ---------- */
+  const sansAccent = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const TITRES_REL = ["Fr.", "Abbé", "P.", "Sr", "M.", "Mme"];
+  function specialiteDe(t) {
+    const x = sansAccent(t); if (!x) return "autre";
+    const cles = [["ecriture", "Écriture sainte"], ["bibl", "Écriture sainte"], ["exeg", "Écriture sainte"], ["dogm", "théologie dogmatique"], ["moral", "théologie morale"], ["pastor", "théologie pastorale"], ["litur", "liturgie"], ["canon", "droit canonique"], ["droit", "droit canonique"], ["hist", "histoire de l’Église"], ["spiri", "théologie spirituelle"]];
+    const k = cles.find(([c]) => x.includes(c)); return k ? k[1] : "autre";
+  }
+  function lireListe(texte) {
+    const lignes = String(texte || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const sep = lignes.some((l) => l.includes("\t")) ? "\t" : ";";
+    const deja = new Set(M2.mem.map((m) => sansAccent(m.nom + " " + m.prenoms)));
+    const out = [];
+    lignes.forEach((l, k) => {
+      const c = l.split(sep).map((x) => x.trim());
+      if (k === 0 && /nom/i.test(c[0] || "") && /pr[eé]nom/i.test(c[1] || "")) return; // ligne d'en-tête
+      let [nom = "", prenoms = "", diocese = "", titre = "", spec = "", directeur = "", telephone = "", email = ""] = c;
+      let titre_rel = "Fr.";
+      for (const t of TITRES_REL) { const re = new RegExp("^" + t.replace(".", "\\.") + "\\s+", "i"); if (re.test(prenoms)) { titre_rel = t; prenoms = prenoms.replace(re, ""); } else if (re.test(nom)) { titre_rel = t; nom = nom.replace(re, ""); } }
+      if (!prenoms && nom.includes(" ")) { const p = nom.split(" "); nom = p.shift(); prenoms = p.join(" "); }
+      const cle = sansAccent(nom + " " + prenoms);
+      const r = { titre_rel, nom: nom.toUpperCase() === nom ? nom : nom.toUpperCase(), prenoms, diocese, titre, specialite: specialiteDe(spec), directeur, telephone, email_perso: isEmail(email) ? email : "", annee: typeof ANNEE !== "undefined" ? ANNEE : "" };
+      r._pb = nom.length < 2 || prenoms.length < 2 ? "nom ou prénom manquant" : deja.has(cle) ? "déjà dans la liste" : "";
+      deja.add(cle); out.push(r);
+    });
+    return out;
+  }
+  function dialogueImport() {
+    const d = dialogue(`<h2 class="h2 mb-2">Importer les étudiants de Master II</h2>
+      <p class="tm" style="margin:0 0 8px">Copiez les lignes depuis Excel (ou écrivez-les en séparant par des « ; »), dans cet ordre&nbsp;:<br><b>Nom · Prénom(s) · Diocèse ou congrégation · Titre du mémoire · Spécialité · Directeur · Téléphone · Email</b><br>Seuls le nom et le prénom sont obligatoires. « Fr. », « Abbé », « Sr »… devant le prénom sont reconnus.</p>
+      <textarea class="field" id="m2ImpT" rows="7" placeholder="RAKOTO;Jean de Dieu;Antsirabe;La miséricorde chez Luc;Écriture sainte;P. Solo;034 12 345 67"></textarea>
+      <div id="m2ImpA"></div>
+      <div class="flex flex-wrap gap-2 mt-4"><button class="btn" type="button" id="m2ImpOk" disabled>Créer les mémoires</button><button class="btn btn-ghost" type="button" data-fermer>Annuler</button></div>`, true);
+    const t = d.querySelector("#m2ImpT"), a = d.querySelector("#m2ImpA"), ok = d.querySelector("#m2ImpOk");
+    let L = [];
+    const voir = () => {
+      L = lireListe(t.value); const bons = L.filter((r) => !r._pb);
+      ok.disabled = !bons.length; ok.textContent = bons.length ? `Créer ${bons.length} mémoire(s)` : "Créer les mémoires";
+      a.innerHTML = L.length ? `<div class="imp-apercu"><table><thead><tr><th></th><th>Étudiant</th><th>Diocèse</th><th>Titre</th><th>Spécialité</th><th>Directeur</th><th>Contact</th></tr></thead><tbody>${L.map((r) => `<tr class="${r._pb ? "dbl" : ""}"><td>${r._pb ? `<span title="${esc(r._pb)}">⚠️</span>` : "✓"}</td><td><b>${esc(r.titre_rel + " " + r.prenoms + " " + r.nom)}</b>${r._pb ? `<div class="tm" style="text-decoration:none">${esc(r._pb)}</div>` : ""}</td><td>${esc(r.diocese || "—")}</td><td>${esc(r.titre || "—")}</td><td>${esc(r.specialite)}</td><td>${esc(r.directeur || "—")}</td><td>${esc(r.telephone || r.email_perso || "—")}</td></tr>`).join("")}</tbody></table></div><p class="tm" style="margin:6px 0 0">${bons.length} à créer${L.length - bons.length ? ` · ${L.length - bons.length} ignorée(s)` : ""}. Vérifiez les spécialités : « autre » quand elle n’est pas reconnue.</p>` : "";
+    };
+    t.addEventListener("input", () => { clearTimeout(t._t); t._t = setTimeout(voir, 200); });
+    ok.addEventListener("click", async () => {
+      const lignes = L.filter((r) => !r._pb).map(({ _pb, ...r }) => ({ ...r, maj_le: new Date().toISOString() }));
+      if (!lignes.length) return;
+      ok.disabled = true; ok.textContent = "⏳ Création…";
+      const { data, error } = await sb.from("m2_memoires").insert(lignes).select("*");
+      if (error) { ok.disabled = false; voir(); toast("Import impossible", errText(error), "bad"); return; }
+      const crees = data || [];
+      await renderAdminMaster2(true);
+      d.innerHTML = `<h2 class="h2 mb-2">${crees.length} mémoire(s) créé(s) ✓</h2><p>Il reste à créer leurs comptes de connexion. Le site prépare tous les identifiants et mots de passe en une fois ; vous les envoyez ensuite par WhatsApp.</p>
+        <div class="flex flex-wrap gap-2 mt-4"><button class="btn" type="button" id="m2ImpC">🔑 Créer les ${crees.length} comptes maintenant</button><button class="btn btn-ghost" type="button" data-fermer>Plus tard</button></div>`;
+      d.querySelector("[data-fermer]").addEventListener("click", () => d.close());
+      d.querySelector("#m2ImpC").addEventListener("click", () => creerComptes(crees));
+    });
+  }
+  /* comptes en série : un appel à la fonction master2 par étudiant, puis la liste des accès à envoyer */
+  async function creerComptes(liste) {
+    liste = liste.filter((m) => !m.user_id);
+    if (!liste.length) { toast("Rien à faire", "Tous ont déjà un compte."); return; }
+    const d = dialogue(`<h2 class="h2 mb-2">Création des comptes</h2><p id="m2CcEtat">⏳ 0 / ${liste.length}…</p>`, true);
+    const res = [];
+    for (const m of liste) {
+      try { const r = await appelFonction({ action: "creer_compte", memoire_id: m.id }); res.push({ m, r }); }
+      catch (e) { res.push({ m, err: errText(e) }); if (/Installez d’abord/.test(errText(e))) break; }
+      const et = d.querySelector("#m2CcEtat"); if (et) et.textContent = `⏳ ${res.length} / ${liste.length}…`;
+    }
+    const ok = res.filter((x) => x.r), ko = res.filter((x) => x.err);
+    const msg = (m, r) => `Bonjour ${[m.titre_rel, m.prenoms].filter(Boolean).join(" ")},\nvotre compte du site du Grand Séminaire de Faliarivo est prêt pour votre mémoire de Master II.\n\nSite : https://gstf-faliarivo.ovh\nMon espace › Étudiant\nIdentifiant : ${r.identifiant}\nMot de passe : ${r.mot_de_passe}\n\nDéposez votre travail dans « Mon mémoire ». Après la première connexion, changez votre mot de passe.`;
+    const tout = ok.map(({ m, r }) => `${nomComplet(m)}\t${r.identifiant}\t${r.mot_de_passe}`).join("\n");
+    d.innerHTML = `<h2 class="h2 mb-2">${ok.length} compte(s) créé(s)${ko.length ? ` · ${ko.length} échec(s)` : ""}</h2>
+      <p class="remarque" style="margin:0 0 10px">⚠️ Ces mots de passe ne sont montrés <b>qu’une fois</b>. Envoyez-les maintenant, ou copiez la liste dans un endroit sûr. Vous pourrez toujours en créer un nouveau depuis la fiche du mémoire.</p>
+      <div class="imp-apercu" style="max-height:380px"><table><thead><tr><th>Étudiant</th><th>Identifiant</th><th>Mot de passe</th><th></th></tr></thead><tbody>
+      ${ok.map(({ m, r }) => `<tr><td>${esc(nomComplet(m))}</td><td style="font-family:ui-monospace,monospace">${esc(r.identifiant)}</td><td style="font-family:ui-monospace,monospace"><b>${esc(r.mot_de_passe)}</b></td><td>${m.telephone ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${esc(waLien(m.telephone) + "?text=" + encodeURIComponent(msg(m, r)))}">📲</a>` : ""}${m.email_perso ? `<a class="btn btn-ghost btn-sm" href="${esc("mailto:" + m.email_perso + "?subject=" + encodeURIComponent("Votre compte Master II – GSTF Faliarivo") + "&body=" + encodeURIComponent(msg(m, r)))}">✉️</a>` : ""}</td></tr>`).join("")}
+      ${ko.map(({ m, err }) => `<tr><td>${esc(nomComplet(m))}</td><td colspan="3" style="color:var(--bad)">${esc(err)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="flex flex-wrap gap-2 mt-4">${ok.length ? '<button class="btn btn-ghost" type="button" id="m2CcCop">📋 Copier la liste</button>' : ""}<button class="btn" type="button" data-fermer>Fermer</button></div>`;
+    d.querySelector("[data-fermer]").addEventListener("click", () => d.close());
+    const cc = d.querySelector("#m2CcCop"); cc && cc.addEventListener("click", async () => { try { await navigator.clipboard.writeText(tout); toast("Liste copiée", "Collez-la dans Excel ou dans une note."); } catch { toast("Copie impossible", "", "warn"); } });
+    renderAdminMaster2(true);
+  }
+
   function dessinerFiche(box, m) {
     if (!box || !m) return;
     const deps = M2.dep.filter((x) => x.memoire_id === m.id), jour = M2.jour.filter((x) => x.memoire_id === m.id);
@@ -275,6 +402,7 @@
       <h3 style="margin:2px 0 0;font-family:var(--font-title);font-size:22px;font-weight:600">${esc(m.titre || "Titre à préciser")}</h3>
       <p class="tm" style="margin:2px 0 0">${esc(nomComplet(m))}${m.diocese ? " · " + esc(m.diocese) : ""} · directeur : ${esc(m.directeur || "—")}${m.telephone ? ` · <a href="${esc(waLien(m.telephone))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${m.email_perso ? ` · <a href="mailto:${esc(m.email_perso)}">${esc(m.email_perso)}</a>` : ""}</p>
       <div class="frise">${ETAPES.map(([k, l], j) => `<div class="${j < i ? "ok" : j === i ? "ici" : ""}">${esc(k === "a_valider" ? "À valider" : l)}</div>`).join("")}</div>
+      ${carteMeteo(m)}
       ${boiteNormes(deps, m, false)}
       ${barreOnglets()}
       <div data-pan="suivi"><div class="g2"><div>
@@ -1162,7 +1290,17 @@ ${css}
         const lien = (tel, email, txt, nom) => `${tel ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${esc(waLien(tel) + "?text=" + encodeURIComponent(txt))}">📲 ${esc(nom)}</a>` : ""}${email ? `<a class="btn btn-ghost btn-sm" href="${esc("mailto:" + email + "?subject=" + encodeURIComponent("Soutenance de mémoire – GSTF Faliarivo") + "&body=" + encodeURIComponent(txt))}">✉️ ${esc(nom)}</a>` : ""}`;
         const annonce = `Soutenance de mémoire de Master II\n${nomComplet(m)} soutiendra son mémoire de Master II en ${m.specialite} :\n« ${m.titre || ""} »\nle ${quandTxt}, ${lieu}.\nJury : ${(m.jury || []).filter((j) => j.nom).map((j) => `${j.nom} (${String(j.role || "").toLowerCase()})`).join(", ")}.\nLa soutenance est publique.`;
         p.querySelector("[data-conv]").innerHTML = `<p class="ligne">${(m.jury || []).map((j) => lien(j.tel, j.email, msg(j), j.nom || j.role)).join("")}${lien(m.telephone, m.email_perso, msg(null), "Étudiant")}</p>
-          <label class="ch" style="margin-top:8px"><span>Annonce publique (à copier dans Annonces, Actualités ou l’Agenda)</span><textarea class="field" rows="5" readonly data-annonce>${esc(annonce)}</textarea></label><p><button type="button" class="btn btn-ghost btn-sm" data-act="copier-annonce">📋 Copier l’annonce</button></p>`;
+          <label class="ch" style="margin-top:8px"><span>Annonce publique (à copier dans Annonces, Actualités ou l’Agenda)</span><textarea class="field" rows="5" readonly data-annonce>${esc(annonce)}</textarea></label><p class="ligne"><button type="button" class="btn btn-ghost btn-sm" data-act="copier-annonce">📋 Copier l’annonce</button><button type="button" class="btn btn-ghost btn-sm" data-act="agenda">📅 Publier dans l’Agenda du site</button></p>`;
+        act("agenda", async () => {
+          const titre = `Soutenance de mémoire : ${nomComplet(m)}`, jour = dt.toLocaleDateString("sv-SE");
+          if (!(await confirmer("Publier dans l’Agenda ?", `<p>« ${esc(titre)} », ${esc(dateLongue(dt))} à ${esc(heure(dt))}, ${esc(lieu)}.</p><p class="tm">Public : tout le monde le voit dans l’Agenda du site. Vous pourrez le modifier ou le retirer depuis l’Agenda.</p>`, "Publier"))) return;
+          const dej = await sb.from("agenda").select("id").eq("titre", titre).eq("debut", jour).then((x) => x, () => ({ data: [] }));
+          if (dej.data && dej.data.length) { toast("Déjà dans l’Agenda", "Cette soutenance y est déjà, à cette date."); return; }
+          const T = { titre, categorie: "autre", heure: heure(dt).replace(" h ", "h"), debut: jour, fin: null, lieu, description: annonce, public: true, pour: "tous" };
+          let { error } = await sb.from("agenda").insert(T);
+          if (error && /pour|rappel|categorie|column|schema cache/i.test(error.message || "") && !/agenda"? does not exist/i.test(error.message || "")) { delete T.pour; delete T.categorie; ({ error } = await sb.from("agenda").insert(T)); }
+          error ? toast("Non publié", errText(error), "bad") : toast("Publié dans l’Agenda", "Visible par tous dans l’Agenda du site.");
+        });
         act("copier-annonce", async () => { try { await navigator.clipboard.writeText(annonce); toast("Annonce copiée", ""); } catch { toast("Copie impossible", "", "warn"); } });
       }
       const docSout = (titre, corps) => imprimerDoc(titre + " – " + nomComplet(m), `${entete()}<h1>${titre}</h1>${corps}`);
@@ -1272,6 +1410,71 @@ ${css}
       .titre { margin: 62mm 4mm 0; font-size: 19pt; font-weight: bold; line-height: 1.3; } .nature { margin-top: 10mm; font-style: italic; font-size: 13pt; } .noms { position: absolute; left: 0; right: 0; bottom: 40mm; font-size: 13pt; font-weight: bold; } .noms .petit { font-weight: normal; font-size: 11pt; } .an { position: absolute; left: 0; right: 0; bottom: 20mm; }`, `${L}mm 297mm`, "0");
   }
 
+  /* --- g0. météo de chaque mémoire (v681) : vert, orange, rouge, avec les raisons --- */
+  const ECH_LBL = [["projet", "Remise du projet"], ["depot", "Dépôt complet"], ["soutenance_debut", "Début des soutenances"], ["soutenance_fin", "Fin des soutenances"]];
+  const joursDepuis = (iso) => (iso ? Math.floor((Date.now() - new Date(iso)) / 864e5) : null);
+  const dateCourte = (iso) => { try { return new Date(String(iso).length === 10 ? iso + "T12:00:00" : iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); } catch { return ""; } };
+  const FINI = ["soutenu", "archive"];
+  function meteo(m) {
+    if (FINI.includes(m.etape)) return { niv: -1, raisons: [] };
+    const R0 = reg(), E = R0.echeances, seuil = Number(R0.seuil_plagiat) || 15;
+    const deps = M2.dep.filter((x) => x.memoire_id === m.id), d = deps[0];
+    const r2 = [], r1 = [];
+    const silence = joursDepuis((d && d.depose_le) || m.cree_le || m.maj_le);
+    if (m.plagiat_le && m.plagiat_taux >= seuil) r2.push(`plagiat ${n2(m.plagiat_taux)} % (seuil ${seuil} %)`);
+    if (["inscrit", "a_corriger"].includes(m.etape) && silence != null) {
+      if (silence >= 60) r2.push(`aucun dépôt depuis ${silence} jours`);
+      else if (silence >= 30) r1.push(`aucun dépôt depuis ${silence} jours`);
+    }
+    if (m.etape === "depose" && d) {
+      const att = joursDepuis(d.depose_le);
+      if (att >= 21) r2.push(`le dépôt v${d.version} attend une lecture depuis ${att} jours`);
+      else if (att >= 10) r1.push(`le dépôt v${d.version} attend une lecture depuis ${att} jours`);
+    }
+    if (m.etape === "a_valider") { const att = joursDepuis(m.maj_le); if (att >= 14) r1.push(`attend votre validation depuis ${att} jours`); }
+    if (m.etape === "a_corriger") { const nf = M2.comm.filter((c) => c.memoire_id === m.id && !c.fait).length; if (nf && silence >= 21) r1.push(`${nf} commentaire(s) pas encore traité(s)`); }
+    if (E.projet && !deps.length && joursAvant(E.projet) < 0) r2.push(`projet non remis (échéance du ${dateCourte(E.projet)})`);
+    if (E.depot && ["inscrit", "depose", "a_corriger"].includes(m.etape)) {
+      const j = joursAvant(E.depot);
+      if (j < 0) r2.push(`dépôt complet en retard (échéance du ${dateCourte(E.depot)})`);
+      else if (j <= 21 && m.etape !== "depose") r1.push(`dépôt complet dans ${j} jour(s)`);
+    }
+    if (m.etape === "pret" && !m.soutenance_le && E.soutenance_fin) { const j = joursAvant(E.soutenance_fin); if (j < 0) r2.push("soutenance non organisée, période passée"); else if (j <= 30) r1.push("soutenance à organiser"); }
+    if (m.soutenance_le && !FINI.includes(m.etape)) { const j = Math.ceil((new Date(m.soutenance_le) - Date.now()) / 864e5); if (j >= 0 && j <= 10 && (m.jury || []).some((x) => x.nom && !x.confirme)) r1.push(`soutenance dans ${j} jour(s), jury pas entièrement confirmé`); }
+    if (!m.user_id) r1.push("pas encore de compte");
+    if (!m.titre) r1.push("titre à préciser");
+    if (!m.directeur) r1.push("pas de directeur");
+    return { niv: r2.length ? 2 : r1.length ? 1 : 0, raisons: [...r2, ...r1] };
+  }
+  const MET_LBL = { "-1": "Terminé", 0: "Tout va bien", 1: "À surveiller", 2: "En difficulté" };
+  const metPastille = (mt, court) => `<span class="met met-${mt.niv < 0 ? "x" : mt.niv}" title="${esc(mt.raisons.join(" · ") || MET_LBL[mt.niv])}"><i></i>${court ? "" : `<span>${esc(mt.raisons[0] ? mt.raisons[0].charAt(0).toUpperCase() + mt.raisons[0].slice(1) : MET_LBL[mt.niv])}${mt.raisons.length > 1 ? ` <span class="tm">+${mt.raisons.length - 1}</span>` : ""}</span>`}</span>`;
+  function prochaine(m) {
+    if (FINI.includes(m.etape)) return null;
+    if (m.soutenance_le) { const d = new Date(m.soutenance_le).toLocaleDateString("sv-SE"); return joursAvant(d) >= 0 ? ["Soutenance", d] : ["Soutenance passée", d]; }
+    const E = reg().echeances, aDepose = M2.dep.some((x) => x.memoire_id === m.id);
+    const cles = m.etape === "pret" ? ["soutenance_debut", "soutenance_fin"] : aDepose ? ["depot"] : ["projet", "depot"];
+    for (const k of cles) if (E[k] && joursAvant(E[k]) >= 0) return [ECH_LBL.find((x) => x[0] === k)[1], E[k]];
+    return null;
+  }
+  const prochaineTxt = (m) => { const p = prochaine(m); if (!p) return ""; const j = joursAvant(p[1]); return `${esc(p[0])} · ${esc(dateCourte(p[1]))} <span class="tm">(${j > 0 ? "dans " + j + " j" : j === 0 ? "aujourd’hui" : "passée"})</span>`; };
+  function carteMeteo(m) {
+    const mt = meteo(m); if (mt.niv < 0) return "";
+    return `<div class="meteo-carte m-${mt.niv}"><b>${metPastille(mt, true)} ${MET_LBL[mt.niv]}</b>${mt.raisons.length ? `<ul>${mt.raisons.map((r) => `<li>${esc(r.charAt(0).toUpperCase() + r.slice(1))}</li>`).join("")}</ul>` : ""}${prochaine(m) ? `<div class="tm" style="margin-top:4px">Prochaine échéance : ${prochaineTxt(m)}</div>` : ""}</div>`;
+  }
+
+  /* --- g1. calendrier proposé (v681) : à vérifier par le Préfet avant d'enregistrer --- */
+  function calendrierPropose() {
+    const an = String((typeof ANNEE !== "undefined" && ANNEE) || "");
+    const mm = an.match(/(\d{4})\D+(\d{4})/);
+    const y2 = mm ? Number(mm[2]) : new Date().getMonth() >= 7 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+    let fin = `${y2}-06-05`;
+    try {
+      const ex = (CALENDRIER[2].items || []).find((x) => /examens/i.test(x[1]) && String(x[0]).startsWith(String(y2)));
+      if (ex) { const d = new Date(ex[0] + "T12:00:00"); d.setDate(d.getDate() - 2); fin = d.toISOString().slice(0, 10); }
+    } catch {}
+    return { projet: `${y2}-01-15`, depot: `${y2}-04-30`, soutenance_debut: `${y2}-05-18`, soutenance_fin: fin };
+  }
+
   /* --- g. vue d'ensemble, échéances, statistiques --- */
   function vueEnsemble() {
     const R0 = reg(), seuil = Number(R0.seuil_plagiat) || 15, al = [];
@@ -1288,18 +1491,22 @@ ${css}
     return `<div class="carte"><div class="ligne" style="justify-content:space-between"><h3 class="h2" style="font-size:17px;margin:0">Vue d’ensemble</h3><span class="ligne"><button type="button" class="btn btn-ghost btn-sm" id="m2Reglages">⚙ Échéances et réglages</button><button type="button" class="btn btn-ghost btn-sm" id="m2Stats">📊 Statistiques</button></span></div>
       ${M2.reg203 === false ? MSG_203 : ""}
       ${al.length ? `<ul class="liste">${al.slice(0, 15).map(([, ic, t, id]) => `<li style="flex-wrap:nowrap"><span style="width:20px;flex:none">${ic}</span><span style="flex:1 1 0;min-width:0">${t}</span><button type="button" class="linkbtn text-sm" data-voir="${id}">Voir</button></li>`).join("")}</ul>` : '<p class="tm" style="margin:6px 0 0">✓ Rien d’urgent.</p>'}
-      ${ech.length ? `<p class="tm" style="margin:8px 0 0">${ech.map(([l, d, j]) => `${esc(l)} : <b>${esc(new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }))}</b> (${j > 0 ? "dans " + j + " j" : j === 0 ? "aujourd’hui" : "passée"})`).join(" · ")}</p>` : '<p class="tm" style="margin:8px 0 0">Aucune échéance réglée pour l’année : « ⚙ Échéances et réglages ».</p>'}</div>`;
+      ${ech.length ? `<p class="tm" style="margin:8px 0 0">${ech.map(([l, d, j]) => `${esc(l)} : <b>${esc(new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }))}</b> (${j > 0 ? "dans " + j + " j" : j === 0 ? "aujourd’hui" : "passée"})`).join(" · ")}</p>` : `<p class="tm" style="margin:8px 0 0">Aucune échéance réglée pour l’année. <button type="button" class="linkbtn text-sm" id="m2CalProp">📅 Voir le calendrier proposé</button></p>`}</div>`;
   }
   function brancherVue(el) {
     el.querySelectorAll("[data-voir]").forEach((b) => b.addEventListener("click", () => { M2.sel = b.dataset.voir; M2.filtre = "tous"; renderAdminMaster2(true).then(() => { const f = $("#m2Fiche"); f && f.scrollIntoView({ behavior: "smooth" }); }); }));
     const r = el.querySelector("#m2Reglages"), s = el.querySelector("#m2Stats");
-    r && r.addEventListener("click", dialogueReglages);
+    r && r.addEventListener("click", () => dialogueReglages(false));
+    const cp = el.querySelector("#m2CalProp"); cp && cp.addEventListener("click", () => dialogueReglages(true));
     s && s.addEventListener("click", dialogueStats);
   }
-  function dialogueReglages() {
-    const R0 = reg(), E = R0.echeances, I = R0.impression;
+  function dialogueReglages(proposer) {
+    const R0 = reg(), I = R0.impression, P = calendrierPropose();
+    const vide = !Object.values(R0.echeances).some(Boolean);
+    const E = proposer && vide ? { ...R0.echeances, ...P } : R0.echeances;
     const d = dialogue(`<h2 class="h2 mb-2">Master II · échéances et réglages</h2><form id="m2RegF">
       <p style="font-weight:600;margin:6px 0 4px">Échéances de l’année (rappelées aux étudiants dans « Mon mémoire »)</p>
+      ${proposer && vide ? `<p class="remarque" style="margin:0 0 8px">📅 <b>Calendrier proposé</b>, à vérifier : projet une semaine après la reprise de janvier, dépôt complet fin avril, soutenances de la mi-mai jusqu’avant les examens de juin. Rien n’est enregistré tant que vous ne cliquez pas « Enregistrer ».</p>` : `<p style="margin:0 0 6px"><button type="button" class="linkbtn text-sm" id="m2Prop">📅 Remplir avec le calendrier proposé</button></p>`}
       <div class="gf"><label class="ch"><span>Projets de mémoire</span><input class="field" type="date" data-e="projet" value="${esc(E.projet)}"></label><label class="ch"><span>Dépôt complet</span><input class="field" type="date" data-e="depot" value="${esc(E.depot)}"></label>
       <label class="ch"><span>Début des soutenances</span><input class="field" type="date" data-e="soutenance_debut" value="${esc(E.soutenance_debut)}"></label><label class="ch"><span>Fin des soutenances</span><input class="field" type="date" data-e="soutenance_fin" value="${esc(E.soutenance_fin)}"></label></div>
       <p style="font-weight:600;margin:12px 0 4px">Plagiat</p><label class="ch"><span>Seuil d’alerte (%)</span><input class="field" type="number" min="1" max="100" data-x="seuil" value="${R0.seuil_plagiat}" style="max-width:120px"></label>
@@ -1307,9 +1514,12 @@ ${css}
       <textarea class="field" rows="4" data-x="grille">${esc(R0.grille.map(([c, x]) => c + " | " + x).join("\n"))}</textarea>
       <p style="font-weight:600;margin:12px 0 4px">Impression</p><div class="gf"><label class="ch"><span>Prix d’une face A4 (Ar)</span><input class="field" type="number" min="0" data-i="prix_face" value="${I.prix_face}"></label><label class="ch"><span>Prix de la reliure (Ar)</span><input class="field" type="number" min="0" data-i="prix_reliure" value="${I.prix_reliure}"></label><label class="ch"><span>Papier (g/m²)</span><input class="field" type="number" min="60" max="120" data-i="grammage" value="${I.grammage}"></label></div>
       <div class="flex flex-wrap gap-2 mt-4"><button class="btn" type="submit">💾 Enregistrer</button><button class="btn btn-ghost" type="button" data-fermer>Annuler</button></div></form>`);
+    const pr = d.querySelector("#m2Prop"); pr && pr.addEventListener("click", () => { d.querySelectorAll("[data-e]").forEach((i) => { if (!i.value) i.value = P[i.dataset.e] || ""; }); toast("Calendrier proposé", "Seules les dates vides ont été remplies. Vérifiez, puis enregistrez."); });
     d.querySelector("#m2RegF").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const e = {}; d.querySelectorAll("[data-e]").forEach((i) => { e[i.dataset.e] = i.value; });
+      const ordre = ["projet", "depot", "soutenance_debut", "soutenance_fin"].map((k) => e[k]).filter(Boolean);
+      if (ordre.some((x, k) => k && x < ordre[k - 1])) { toast("Dates dans le désordre", "Projet, puis dépôt complet, puis début et fin des soutenances.", "warn"); return; }
       const i = {}; d.querySelectorAll("[data-i]").forEach((x) => { i[x.dataset.i] = Number(x.value) || 0; });
       const grille = d.querySelector('[data-x="grille"]').value.split("\n").map((l) => l.split("|").map((x) => x.trim())).filter((x) => x[0] && Number(x[1]) > 0).map(([c, x]) => [c, Number(x)]);
       const valeur = { echeances: e, seuil_plagiat: Number(d.querySelector('[data-x="seuil"]').value) || 15, grille: grille.length ? grille : REG_DEF.grille, impression: i };
