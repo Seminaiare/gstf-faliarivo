@@ -1,0 +1,1364 @@
+colonne visiteur | abonnes.confirmation_envoyee_le
+colonne visiteur | abonnes.confirme_le
+colonne visiteur | abonnes.cree_le
+colonne visiteur | abonnes.desabonne_le
+colonne visiteur | abonnes.email
+colonne visiteur | abonnes.id
+colonne visiteur | abonnes.jeton
+colonne visiteur | abonnes.nom
+colonne visiteur | abonnes.prenoms
+colonne visiteur | achats_articles.article_id
+colonne visiteur | achats_articles.auto
+colonne visiteur | achats_articles.capture
+colonne visiteur | achats_articles.code
+colonne visiteur | achats_articles.demande_le
+colonne visiteur | achats_articles.expire_le
+colonne visiteur | achats_articles.formule
+colonne visiteur | achats_articles.id
+colonne visiteur | achats_articles.montant
+colonne visiteur | achats_articles.montant_lu
+colonne visiteur | achats_articles.motif
+colonne visiteur | achats_articles.nom
+colonne visiteur | achats_articles.notifie_le
+colonne visiteur | achats_articles.numero_lu
+colonne visiteur | achats_articles.ouvert_le
+colonne visiteur | achats_articles.ref_mvola
+colonne visiteur | achats_articles.source
+colonne visiteur | achats_articles.statut
+colonne visiteur | achats_articles.telephone
+colonne visiteur | achats_articles.texte_lu
+colonne visiteur | achats_articles.traite_le
+colonne visiteur | achats_articles.traite_par
+colonne visiteur | actes_depots.accord
+colonne visiteur | actes_depots.accord_le
+colonne visiteur | actes_depots.acte_id
+colonne visiteur | actes_depots.auteur_email
+colonne visiteur | actes_depots.cree_le
+colonne visiteur | actes_depots.fonction
+colonne visiteur | actes_depots.id
+colonne visiteur | actes_depots.modifie_le
+colonne visiteur | actes_depots.motif
+colonne visiteur | actes_depots.nom
+colonne visiteur | actes_depots.prenom
+colonne visiteur | actes_depots.resume
+colonne visiteur | actes_depots.statut
+colonne visiteur | actes_depots.texte
+colonne visiteur | actes_depots.titre
+colonne visiteur | actes_depots.titre_auteur
+colonne visiteur | actes_symposium.cree_le
+colonne visiteur | actes_symposium.donnees
+colonne visiteur | actes_symposium.id
+colonne visiteur | actes_symposium.modifie_le
+colonne visiteur | actes_symposium.modifie_par
+colonne visiteur | actes_symposium.titre_court
+colonne visiteur | actes_versions.acte_id
+colonne visiteur | actes_versions.cree_le
+colonne visiteur | actes_versions.cree_par
+colonne visiteur | actes_versions.donnees
+colonne visiteur | actes_versions.id
+colonne visiteur | actes_versions.note
+colonne visiteur | actualites.auteur_nom
+colonne visiteur | actualites.date_evenement
+colonne visiteur | actualites.documents
+colonne visiteur | actualites.groupe
+colonne visiteur | actualites.id
+colonne visiteur | actualites.inoubliable
+colonne visiteur | actualites.legendes
+colonne visiteur | actualites.modifie_le
+colonne visiteur | actualites.partages
+colonne visiteur | actualites.photos
+colonne visiteur | actualites.public
+colonne visiteur | actualites.publie_le
+colonne visiteur | actualites.push_prevu
+colonne visiteur | actualites.resumes
+colonne visiteur | actualites.statut
+colonne visiteur | actualites.texte
+colonne visiteur | actualites.titre
+colonne visiteur | actualites.video
+colonne visiteur | actualites.videos
+colonne visiteur | actualites.vues
+colonne visiteur | actualites_versions.actu_id
+colonne visiteur | actualites_versions.date_evenement
+colonne visiteur | actualites_versions.id
+colonne visiteur | actualites_versions.modifie_le
+colonne visiteur | actualites_versions.modifie_par
+colonne visiteur | actualites_versions.texte
+colonne visiteur | actualites_versions.titre
+colonne visiteur | actualites_versions.video
+colonne visiteur | agenda.article_id
+colonne visiteur | agenda.categorie
+colonne visiteur | agenda.cree_le
+colonne visiteur | agenda.debut
+colonne visiteur | agenda.description
+colonne visiteur | agenda.fin
+colonne visiteur | agenda.heure
+colonne visiteur | agenda.id
+colonne visiteur | agenda.inscription
+colonne visiteur | agenda.lieu
+colonne visiteur | agenda.places
+colonne visiteur | agenda.pour
+colonne visiteur | agenda.public
+colonne visiteur | agenda.rappel
+colonne visiteur | agenda.recurrence
+colonne visiteur | agenda.recurrence_fin
+colonne visiteur | agenda.titre
+colonne visiteur | agenda_participants.email
+colonne visiteur | agenda_participants.evenement_id
+colonne visiteur | agenda_participants.inscrit_le
+colonne visiteur | agenda_participants.nom
+colonne visiteur | aide_questions.derniere
+colonne visiteur | aide_questions.genre
+colonne visiteur | aide_questions.id
+colonne visiteur | aide_questions.nb
+colonne visiteur | aide_questions.premiere
+colonne visiteur | aide_questions.texte
+colonne visiteur | alertes.canaux
+colonne visiteur | alertes.cree_le
+colonne visiteur | alertes.detail
+colonne visiteur | alertes.envoye_le
+colonne visiteur | alertes.essais
+colonne visiteur | alertes.genre
+colonne visiteur | alertes.id
+colonne visiteur | alertes.lien
+colonne visiteur | alertes.titre
+colonne visiteur | anciens.ajoute_le
+colonne visiteur | anciens.diocese
+colonne visiteur | anciens.fonction
+colonne visiteur | anciens.id
+colonne visiteur | anciens.nom
+colonne visiteur | anciens.ordination
+colonne visiteur | anciens.ordination_lieu
+colonne visiteur | anciens.prenoms
+colonne visiteur | anciens.promotion
+colonne visiteur | anciens.public
+colonne visiteur | annales.annee
+colonne visiteur | annales.corrige_fichier
+colonne visiteur | annales.corrige_nom
+colonne visiteur | annales.corrige_texte
+colonne visiteur | annales.cours_id
+colonne visiteur | annales.cree_le
+colonne visiteur | annales.cree_par
+colonne visiteur | annales.id
+colonne visiteur | annales.session
+colonne visiteur | annales.sujet_fichier
+colonne visiteur | annales.sujet_nom
+colonne visiteur | annales.sujet_texte
+colonne visiteur | annonces.cible
+colonne visiteur | annonces.email_envoye_le
+colonne visiteur | annonces.email_nb
+colonne visiteur | annonces.expire_le
+colonne visiteur | annonces.id
+colonne visiteur | annonces.publie_le
+colonne visiteur | annonces.texte
+colonne visiteur | annonces.titre
+colonne visiteur | appareils_connus.appareil
+colonne visiteur | appareils_connus.dernier_le
+colonne visiteur | appareils_connus.description
+colonne visiteur | appareils_connus.email
+colonne visiteur | appareils_connus.premier_le
+colonne visiteur | archives_bulletins.absences_a
+colonne visiteur | archives_bulletins.annee
+colonne visiteur | archives_bulletins.annee_academique
+colonne visiteur | archives_bulletins.archive_le
+colonne visiteur | archives_bulletins.archive_par
+colonne visiteur | archives_bulletins.code
+colonne visiteur | archives_bulletins.donnees
+colonne visiteur | archives_bulletins.etudiant_id
+colonne visiteur | archives_bulletins.fichier
+colonne visiteur | archives_bulletins.fichier_nom
+colonne visiteur | archives_bulletins.id
+colonne visiteur | archives_bulletins.moyenne
+colonne visiteur | archives_bulletins.nom
+colonne visiteur | archives_bulletins.origine
+colonne visiteur | archives_bulletins.prenoms
+colonne visiteur | archives_seminaire.ajoute_le
+colonne visiteur | archives_seminaire.annee_academique
+colonne visiteur | archives_seminaire.categorie
+colonne visiteur | archives_seminaire.chemin
+colonne visiteur | archives_seminaire.description
+colonne visiteur | archives_seminaire.fichier
+colonne visiteur | archives_seminaire.format
+colonne visiteur | archives_seminaire.id
+colonne visiteur | archives_seminaire.lien
+colonne visiteur | archives_seminaire.modifie_le
+colonne visiteur | archives_seminaire.niveau
+colonne visiteur | archives_seminaire.taille
+colonne visiteur | archives_seminaire.titre
+colonne visiteur | archives_seminaire.valide
+colonne visiteur | article_propositions.article_id
+colonne visiteur | article_propositions.auteur
+colonne visiteur | article_propositions.avis
+colonne visiteur | article_propositions.cree_le
+colonne visiteur | article_propositions.id
+colonne visiteur | article_propositions.langue
+colonne visiteur | article_propositions.modifie_le
+colonne visiteur | article_propositions.propose_par
+colonne visiteur | article_propositions.relu_le
+colonne visiteur | article_propositions.relu_par
+colonne visiteur | article_propositions.resume
+colonne visiteur | article_propositions.rubrique
+colonne visiteur | article_propositions.statut
+colonne visiteur | article_propositions.texte
+colonne visiteur | article_propositions.titre
+colonne visiteur | article_questions.article_id
+colonne visiteur | article_questions.cree_le
+colonne visiteur | article_questions.id
+colonne visiteur | article_questions.nom
+colonne visiteur | article_questions.question
+colonne visiteur | article_questions.repondu_le
+colonne visiteur | article_questions.reponse
+colonne visiteur | article_questions.statut
+colonne visiteur | article_stats.article_id
+colonne visiteur | article_stats.ecoutes
+colonne visiteur | article_stats.jour
+colonne visiteur | article_stats.lectures
+colonne visiteur | article_stats.telechargements
+colonne visiteur | articles.affiche
+colonne visiteur | articles.auteur
+colonne visiteur | articles.couverture
+colonne visiteur | articles.destinataires
+colonne visiteur | articles.epingle
+colonne visiteur | articles.fichier
+colonne visiteur | articles.fichier_nom
+colonne visiteur | articles.id
+colonne visiteur | articles.langue
+colonne visiteur | articles.modifie_le
+colonne visiteur | articles.payant
+colonne visiteur | articles.pdf_payant
+colonne visiteur | articles.prix_lecture
+colonne visiteur | articles.prix_pdf
+colonne visiteur | articles.public
+colonne visiteur | articles.publie_le
+colonne visiteur | articles.push_prevu
+colonne visiteur | articles.resume
+colonne visiteur | articles.rubrique
+colonne visiteur | articles.texte
+colonne visiteur | articles.texte_payant
+colonne visiteur | articles.titre
+colonne visiteur | articles.version
+colonne visiteur | articles_payants.article_id
+colonne visiteur | articles_payants.fichier
+colonne visiteur | articles_payants.fichier_nom
+colonne visiteur | articles_payants.texte
+colonne visiteur | attestation_demandes.annees
+colonne visiteur | attestation_demandes.cree_le
+colonne visiteur | attestation_demandes.document
+colonne visiteur | attestation_demandes.etudiant_id
+colonne visiteur | attestation_demandes.id
+colonne visiteur | attestation_demandes.lieu_naissance
+colonne visiteur | attestation_demandes.motif
+colonne visiteur | attestation_demandes.ne_le
+colonne visiteur | attestation_demandes.nom
+colonne visiteur | attestation_demandes.prenoms
+colonne visiteur | attestation_demandes.reponse
+colonne visiteur | attestation_demandes.statut
+colonne visiteur | attestation_demandes.traite_le
+colonne visiteur | attestation_demandes.traite_par
+colonne visiteur | battements.le
+colonne visiteur | battements.nombre
+colonne visiteur | battements.source
+colonne visiteur | bibliothecaires.ajoute_le
+colonne visiteur | bibliothecaires.email
+colonne visiteur | bibliothecaires.nom
+colonne visiteur | brave_recherches.id
+colonne visiteur | brave_recherches.le
+colonne visiteur | connexion_echecs.email
+colonne visiteur | connexion_echecs.id
+colonne visiteur | connexion_echecs.le
+colonne visiteur | connexion_essais.cle
+colonne visiteur | connexion_essais.id
+colonne visiteur | connexion_essais.le
+colonne visiteur | corrections_identite.changements
+colonne visiteur | corrections_identite.cible
+colonne visiteur | corrections_identite.cree_le
+colonne visiteur | corrections_identite.email
+colonne visiteur | corrections_identite.id
+colonne visiteur | corrections_identite.message
+colonne visiteur | corrections_identite.nom_affiche
+colonne visiteur | corrections_identite.statut
+colonne visiteur | corrections_identite.traite_le
+colonne visiteur | corrections_identite.traite_par
+colonne visiteur | corrections_identite.type
+colonne visiteur | courriers.annee
+colonne visiteur | courriers.annule
+colonne visiteur | courriers.annule_le
+colonne visiteur | courriers.beneficiaire
+colonne visiteur | courriers.code
+colonne visiteur | courriers.cree_le
+colonne visiteur | courriers.cree_par
+colonne visiteur | courriers.demande_id
+colonne visiteur | courriers.destinataire
+colonne visiteur | courriers.etudiant_id
+colonne visiteur | courriers.id
+colonne visiteur | courriers.modele
+colonne visiteur | courriers.motif_annule
+colonne visiteur | courriers.numero
+colonne visiteur | courriers.objet
+colonne visiteur | courriers.reference
+colonne visiteur | courriers.signataire
+colonne visiteur | courriers.type
+colonne visiteur | cours.actif
+colonne visiteur | cours.annee
+colonne visiteur | cours.credits
+colonne visiteur | cours.enseignant_id
+colonne visiteur | cours.heures
+colonne visiteur | cours.id
+colonne visiteur | cours.nom
+colonne visiteur | cours.semestre
+colonne visiteur | cours.syllabus
+colonne visiteur | cours_absences.annee
+colonne visiteur | cours_absences.cours_id
+colonne visiteur | cours_absences.cree_le
+colonne visiteur | cours_absences.cree_par
+colonne visiteur | cours_absences.creneau
+colonne visiteur | cours_absences.enseignant_id
+colonne visiteur | cours_absences.id
+colonne visiteur | cours_absences.jour
+colonne visiteur | cours_absences.motif
+colonne visiteur | cours_absences.note
+colonne visiteur | cours_absences.ratt_creneau
+colonne visiteur | cours_absences.ratt_jour
+colonne visiteur | cours_absences.remplacant
+colonne visiteur | cours_absences.statut
+colonne visiteur | cours_absences.traite_le
+colonne visiteur | cours_absences.traite_par
+colonne visiteur | cours_livres.ajoute_le
+colonne visiteur | cours_livres.cours_id
+colonne visiteur | cours_livres.id
+colonne visiteur | cours_livres.livre_id
+colonne visiteur | cours_livres.note
+colonne visiteur | cours_livres.ordre
+colonne visiteur | cours_livres.reference
+colonne visiteur | demandes_inscription.annee
+colonne visiteur | demandes_inscription.date_naissance
+colonne visiteur | demandes_inscription.email
+colonne visiteur | demandes_inscription.etudiant_id
+colonne visiteur | demandes_inscription.fichiers
+colonne visiteur | demandes_inscription.id
+colonne visiteur | demandes_inscription.lieu_naissance
+colonne visiteur | demandes_inscription.message
+colonne visiteur | demandes_inscription.nom
+colonne visiteur | demandes_inscription.note_admin
+colonne visiteur | demandes_inscription.origine
+colonne visiteur | demandes_inscription.prenoms
+colonne visiteur | demandes_inscription.recu_le
+colonne visiteur | demandes_inscription.statut
+colonne visiteur | demandes_inscription.telephone
+colonne visiteur | demandes_inscription.traite_le
+colonne visiteur | demandes_inscription.traite_par
+colonne visiteur | departs.date_depart
+colonne visiteur | departs.id
+colonne visiteur | departs.le
+colonne visiteur | departs.motif
+colonne visiteur | departs.nom
+colonne visiteur | departs.note
+colonne visiteur | departs.par
+colonne visiteur | departs.personne_id
+colonne visiteur | departs.reactive_le
+colonne visiteur | departs.reactive_par
+colonne visiteur | departs.type
+colonne visiteur | devoirs.consignes
+colonne visiteur | devoirs.cours_id
+colonne visiteur | devoirs.date_limite
+colonne visiteur | devoirs.etudiant_id
+colonne visiteur | devoirs.fichier
+colonne visiteur | devoirs.fichier_nom
+colonne visiteur | devoirs.id
+colonne visiteur | devoirs.publie_le
+colonne visiteur | devoirs.publie_par
+colonne visiteur | devoirs.titre
+colonne visiteur | devoirs.type
+colonne visiteur | documents_cours.cours_id
+colonne visiteur | documents_cours.description
+colonne visiteur | documents_cours.etudiant_id
+colonne visiteur | documents_cours.fichier
+colonne visiteur | documents_cours.fichier_nom
+colonne visiteur | documents_cours.id
+colonne visiteur | documents_cours.pour_annees
+colonne visiteur | documents_cours.public
+colonne visiteur | documents_cours.publie_le
+colonne visiteur | documents_cours.titre
+colonne visiteur | documents_cours.video
+colonne visiteur | echeances.categorie
+colonne visiteur | echeances.cree_le
+colonne visiteur | echeances.cree_par
+colonne visiteur | echeances.dernier_rappel
+colonne visiteur | echeances.devise
+colonne visiteur | echeances.fournisseur
+colonne visiteur | echeances.id
+colonne visiteur | echeances.lien
+colonne visiteur | echeances.montant
+colonne visiteur | echeances.nom
+colonne visiteur | echeances.notes
+colonne visiteur | echeances.periodicite
+colonne visiteur | echeances.preavis_jours
+colonne visiteur | echeances.prochaine
+colonne visiteur | echeances.rappel_jours
+colonne visiteur | echeances.renouvellement_auto
+colonne visiteur | echeances.resiliation
+colonne visiteur | echeances.resilie_le
+colonne visiteur | echeances.responsable
+colonne visiteur | echeances.statut
+colonne visiteur | echeances_paiements.date_echeance
+colonne visiteur | echeances_paiements.devise
+colonne visiteur | echeances_paiements.echeance_id
+colonne visiteur | echeances_paiements.id
+colonne visiteur | echeances_paiements.montant
+colonne visiteur | echeances_paiements.note
+colonne visiteur | echeances_paiements.op_id
+colonne visiteur | echeances_paiements.par
+colonne visiteur | echeances_paiements.paye_le
+colonne visiteur | economat_articles.actif
+colonne visiteur | economat_articles.id
+colonne visiteur | economat_articles.nom
+colonne visiteur | economat_articles.seuil_alerte
+colonne visiteur | economat_articles.unite
+colonne visiteur | economat_demandes.categorie
+colonne visiteur | economat_demandes.compte
+colonne visiteur | economat_demandes.date_op
+colonne visiteur | economat_demandes.decide_le
+colonne visiteur | economat_demandes.decide_par
+colonne visiteur | economat_demandes.demande_le
+colonne visiteur | economat_demandes.demande_par
+colonne visiteur | economat_demandes.id
+colonne visiteur | economat_demandes.libelle
+colonne visiteur | economat_demandes.montant
+colonne visiteur | economat_demandes.motif
+colonne visiteur | economat_demandes.moyen
+colonne visiteur | economat_demandes.op_id
+colonne visiteur | economat_demandes.piece
+colonne visiteur | economat_demandes.statut
+colonne visiteur | economat_journal.action
+colonne visiteur | economat_journal.apres
+colonne visiteur | economat_journal.avant
+colonne visiteur | economat_journal.id
+colonne visiteur | economat_journal.le
+colonne visiteur | economat_journal.op_id
+colonne visiteur | economat_journal.par
+colonne visiteur | economat_mouvements.article_id
+colonne visiteur | economat_mouvements.cree_le
+colonne visiteur | economat_mouvements.date_mv
+colonne visiteur | economat_mouvements.id
+colonne visiteur | economat_mouvements.note
+colonne visiteur | economat_mouvements.par
+colonne visiteur | economat_mouvements.quantite
+colonne visiteur | economat_mouvements.sens
+colonne visiteur | economat_parametres.id
+colonne visiteur | economat_parametres.modifie_le
+colonne visiteur | economat_parametres.modifie_par
+colonne visiteur | economat_parametres.seuil_accord
+colonne visiteur | economat_pension_tarifs.annee
+colonne visiteur | economat_pension_tarifs.montant
+colonne visiteur | economat_pension_tarifs.origine
+colonne visiteur | economat_tarifs_profs.modifie_le
+colonne visiteur | economat_tarifs_profs.prof_id
+colonne visiteur | economat_tarifs_profs.tarif_horaire
+colonne visiteur | edt_modifs.annee
+colonne visiteur | edt_modifs.creneau
+colonne visiteur | edt_modifs.jour
+colonne visiteur | edt_modifs.modifie_le
+colonne visiteur | edt_modifs.valeur
+colonne visiteur | eglise_breves.auteur_nom
+colonne visiteur | eglise_breves.cree_le
+colonne visiteur | eglise_breves.id
+colonne visiteur | eglise_breves.modifie_le
+colonne visiteur | eglise_breves.motif_refus
+colonne visiteur | eglise_breves.source_date
+colonne visiteur | eglise_breves.source_resume
+colonne visiteur | eglise_breves.source_titre
+colonne visiteur | eglise_breves.source_url
+colonne visiteur | eglise_breves.statut
+colonne visiteur | eglise_breves.texte
+colonne visiteur | eglise_breves.theme
+colonne visiteur | eglise_breves.titre
+colonne visiteur | eglise_breves.valide_le
+colonne visiteur | email_redirections.erreur
+colonne visiteur | email_redirections.identifiant
+colonne visiteur | email_redirections.maj_le
+colonne visiteur | email_redirections.vers
+colonne visiteur | emails_articles.article_id
+colonne visiteur | emails_articles.cree_le
+colonne visiteur | emails_articles.email
+colonne visiteur | emails_articles.envoye_le
+colonne visiteur | emails_articles.erreur
+colonne visiteur | emails_articles.id
+colonne visiteur | emails_articles.jeton
+colonne visiteur | emails_articles.membre
+colonne visiteur | emails_articles.nom
+colonne visiteur | emails_choix.cree_le
+colonne visiteur | emails_choix.email
+colonne visiteur | emails_choix.jeton
+colonne visiteur | emails_choix.refuse_le
+colonne visiteur | enseignants.actif
+colonne visiteur | enseignants.annuaire_masque
+colonne visiteur | enseignants.annuaire_public
+colonne visiteur | enseignants.consentement_le
+colonne visiteur | enseignants.economat
+colonne visiteur | enseignants.email
+colonne visiteur | enseignants.email_perso
+colonne visiteur | enseignants.foyer
+colonne visiteur | enseignants.id
+colonne visiteur | enseignants.invite_le
+colonne visiteur | enseignants.nom
+colonne visiteur | enseignants.photo
+colonne visiteur | enseignants.role
+colonne visiteur | enseignants.role_debut
+colonne visiteur | enseignants.role_fin
+colonne visiteur | enseignants.telephone
+colonne visiteur | entretien_jours.jour
+colonne visiteur | entretien_jours.lieu
+colonne visiteur | entretien_jours.note
+colonne visiteur | entretien_rdv.annule_le
+colonne visiteur | entretien_rdv.annule_par
+colonne visiteur | entretien_rdv.cree_le
+colonne visiteur | entretien_rdv.creneau
+colonne visiteur | entretien_rdv.email
+colonne visiteur | entretien_rdv.etudiant_id
+colonne visiteur | entretien_rdv.exterieur
+colonne visiteur | entretien_rdv.id
+colonne visiteur | entretien_rdv.jeton
+colonne visiteur | entretien_rdv.jour
+colonne visiteur | entretien_rdv.motif
+colonne visiteur | entretien_rdv.nom
+colonne visiteur | entretien_rdv.rappel_le
+colonne visiteur | entretien_rdv.telephone
+colonne visiteur | envois_essais.dest
+colonne visiteur | envois_essais.ip
+colonne visiteur | envois_essais.le
+colonne visiteur | envois_essais.quoi
+colonne visiteur | etudiants.actif
+colonne visiteur | etudiants.annee
+colonne visiteur | etudiants.annee_entree
+colonne visiteur | etudiants.annuaire_masque
+colonne visiteur | etudiants.annuaire_partage
+colonne visiteur | etudiants.annuaire_public
+colonne visiteur | etudiants.carte_code
+colonne visiteur | etudiants.carte_imprimee_le
+colonne visiteur | etudiants.carte_validee_le
+colonne visiteur | etudiants.consentement_le
+colonne visiteur | etudiants.cree_le
+colonne visiteur | etudiants.date_naissance
+colonne visiteur | etudiants.email
+colonne visiteur | etudiants.email_perso
+colonne visiteur | etudiants.id
+colonne visiteur | etudiants.image_accord
+colonne visiteur | etudiants.image_accord_le
+colonne visiteur | etudiants.invite_le
+colonne visiteur | etudiants.lieu_naissance
+colonne visiteur | etudiants.matricule
+colonne visiteur | etudiants.nom
+colonne visiteur | etudiants.numero
+colonne visiteur | etudiants.origine
+colonne visiteur | etudiants.photo
+colonne visiteur | etudiants.prenoms
+colonne visiteur | etudiants.telephone
+colonne visiteur | etudiants_fusions.detail
+colonne visiteur | etudiants_fusions.garde
+colonne visiteur | etudiants_fusions.id
+colonne visiteur | etudiants_fusions.le
+colonne visiteur | etudiants_fusions.par
+colonne visiteur | etudiants_fusions.retire
+colonne visiteur | evaluations.annee_academique
+colonne visiteur | evaluations.commentaire
+colonne visiteur | evaluations.cours_id
+colonne visiteur | evaluations.cree_le
+colonne visiteur | evaluations.etudiant_id
+colonne visiteur | evaluations.etudiant_nom
+colonne visiteur | evaluations.id
+colonne visiteur | evaluations.questions
+colonne visiteur | evaluations.reponses
+colonne visiteur | evaluations.semestre
+colonne visiteur | examens_finaux.annee_academique
+colonne visiteur | examens_finaux.epreuves
+colonne visiteur | examens_finaux.etudiant_id
+colonne visiteur | examens_finaux.modifie_le
+colonne visiteur | groupes_redacteurs.ajoute_le
+colonne visiteur | groupes_redacteurs.email
+colonne visiteur | groupes_redacteurs.groupe
+colonne visiteur | homelies.ajoute_le
+colonne visiteur | homelies.dimanche
+colonne visiteur | homelies.lien
+colonne visiteur | homelies.publie_le
+colonne visiteur | homelies.source
+colonne visiteur | homelies.titre
+colonne visiteur | homelies.video_id
+colonne visiteur | homelies.visible
+colonne visiteur | intentions.accord_publier
+colonne visiteur | intentions.avec_prenom
+colonne visiteur | intentions.id
+colonne visiteur | intentions.intention
+colonne visiteur | intentions.lue
+colonne visiteur | intentions.prenom
+colonne visiteur | intentions.publiee
+colonne visiteur | intentions.recu_le
+colonne visiteur | jours_liturgiques.couleur
+colonne visiteur | jours_liturgiques.date_jour
+colonne visiteur | jours_liturgiques.id
+colonne visiteur | jours_liturgiques.jour_liturgique
+colonne visiteur | jours_liturgiques.saint_du_jour
+colonne visiteur | jours_liturgiques.temps_liturgique
+colonne visiteur | liturgie_services.celebration
+colonne visiteur | liturgie_services.cree_par
+colonne visiteur | liturgie_services.etudiant_id
+colonne visiteur | liturgie_services.id
+colonne visiteur | liturgie_services.jour
+colonne visiteur | liturgie_services.nom
+colonne visiteur | liturgie_services.role
+colonne visiteur | livres.ajoute_le
+colonne visiteur | livres.annee_pub
+colonne visiteur | livres.auteur
+colonne visiteur | livres.bibliotheque
+colonne visiteur | livres.cote
+colonne visiteur | livres.couverture
+colonne visiteur | livres.editeur
+colonne visiteur | livres.emplacement
+colonne visiteur | livres.exemplaires
+colonne visiteur | livres.id
+colonne visiteur | livres.isbn
+colonne visiteur | livres.quatrieme
+colonne visiteur | livres.recherche_profonde_le
+colonne visiteur | livres.remarque
+colonne visiteur | livres.resume
+colonne visiteur | livres.resume_cherche_le
+colonne visiteur | livres.resume_lien
+colonne visiteur | livres.resume_source
+colonne visiteur | livres.sujet
+colonne visiteur | livres.sur_place
+colonne visiteur | livres.titre
+colonne visiteur | messages_contact.accuse_le
+colonne visiteur | messages_contact.email
+colonne visiteur | messages_contact.id
+colonne visiteur | messages_contact.message
+colonne visiteur | messages_contact.nom
+colonne visiteur | messages_contact.numero
+colonne visiteur | messages_contact.objet
+colonne visiteur | messages_contact.recu_le
+colonne visiteur | messages_contact.repondu_le
+colonne visiteur | messages_contact.repondu_par
+colonne visiteur | messages_contact.reponse
+colonne visiteur | messages_contact.traite
+colonne visiteur | notes.cours_id
+colonne visiteur | notes.etudiant_id
+colonne visiteur | notes.modifie_le
+colonne visiteur | notes.modifie_par
+colonne visiteur | notes.note
+colonne visiteur | notes_historique.ancienne
+colonne visiteur | notes_historique.cours_id
+colonne visiteur | notes_historique.etudiant_id
+colonne visiteur | notes_historique.id
+colonne visiteur | notes_historique.le
+colonne visiteur | notes_historique.nouvelle
+colonne visiteur | notes_historique.par
+colonne visiteur | notes_verrous.annee_academique
+colonne visiteur | notes_verrous.cours_id
+colonne visiteur | notes_verrous.verrouille_le
+colonne visiteur | notes_verrous.verrouille_par
+colonne visiteur | notes_verrous_journal.action
+colonne visiteur | notes_verrous_journal.annee_academique
+colonne visiteur | notes_verrous_journal.cours_id
+colonne visiteur | notes_verrous_journal.id
+colonne visiteur | notes_verrous_journal.le
+colonne visiteur | notes_verrous_journal.motif
+colonne visiteur | notes_verrous_journal.par
+colonne visiteur | pages_site.actif
+colonne visiteur | pages_site.contenu
+colonne visiteur | pages_site.cree_le
+colonne visiteur | pages_site.icone
+colonne visiteur | pages_site.id
+colonne visiteur | pages_site.modele
+colonne visiteur | pages_site.modifie_le
+colonne visiteur | pages_site.ordre
+colonne visiteur | pages_site.slug
+colonne visiteur | pages_site.titre
+colonne visiteur | pages_site.visibilite
+colonne visiteur | perf_mesures.appareil
+colonne visiteur | perf_mesures.connexion
+colonne visiteur | perf_mesures.cree_le
+colonne visiteur | perf_mesures.id
+colonne visiteur | perf_mesures.ms
+colonne visiteur | perf_mesures.page
+colonne visiteur | perf_mesures.version
+colonne visiteur | plagiat_copyleaks.demande_le
+colonne visiteur | plagiat_copyleaks.demande_par
+colonne visiteur | plagiat_copyleaks.langues
+colonne visiteur | plagiat_copyleaks.remise_id
+colonne visiteur | plagiat_copyleaks.resultat
+colonne visiteur | plagiat_copyleaks.scan_id
+colonne visiteur | plagiat_copyleaks.statut
+colonne visiteur | plagiat_copyleaks.termine_le
+colonne visiteur | plagiat_copyleaks.titre
+colonne visiteur | plagiat_decisions.commentaire
+colonne visiteur | plagiat_decisions.decide_le
+colonne visiteur | plagiat_decisions.decide_par
+colonne visiteur | plagiat_decisions.decision
+colonne visiteur | plagiat_decisions.etudiant_id
+colonne visiteur | plagiat_decisions.id
+colonne visiteur | plagiat_decisions.pct
+colonne visiteur | plagiat_decisions.pct2
+colonne visiteur | plagiat_decisions.remise_id
+colonne visiteur | plagiat_decisions.titre
+colonne visiteur | plagiat_empreintes.ajoute_par
+colonne visiteur | plagiat_empreintes.annee
+colonne visiteur | plagiat_empreintes.auteur
+colonne visiteur | plagiat_empreintes.cle
+colonne visiteur | plagiat_empreintes.cree_le
+colonne visiteur | plagiat_empreintes.devoir_id
+colonne visiteur | plagiat_empreintes.etudiant_id
+colonne visiteur | plagiat_empreintes.hashes
+colonne visiteur | plagiat_empreintes.hashes2
+colonne visiteur | plagiat_empreintes.id
+colonne visiteur | plagiat_empreintes.nb_mots
+colonne visiteur | plagiat_empreintes.remise_id
+colonne visiteur | plagiat_empreintes.source
+colonne visiteur | plagiat_empreintes.titre
+colonne visiteur | plagiat_exclusions.id
+colonne visiteur | plagiat_exclusions.le
+colonne visiteur | plagiat_exclusions.motif
+colonne visiteur | plagiat_exclusions.par
+colonne visiteur | plagiat_exclusions.remise_id
+colonne visiteur | plagiat_exclusions.source_id
+colonne visiteur | plagiat_exclusions.source_titre
+colonne visiteur | plagiat_exclusions.travail
+colonne visiteur | plagiat_notice.etudiant_id
+colonne visiteur | plagiat_notice.lu_le
+colonne visiteur | plagiat_recours.ancienne_decision
+colonne visiteur | plagiat_recours.cree_le
+colonne visiteur | plagiat_recours.decision_id
+colonne visiteur | plagiat_recours.etudiant_id
+colonne visiteur | plagiat_recours.id
+colonne visiteur | plagiat_recours.motif
+colonne visiteur | plagiat_recours.reponse
+colonne visiteur | plagiat_recours.statut
+colonne visiteur | plagiat_recours.traite_le
+colonne visiteur | plagiat_recours.traite_par
+colonne visiteur | plagiat_versions.cree_le
+colonne visiteur | plagiat_versions.hashes
+colonne visiteur | plagiat_versions.id
+colonne visiteur | plagiat_versions.nb_mots
+colonne visiteur | plagiat_versions.nouveau
+colonne visiteur | plagiat_versions.remise_id
+colonne visiteur | plagiat_versions.style
+colonne visiteur | plagiat_versions.version
+colonne visiteur | presences.cours_id
+colonne visiteur | presences.date_seance
+colonne visiteur | presences.etudiant_id
+colonne visiteur | presences.modifie_le
+colonne visiteur | presences.modifie_par
+colonne visiteur | presences.observation
+colonne visiteur | presences.statut
+colonne visiteur | prets.emprunteur_classe
+colonne visiteur | prets.emprunteur_email
+colonne visiteur | prets.emprunteur_nom
+colonne visiteur | prets.emprunteur_origine
+colonne visiteur | prets.emprunteur_prenoms
+colonne visiteur | prets.emprunteur_tel
+colonne visiteur | prets.id
+colonne visiteur | prets.livre_id
+colonne visiteur | prets.prete_le
+colonne visiteur | prets.prete_par
+colonne visiteur | prets.prolongations
+colonne visiteur | prets.rappel_avant_le
+colonne visiteur | prets.rappel_retard_le
+colonne visiteur | prets.rendu_le
+colonne visiteur | prets.retour_prevu
+colonne visiteur | push_abonnements.annee
+colonne visiteur | push_abonnements.auth
+colonne visiteur | push_abonnements.cree_le
+colonne visiteur | push_abonnements.email
+colonne visiteur | push_abonnements.endpoint
+colonne visiteur | push_abonnements.maj_le
+colonne visiteur | push_abonnements.p256dh
+colonne visiteur | push_abonnements.type
+colonne visiteur | recus_dons.date_don
+colonne visiteur | recus_dons.devise
+colonne visiteur | recus_dons.donateur_adresse
+colonne visiteur | recus_dons.donateur_email
+colonne visiteur | recus_dons.donateur_nom
+colonne visiteur | recus_dons.emis_le
+colonne visiteur | recus_dons.emis_par
+colonne visiteur | recus_dons.envoye_a
+colonne visiteur | recus_dons.envoye_le
+colonne visiteur | recus_dons.id
+colonne visiteur | recus_dons.montant
+colonne visiteur | recus_dons.montant_devise
+colonne visiteur | recus_dons.numero
+colonne visiteur | recus_dons.objet
+colonne visiteur | recus_dons.op_id
+colonne visiteur | reglages.cle
+colonne visiteur | reglages.modifie_le
+colonne visiteur | reglages.valeur
+colonne visiteur | releve_demandes.annee_academique
+colonne visiteur | releve_demandes.decide_le
+colonne visiteur | releve_demandes.decide_par
+colonne visiteur | releve_demandes.demande_le
+colonne visiteur | releve_demandes.etudiant_id
+colonne visiteur | releve_demandes.id
+colonne visiteur | releve_demandes.message
+colonne visiteur | releve_demandes.statut
+colonne visiteur | remises.commentaire
+colonne visiteur | remises.corrige_fichier
+colonne visiteur | remises.corrige_le
+colonne visiteur | remises.corrige_nom
+colonne visiteur | remises.corrige_par
+colonne visiteur | remises.declaration_le
+colonne visiteur | remises.devoir_id
+colonne visiteur | remises.en_retard
+colonne visiteur | remises.etudiant_id
+colonne visiteur | remises.fichier
+colonne visiteur | remises.fichier_nom
+colonne visiteur | remises.id
+colonne visiteur | remises.note
+colonne visiteur | remises.plagiat_pct
+colonne visiteur | remises.plagiat_pct2
+colonne visiteur | remises.remis_le
+colonne visiteur | remises.vu_le
+colonne visiteur | reservations.biblio_notifie_le
+colonne visiteur | reservations.demande_le
+colonne visiteur | reservations.disponible_le
+colonne visiteur | reservations.expire_le
+colonne visiteur | reservations.id
+colonne visiteur | reservations.lecteur_email
+colonne visiteur | reservations.lecteur_famille
+colonne visiteur | reservations.lecteur_nom
+colonne visiteur | reservations.lecteur_origine
+colonne visiteur | reservations.lecteur_prenoms
+colonne visiteur | reservations.lecteur_tel
+colonne visiteur | reservations.livre_id
+colonne visiteur | reservations.notifie_le
+colonne visiteur | reservations.source
+colonne visiteur | reservations.statut
+colonne visiteur | ressources.acces
+colonne visiteur | ressources.actif
+colonne visiteur | ressources.ajoute_le
+colonne visiteur | ressources.annee
+colonne visiteur | ressources.auteur
+colonne visiteur | ressources.couverture
+colonne visiteur | ressources.discipline
+colonne visiteur | ressources.editeur
+colonne visiteur | ressources.id
+colonne visiteur | ressources.identifiant
+colonne visiteur | ressources.langue
+colonne visiteur | ressources.lien_etat
+colonne visiteur | ressources.lien_teste_le
+colonne visiteur | ressources.limites
+colonne visiteur | ressources.livres_lies
+colonne visiteur | ressources.remarque
+colonne visiteur | ressources.resume
+colonne visiteur | ressources.resume_source
+colonne visiteur | ressources.sujet
+colonne visiteur | ressources.titre
+colonne visiteur | ressources.traite_le
+colonne visiteur | ressources.type
+colonne visiteur | ressources.url
+colonne visiteur | ressources.utile_pour
+colonne visiteur | ressources.verifie_le
+colonne visiteur | revision_questions.cours_id
+colonne visiteur | revision_questions.cree_le
+colonne visiteur | revision_questions.cree_par
+colonne visiteur | revision_questions.id
+colonne visiteur | revision_questions.question
+colonne visiteur | revision_questions.reponse
+colonne visiteur | roles_demandes.demande
+colonne visiteur | roles_demandes.id
+colonne visiteur | roles_demandes.le
+colonne visiteur | roles_demandes.motif
+colonne visiteur | roles_demandes.par_email
+colonne visiteur | roles_demandes.par_nom
+colonne visiteur | roles_demandes.personne_id
+colonne visiteur | roles_demandes.statut
+colonne visiteur | roles_demandes.traite_le
+colonne visiteur | roles_demandes.traite_par
+colonne visiteur | roles_journal.apres
+colonne visiteur | roles_journal.avant
+colonne visiteur | roles_journal.id
+colonne visiteur | roles_journal.le
+colonne visiteur | roles_journal.motif
+colonne visiteur | roles_journal.par_email
+colonne visiteur | roles_journal.par_nom
+colonne visiteur | roles_journal.personne
+colonne visiteur | roles_journal.personne_id
+colonne visiteur | roles_journal.quoi
+colonne visiteur | roles_sup.debut
+colonne visiteur | roles_sup.enseignant_id
+colonne visiteur | roles_sup.fin
+colonne visiteur | roles_sup.role
+colonne visiteur | securite_evenements.detail
+colonne visiteur | securite_evenements.email
+colonne visiteur | securite_evenements.envoye_le
+colonne visiteur | securite_evenements.essais
+colonne visiteur | securite_evenements.genre
+colonne visiteur | securite_evenements.id
+colonne visiteur | securite_evenements.le
+colonne visiteur | suivi_actions.auteur
+colonne visiteur | suivi_actions.cree_le
+colonne visiteur | suivi_actions.etudiant_id
+colonne visiteur | suivi_actions.id
+colonne visiteur | suivi_actions.texte
+colonne visiteur | verif_compte.code
+colonne visiteur | verif_compte.dernier
+colonne visiteur | verif_compte.n
+colonne visiteur | verif_essais.cle
+colonne visiteur | verif_essais.le
+colonne visiteur | visites.appareil
+colonne visiteur | visites.jour
+colonne visiteur | visites.membre
+colonne visiteur | visites.page
+colonne visiteur | visites.pays
+colonne visiteur | visites.source
+colonne visiteur | visites.visiteur
+colonne visiteur | visites_mois.mois
+colonne visiteur | visites_mois.pages_vues
+colonne visiteur | visites_mois.publics
+colonne visiteur | visites_mois.resume_le
+colonne visiteur | visites_mois.visiteurs
+espace | actualites | public=true | taille=20971520 | types=image/jpeg,image/png,image/webp,application/pdf
+espace | actualites-prives | public=false | taille=26214400 | types=-
+espace | annales | public=false | taille=26214400 | types=-
+espace | archives | public=false | taille=20971520 | types=application/pdf,image/jpeg,image/png,image/webp
+espace | articles-payants | public=false | taille=31457280 | types=application/pdf
+espace | articles-prives | public=false | taille=15728640 | types=application/pdf
+espace | cours | public=false | taille=26214400 | types=-
+espace | documents | public=true | taille=15728640 | types=application/pdf
+espace | economat | public=false | taille=10485760 | types=-
+espace | inscriptions | public=false | taille=10485760 | types=application/pdf,image/jpeg,image/png,image/webp
+espace | listes-examen | public=false | taille=15728640 | types=-
+espace | memoire | public=false | taille=20971520 | types=application/pdf,image/jpeg,image/png,image/webp
+espace | memoires | public=false | taille=52428800 | types=application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,application/pdf,application/vnd.oasis.opendocument.text,image/jpeg,image/png,image/webp,image/heic,image/heif
+espace | paiements | public=false | taille=5242880 | types=image/jpeg,image/png,image/webp
+espace | photos | public=false | taille=3145728 | types=image/jpeg,image/png,image/webp
+espace | travaux | public=false | taille=26214400 | types=-
+fonction visiteur | abonner(p_nom text, p_prenoms text, p_email text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | accueil_lot(p_cles text[]) | search_path=public
+fonction visiteur | actu_compter(p_id bigint, p_quoi text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | aide_noter(p_texte text, p_genre text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | aide_populaires(p_page text, p_role text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | aide_trace(p_cle text, p_question text, p_page text, p_role text, p_fiche text, p_compris boolean) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | aide_trace_utile(p_id bigint, p_cle text, p_utile boolean) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | annuaire_etudiants_publics() | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | annuaire_public() | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | annuler_entretien_public(p_id bigint, p_jeton uuid) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | article_compter(p_id bigint, p_type text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | article_poser_question(p_article bigint, p_nom text, p_question text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | battement_github() | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | bibliographies() | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | catalogue_livres(p_filtre text, p_limite integer, p_debut integer) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | chercher_livres(p_q text, p_filtre text, p_limite integer) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | chercher_livres_theme(p_q text, p_mots text[], p_filtre text, p_limite integer) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | chiffres_publics() | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | cles_reglages_publiques() | search_path=public, pg_temp
+fonction visiteur | colonnes_publiques(p_table text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | confirmer_abonnement(p_jeton uuid) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | contact_envoyer(p_nom text, p_email text, p_objet text, p_message text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | demander_livre(p_livre bigint, p_nom text, p_prenoms text, p_tel text, p_origine text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | desabonner(p_jeton uuid) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | entretien_calendrier(p_debut date, p_fin date) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | est_admin() | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | est_prefet() | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | fichier_dangereux(p_nom text) | search_path=public, pg_temp
+fonction visiteur | fichier_public_permis(p_bucket text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | identifiant_verifie(p_saisi text, p_mdp text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | intentions_publiques() | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | m2_demander(p jsonb) | SECURITY DEFINER | search_path=public
+fonction visiteur | m2_liste_publique() | SECURITY DEFINER | search_path=public
+fonction visiteur | noter_echec_connexion(p_email text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | noter_visite(p_visiteur text, p_page text, p_pays text, p_source text, p_appareil text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | page_visible(p_vis text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | payer_article_capture(p_article bigint, p_formule text, p_ref text, p_montant_lu integer, p_numero_lu text, p_capture text, p_texte text, p_tel text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | payer_article_sans_capture(p_article bigint, p_formule text, p_mode text, p_ref text, p_montant_lu integer, p_numero_lu text, p_texte text, p_tel text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | personnel_connexion(p_tel text, p_code text) | SECURITY DEFINER | search_path=public
+fonction visiteur | personnel_ma_carte(p_jeton text) | SECURITY DEFINER | search_path=public
+fonction visiteur | peut_voir_document(p_etudiant_id bigint, p_cours text, p_annees smallint[], p_public boolean) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | prets_par_telephone(p_tel text, p_nom text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | profs_publics() | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | push_abonner(p_endpoint text, p_p256dh text, p_auth text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | push_desabonner(p_endpoint text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | reabonner(p_jeton uuid) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | renouveler_en_ligne(p_pret bigint, p_tel text, p_nom text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | reserver_entretien_public(p_jour date, p_creneau text, p_nom text, p_telephone text, p_email text, p_motif text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | sans_accent(t text) | search_path=public, pg_temp
+fonction visiteur | sante() | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | sauvegarde_age_jours() | SECURITY DEFINER | search_path=public
+fonction visiteur | sauvegarde_exclues() | search_path=public, pg_temp
+fonction visiteur | signalements_suivi(p_cle text, p_ids bigint[]) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | signaler(p_cle text, p_description text, p_diagnostic jsonb) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | stats_bibliotheque() | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | stats_publiques() | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | verifier_bulletin(p_code text) | SECURITY DEFINER | search_path=public, pg_temp
+fonction visiteur | verifier_carte(p_code text) | SECURITY DEFINER | search_path=public
+fonction visiteur | verifier_document(p_code text) | SECURITY DEFINER | search_path=public, pg_temp
+regle | public.abonnes | abonnes_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.abonnes | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.achats_articles | aa_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.achats_articles | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.actes_depots | adep_corriger | PERMISSIVE | UPDATE | authenticated | (((lower(auteur_email) = mon_email()) AND (statut = 'deposee'::text)) OR est_admin()) | (((lower(auteur_email) = mon_email()) AND (statut = 'deposee'::text) AND acte_ouvert(acte_id)) OR est_admin())
+regle | public.actes_depots | adep_deposer | PERMISSIVE | INSERT | authenticated | - | ((lower(auteur_email) = mon_email()) AND (mon_enseignant_id() IS NOT NULL) AND (statut = 'deposee'::text) AND acte_ouvert(acte_id))
+regle | public.actes_depots | adep_lire | PERMISSIVE | SELECT | authenticated | ((lower(auteur_email) = mon_email()) OR est_admin()) | -
+regle | public.actes_depots | adep_retirer | PERMISSIVE | DELETE | authenticated | (((lower(auteur_email) = mon_email()) AND (statut = 'deposee'::text)) OR est_admin()) | -
+regle | public.actes_depots | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.actes_symposium | actes_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.actes_symposium | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.actes_versions | aver_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.actes_versions | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.actualites | actu_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.actualites | actu_groupe_ajouter | PERMISSIVE | INSERT | authenticated | - | ((groupe IS NOT NULL) AND est_redacteur(groupe) AND (lower(auteur) = mon_email()) AND (statut = 'en_attente'::text))
+regle | public.actualites | actu_groupe_modifier | PERMISSIVE | UPDATE | authenticated | ((groupe IS NOT NULL) AND est_redacteur(groupe) AND (lower(auteur) = mon_email())) | ((groupe IS NOT NULL) AND est_redacteur(groupe) AND (lower(auteur) = mon_email()) AND (statut = 'en_attente'::text))
+regle | public.actualites | actu_groupe_retirer | PERMISSIVE | DELETE | authenticated | ((groupe IS NOT NULL) AND est_redacteur(groupe) AND (lower(auteur) = mon_email())) | -
+regle | public.actualites | actu_lire | PERMISSIVE | SELECT | authenticated | (((statut = 'publie'::text) AND (publie_le <= now())) OR est_admin() OR (lower(auteur) = mon_email())) | -
+regle | public.actualites | actu_public | PERMISSIVE | SELECT | anon | (public AND (statut = 'publie'::text) AND (publie_le <= now())) | -
+regle | public.actualites | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.actualites_versions | actv_admin | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.actualites_versions | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.agenda | ag_gerer | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.agenda | ag_membres | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.agenda | ag_public | PERMISSIVE | SELECT | anon | public | -
+regle | public.agenda | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.agenda_participants | agp_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (email = mon_email())) | -
+regle | public.agenda_participants | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.agenda_perso | agenda_perso_moi | PERMISSIVE | ALL | authenticated | (email = mon_email()) | (email = mon_email())
+regle | public.aide_admin | aide_admin_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.aide_interne | aide_interne_admin | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.aide_interne | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.aide_personnel | aide_personnel_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (('prof'::text = ANY (r)) AND (EXISTS ( SELECT 1 FROM enseignants e WHERE ((lower(e.email) = mon_email()) AND e.actif AND (COALESCE(e.role, ''::text) <> ALL (ARRAY['educateur'::text, 'foyer'::text])))))) OR (('educ'::text = ANY (r)) AND (EXISTS ( SELECT 1 FROM enseignants e WHERE ((lower(e.email) = mon_email()) AND e.actif AND (e.role = ANY (ARRAY['educateur'::text, 'foyer'::text])))))) OR (('biblio'::text = ANY (r)) AND est_bibliothecaire())) | -
+regle | public.aide_personnel | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.aide_questions | aideq_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.aide_questions | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.aide_traces | aide_traces_admin | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.aide_traces | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.alertes | alertes_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.alertes | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.anciens | anc_gerer | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.anciens | anc_membres | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.anciens | anc_public | PERMISSIVE | SELECT | anon | public | -
+regle | public.anciens | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.annales | ann_gerer | PERMISSIVE | ALL | authenticated | (est_admin() OR enseigne_cours(cours_id)) | (est_admin() OR enseigne_cours(cours_id))
+regle | public.annales | ann_lire | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.annales | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.annonces | annonces_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.annonces | annonces_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (((expire_le IS NULL) OR (expire_le >= CURRENT_DATE)) AND ((cible = 'tous'::text) OR ((cible = 'etudiants'::text) AND (mon_etudiant_id() IS NOT NULL)) OR ((cible = 'enseignants'::text) AND (mon_enseignant_id() IS NOT NULL)) OR ((cible = ANY (ARRAY['annee1'::text, 'annee2'::text, 'annee3'::text])) AND (("right"(cible, 1))::smallint = mon_annee()))))) | -
+regle | public.annonces | annonces_public | PERMISSIVE | SELECT | anon | ((cible = 'tous'::text) AND ((expire_le IS NULL) OR (expire_le >= CURRENT_DATE))) | -
+regle | public.annonces | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.appareils_connus | appareils_lire | PERMISSIVE | SELECT | authenticated | ((lower(email) = mon_email()) OR est_admin()) | -
+regle | public.appareils_connus | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.archives_bulletins | archives_ajout_ancien | PERMISSIVE | INSERT | authenticated | - | (est_admin() AND (donnees IS NULL) AND (code IS NULL))
+regle | public.archives_bulletins | archives_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR ((etudiant_id IS NOT NULL) AND suit_etudiant(etudiant_id) AND notes_proclamees(annee_academique, 0)) OR ((etudiant_id IS NOT NULL) AND (etudiant_id = mon_etudiant_id()) AND (EXISTS ( SELECT 1 FROM releve_demandes d WHERE ((d.etudiant_id = archives_bulletins.etudiant_id) AND (d.annee_academique = archives_bulletins.annee_academique) AND (d.statut = 'autorise'::text)))))) | -
+regle | public.archives_bulletins | archives_retrait_ancien | PERMISSIVE | DELETE | authenticated | (est_admin() AND (donnees IS NULL)) | -
+regle | public.archives_bulletins | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.archives_seminaire | archives_seminaire_ecrire | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.archives_seminaire | archives_seminaire_lire | PERMISSIVE | SELECT | anon,authenticated | (((niveau = 'public'::text) AND valide) OR est_admin()) | -
+regle | public.article_propositions | apr_ajouter | PERMISSIVE | INSERT | authenticated | - | ((propose_par = mon_email()) AND (statut = 'en_attente'::text) AND (article_id IS NULL))
+regle | public.article_propositions | apr_corriger | PERMISSIVE | UPDATE | authenticated | ((propose_par = mon_email()) AND (statut = ANY (ARRAY['en_attente'::text, 'a_revoir'::text]))) | ((propose_par = mon_email()) AND (statut = 'en_attente'::text) AND (article_id IS NULL))
+regle | public.article_propositions | apr_lire | PERMISSIVE | SELECT | authenticated | ((propose_par = mon_email()) OR est_relecteur()) | -
+regle | public.article_propositions | apr_relire | PERMISSIVE | UPDATE | authenticated | est_relecteur() | (est_admin() OR (est_relecteur() AND (statut = ANY (ARRAY['en_attente'::text, 'a_revoir'::text, 'refuse'::text])) AND (article_id IS NULL)))
+regle | public.article_questions | aq_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.article_questions | aq_lire | PERMISSIVE | SELECT | anon,authenticated | ((statut = 'publie'::text) OR est_admin()) | -
+regle | public.article_questions | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.article_stats | ast_admin | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.article_stats | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.articles | articles_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.articles | articles_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (((cardinality(destinataires) = 0) OR (mon_email() = ANY (destinataires))) AND (publie_le <= now()))) | -
+regle | public.articles | articles_public | PERMISSIVE | SELECT | anon | (public AND (cardinality(destinataires) = 0) AND (publie_le <= now())) | -
+regle | public.articles | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.articles_payants | ap_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.articles_payants | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.attestation_demandes | att_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.attestation_demandes | att_lire | PERMISSIVE | SELECT | authenticated | ((etudiant_id = mon_etudiant_id()) OR est_admin()) | -
+regle | public.attestation_demandes | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.battements | battements_lire | PERMISSIVE | SELECT | authenticated | est_admin_lecture() | -
+regle | public.bibliothecaires | biblio_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.bibliothecaires | biblio_prefet | PERMISSIVE | ALL | authenticated | est_prefet() | est_prefet()
+regle | public.bibliothecaires | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.bonjour_perso | bonjour_perso_moi | PERMISSIVE | ALL | authenticated | (email = mon_email()) | (email = mon_email())
+regle | public.brave_recherches | brave_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.brave_recherches | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.bulletin_modeles | bm_ecrire | PERMISSIVE | INSERT | authenticated | - | est_admin()
+regle | public.bulletin_modeles | bm_lire | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.bulletin_perso | bp_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.bulletin_perso | bp_moi | PERMISSIVE | SELECT | authenticated | (etudiant_id = mon_etudiant_id()) | -
+regle | public.bulletin_perso | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.cartes_perdues | cartes_perdues_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.cartes_personnel | cartes_personnel_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.cartes_personnel | cartes_personnel_modifier | PERMISSIVE | UPDATE | authenticated | est_admin() | est_admin()
+regle | public.cartes_personnel_perdues | cartes_personnel_perdues_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.corrections_identite | corr_admin | PERMISSIVE | DELETE | authenticated | est_admin() | -
+regle | public.corrections_identite | corr_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (lower(email) = mon_email())) | -
+regle | public.corrections_identite | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.courriers | courriers_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.courriers | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.cours | cours_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.cours | cours_lire | PERMISSIVE | SELECT | anon,authenticated | true | -
+regle | public.cours | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.cours_absences | cabs_lire | PERMISSIVE | SELECT | authenticated | ((enseignant_id = mon_enseignant_id()) OR est_admin()) | -
+regle | public.cours_absences | cabs_retirer | PERMISSIVE | DELETE | authenticated | (((enseignant_id = mon_enseignant_id()) AND (statut = 'signalee'::text)) OR est_admin()) | -
+regle | public.cours_absences | cabs_signaler | PERMISSIVE | INSERT | authenticated | - | (((enseignant_id = mon_enseignant_id()) AND (statut = 'signalee'::text) AND (jour >= ((now() AT TIME ZONE 'Indian/Antananarivo'::text))::date)) OR est_admin())
+regle | public.cours_absences | cabs_traiter | PERMISSIVE | UPDATE | authenticated | est_admin() | est_admin()
+regle | public.cours_absences | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.cours_livres | cl_gerer | PERMISSIVE | ALL | authenticated | (est_admin() OR est_bibliothecaire() OR enseigne_cours(cours_id)) | (est_admin() OR est_bibliothecaire() OR enseigne_cours(cours_id))
+regle | public.cours_livres | cl_lire | PERMISSIVE | SELECT | anon,authenticated | true | -
+regle | public.cours_livres | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.demandes_achat | demandes_achat_lire | PERMISSIVE | SELECT | authenticated | ((demandeur = auth.uid()) OR est_bibliothecaire()) | -
+regle | public.demandes_achat | demandes_achat_proposer | PERMISSIVE | INSERT | authenticated | - | ((demandeur = auth.uid()) AND (statut = 'proposee'::text) AND (reponse IS NULL) AND (traite_par IS NULL))
+regle | public.demandes_achat | demandes_achat_retirer | PERMISSIVE | DELETE | authenticated | (((demandeur = auth.uid()) AND (statut = 'proposee'::text)) OR est_bibliothecaire()) | -
+regle | public.demandes_achat | demandes_achat_traiter | PERMISSIVE | UPDATE | authenticated | est_bibliothecaire() | est_bibliothecaire()
+regle | public.demandes_inscription | demande_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.demandes_inscription | demande_envoyer | PERMISSIVE | INSERT | anon,authenticated | - | ((statut = 'en_attente'::text) AND (etudiant_id IS NULL) AND (traite_par IS NULL) AND (traite_le IS NULL) AND (note_admin IS NULL))
+regle | public.demandes_inscription | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.departs | departs_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.departs | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.devoirs | dev_gerer | PERMISSIVE | ALL | authenticated | (est_admin() OR enseigne_cours(cours_id)) | (est_admin() OR enseigne_cours(cours_id))
+regle | public.devoirs | dev_lire | PERMISSIVE | SELECT | authenticated | devoir_visible(id) | -
+regle | public.devoirs | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.documents_cours | doccours_ajouter | PERMISSIVE | INSERT | authenticated | - | (est_admin() OR (enseigne_cours(cours_id) AND ((etudiant_id IS NULL) OR etudiant_du_cours(etudiant_id, cours_id))))
+regle | public.documents_cours | doccours_lire | PERMISSIVE | SELECT | anon,authenticated | peut_voir_document(etudiant_id, cours_id, pour_annees, public) | -
+regle | public.documents_cours | doccours_retirer | PERMISSIVE | DELETE | authenticated | (est_admin() OR enseigne_cours(cours_id)) | -
+regle | public.echeances | ech_tout | PERMISSIVE | ALL | authenticated | echeances_gere() | echeances_gere()
+regle | public.echeances_paiements | echp_tout | PERMISSIVE | ALL | authenticated | echeances_gere() | echeances_gere()
+regle | public.economat_articles | eco_art_ecrire | PERMISSIVE | ALL | authenticated | economat_ecrit() | economat_ecrit()
+regle | public.economat_articles | eco_art_lire | PERMISSIVE | SELECT | authenticated | economat_lit() | -
+regle | public.economat_categories | eco_cat_ecrire | PERMISSIVE | ALL | authenticated | economat_ecrit() | economat_ecrit()
+regle | public.economat_categories | eco_cat_lire | PERMISSIVE | SELECT | authenticated | economat_lit() | -
+regle | public.economat_clotures | eco_clo_lire | PERMISSIVE | SELECT | authenticated | economat_lit() | -
+regle | public.economat_demandes | eco_dem_creer | PERMISSIVE | INSERT | authenticated | - | (economat_ecrit() AND (statut = 'en_attente'::text) AND (decide_par IS NULL) AND (op_id IS NULL))
+regle | public.economat_demandes | eco_dem_lire | PERMISSIVE | SELECT | authenticated | economat_lit() | -
+regle | public.economat_demandes | eco_dem_retirer | PERMISSIVE | DELETE | authenticated | (economat_ecrit() AND (statut = 'en_attente'::text)) | -
+regle | public.economat_journal | eco_jou_lire | PERMISSIVE | SELECT | authenticated | economat_lit() | -
+regle | public.economat_mouvements | eco_mv_ecrire | PERMISSIVE | ALL | authenticated | economat_ecrit() | economat_ecrit()
+regle | public.economat_mouvements | eco_mv_lire | PERMISSIVE | SELECT | authenticated | economat_lit() | -
+regle | public.economat_ops | eco_ops_ecrire | PERMISSIVE | ALL | authenticated | economat_ecrit() | economat_ecrit()
+regle | public.economat_ops | eco_ops_lire | PERMISSIVE | SELECT | authenticated | economat_lit() | -
+regle | public.economat_parametres | eco_par_lire | PERMISSIVE | SELECT | authenticated | economat_lit() | -
+regle | public.economat_pension_tarifs | eco_tar_ecrire | PERMISSIVE | ALL | authenticated | economat_ecrit() | economat_ecrit()
+regle | public.economat_pension_tarifs | eco_tar_lire | PERMISSIVE | SELECT | authenticated | economat_lit() | -
+regle | public.economat_tarifs_profs | eco_tp_ecrire | PERMISSIVE | ALL | authenticated | economat_ecrit() | economat_ecrit()
+regle | public.economat_tarifs_profs | eco_tp_lire | PERMISSIVE | SELECT | authenticated | economat_lit() | -
+regle | public.edt_modifs | edt_ecrire | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.edt_modifs | edt_lire | PERMISSIVE | SELECT | anon,authenticated | true | -
+regle | public.edt_modifs | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.eglise_breves | eglise_admin_modif | PERMISSIVE | UPDATE | authenticated | est_admin() | est_admin()
+regle | public.eglise_breves | eglise_admin_suppr | PERMISSIVE | DELETE | authenticated | est_admin() | -
+regle | public.eglise_breves | eglise_lire | PERMISSIVE | SELECT | authenticated | ((statut = 'publie'::text) OR est_admin() OR (lower(auteur_email) = mon_email())) | -
+regle | public.eglise_breves | eglise_lire_public | PERMISSIVE | SELECT | anon | (statut = 'publie'::text) | -
+regle | public.eglise_breves | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.email_redirections | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.email_redirections | redir_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.emails_articles | emails_articles_admin | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.emails_articles | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.emails_choix | emails_choix_admin | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.emails_choix | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.enseignants | ens_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.enseignants | ens_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (lower(email) = mon_email())) | -
+regle | public.enseignants | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.entretien_jours | ent_jours_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.entretien_jours | ent_jours_lire | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.entretien_jours | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.entretien_rdv | ent_rdv_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.entretien_rdv | ent_rdv_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (etudiant_id = mon_etudiant_id())) | -
+regle | public.entretien_rdv | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.etat_suivi | etat_suivi_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.etat_suivi | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.etudiants | etu_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.etudiants | etu_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (id = mon_etudiant_id()) OR enseigne_annee(annee) OR suit_etudiant(id)) | -
+regle | public.etudiants | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.etudiants_fusions | ef_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.etudiants_fusions | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.evaluations | eva_lire | PERMISSIVE | SELECT | authenticated | (est_prefet() OR (etudiant_id = mon_etudiant_id())) | -
+regle | public.examens_calendrier | examens_calendrier_gerer | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.examens_calendrier | examens_calendrier_lire | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.examens_finaux | exf_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.examens_finaux | exf_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR est_educateur() OR (etudiant_id = mon_etudiant_id())) | -
+regle | public.examens_finaux | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.groupes_redacteurs | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.groupes_redacteurs | redac_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.groupes_redacteurs | redac_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (lower(email) = mon_email())) | -
+regle | public.homelies | homelies_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.homelies | homelies_lire | PERMISSIVE | SELECT | anon,authenticated | (visible OR est_admin()) | -
+regle | public.homelies | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.intentions | intentions_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.intentions | intentions_envoyer | PERMISSIVE | INSERT | anon,authenticated | - | ((lue = false) AND (publiee = false))
+regle | public.intentions | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.jours_liturgiques | Lecture publique | PERMISSIVE | SELECT | anon,authenticated | true | -
+regle | public.listes_examen | listes_examen_ajouter | PERMISSIVE | INSERT | authenticated | - | ((est_admin() OR enseigne_cours(cours_id)) AND (empreinte = encode(sha256(convert_to(document, 'UTF8'::name)), 'hex'::text)) AND (photo IS NULL) AND (photo_le IS NULL) AND (photo_par IS NULL) AND (NOT (imprime_par IS DISTINCT FROM (auth.jwt() ->> 'email'::text))))
+regle | public.listes_examen | listes_examen_lire | PERMISSIVE | SELECT | authenticated | (est_admin_lecture() OR enseigne_cours(cours_id)) | -
+regle | public.liturgie_services | lit_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.liturgie_services | lit_lire | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.liturgie_services | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.livres | livres_gerer | PERMISSIVE | ALL | authenticated | est_bibliothecaire() | est_bibliothecaire()
+regle | public.livres | livres_lire | PERMISSIVE | SELECT | anon,authenticated | true | -
+regle | public.m2_commentaires | m2_comm_admin | PERMISSIVE | ALL | authenticated | m2_est_admin() | m2_est_admin()
+regle | public.m2_commentaires | m2_comm_lire | PERMISSIVE | SELECT | authenticated | (m2_est_admin() OR (memoire_id IN ( SELECT m2_memoires.id FROM m2_memoires WHERE (m2_memoires.user_id = auth.uid())))) | -
+regle | public.m2_demandes | m2_demandes_admin | PERMISSIVE | ALL | authenticated | m2_est_admin() | m2_est_admin()
+regle | public.m2_depots | m2_depots_admin | PERMISSIVE | DELETE | authenticated | m2_est_admin() | -
+regle | public.m2_depots | m2_depots_lire | PERMISSIVE | SELECT | authenticated | (m2_est_admin() OR (memoire_id IN ( SELECT m2_memoires.id FROM m2_memoires WHERE (m2_memoires.user_id = auth.uid())))) | -
+regle | public.m2_journal | m2_journal_lire | PERMISSIVE | SELECT | authenticated | (m2_est_admin() OR (memoire_id IN ( SELECT m2_memoires.id FROM m2_memoires WHERE (m2_memoires.user_id = auth.uid())))) | -
+regle | public.m2_memoires | m2_memoires_admin | PERMISSIVE | ALL | authenticated | m2_est_admin() | m2_est_admin()
+regle | public.m2_memoires | m2_memoires_lire | PERMISSIVE | SELECT | authenticated | ((user_id = auth.uid()) OR m2_est_admin()) | -
+regle | public.m2_notes_admin | m2_notes_admin_admin | PERMISSIVE | ALL | authenticated | m2_est_admin() | m2_est_admin()
+regle | public.m2_reglages | m2_reg_admin | PERMISSIVE | ALL | authenticated | m2_est_admin() | m2_est_admin()
+regle | public.m2_reglages | m2_reg_lire | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.messages_contact | msg_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.messages_contact | msg_envoyer | PERMISSIVE | INSERT | anon,authenticated | - | ((traite = false) AND (reponse IS NULL) AND (repondu_le IS NULL) AND (repondu_par IS NULL))
+regle | public.messages_contact | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.notes | notes_ajouter | PERMISSIVE | INSERT | authenticated | - | (est_admin() OR (enseigne_cours(cours_id) AND etudiant_du_cours(etudiant_id, cours_id)))
+regle | public.notes | notes_changer | PERMISSIVE | UPDATE | authenticated | (est_admin() OR enseigne_cours(cours_id)) | (est_admin() OR (enseigne_cours(cours_id) AND etudiant_du_cours(etudiant_id, cours_id)))
+regle | public.notes | notes_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR enseigne_cours(cours_id) OR ((etudiant_id = mon_etudiant_id()) AND note_publiee(cours_id)) OR (suit_etudiant(etudiant_id) AND note_proclamee(cours_id))) | -
+regle | public.notes | notes_retirer | PERMISSIVE | DELETE | authenticated | (est_admin() OR enseigne_cours(cours_id)) | -
+regle | public.notes | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.notes_archives | notes_archives_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (etudiant_id = mon_etudiant_id()) OR (suit_etudiant(etudiant_id) AND notes_proclamees(annee_academique, 0))) | -
+regle | public.notes_archives | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.notes_historique | histo_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR enseigne_cours(cours_id)) | -
+regle | public.notes_historique | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.notes_proclamation | notes_proclamation_ecrire | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.notes_proclamation | notes_proclamation_lire | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.notes_publication | np_ecrire | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.notes_publication | np_lire | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.notes_publication | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.notes_verrous | nv_lire | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.notes_verrous_journal | nvj_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR enseigne_cours(cours_id)) | -
+regle | public.notes_verrous_journal | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.pages_site | pages_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.pages_site | pages_lire | PERMISSIVE | SELECT | anon,authenticated | (est_admin() OR (actif AND page_visible(visibilite))) | -
+regle | public.pages_site | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.perf_mesures | perf_ajouter | PERMISSIVE | INSERT | anon,authenticated | - | (((ms >= 0) AND (ms <= 120000)) AND (length(page) <= 40) AND (appareil = ANY (ARRAY['mobile'::text, 'ordinateur'::text])))
+regle | public.perf_mesures | perf_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.perf_mesures | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.personnel_agents | personnel_agents_ajouter | PERMISSIVE | INSERT | authenticated | - | est_admin()
+regle | public.personnel_agents | personnel_agents_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.personnel_agents | personnel_agents_modifier | PERMISSIVE | UPDATE | authenticated | est_admin() | est_admin()
+regle | public.photos_cartes_journal | photos_cartes_journal_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.plagiat_copyleaks | plagc_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (mon_enseignant_id() IS NOT NULL)) | -
+regle | public.plagiat_copyleaks | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.plagiat_decisions | plagd_ecrire | PERMISSIVE | INSERT | authenticated | - | (est_admin() OR ((remise_id IS NOT NULL) AND (EXISTS ( SELECT 1 FROM remises r WHERE ((r.id = plagiat_decisions.remise_id) AND devoir_gere(r.devoir_id))))))
+regle | public.plagiat_decisions | plagd_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR est_educateur() OR ((remise_id IS NOT NULL) AND (EXISTS ( SELECT 1 FROM remises r WHERE ((r.id = plagiat_decisions.remise_id) AND devoir_gere(r.devoir_id)))))) | -
+regle | public.plagiat_decisions | plagd_moi | PERMISSIVE | SELECT | authenticated | (etudiant_id = mon_etudiant_id()) | -
+regle | public.plagiat_decisions | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.plagiat_empreintes | plag_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.plagiat_empreintes | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.plagiat_exclusions | plagx_ajouter | PERMISSIVE | INSERT | authenticated | - | ((est_admin() OR (mon_enseignant_id() IS NOT NULL)) AND (par = mon_email()))
+regle | public.plagiat_exclusions | plagx_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (mon_enseignant_id() IS NOT NULL)) | -
+regle | public.plagiat_exclusions | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.plagiat_notice | plagn_lire | PERMISSIVE | SELECT | authenticated | ((etudiant_id = mon_etudiant_id()) OR est_admin() OR est_educateur()) | -
+regle | public.plagiat_notice | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.plagiat_recours | plagr_lire | PERMISSIVE | SELECT | authenticated | ((etudiant_id = mon_etudiant_id()) OR est_admin() OR est_educateur()) | -
+regle | public.plagiat_recours | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.plagiat_versions | plagv_lire | PERMISSIVE | SELECT | authenticated | (EXISTS ( SELECT 1 FROM remises r WHERE ((r.id = plagiat_versions.remise_id) AND (devoir_gere(r.devoir_id) OR est_educateur())))) | -
+regle | public.presences | pres_ajouter | PERMISSIVE | INSERT | authenticated | - | (est_admin() OR (enseigne_cours(cours_id) AND etudiant_du_cours(etudiant_id, cours_id)))
+regle | public.presences | pres_changer | PERMISSIVE | UPDATE | authenticated | (est_admin() OR enseigne_cours(cours_id)) | (est_admin() OR (enseigne_cours(cours_id) AND etudiant_du_cours(etudiant_id, cours_id)))
+regle | public.presences | pres_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (etudiant_id = mon_etudiant_id()) OR enseigne_cours(cours_id) OR suit_etudiant(etudiant_id)) | -
+regle | public.presences | pres_retirer | PERMISSIVE | DELETE | authenticated | (est_admin() OR enseigne_cours(cours_id)) | -
+regle | public.presences | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.presences_archives | presences_archives_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR est_educateur() OR (etudiant_id = mon_etudiant_id())) | -
+regle | public.presences_archives | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.prets | prets_gerer | PERMISSIVE | ALL | authenticated | est_bibliothecaire() | est_bibliothecaire()
+regle | public.prets | prets_lire | PERMISSIVE | SELECT | authenticated | (est_bibliothecaire() OR (lower(emprunteur_email) = mon_email())) | -
+regle | public.recus_dons | recus_lire | PERMISSIVE | SELECT | authenticated | economat_lit() | -
+regle | public.reglages | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.reglages | reglages_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.reglages | reglages_lire_membre | PERMISSIVE | SELECT | authenticated | ((cle = ANY (( SELECT cles_reglages_membres() AS cles_reglages_membres)::text[])) OR ( SELECT est_admin() AS est_admin)) | -
+regle | public.reglages | reglages_lire_visiteur | PERMISSIVE | SELECT | anon | (cle = ANY (cles_reglages_publiques())) | -
+regle | public.releve_demandes | rd_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (etudiant_id = mon_etudiant_id())) | -
+regle | public.releve_demandes | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.releves_anciens | releves_anciens_ecrire | PERMISSIVE | INSERT | authenticated | - | est_admin()
+regle | public.releves_anciens | releves_anciens_lire | PERMISSIVE | SELECT | authenticated | est_admin_lecture() | -
+regle | public.releves_anciens | releves_anciens_modifier | PERMISSIVE | UPDATE | authenticated | est_admin() | est_admin()
+regle | public.releves_anciens | releves_anciens_retirer | PERMISSIVE | DELETE | authenticated | est_prefet() | -
+regle | public.releves_figes | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.releves_figes | rf_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (EXISTS ( SELECT 1 FROM archives_bulletins a WHERE ((a.id = releves_figes.archive_id) AND (a.etudiant_id IS NOT NULL) AND ((a.etudiant_id = mon_etudiant_id()) OR (suit_etudiant(a.etudiant_id) AND notes_proclamees(a.annee_academique, 0))))))) | -
+regle | public.releves_remis | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.releves_remis | rr_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR ((etudiant_id > 0) AND suit_etudiant(etudiant_id) AND notes_proclamees(annee_academique, (semestre)::integer)) OR ((document IS NOT NULL) AND (annule_le IS NULL) AND (etudiant_id = mon_etudiant_id()) AND (NOT (EXISTS ( SELECT 1 FROM notes_publication np WHERE ((np.annee_academique = releves_remis.annee_academique) AND (np.semestre = releves_remis.semestre) AND (np.publier_le > ((now() AT TIME ZONE 'Indian/Antananarivo'::text))::date))))))) | -
+regle | public.remises | rem_lire | PERMISSIVE | SELECT | authenticated | ((etudiant_id = mon_etudiant_id()) OR devoir_gere(devoir_id) OR est_educateur()) | -
+regle | public.reservations | resa_lire | PERMISSIVE | SELECT | authenticated | (est_bibliothecaire() OR (lower(lecteur_email) = mon_email())) | -
+regle | public.ressources | ressources_gerer | PERMISSIVE | ALL | authenticated | est_bibliothecaire() | est_bibliothecaire()
+regle | public.ressources | ressources_lire_membre | PERMISSIVE | SELECT | authenticated | (actif OR est_bibliothecaire()) | -
+regle | public.ressources | ressources_lire_visiteur | PERMISSIVE | SELECT | anon | actif | -
+regle | public.ressources_journal | ressources_journal_lire | PERMISSIVE | SELECT | authenticated | est_bibliothecaire() | -
+regle | public.revision_questions | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.revision_questions | revq_ecrire | PERMISSIVE | ALL | authenticated | (est_admin() OR enseigne_cours(cours_id)) | (est_admin() OR enseigne_cours(cours_id))
+regle | public.revision_questions | revq_lire | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.roles_demandes | rd_lire | PERMISSIVE | SELECT | authenticated | est_admin_lecture() | -
+regle | public.roles_journal | rj_lire | PERMISSIVE | SELECT | authenticated | (est_prefet() OR est_recteur()) | -
+regle | public.roles_sup | rsup_lire | PERMISSIVE | SELECT | authenticated | (est_admin_lecture() OR (enseignant_id = mon_enseignant_id())) | -
+regle | public.sakafo_billets | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.sakafo_billets | sakafo_billets_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.sauvegarde_suivi | sauvegarde_suivi_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.seances | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.seances | seances_ecrire | PERMISSIVE | ALL | authenticated | (est_admin() OR enseigne_cours(cours_id)) | (est_admin() OR enseigne_cours(cours_id))
+regle | public.seances | seances_lire | PERMISSIVE | SELECT | authenticated | true | -
+regle | public.securite_evenements | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.securite_evenements | securite_lire | PERMISSIVE | SELECT | authenticated | (est_admin() OR (lower(email) = mon_email())) | -
+regle | public.signalements | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.signalements | signalements_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.signalements | signalements_moi | PERMISSIVE | SELECT | authenticated | ((email IS NOT NULL) AND (email = mon_email())) | -
+regle | public.signatures | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.signatures | sig_ecrire | PERMISSIVE | ALL | authenticated | (est_admin() AND (email = mon_email())) | (est_admin() AND (email = mon_email()))
+regle | public.signatures | sig_lire | PERMISSIVE | SELECT | authenticated | (est_admin() AND ((email = mon_email()) OR partage)) | -
+regle | public.suivi_actions | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.suivi_actions | suivi_equipe | PERMISSIVE | ALL | authenticated | (est_admin() OR est_educateur()) | (est_admin() OR est_educateur())
+regle | public.travaux_tp | tp_admin | PERMISSIVE | ALL | authenticated | est_admin() | est_admin()
+regle | public.travaux_tp | tp_etudiant_ecrire | PERMISSIVE | INSERT | authenticated | - | (etudiant_id = mon_etudiant_id())
+regle | public.travaux_tp | tp_etudiant_modifier | PERMISSIVE | UPDATE | authenticated | (etudiant_id = mon_etudiant_id()) | (etudiant_id = mon_etudiant_id())
+regle | public.travaux_tp | tp_lire | PERMISSIVE | SELECT | authenticated | ((etudiant_id = mon_etudiant_id()) OR (directeur_id IN ( SELECT e.id FROM enseignants e WHERE (lower(e.email) = mon_email()))) OR (suit_etudiant(etudiant_id) AND notes_proclamees(annee_academique, 0))) | -
+regle | public.veille_securite | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.veille_securite | veille_securite_admin | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | public.verif_compte | recteur_lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | public.verif_compte | verif_compte_lire | PERMISSIVE | SELECT | authenticated | est_admin() | -
+regle | storage.objects | gstf actus privees ajouter | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'actualites-prives'::text) AND (name ~~ 'prive/%'::text) AND (est_admin() OR (EXISTS ( SELECT 1 FROM groupes_redacteurs WHERE (lower(groupes_redacteurs.email) = mon_email())))))
+regle | storage.objects | gstf actus privees retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'actualites-prives'::text) AND (est_admin() OR ((owner_id = (auth.uid())::text) AND (EXISTS ( SELECT 1 FROM groupes_redacteurs WHERE (lower(groupes_redacteurs.email) = mon_email())))))) | -
+regle | storage.objects | gstf actus privees voir | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'actualites-prives'::text) AND (est_admin() OR (EXISTS ( SELECT 1 FROM actualites a WHERE ((objects.name = ANY (a.photos)) OR (replace(objects.name, '_v-m.jpg'::text, '_v.jpg'::text) = ANY (a.photos)) OR (a.documents @> jsonb_build_array(jsonb_build_object('path', objects.name)))))))) | -
+regle | storage.objects | gstf admin alleger images | PERMISSIVE | UPDATE | authenticated | ((bucket_id = ANY (ARRAY['actualites'::text, 'photos'::text, 'documents'::text])) AND est_admin()) | ((bucket_id = ANY (ARRAY['actualites'::text, 'photos'::text, 'documents'::text])) AND est_admin())
+regle | storage.objects | gstf annales deposer | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'annales'::text) AND (est_admin() OR enseigne_cours(split_part(name, '/'::text, 1))))
+regle | storage.objects | gstf annales lire | PERMISSIVE | SELECT | authenticated | (bucket_id = 'annales'::text) | -
+regle | storage.objects | gstf annales retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'annales'::text) AND (est_admin() OR enseigne_cours(split_part(name, '/'::text, 1)))) | -
+regle | storage.objects | gstf archives deposer | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'archives'::text) AND est_admin())
+regle | storage.objects | gstf archives lire | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'archives'::text) AND (est_admin() OR est_educateur())) | -
+regle | storage.objects | gstf archives retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'archives'::text) AND est_admin()) | -
+regle | storage.objects | gstf articles payants ajouter | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'articles-payants'::text) AND est_admin())
+regle | storage.objects | gstf articles payants retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'articles-payants'::text) AND est_admin()) | -
+regle | storage.objects | gstf articles payants voir | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'articles-payants'::text) AND est_admin()) | -
+regle | storage.objects | gstf articles prives ajouter | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'articles-prives'::text) AND est_admin())
+regle | storage.objects | gstf articles prives retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'articles-prives'::text) AND est_admin()) | -
+regle | storage.objects | gstf articles prives voir | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'articles-prives'::text) AND (est_admin() OR (EXISTS ( SELECT 1 FROM articles a WHERE (a.fichier = objects.name))))) | -
+regle | storage.objects | gstf corriges deposer | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'travaux'::text) AND (split_part(name, '/'::text, 1) = 'corriges'::text) AND devoir_gere((NULLIF(split_part(name, '/'::text, 2), ''::text))::bigint))
+regle | storage.objects | gstf corriges lire | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'travaux'::text) AND (split_part(name, '/'::text, 1) = 'corriges'::text) AND (devoir_gere((NULLIF(split_part(name, '/'::text, 2), ''::text))::bigint) OR est_educateur() OR (split_part(name, '/'::text, 3) = COALESCE((mon_etudiant_id())::text, '-'::text)))) | -
+regle | storage.objects | gstf corriges retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'travaux'::text) AND (split_part(name, '/'::text, 1) = 'corriges'::text) AND devoir_gere((NULLIF(split_part(name, '/'::text, 2), ''::text))::bigint)) | -
+regle | storage.objects | gstf cours deposer | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'cours'::text) AND (est_admin() OR enseigne_cours(split_part(name, '/'::text, 2))))
+regle | storage.objects | gstf cours lire | PERMISSIVE | SELECT | anon,authenticated | ((bucket_id = 'cours'::text) AND (est_admin() OR est_educateur() OR enseigne_cours(split_part(name, '/'::text, 2)) OR (EXISTS ( SELECT 1 FROM documents_cours d WHERE ((d.fichier = objects.name) AND peut_voir_document(d.etudiant_id, d.cours_id, d.pour_annees, d.public)))))) | -
+regle | storage.objects | gstf cours retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'cours'::text) AND (est_admin() OR enseigne_cours(split_part(name, '/'::text, 2)))) | -
+regle | storage.objects | gstf documents ajouter | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'documents'::text) AND est_admin())
+regle | storage.objects | gstf documents retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'documents'::text) AND est_admin()) | -
+regle | storage.objects | gstf documents voir | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'documents'::text) AND (est_admin() OR ((name ~~ 'livres/%'::text) AND est_bibliothecaire()))) | -
+regle | storage.objects | gstf economat deposer | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'economat'::text) AND economat_ecrit())
+regle | storage.objects | gstf economat lire | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'economat'::text) AND economat_lit()) | -
+regle | storage.objects | gstf economat retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'economat'::text) AND economat_ecrit()) | -
+regle | storage.objects | gstf listes examen deposer | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'listes-examen'::text) AND (EXISTS ( SELECT 1 FROM listes_examen l WHERE (((l.id)::text = split_part(objects.name, '/'::text, 1)) AND (l.photo IS NULL) AND (est_admin() OR enseigne_cours(l.cours_id))))))
+regle | storage.objects | gstf listes examen lire | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'listes-examen'::text) AND (EXISTS ( SELECT 1 FROM listes_examen l WHERE (((l.id)::text = split_part(objects.name, '/'::text, 1)) AND (est_admin_lecture() OR enseigne_cours(l.cours_id)))))) | -
+regle | storage.objects | gstf livres photos ajouter | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'documents'::text) AND (name ~~ 'livres/%'::text) AND est_bibliothecaire())
+regle | storage.objects | gstf livres photos retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'documents'::text) AND (name ~~ 'livres/%'::text) AND est_bibliothecaire()) | -
+regle | storage.objects | gstf memoire deposer | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'memoire'::text) AND est_admin())
+regle | storage.objects | gstf memoire lire | PERMISSIVE | SELECT | anon,authenticated | ((bucket_id = 'memoire'::text) AND (est_admin() OR (EXISTS ( SELECT 1 FROM archives_seminaire a WHERE ((a.fichier = objects.name) AND (a.niveau = 'public'::text) AND a.valide))))) | -
+regle | storage.objects | gstf memoire retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'memoire'::text) AND est_admin()) | -
+regle | storage.objects | gstf paiements deposer | PERMISSIVE | INSERT | anon,authenticated | - | ((bucket_id = 'paiements'::text) AND ((storage.foldername(name))[1] = 'captures'::text) AND fichier_public_permis('paiements'::text))
+regle | storage.objects | gstf paiements retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'paiements'::text) AND est_admin()) | -
+regle | storage.objects | gstf paiements voir | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'paiements'::text) AND est_admin()) | -
+regle | storage.objects | gstf pas de programme (ajout) | RESTRICTIVE | INSERT | public | - | (NOT fichier_dangereux(name))
+regle | storage.objects | gstf pas de programme (modif) | RESTRICTIVE | UPDATE | public | - | (NOT fichier_dangereux(name))
+regle | storage.objects | gstf photos ajouter | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'actualites'::text) AND est_admin())
+regle | storage.objects | gstf photos modifier | PERMISSIVE | UPDATE | authenticated | ((bucket_id = 'actualites'::text) AND est_admin()) | -
+regle | storage.objects | gstf photos profil deposer | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'photos'::text) AND (est_admin() OR (name ~~ (('etudiants/'::text || COALESCE((mon_etudiant_id())::text, '-'::text)) || '/%'::text)) OR (name ~~ (('enseignants/'::text || COALESCE(mon_enseignant_id(), '-'::text)) || '/%'::text))))
+regle | storage.objects | gstf photos profil retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'photos'::text) AND (est_admin() OR (name ~~ (('etudiants/'::text || COALESCE((mon_etudiant_id())::text, '-'::text)) || '/%'::text)) OR (name ~~ (('enseignants/'::text || COALESCE(mon_enseignant_id(), '-'::text)) || '/%'::text)))) | -
+regle | storage.objects | gstf photos profil voir | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'photos'::text) AND (est_admin() OR (mon_etudiant_id() IS NOT NULL) OR (mon_enseignant_id() IS NOT NULL))) | -
+regle | storage.objects | gstf photos redacteurs retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'actualites'::text) AND (name ~~ 'actu/%'::text) AND (owner_id = (auth.uid())::text) AND (EXISTS ( SELECT 1 FROM groupes_redacteurs WHERE (lower(groupes_redacteurs.email) = mon_email())))) | -
+regle | storage.objects | gstf photos redacteurs | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'actualites'::text) AND (name ~~ 'actu/%'::text) AND (EXISTS ( SELECT 1 FROM groupes_redacteurs WHERE (lower(groupes_redacteurs.email) = mon_email()))))
+regle | storage.objects | gstf photos retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'actualites'::text) AND est_admin()) | -
+regle | storage.objects | gstf photos voir | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'actualites'::text) AND (est_admin() OR ((name ~~ 'actu/%'::text) AND (owner_id = (auth.uid())::text) AND (EXISTS ( SELECT 1 FROM groupes_redacteurs g WHERE (lower(g.email) = mon_email())))))) | -
+regle | storage.objects | gstf pieces deposer | PERMISSIVE | INSERT | anon,authenticated | - | ((bucket_id = 'inscriptions'::text) AND (name ~~ 'demandes/%'::text) AND fichier_public_permis('inscriptions'::text))
+regle | storage.objects | gstf pieces lire | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'inscriptions'::text) AND est_admin()) | -
+regle | storage.objects | gstf pieces retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'inscriptions'::text) AND est_admin()) | -
+regle | storage.objects | gstf recteur lecture | PERMISSIVE | SELECT | authenticated | est_recteur() | -
+regle | storage.objects | gstf tp deposer | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'travaux'::text) AND (split_part(name, '/'::text, 1) = 'tp'::text) AND (est_admin() OR (split_part(name, '/'::text, 2) = COALESCE((mon_etudiant_id())::text, '-'::text))))
+regle | storage.objects | gstf tp lire | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'travaux'::text) AND (split_part(name, '/'::text, 1) = 'tp'::text) AND (est_admin() OR est_educateur() OR (split_part(name, '/'::text, 2) = COALESCE((mon_etudiant_id())::text, '-'::text)) OR (EXISTS ( SELECT 1 FROM (travaux_tp t JOIN enseignants e ON ((e.id = t.directeur_id))) WHERE ((t.fichier = objects.name) AND (lower(e.email) = mon_email())))))) | -
+regle | storage.objects | gstf tp retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'travaux'::text) AND (split_part(name, '/'::text, 1) = 'tp'::text) AND (est_admin() OR (split_part(name, '/'::text, 2) = COALESCE((mon_etudiant_id())::text, '-'::text)))) | -
+regle | storage.objects | gstf travaux deposer | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'travaux'::text) AND (((split_part(name, '/'::text, 1) = 'devoirs'::text) AND devoir_gere((NULLIF(split_part(name, '/'::text, 2), ''::text))::bigint)) OR ((split_part(name, '/'::text, 1) = 'remises'::text) AND (split_part(name, '/'::text, 3) = COALESCE((mon_etudiant_id())::text, '-'::text)) AND devoir_visible((NULLIF(split_part(name, '/'::text, 2), ''::text))::bigint))))
+regle | storage.objects | gstf travaux lire | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'travaux'::text) AND (((split_part(name, '/'::text, 1) = 'devoirs'::text) AND devoir_visible((NULLIF(split_part(name, '/'::text, 2), ''::text))::bigint)) OR ((split_part(name, '/'::text, 1) = 'remises'::text) AND (devoir_gere((NULLIF(split_part(name, '/'::text, 2), ''::text))::bigint) OR est_educateur() OR (split_part(name, '/'::text, 3) = COALESCE((mon_etudiant_id())::text, '-'::text)))))) | -
+regle | storage.objects | gstf travaux retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'travaux'::text) AND (((split_part(name, '/'::text, 1) = 'devoirs'::text) AND devoir_gere((NULLIF(split_part(name, '/'::text, 2), ''::text))::bigint)) OR ((split_part(name, '/'::text, 1) = 'remises'::text) AND (split_part(name, '/'::text, 3) = COALESCE((mon_etudiant_id())::text, '-'::text))))) | -
+regle | storage.objects | m2_fichiers_deposer | PERMISSIVE | INSERT | authenticated | - | ((bucket_id = 'memoires'::text) AND (m2_est_admin() OR ((storage.foldername(name))[1] IN ( SELECT (m2_memoires.id)::text AS id FROM m2_memoires WHERE ((m2_memoires.user_id = auth.uid()) AND (m2_memoires.etape <> ALL (ARRAY['pret'::text, 'soutenu'::text, 'archive'::text])))))))
+regle | storage.objects | m2_fichiers_lire | PERMISSIVE | SELECT | authenticated | ((bucket_id = 'memoires'::text) AND (m2_est_admin() OR ((storage.foldername(name))[1] IN ( SELECT (m2_memoires.id)::text AS id FROM m2_memoires WHERE (m2_memoires.user_id = auth.uid()))))) | -
+regle | storage.objects | m2_fichiers_retirer | PERMISSIVE | DELETE | authenticated | ((bucket_id = 'memoires'::text) AND m2_est_admin()) | -
