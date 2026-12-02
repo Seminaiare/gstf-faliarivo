@@ -44,6 +44,7 @@ app.js
 espace.js
 aide.js
 fiches.js
+biblio-normes.js
 i18n.js
 nouveautes.js
 sw.js
