@@ -6,12 +6,20 @@
 # 5) (v691) aucun secret (gitleaks) et aucun fichier interne (note, banc, résultat, copie de base) dans ce dépôt PUBLIC,
 #    avec une FAUSSE base : rien n'est lu ni écrit dans Supabase, aucune clé n'est utilisée.
 # En cas de problème, le run devient rouge et GitHub envoie un email.
-# Il ne bloque pas la mise en ligne (GitHub Pages publie de son côté) : il prévient en 2 à 3 minutes.
+#
+# 6) (2 décembre 2026, ÉTAPE A = ESSAI À BLANC) Publication : si les contrôles 1 à 5 sont verts, le travail
+#    « Publication » construit le site à partir de la LISTE BLANCHE outils/publication/racine.txt
+#    (outils/, .github/, notes et listes ne sont jamais publiés) et le garde en pièce jointe « site-a-publier ».
+#    Pendant l'étape A, il NE PUBLIE RIEN : GitHub Pages publie encore lui-même depuis la branche main.
+#    Il tourne aussi après chaque passage du robot « Pages des articles ».
 name: Garde-fou
 
 on:
   push:
     branches: [main, master]
+  workflow_run:               # après chaque passage du robot « Pages des articles »
+    workflows: ["Pages des articles"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ github.sha }}     # le même envoi pour les contrôles et pour la publication
           fetch-depth: 1
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -92,3 +101,30 @@ jobs:
             exit 1
           fi
           echo "✅ Tout est en ordre."
+
+  # 6. Publication (ÉTAPE A : ESSAI À BLANC, rien n'est mis en ligne par ce travail)
+  #    Ne démarre que si TOUS les contrôles ci-dessus sont verts (« needs: verifier »).
+  publication:
+    needs: verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+
+      - name: Construire le site à partir de la liste blanche
+        run: python3 outils/publication/construire.py . "$RUNNER_TEMP/site"
+
+      - name: Garder le site construit (pièce jointe « site-a-publier »)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site-a-publier
+          path: ${{ runner.temp }}/site
+          retention-days: 7
+
+      - name: Essai à blanc
+        run: |
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**ÉTAPE A (essai à blanc)** : ce site aurait été publié ; rien n'a été mis en ligne par ce robot. GitHub Pages publie encore lui-même depuis la branche main (envoi ${GITHUB_SHA:0:7}, déclencheur : ${{ github.event_name }})." >> "$GITHUB_STEP_SUMMARY"
