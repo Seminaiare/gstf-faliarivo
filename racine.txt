@@ -1,0 +1,121 @@
+# GSTF · LISTE BLANCHE de la publication du site (gstf-faliarivo.ovh)
+# Seuls les fichiers et dossiers écrits ici sont mis en ligne. Tout le reste du dépôt
+# (outils/, .github/, notes, listes, tableurs…) reste dans le dépôt et n'est JAMAIS publié.
+#
+# Une ligne = un fichier de la racine, ou un dossier terminé par « / ».
+# Les lignes qui commencent par « # » sont des commentaires.
+#
+# NOUVEAU FICHIER DU SITE (par exemple un nouveau m-xxx.js) : l'ajouter ici dans le MÊME envoi.
+# Sinon le garde-fou devient rouge (« demandé par le site mais absent de la liste blanche »)
+# et la version n'est pas publiée.
+#
+# Établie le 2 décembre 2026 sur la v696 : 85 fichiers et 2 dossiers.
+# Volontairement absents (non utilisés par le site) : README.md, les 8 tableurs
+# Bibliotheque_inventaire_2010_rayon_A à H.xlsx, marial-maison(-m).webp,
+# marial-maison4(-m).webp, marial-maison5(-m).webp.
+
+# --- Domaine, pages d'erreur, robots des moteurs de recherche
+CNAME
+404.html
+robots.txt
+sitemap.xml
+sitemap-articles.xml
+
+# --- Pages
+index.html
+offline.html
+aujourdhui.html
+le-seminaire.html
+programme-des-etudes.html
+corps-enseignant.html
+calendrier-academique.html
+contact-acces.html
+inscription-seminaire.html
+bibliotheque-seminaire.html
+soutenir-seminaire.html
+preparer-son-memoire.html
+
+# --- Pages des articles et des homélies (fabriquées chaque heure par le robot)
+articles/
+homelies/
+
+# --- Programme du site
+app.js
+espace.js
+aide.js
+fiches.js
+biblio-normes.js
+i18n.js
+nouveautes.js
+sw.js
+text.js
+m-accueil.js
+m-agenda.js
+m-articles.js
+m-bibliotheque.js
+m-marial.js
+m-master.js
+m-portail.js
+m-references.js
+
+# --- Mise en forme et application installable
+site.css
+polices-sk.css
+manifest.webmanifest
+version.json
+
+# --- Données affichées par le site
+chiffres.json
+
+# --- Correcteur Grammalecte (licence GPL 3 : la licence et la notice restent publiées)
+LICENSE-GPL3.txt
+README.txt
+LISEZ-MOI-GSTF.txt
+correcteur.js
+api.js
+char_player.js
+conj.js
+conj_data.json
+cregex.js
+fr-allvars.json
+gc_engine.js
+gc_functions.js
+gc_options.js
+gc_rules.js
+gc_rules_graph.js
+helpers.js
+ibdawg.js
+lexgraph_fr.js
+mfsp.js
+mfsp_data.json
+phonet.js
+phonet_data.json
+spellchecker.js
+str_transform.js
+textformatter.js
+tokenizer.js
+
+# --- Icônes
+favicon-48.png
+apple-touch-icon.png
+badge-96.png
+icon-192.png
+icon-512.png
+icon-maskable-192.png
+icon-maskable-512.png
+logo-144.webp
+
+# --- Images
+partage.jpg
+therese.jpg
+recteur.webp
+lectorat-2026.webp
+lectorat-2026-480.webp
+lectorat-2026-720.webp
+marial-maison6.webp
+marial-maison6-m.webp
+parolin-1.webp
+parolin-2.webp
+parolin-3.webp
+sk-therese-2026.png
+sk-therese-marial.webp
