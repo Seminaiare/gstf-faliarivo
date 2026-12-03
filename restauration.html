@@ -58,7 +58,8 @@
     <ol>
       <li>Dans un projet Supabase <b>d’essai</b> (ou le nouveau projet), passer d’abord <b>tous les fichiers SQL du kit de restauration</b>, dans l’ordre, jusqu’au dernier.</li>
       <li>SQL Editor : lancer les parties du fichier de restauration <b>dans l’ordre</b> (1, 2, 3…). Le fichier n’efface et ne modifie rien : il ajoute seulement les lignes qui manquent ; on peut le relancer.</li>
-      <li><b>Contrôle</b> (ici, pas de comparaison possible avec la base perdue) : le tableau qui s’affiche à la fin de la <b>dernière</b> partie doit dire <b>« ok »</b> pour chaque table, avec la ligne <b>« CONTRÔLE : relevés figés et remis intacts »</b>.</li>
+      <li><b>Contrôle</b> (ici, pas de comparaison possible avec la base perdue) : regarder le tableau de <b>chaque</b> partie, pas seulement celui de la dernière. À la fin de la dernière partie : <b>« ok »</b> pour chaque table, et la ligne <b>« CONTRÔLE : relevés figés et remis intacts »</b>.</li>
+      <li>Si une partie montre une table non restaurée avec une erreur <b>« foreign key »</b> (une table passée avant celle dont elle dépend, par exemple les notes avant les étudiants) : relancer cette partie après les autres, puis contrôler de nouveau. Relancer ne crée pas de doublons.</li>
       <li>Puis les comptes (« Recréer les comptes »), puis les photos et les PDF (copie du Drive) : voir le livre, partie 4 bis.</li>
     </ol>
   </div>
