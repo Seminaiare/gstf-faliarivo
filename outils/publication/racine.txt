@@ -24,6 +24,7 @@ sitemap-articles.xml
 # --- Pages
 index.html
 offline.html
+restauration.html
 aujourdhui.html
 le-seminaire.html
 programme-des-etudes.html
@@ -43,6 +44,7 @@ homelies/
 app.js
 espace.js
 aide.js
+restauration.js
 fiches.js
 biblio-normes.js
 i18n.js
