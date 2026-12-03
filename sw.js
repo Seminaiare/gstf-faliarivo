@@ -22,7 +22,12 @@ async function stylesGardes(html) {
   const m = html.match(/\/site\.css\?v=[\w.-]+/); if (!m) return true;
   return garde(new URL(m[0], self.location.origin));   // v530
 }
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(HORS_LIGNE)).then(() => garderPage().catch(() => {})).then(() => self.skipWaiting())); });
+/* v713 : la page de restauration (restauration.html et restauration.js) est gardée dès l'installation : elle s'ouvre même sans Internet */
+async function garderRestauration() {
+  const p = await fetch('/restauration.html', { cache: 'no-cache', credentials: 'same-origin' }); if (p.ok) { const h = new Headers(p.headers); h.set('x-gstf-lu', new Date().toISOString()); await (await caches.open(LUS)).put('/restauration.html', new Response(await p.blob(), { status: 200, headers: h })); }
+  const j = await fetch('/restauration.js', { cache: 'no-cache', credentials: 'same-origin' }); if (j.ok) await (await caches.open(CACHE)).put('/restauration.js', j);
+}
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(HORS_LIGNE)).then(() => garderPage().catch(() => {})).then(() => garderRestauration().catch(() => {})).then(() => self.skipWaiting())); });
 // « gstf-donnees » : la dernière copie des contenus (prières, agenda, livres, articles…) gardée par la page, à ne pas effacer
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE && n !== 'gstf-donnees' && n !== LUS).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 // Le code du site (app.js?v=…, espace.js?v=… pour le personnel, aide.js?v=… pour « Aide ») : une version = un contenu ; gardée sur le téléphone, les anciennes versions effacées
@@ -129,6 +134,10 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(() => caches.match('/offline.html'))); return;
   }
   if (u.pathname === '/app.js' || u.pathname === '/espace.js' || u.pathname === '/aide.js' || u.pathname === '/nouveautes.js' || (u.pathname === '/site.css' && u.search) || /^\/m-[a-z]+\.js$/.test(u.pathname)) { /* v522 : les morceaux */ e.respondWith(scriptVersionne(u)); return; }
+  if (u.pathname === '/restauration.js') {   // v713 : toujours la version du jour si Internet répond ; sinon la copie gardée
+    e.respondWith(fetch(u.href, { cache: 'no-cache', credentials: 'same-origin' }).then(async x => { if (x.ok) await (await caches.open(CACHE)).put('/restauration.js', x.clone()); return x; })
+      .catch(async () => (await caches.match('/restauration.js', { cacheName: CACHE })) || Response.error())); return;
+  }
   if (STATIQUES.includes(u.pathname)) { e.respondWith(rapideEtFrais(e, u.pathname, u.pathname)); return; }
   if (HORS_LIGNE.includes(u.pathname)) e.respondWith(caches.match(r).then(x => x || fetch(r)));
 });

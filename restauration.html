@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'">
+<title>Restauration de la base · GSTF Faliarivo</title>
+<!-- v713 : fabrique le fichier de restauration (SQL) à partir d'une sauvegarde .json, sans connexion et sans la base.
+     Tout se passe dans le navigateur : le fichier choisi n'est envoyé nulle part (connect-src 'none'). -->
+<style>
+  body { margin: 0; background: #f7f4ee; color: #222; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 18px 48px; }
+  h1 { font: 600 1.6rem/1.25 Georgia, serif; color: #7a1f2b; margin: 0 0 4px; }
+  h2 { font: 600 1.1rem/1.3 Georgia, serif; margin: 28px 0 8px; }
+  .sous { color: #666; margin: 0 0 20px; }
+  .carte { background: #fff; border: 1px solid #e2dccf; border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+  .alerte { background: #fff4d6; border-color: #e8c766; color: #5a4300; }
+  .bon { background: #e8f5ec; border-color: #9fd1ae; color: #1f5a32; }
+  .mauvais { background: #fdecec; border-color: #eba5a5; color: #7a1f1f; }
+  button { font: inherit; padding: 9px 16px; border-radius: 8px; border: 1px solid #7a1f2b; background: #7a1f2b; color: #fff; cursor: pointer; }
+  button[disabled] { opacity: .5; cursor: default; }
+  ol li { margin: 4px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  td, th { text-align: left; padding: 3px 6px; border-bottom: 1px solid #eee; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  code { background: #f1ede4; padding: 1px 4px; border-radius: 4px; }
+  a { color: #7a1f2b; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Restauration de la base</h1>
+  <p class="sous">Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus, Faliarivo · page de secours, sans connexion</p>
+
+  <div class="carte alerte">
+    <b>À quoi sert cette page.</b> Si la base du site est perdue, on ne peut plus se connecter à l’Administration.
+    Cette page fabrique quand même le fichier de restauration (SQL) à partir d’une sauvegarde <code>.json</code>
+    (Drive « GSTF – sauvegardes automatiques », ou email du 1er du mois).
+    <b>Le fichier choisi reste sur cet ordinateur : rien n’est envoyé.</b> La page marche aussi sans Internet.
+    Procédure complète : livre du site › Plan de reprise › partie 4 bis.
+  </div>
+
+  <h2>1. Choisir la sauvegarde</h2>
+  <div class="carte">
+    <input type="file" id="fichier" accept=".json,application/json">
+    <div id="resultat" style="margin-top:12px"></div>
+  </div>
+
+  <h2>2. Fabriquer le fichier de restauration</h2>
+  <div class="carte">
+    <button type="button" id="preparer" disabled>Préparer le fichier de restauration (SQL)</button>
+    <div id="fait" style="margin-top:12px"></div>
+  </div>
+
+  <h2>3. Ensuite, dans Supabase</h2>
+  <div class="carte">
+    <ol>
+      <li>Dans un projet Supabase <b>d’essai</b> (ou le nouveau projet), passer d’abord <b>tous les fichiers SQL du kit de restauration</b>, dans l’ordre, jusqu’au dernier.</li>
+      <li>SQL Editor : lancer les parties du fichier de restauration <b>dans l’ordre</b> (1, 2, 3…). Le fichier n’efface et ne modifie rien : il ajoute seulement les lignes qui manquent ; on peut le relancer.</li>
+      <li><b>Contrôle</b> (ici, pas de comparaison possible avec la base perdue) : le tableau qui s’affiche à la fin de la <b>dernière</b> partie doit dire <b>« ok »</b> pour chaque table, avec la ligne <b>« CONTRÔLE : relevés figés et remis intacts »</b>.</li>
+      <li>Puis les comptes (« Recréer les comptes »), puis les photos et les PDF (copie du Drive) : voir le livre, partie 4 bis.</li>
+    </ol>
+  </div>
+
+  <div class="carte mauvais">
+    <b>Confidentiel.</b> La sauvegarde et le fichier de restauration contiennent toutes les données du Séminaire.
+    Ne jamais les mettre sur GitHub, ni les envoyer par WhatsApp ou par email. Les effacer de l’ordinateur après usage.
+  </div>
+
+  <p class="sous"><a href="/">Retour au site</a></p>
+</main>
+<script src="restauration.js"></script>
+<script>
+(function () {
+  var sv = null, nom = '';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var telecharger = function (nomFichier, texte) {
+    var u = URL.createObjectURL(new Blob([texte], { type: 'application/sql' })), a = document.createElement('a');
+    a.href = u; a.download = nomFichier; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+  };
+  if (typeof svLire !== 'function' || typeof svSqlRestauration !== 'function') {
+    $('resultat').innerHTML = '<div class="carte mauvais">Le programme de restauration (restauration.js) ne s’est pas chargé. Ouvrez cette page depuis le site, depuis une adresse de secours, ou depuis la copie du dépôt (restauration.html et restauration.js dans le même dossier).</div>';
+    return;
+  }
+  $('fichier').addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0]; sv = null; $('preparer').disabled = true; $('fait').innerHTML = '';
+    if (!f) return;
+    if (!/\.json$/i.test(f.name)) { $('resultat').innerHTML = '<div class="carte mauvais">Choisissez le fichier <b>.json</b> (l’Excel sert à lire, le JSON sert à restaurer).</div>'; return; }
+    $('resultat').textContent = 'Lecture du fichier…';
+    f.text().then(function (t) {
+      var l = svLire(t);
+      if (!l.ok) { $('resultat').innerHTML = '<div class="carte mauvais">' + esc(l.erreur) + '</div>'; return; }
+      sv = l.sv; nom = f.name;
+      var tables = Object.keys(sv.tables).filter(function (k) { return Array.isArray(sv.tables[k]); });
+      var lignes = tables.reduce(function (s, k) { return s + sv.tables[k].length; }, 0);
+      var date = sv.date ? String(sv.date).slice(0, 10) : 'date inconnue';
+      var rangs = tables.slice().sort(function (a, b) { return sv.tables[b].length - sv.tables[a].length; }).slice(0, 8)
+        .map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="n">' + sv.tables[k].length.toLocaleString('fr-FR') + '</td></tr>'; }).join('');
+      $('resultat').innerHTML = '<div class="carte bon">Sauvegarde lisible : <b>' + esc(nom) + '</b><br>du <b>' + esc(date) + '</b> · ' +
+        tables.length + ' tables · ' + lignes.toLocaleString('fr-FR') + ' lignes' + (sv.comptes ? ' · comptes de connexion présents' : '') + '</div>' +
+        '<table><tr><th>Les plus grandes tables</th><th style="text-align:right">lignes</th></tr>' + rangs + '</table>';
+      $('preparer').disabled = false;
+    }, function () { $('resultat').innerHTML = '<div class="carte mauvais">Le fichier n’a pas pu être lu.</div>'; });
+  });
+  $('preparer').addEventListener('click', function () {
+    if (!sv) return;
+    var parties = svSqlRestauration(sv, 8e6), d = sv.date ? String(sv.date).slice(0, 10) : 'sans-date';
+    parties.forEach(function (S, i) {
+      setTimeout(function () { telecharger('GSTF_restauration_' + d + (parties.length > 1 ? '_partie' + (i + 1) : '') + '.sql', S); }, i * 700);
+    });
+    $('fait').innerHTML = '<div class="carte bon">' + parties.length + ' fichier(s) SQL téléchargé(s) (dossier Téléchargements). Confidentiel : il contient toutes les données.</div>';
+  });
+})();
+</script>
+</body>
+</html>
