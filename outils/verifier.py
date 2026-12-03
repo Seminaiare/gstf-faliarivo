@@ -12,7 +12,7 @@ Contrôles (aucun accès à la base, aucune clé) :
 
 Sortie : 0 si tout va bien, 1 sinon. Le résumé est écrit en français dans le journal
 et dans la page du run (GITHUB_STEP_SUMMARY).
-Usage : python3 outils/garde_fou/verifier.py [dossier du dépôt]
+Usage : python3 outils/verifier.py [dossier du dépôt]
 """
 import hashlib, json, os, re, subprocess, sys
 
@@ -22,8 +22,8 @@ erreurs, avertis, bons = [], [], []
 # Fichiers qui n'ont rien à faire à la racine du dépôt : (nom, place correcte)
 MAL_PLACES = [
     ("bannieres.py", "outils/bannieres/bannieres.py"),
-    ("verifier.py", "outils/garde_fou/verifier.py"),
-    ("essai_page.py", "outils/garde_fou/essai_page.py"),
+    ("verifier.py", "outils/verifier.py"),
+    ("essai_page.py", "outils/essai_page.py"),
     ("sauvegarde.yml", ".github/workflows/sauvegarde.yml"),
     ("garde-fou.yml", ".github/workflows/garde-fou.yml"),
     ("pages_articles.py", "outils/pages_articles.py"),
