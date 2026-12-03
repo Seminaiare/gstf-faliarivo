@@ -7,9 +7,9 @@
 #    avec une FAUSSE base : rien n'est lu ni écrit dans Supabase, aucune clé n'est utilisée.
 # En cas de problème, le run devient rouge et GitHub envoie un email.
 #
-# 6) (v718, ÉTAPE B) Publication : SEULEMENT si tous les contrôles sont verts, le travail « Publication »
+# 6) (v718, ÉTAPE B ; v720 : deux travaux) Publication : SEULEMENT si tous les contrôles sont verts, le travail « construction »
 #    construit le site à partir de la LISTE BLANCHE outils/publication/racine.txt (outils/, .github/, notes et
-#    listes ne sont jamais publiés) et le MET EN LIGNE (GitHub Pages, source « GitHub Actions »).
+#    listes ne sont jamais publiés), puis le travail « publication » le MET EN LIGNE (GitHub Pages, source « GitHub Actions »).
 #    Une version rouge n'est donc jamais publiée : le site en ligne reste la dernière version verte.
 #    Il tourne aussi après chaque passage du robot « Pages des articles » (nouveaux articles).
 #    Réglage à faire une fois : Settings › Pages › Build and deployment › Source = « GitHub Actions ».
@@ -114,22 +114,17 @@ jobs:
           fi
           echo "✅ Tout est en ordre."
 
-  # 6. Publication (ÉTAPE A : ESSAI À BLANC, rien n'est mis en ligne par ce travail)
+  # 6. Publication, en deux travaux (v720) : comme le recommande GitHub, le paquet du site est préparé
+  #    dans un travail (« construction ») et mis en ligne dans un AUTRE travail (« publication »), qui ne
+  #    démarre qu'une fois le premier fini. Le 3 déc. (run n° 108), la mise en ligne, dans le même travail,
+  #    n'avait pas encore vu le paquet « github-pages » préparé une seconde plus tôt.
   #    Ne démarre que si TOUS les contrôles ci-dessus sont verts (« needs: verifier »).
-  publication:
+  construction:
     needs: verifier
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-      pages: write        # mettre en ligne sur GitHub Pages
-      id-token: write     # prouver à GitHub Pages que c'est bien ce robot
-    environment:
-      name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
-    concurrency:
-      group: mise-en-ligne
-      cancel-in-progress: false   # une mise en ligne commencée va jusqu'au bout
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -146,11 +141,26 @@ jobs:
           path: ${{ runner.temp }}/site
           retention-days: 7
 
-      - name: Préparer la mise en ligne
+      - name: Préparer la mise en ligne (paquet « github-pages »)
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: ${{ runner.temp }}/site
 
+  publication:
+    needs: construction
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write        # mettre en ligne sur GitHub Pages
+      id-token: write     # prouver à GitHub Pages que c'est bien ce robot
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    concurrency:
+      group: mise-en-ligne
+      cancel-in-progress: false   # une mise en ligne commencée va jusqu'au bout
+    steps:
       - name: Mettre en ligne (GitHub Pages)
         id: deploiement
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
@@ -162,5 +172,5 @@ jobs:
           if [ "${{ steps.deploiement.outcome }}" = "success" ]; then
             echo "**Mis en ligne** : envoi ${GITHUB_SHA:0:7} (déclencheur : ${{ github.event_name }}), après un garde-fou vert." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "**Pas mis en ligne par ce robot.** Si le réglage Settings › Pages › Source n'est pas encore « GitHub Actions », c'est normal : GitHub Pages publie encore depuis la branche main. Sinon, voir l'étape « Mettre en ligne »." >> "$GITHUB_STEP_SUMMARY"
+            echo "**Pas mis en ligne par ce robot.** Voir l'étape « Mettre en ligne ». Le site en ligne reste la version précédente (ou celle publiée depuis la branche main tant que Settings › Pages › Source n'est pas « GitHub Actions »)." >> "$GITHUB_STEP_SUMMARY"
           fi
