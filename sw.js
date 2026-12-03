@@ -22,6 +22,7 @@ async function stylesGardes(html) {
   const m = html.match(/\/site\.css\?v=[\w.-]+/); if (!m) return true;
   return garde(new URL(m[0], self.location.origin));   // v530
 }
+/* v715 : nouvel offline.html (protection des textes) : ce fichier change pour que les téléphones déjà installés reprennent la page hors ligne */
 /* v713 : la page de restauration (restauration.html et restauration.js) est gardée dès l'installation : elle s'ouvre même sans Internet */
 async function garderRestauration() {
   const p = await fetch('/restauration.html', { cache: 'no-cache', credentials: 'same-origin' }); if (p.ok) { const h = new Headers(p.headers); h.set('x-gstf-lu', new Date().toISOString()); await (await caches.open(LUS)).put('/restauration.html', new Response(await p.blob(), { status: 200, headers: h })); }

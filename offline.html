@@ -33,7 +33,8 @@ try { var F = JSON.parse(localStorage.getItem('gstf-fond') || 'null'), ok = func
 <script>
 (function () {
   function lire(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
-  function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function esc(s) { return (s == null ? '' : String(s)).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }   // v715 : comme esc() du site (0 reste « 0 », apostrophe protégée)
+  function imgSure(u) { return /^data:image\/[a-z.+-]+;base64,[A-Za-z0-9+\/=]+$/i.test(String(u || '')); }   // v715 : seule une image gardée par le site (data:image…base64)
   var carte = lire('gstf-ma-carte'), prieres = lire('gstf-prieres'), actus = lire('gstf-actus');
   var c = document.getElementById('o-carte');
   if (carte && carte.html) {
@@ -44,7 +45,7 @@ try { var F = JSON.parse(localStorage.getItem('gstf-fond') || 'null'), ok = func
   p.innerHTML = '<h2>Prières du Séminaire</h2>' + (l && l.length ? l.map(function (x) { return '<div class="priere"><h3>' + esc(x.titre) + '</h3><p>' + esc(x.texte) + '</p></div>'; }).join('')
     : '<p class="vide">Ouvrez une fois l’onglet « Prières » avec Internet : elles resteront ensuite disponibles ici.</p>');
   var ac = document.getElementById('o-actus'), la = actus && actus.liste;
-  ac.innerHTML = '<h2>Dernières actualités</h2>' + (la && la.length ? la.map(function (x) { return '<article class="actu">' + (x.img ? '<img src="' + x.img + '" alt="">' : '') + '<div><small>' + esc(x.date) + '</small><h3>' + esc(x.titre) + '</h3>' + (x.texte ? '<p>' + esc(x.texte) + '</p>' : '') + (x.video ? '<p style="margin-top:8px;color:var(--muted)">▶ Vidéo à regarder avec Internet</p>' : '') + '</div></article>'; }).join('')
+  ac.innerHTML = '<h2>Dernières actualités</h2>' + (la && la.length ? la.map(function (x) { return '<article class="actu">' + (imgSure(x.img) ? '<img src="' + x.img + '" alt="">' : '') + '<div><small>' + esc(x.date) + '</small><h3>' + esc(x.titre) + '</h3>' + (x.texte ? '<p>' + esc(x.texte) + '</p>' : '') + (x.video ? '<p style="margin-top:8px;color:var(--muted)">▶ Vidéo à regarder avec Internet</p>' : '') + '</div></article>'; }).join('')
     + '<p class="note">Enregistrées sur ce téléphone le ' + esc(new Date(actus.maj).toLocaleDateString('fr-FR')) + '.</p>'
     : '<p class="vide">Ouvrez une fois l’accueil avec Internet : les dernières actualités resteront ensuite lisibles ici.</p>');
   var maj = function (x) { return x && x.maj ? '<p class="note">Enregistré sur ce téléphone le ' + esc(new Date(x.maj).toLocaleDateString('fr-FR')) + '.</p>' : ''; };

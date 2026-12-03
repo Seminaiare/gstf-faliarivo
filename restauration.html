@@ -76,7 +76,7 @@
 (function () {
   var sv = null, nom = '';
   var $ = function (id) { return document.getElementById(id); };
-  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var esc = function (t) { return (t == null ? '' : String(t)).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };   // v715 : comme esc() du site
   var telecharger = function (nomFichier, texte) {
     var u = URL.createObjectURL(new Blob([texte], { type: 'application/sql' })), a = document.createElement('a');
     a.href = u; a.download = nomFichier; document.body.appendChild(a); a.click(); a.remove();
