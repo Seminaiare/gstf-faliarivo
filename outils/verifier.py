@@ -6,7 +6,9 @@ Contrôles (aucun accès à la base, aucune clé) :
   2. chaque empreinte de GSTF_EMP et app.js?v= correspond au fichier envoyé ;
   3. aucun fichier JavaScript du site n'a d'erreur de syntaxe (node --check) ;
   4. les fichiers sont à leur place (ex. bannieres.py dans outils/bannieres/, pas à la racine) ;
-  5. (v691) aucun fichier interne dans le dépôt public : notes, bancs, résultats, copies de base, clés.
+  5. (v691) aucun fichier interne dans le dépôt public : notes, bancs, résultats, copies de base, clés ;
+  6. (v715) aucune NOUVELLE insertion de texte non protégée dans les pages (outils/insertions.py) :
+     chaque endroit doit être protégé par esc(…), ou relu et inscrit dans outils/insertions_relues.txt.
 
 Sortie : 0 si tout va bien, 1 sinon. Le résumé est écrit en français dans le journal
 et dans la page du run (GITHUB_STEP_SUMMARY).
@@ -141,6 +143,18 @@ if interdits:
         erreurs.append(f"fichier interne dans le dépôt PUBLIC : {x} — à supprimer (sa place : à côté du paquet ou dans le dépôt privé)")
 else:
     bons.append("aucun fichier interne (note, banc, résultat, copie, clé) dans le dépôt public")
+
+# 6. insertions de texte non protégées (v715) : voir outils/insertions.py
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    sys.dont_write_bytecode = True   # pas de dossier __pycache__ dans le dépôt
+    import insertions
+    e6, a6, bilan6 = insertions.controler(RACINE)
+    erreurs += e6
+    avertis += a6
+    (bons if not e6 else avertis).append(bilan6)
+except Exception as e:
+    erreurs.append(f"contrôle des insertions de texte impossible ({e}) : outils/insertions.py manque ou a une erreur")
 
 # résumé
 lignes = ["## Garde-fou GSTF", ""]

@@ -1,0 +1,394 @@
+# GSTF · insertions de texte HÉRITÉES, PAS ENCORE RELUES (voir outils/insertions.py).
+# Établie le 3 décembre 2026 sur la v714. Cette liste ne doit que DIMINUER :
+# un endroit relu passe dans insertions_relues.txt, avec sa raison.
+# Format : fichier <tab> 40 caractères avant ${ <tab> expression
+app.js	e.type==="etudiant"||e.type==="master"?`	e.prenoms
+app.js	diant"||e.type==="master"?`${e.prenoms}	e.nom
+app.js	set.pres!=="A"&&l.click(),s.push(`${a}.	r.prenoms
+app.js	"&&l.click(),s.push(`${a}. ${r.prenoms}	r.nom
+app.js	oast("Notes et présences enregistrées",`	C[e.cid].nom
+app.js	re||a.texte).forEach((a,r)=>{const i=`«	a.titre||"Contribution "+(r+1)
+app.js	m adm-pw" ${e.actif===!1?"disabled":""}>	e.email?"Nouveau mot de passe":"Créer le compte"
+app.js	registrée",`${s} ${t} · ${anLabel(c)} ·	p.email
+app.js	(){const e=PIED,t=(e.liens||[]).map(s=>`	s.texte
+app.js	Regarder sur ${siteVideo(d)} ↗</a>`:""}	d.public?boutonsPartage(msgPartage("📰",d.titre,["🗓 "+actuDate(d)],d.texte),"actu="+d.id):""
+app.js	:""})()} ${t.texte?`<p class="mb-2">	boutonEcouter(t.titre+". "+t.texte,"text-sm")
+app.js	line mb-4">${esc(t.texte)}</p>`:""}	mediaVideos(t).map(r=>lecteurVideo(r,t.titre)).join("")
+app.js	n>`:""}</figure>`}).join("")}</div>	t.public?`<div class="mt-5 pt-4 border-t border-line flex flex-wrap items-center gap-3 text-sm"><span class="font-semibold">Partager :</span>${boutonsPartage(msgPartage("📰",t.titre,["🗓 "+actuDate(t)],t.texte),"actu="+t.id)}</div>`:""
+app.js	class="font-semibold">Partager :</span>	boutonsPartage(msgPartage("📰",t.titre,["🗓 "+actuDate(t)],t.texte),"actu="+t.id)
+app.js	:""}>⬇️ Télécharger le PDF</a>`:""}	t.texte&&!t.admin&&garderArticleLu({id:"p-"+t.titre,titre:t.titre,payant:!0,publie_le:new Date().toISOString()},t.texte),""
+app.js	,t.texte),""}${t.texte?`<p class="mb-2">	boutonEcouter(t.titre+". "+t.texte,"text-sm")
+app.js	-[75ch]">${esc(t.texte)}</div>`:""}	t.pdf&&!t.texte?'<div class="art-pdf-pages" aria-label="Pages de l’article"><p class="text-sm text-muted">Chargement des pages…</p></div>':""
+app.js	[e.photo]);const t=e.type==="etudiant"?`	e.prenoms
+app.js	nst t=e.type==="etudiant"?`${e.prenoms}	e.nom
+app.js	n||r.annee===SCR.an)&&(!s||aideIciNorm(`	r.nom
+app.js	e===SCR.an)&&(!s||aideIciNorm(`${r.nom}	r.prenoms
+app.js	(!s||aideIciNorm(`${r.nom} ${r.prenoms}	r.origine
+app.js	" rows="3" ${SCR.recteur?"":"disabled"}>	(s.ajoutes||[]).map(n=>n.email).join(` `)
+app.js	p(n=>n.email).join(` `)}</textarea>	(s.ajoutes||[]).some(n=>!n.nom)?'<p class="text-xs text-bad mt-1">Une adresse ne correspond à aucun compte de professeur actif : elle n’a pas accès.</p>':""
+app.js	"etudiant")return`${anLabel(e.annee)} ·	e.origine||""
+app.js	{i.map(p=>{const m=p.type==="etudiant"?`	p.prenoms
+app.js	nst m=p.type==="etudiant"?`${p.prenoms}	p.nom
+app.js	opener">WhatsApp</a></div>`:""}	t&&!p.email&&!p.telephone?'<div class="text-xs text-muted">Coordonnées non renseignées</div>':""
+app.js	e, Zotero)">➕ Ma liste</button>	boutonsPartage(msgPartage("📚",v.titre,[v.auteur?"✍️ "+v.auteur:"",(bqBib(v)==="ucm"?"🏫 À la bibliothèque de l’UCM":"🏛 À la bibliothèque du Grand Séminaire de Faliarivo")+(v.cote?" (cote "+v.cote+")":"")],v.resume),"livre="+v.id,!0)
+app.js	td> <td class="whitespace-nowrap">	/^\s*livres?\s+(acquis|achet|re[çc]us?)\b/i.test(v.titre||"")?'<span class="text-xs text-muted">Fiche en cours de vérification<br>par la bibliothèque</span>':u(v)
+app.js	n.coll?s?esc(n.coll):n.coll:(t==="nom"?`	petCap(n.nom,s)
+app.js	}`:`${n.pre?(s?esc(n.pre):n.pre)+" ":""}	petCap(n.nom,s)
+app.js	Note de bas de page (1re citation)",l=>`	auteursCitation(e.auteur,"pre",l)
+app.js	l=>`${auteursCitation(e.auteur,"pre",l)}	e.auteur?", ":""
+app.js	e de bas de page (référence brève)",l=>`	auteursCitation(e.auteur,"pre",l)
+app.js	l=>`${auteursCitation(e.auteur,"pre",l)}	e.auteur?", ":""
+app.js	liographie (à la fin du travail)",l=>`–	auteursCitation(e.auteur,"nom",l)
+app.js	>`– ${auteursCitation(e.auteur,"nom",l)}	e.auteur?", ":""
+app.js	>r.coll?s?esc(r.coll):r.coll:t==="nom"?`	petCap(r.nom,s)
+app.js	}`:`${r.pre?(s?esc(r.pre):r.pre)+" ":""}	petCap(r.nom,s)
+app.js	a(u):"");if(e.type==="web"){let z=[o,`«	a(e.titre||"[titre ?]")
+app.js	};o&&l.push(o),t==="court"?(l.push(i?`«	a(ab(e.titre)||"[titre ?]")
+app.js	ush(c(n||e.page)||"p. …")):i?(l.push(`«	a(e.titre||"[titre ?]")
+app.js	eu_naissance:""}`:"";return{etudiant:e?`	(e.nom||"").toUpperCase()
+app.js	tudiant:e?`${(e.nom||"").toUpperCase()}	e.prenoms||""
+app.js	nst t=liturgieDuJour(e.dimanche);return`	t.fete||t.libelle
+app.js	sti e video":"textes et vidéos")}	v('data-lit="demain"',s?"Domani":"Demain",(p.fete||p.libelle).split(/[,(]/)[0].slice(0,40),f)
+app.js	<div class="flex flex-wrap gap-2 mt-1">	boutonsPartage(msgPartage("🎙️","Homélie de "+HOM_REG.auteur,[a.dimanche?homDimanche(a):a.titre,a.lien||"https://www.youtube.com/watch?v="+a.video_id]),"",!0)
+app.js	e(e))}${e.modifie_le?" · mis à jour":""}	n?` · ⏱ ${n} min de lecture`:e.fichier||e.pdf_payant?" · 📄 PDF":""
+app.js	-digit",year:"numeric"});return`${r}, «	e.titre
+app.js	2 mt-3 text-sm items-center">	boutonEcouter([e.titre,e.auteur&&"par "+e.auteur,e.resume,e.payant?"":e.texte].filter(Boolean).join(". "))
+app.js	.filter(Boolean).join(". "))}	e.public?boutonsPartage(msgPartage("📖",e.titre,[e.auteur?"✍️ "+e.auteur:"",e.payant?"💰 À lire sur le site : "+ar(e.prix_lecture):"📗 Lecture gratuite"],e.resume),"article="+e.id,!0):""
+app.js	art-pdf-pages" hidden></div>`:""}	!e.payant&&e.texte?`<div class="art-corps">${artTexteHtml(e.texte)}</div>`:""
+app.js	payant&&e.texte?`<div class="art-corps">	artTexteHtml(e.texte)
+app.js	}<div class="art-corps art-corps-petit">	artTexteHtml(a.texte)
+app.js	il).map(s=>({e:s.email.toLowerCase(),n:`	s.nom
+app.js	=>({e:s.email.toLowerCase(),n:`${s.nom}	s.prenoms||""
+app.js	te&&!String(e).includes(t.texte)?`${e}	t.texte
+app.js	ccord==null).length}}const nomCourt=e=>`	e.prenoms||""
+app.js	th}}const nomCourt=e=>`${e.prenoms||""}	(e.nom||"").toUpperCase()
+app.js	class="text-center text-sm text-muted">	/sûr/.test(u&&u.message||"")?"Pour ne pas vous montrer la vie d’un autre saint, le site n’affiche rien quand il n’est pas sûr de l’article.":"La vie du saint n’a pas pu être chargée (connexion ?)."
+app.js	&&!/^[IVXLC]+a/.test(u)?" ":", ";let m=`	refCap(e.auteur)
+app.js	):refPages(s||e.pp)||"";return f?m+=` ;	[f,t==="biblio"&&(e.lieu||e.ed||e.an)?[e.lieu,e.ed,e.an].filter(Boolean).join(", "):"",b].filter(Boolean).join(", ")
+app.js	_source||"la source")} ↗</a>`:""}</p><p>	boutonEcouter(e.titre+". "+e.resume,"text-xs")
+app.js	ce jour ? Les ${l.length} rendez-vous (	l.map(c=>c.nom).join(", ")
+app.js	{hCr(i.creneau)} (heure de Madagascar).	ENT.regles.lieu
+app.js	dez-vous avec le Père Préfet",`LOCATION:	ENT.regles.lieu
+app.js	lettre}${r.type==="lettre"&&r.objet?` ·	t.objet
+app.js	{r.beneficiaire?`<dt class="text-muted">	t.nom
+app.js	rEach(i=>n(i.nom,`La vie au Séminaire ›	s(i.nom)
+app.js	eChemin)];aideAller(a.go,{q:a.nom,e:[`«	a.nom
+app.js	urs</p>';if(n)r+=`<p class="text-muted">	/aide_traces/.test(n.message||"")?"Le journal des questions n’est pas encore installé (SQL 123).":"Bilan indisponible (connexion ?)."
+app.js	e=>`${location.origin}/articles/${e.id}-	artSlug(e.titre)
+app.js	ass="flex flex-wrap gap-3 mt-1 text-sm">	f.fichier?'<button type="button" class="linkbtn mem-ouvrir">Ouvrir</button>':""
+app.js	pie légère (PDF ou photo, 20 Mo au plus)	e&&e.fichier?" : une copie est déjà là ; un nouveau fichier la remplace":""
+app.js	u Grand Séminaire, les notes du cours «	e.nom
+espace.js	=!0),!!t){if($("#profSub").textContent=`	e.nom
+espace.js	f($("#profSub").textContent=`${e.nom} ·	roleLbl(e.role,e.nom,e.id)
+espace.js	mposium")}${e.dates?" · "+l(e.dates):""}	e.lieu?" · "+l(e.lieu):""
+espace.js	`<div class="grid sm:grid-cols-2 gap-3">	s("titre","Grand titre (en bas, en bleu)",t.titre)
+espace.js	es,'placeholder="ex. 12-14 mars 2027"')}	s("lieu","Lieu",t.lieu)
+espace.js	`<div class="grid sm:grid-cols-2 gap-3">	s("preface.auteur","Préface : auteur",t.preface.auteur,'placeholder="P. Prénom NOM"')
+espace.js	e : fonction",t.preface.fonction)}</div>	n("preface.texte","Préface",t.preface.texte,6)
+espace.js	la langue de la préface</button>	s("introduction.auteur","Introduction : auteur",t.introduction.auteur)
+espace.js	uction : auteur",t.introduction.auteur)}	n("introduction.texte","Introduction",t.introduction.texte,6)
+espace.js	<div class="grid sm:grid-cols-2 gap-3">	s(`c.${f}.titre`,"Titre *",m.titre)
+espace.js	`).join("")}</select></label>	s(`c.${f}.prenom`,"Prénom(s)",m.prenom)
+espace.js	s(`c.${f}.prenom`,"Prénom(s)",m.prenom)}	s(`c.${f}.nom`,"NOM",m.nom)
+espace.js	c.${f}.nom`,"NOM",m.nom)}</div>	n(`c.${f}.resume`,`Résumé (${t.style&&t.style.resume_mots||ACTE_STYLE_DEFAUT.resume_mots} mots au plus)`,m.resume,2)
+espace.js	}.resume2`,"Second résumé",m.resume2,2)}	n(`c.${f}.texte`,"Texte de la contribution",m.texte,10)
+espace.js	capture="environment" hidden>`,!0)}	a("5. Synthèse et conclusion",`${s("conclusion.auteur","Auteur",t.conclusion.auteur)}${n("conclusion.texte","Texte",t.conclusion.texte,6)}<button type="button" class="linkbtn text-xs" data-relire-p="conclusion">✓ Relire la langue de la synthèse</button>`)
+espace.js	)} ${a("5. Synthèse et conclusion",`	s("conclusion.auteur","Auteur",t.conclusion.auteur)
+espace.js	n.auteur","Auteur",t.conclusion.auteur)}	n("conclusion.texte","Texte",t.conclusion.texte,6)
+espace.js	<div class="grid sm:grid-cols-2 gap-3">	s("ouverture.auteur","Discours d’ouverture : par",t.ouverture.auteur)
+espace.js	d’ouverture : par",t.ouverture.auteur)}	s("cloture.auteur","Discours de clôture : par",t.cloture.auteur)
+espace.js	<div class="grid sm:grid-cols-2 gap-3">	n("ouverture.texte","Discours d’ouverture",t.ouverture.texte,4)
+espace.js	cours d’ouverture",t.ouverture.texte,4)}	n("cloture.texte","Discours de clôture",t.cloture.texte,4)
+espace.js	lôture",t.cloture.texte,4)}</div>	s("homelie.auteur","Homélie de la messe : par",t.homelie.auteur)
+espace.js	ie de la messe : par",t.homelie.auteur)}	n("homelie.texte","Homélie de la messe",t.homelie.texte,4)
+espace.js	☐ langue · Date : …………………</p></div>	s.resume?`<p><b>Résumé.</b> ${enLigne(s.resume)}</p>`:""
+espace.js	/div> ${s.resume?`<p><b>Résumé.</b>	enLigne(s.resume)
+espace.js	ésumé.</b> ${enLigne(s.resume)}</p>`:""}	texteVersHtml(s.texte)
+espace.js	e</span><select class="field" id="paTa">	TITRES_AUTEUR.map(c=>`<option ${/^P\.\s/.test(r.nom||"")&&c==="P."?"selected":""}>${c}</option>`).join("")
+espace.js	="paTa">${TITRES_AUTEUR.map(c=>`<option	/^P\.\s/.test(r.nom||"")&&c==="P."?"selected":""
+espace.js	p class="tit">${esc(q.c.titre)}</p>`:""}	q.c.question?`<div class="q">${h(q.c.question)}</div>`:""
+espace.js	</p>`:""}${q.c.question?`<div class="q">	h(q.c.question)
+espace.js	/p></div>`}):d.map(v=>`<div class="int">	phImg(phDe(v),[v.prenom,v.nom].filter(Boolean).join(" "))
+espace.js	s(n.path);a&&a[0]<750&&t.push(`Photo «	n.legende||"sans légende"
+espace.js	=await s(a.path);r&&r[0]<750&&t.push(`«	n.titre||"Contribution"
+espace.js	){return`${esc(prenomAbrege(c.prenom))}	acteSc(c.nom)
+espace.js	${T(String(h.titre_auteur||"").trim())}	T(h.prenom)
+espace.js	tre_auteur||"").trim())} ${T(h.prenom)}	h.nom?acteSc(h.nom):""
+espace.js	l=e.contributions.map((c,x)=>`${x+1} =	[autTxt(c),c.titre].filter(Boolean).join(" – ").slice(0,90)
+espace.js	pas l’intervenant${s.titre?` (titre : «	String(s.titre).slice(0,80)
+espace.js	s.map(v=>({jour:v.jour,heure:v.heure,t:`	[v.titre_auteur,v.prenom,v.nom].filter(Boolean).join(" ")
+espace.js	nom,v.nom].filter(Boolean).join(" ")} –	v.titre
+espace.js	ramme=h.join(` `)}a.push(`📋 Programme «	f.name
+espace.js	tion(s).`)}catch(b){r.push(`Programme «	f.name
+espace.js	sh(`Programme « ${f.name} » illisible :	b.message||b
+espace.js	.docx$/i.test(b.name))){c(`Lecture de «	f.name
+espace.js	`🧑‍🏫 Biographie(s) : ${S.join(", ")} («	f.name
+espace.js	oin(", ")} (« ${f.name} »).`):r.push(`«	f.name
+espace.js	},a.push(`✍️ Préface${v?" de "+v:""} («	f.name
+espace.js	r:v,texte:y},a.push(`✍️ Introduction («	f.name
+espace.js	,a.push(`✍️ Synthèse${v?" de "+v:""} («	f.name
+espace.js	rContrib(e,f.name,b),S===!1)){r.push(`«	f.name
+espace.js	r celui de « ${f.name} » ?`)){r.push(`«	f.name
+espace.js	.replace(/[^a-z0-9]/g,"")&&a.push(`ℹ️ «	f.name
+espace.js	ach(E=>{b[E]&&(S[E]=b[E])}),a.push(`📄 «	S.titre||f.name
+espace.js	figure(s))`:""}.`),h||S.nom||r.push(`«	f.name
+espace.js	contribution.`)}i++}catch(b){r.push(`«	f.name
+espace.js	ch(b){r.push(`« ${f.name} » illisible :	b.message||b
+espace.js	)$/i.test(f.name)).forEach(f=>r.push(`«	f.name
+espace.js	:"image/jpeg"});y.error?r.push(`Photo «	b.name
+espace.js	=x,a.push(`🧑‍🏫 Photo de ${autTxt(g)} («	b.name
+espace.js	age/jpeg"});if(v.error){r.push(`Photo «	b.name
+espace.js	uteur">${esc(e.preface.auteur)}</p>`:""}	v(e.preface.texte,"","preface","PRÉFACE",e.preface.auteur,!0)
+espace.js	">${esc(e.introduction.auteur)}</p>`:""}	v(e.introduction.texte,"","introduction","INTRODUCTION",e.introduction.auteur,!0)
+espace.js	ize: 13pt; margin: 8mm 0 3mm; } h1:not(#	e.preface.texte?"preface":acteSiglesTout(e)?"sigles":e.introduction.texte?"introduction":"c0"
+espace.js	template-columns: 36mm 1fr 30mm; }":""}	l===2?".corps { column-count: 2; column-gap: 7mm; } .corps p { text-indent: .9em; } .notes-fin { column-span: all; font-size: 8.5pt; border-top: .4pt solid #888; margin-top: 4mm; padding-top: 2mm; } .notes-fin p { text-indent: 0; margin-bottom: 1mm; }":""
+espace.js	reface" class="liminaire-h">Préface</h1>	texteVersHtml(e.preface.texte)
+espace.js	n" class="liminaire-h">Introduction</h1>	texteVersHtml(e.introduction.texte)
+espace.js	titre_auteur?esc(A.titre_auteur)+" ":""}	y(A.prenom,A.nom)
+espace.js	.resume||A.resume2?`<div class="resume">	A.resume?`<p><b>Résumé.</b> ${enLigne(A.resume)}</p>`:""
+espace.js	="resume">${A.resume?`<p><b>Résumé.</b>	enLigne(A.resume)
+espace.js	.</p>`:""}</div>`:""}<div class="corps">	v(A.texte,ACTE_ROMAIN(k+1),"c"+k,A.titre||"",autTxt(A))
+espace.js	te?`<section><h1 id="ann-${A}">${k}</h1>	texteVersHtml(e[A].texte)
+espace.js	rface border border-line rounded-lg p-4	n.traite&&!n.reponse?"opacity-60":""
+espace.js	utton" class="linkbtn text-sm msg-open">	n.reponse?"Répondre à nouveau":"Répondre"
+espace.js	thécaire"),r.join(" · ")+(e.motif?` · «	e.motif
+espace.js	st("Enregistré",t==="enseignant"?r.nom:`	r.prenoms
+espace.js	é",t==="enseignant"?r.nom:`${r.prenoms}	r.nom
+espace.js	Non retiré":"Deuxième code retiré",l?o:`	r.nom
+espace.js	diants":"enseignants",l=t==="etudiant"?`	r.prenoms
+espace.js	ignants",l=t==="etudiant"?`${r.prenoms}	r.nom
+espace.js	est(".adm-pw")){const i=t==="etudiant"?`	r.prenoms
+espace.js	)){const i=t==="etudiant"?`${r.prenoms}	r.nom
+espace.js	efImagesDepuisFichier(P)}catch{T.push(`	P.name
+espace.js	st U=efLirePage(z);if(U.erreur){T.push(`	P.name
+espace.js	ntinue}U.annee!==String(ANNEE)&&T.push(`	P.name
+espace.js	.replace(".",","),k++),D.doute){M.push(`	H.nom
+espace.js	".",","),k++),D.doute){M.push(`${H.nom}	H.prenoms
+espace.js	#fff4d6)")}),B.etat==="ok"?q++:j.push(`	B.s.nom
+espace.js	}),B.etat==="ok"?q++:j.push(`${B.s.nom}	B.s.prenoms
+espace.js	t-xs mt-1">${r.slice(0,120).map(i=>esc(`	i.nom
+espace.js	">${r.slice(0,120).map(i=>esc(`${i.nom}	i.prenoms||""
+espace.js	umber(o.moyenne))>.0049&&r.ecarts.push(`	o.nom
+espace.js	oyenne))>.0049&&r.ecarts.push(`${o.nom}	o.prenoms||""
+espace.js	>{const u=s.find(p=>p.id===d);return u?`	u.nom
+espace.js	=s.find(p=>p.id===d);return u?`${u.nom}	u.prenoms||""
+espace.js	class="grid sm:grid-cols-2 gap-2 mt-2">	o("sign","lieu","Lieu",RELEVE.cfg.lieu)
+espace.js	s mises à l’abri",`${t} fichier(s) de «	e.titre
+espace.js	an> <span class="text-sm">	o.nom
+espace.js	<select id="apPolice" class="field">	Object.entries(POLICES).map(([l,o])=>`<option value="${l}" ${e.police===l?"selected":""}>${o.nom}</option>`).join("")
+espace.js	ue="${l}" ${e.police===l?"selected":""}>	o.nom
+espace.js	.pdf$/i.test(e.name))throw new Error(`«	e.name
+espace.js	(e.size>20*1024*1024)throw new Error(`«	e.name
+espace.js	l}} function eglThemeDevine(e){const t=`	e.titre
+espace.js	n eglThemeDevine(e){const t=`${e.titre}	e.resume
+espace.js	tion modifiée":"Publication complétée",`	e.titre
+espace.js	Une actualité semblable existe déjà : «	x.titre
+espace.js	amme:h.toISOString()}:{},message:`📰 ${p}	q.texte?` `+String(q.texte).slice(0,1500):""
+espace.js	ne)}?text=${encodeURIComponent(`Bonjour	o.nom
+espace.js	ode d’accès ${o.code} ouvre l’article «	o.articles?o.articles.titre:""
+espace.js	validé":"Paiement refusé",b==="valide"?`	c.nom
+espace.js	r.auteur)+" · ":""}${esc(artDate(r))} ·	r.payant?`<b>💰 payant : ${ar(r.prix_lecture)} / ${r.pdf_payant?ar(r.prix_pdf)+" le PDF":"sans PDF"}</b>`:r.fichier?"PDF joint":"sans PDF"
+espace.js	class="linkbtn ar-voir">👁 Voir</button>	r.fichier?`<button type="button" class="linkbtn ar-pdf">${artPdfPrive(r.fichier)?"🔒 ":""}Voir le PDF</button>`:""
+espace.js	on type="button" class="linkbtn ar-pdf">	artPdfPrive(r.fichier)?"🔒 ":""
+espace.js	"click",()=>{confirm(i.payant?`Rendre «	i.titre
+espace.js	titre} » gratuit pour tous ?`:`Rendre «	i.titre
+espace.js	e:g}:{},message:`📖 Nouvel article : ${l}	b.auteur?` ✍️ `+b.auteur:""
+espace.js	cle : ${l}${b.auteur?` ✍️ `+b.auteur:""}	b.resume?` `+b.resume:""
+espace.js	t du même nom existe déjà : ${m.map(f=>`	f.nom
+espace.js	nom existe déjà : ${m.map(f=>`${f.nom}	f.prenoms
+espace.js	udiant inscrit",u.envoye_a?`Identifiant	u.email
+espace.js	} envoyé à ${u.envoye_a}.`:`Identifiant	u.email
+espace.js	}t.hidden=!1,$("#dcCours").textContent=`	e.nom
+espace.js	roster||[]).find(l=>l.id===r);return i?`	i.prenoms
+espace.js	ind(l=>l.id===r);return i?`${i.prenoms}	i.nom
+espace.js	<div class="flex gap-4 mt-1 text-sm">	r.fichier||r.video?'<button type="button" class="linkbtn dc-open">Ouvrir</button>':""
+espace.js	1),toast("Photo enregistrée",t.prenoms?`	t.prenoms
+espace.js	to enregistrée",t.prenoms?`${t.prenoms}	t.nom
+espace.js	turn}if(t){if($("#eduSub").textContent=`	e.nom
+espace.js	if($("#eduSub").textContent=`${e.nom} ·	roleLbl(e.role,e.nom,e.id)
+espace.js	EcrireCase(l.jour,l.annee,l.creneau,`~❌	o.nom
+espace.js	prevenirClasse(l.annee,`Cours annulé :	o.nom
+espace.js	,`Cours annulé : ${o.nom}`,`Le cours de	o.nom
+espace.js	&await prevenirClasse(l.annee,`Cours de	o.nom
+espace.js	e ${o.nom} : remplacement`,`Le cours de	o.nom
+espace.js	EcrireCase(l.jour,l.annee,l.creneau,`~❌	o.nom
+espace.js	it prevenirClasse(l.annee,`Rattrapage :	o.nom
+espace.js	ee,`Rattrapage : ${o.nom}`,`Le cours de	o.nom
+espace.js	à la classe :",l.ratt_jour?`Le cours de	o.nom
+espace.js	{crLbl(l.ratt_creneau)}).`:`Le cours de	o.nom
+espace.js	;await prevenirClasse(l.annee,`Cours de	o.nom
+espace.js	xt-sm arc-pdf">Télécharger</button>':""}	l.fichier?`${l.donnees?" · ":""}<button type="button" class="linkbtn text-sm arc-fichier">Ouvrir le fichier</button>`:""
+espace.js	t a=state.profil,r=a.type==="etudiant"?`	a.prenoms
+espace.js	fil,r=a.type==="etudiant"?`${a.prenoms}	a.nom
+espace.js	border-line py-1"><summary>${esc(S.et?`	S.et.nom
+espace.js	py-1"><summary>${esc(S.et?`${S.et.nom}	S.et.prenoms||""
+espace.js	()-.5).slice(0,t).map(i=>({id:i.id,nom:`	i.nom||""
+espace.js	0,t).map(i=>({id:i.id,nom:`${i.nom||""}	i.prenoms||""
+espace.js	t").textContent=`${h+1} / ${l.length} ·	v.nom
+espace.js	ent=a==="drive_maintenant"?`✅ Envoyée :	l.fichier
+espace.js	d=d.map(m=>({etudiant:r[m.etudiant_id]?`	r[m.etudiant_id].nom
+espace.js	m.etudiant_id]?`${r[m.etudiant_id].nom}	r[m.etudiant_id].prenoms
+espace.js	lence Monseigneur l’Évêque<br>Diocèse d’	/^[AEIOUY]/i.test(e.origine)?"":"e "
+espace.js	${ar(i.montant)} · ${i.categorie||""} ·	i.libelle||""
+espace.js	.join(" ; "))}return i.motif&&(l+=` — «	i.motif
+espace.js	(o.nom)}</td><td class="text-right num">	ar(s.A[o.nom]||0)
+espace.js	d><td class="text-right num text-muted">	ar(s.B[o.nom]||0)
+espace.js	|0)}</td><td class="text-right text-xs">	a(s.A[o.nom]||0,s.B[o.nom]||0)
+espace.js	d><td class="text-right num text-muted">	ar(s.B[o.nom]||0)
+espace.js	orie:"Abonnements et services",libelle:`	e.nom
+espace.js	td class="text-right whitespace-nowrap">	n[0]==="revoir"?`<div class="text-xs text-warn mb-1">${/^\s*livres?\s+(acquis|achet|re[çc]us?)\b/i.test(a.titre||"")?"pas un livre (une liste ?)":"auteur, éditeur ou année dans le titre"}</div>`:""
+espace.js	r"?`<div class="text-xs text-warn mb-1">	/^\s*livres?\s+(acquis|achet|re[çc]us?)\b/i.test(a.titre||"")?"pas un livre (une liste ?)":"auteur, éditeur ou année dans le titre"
+espace.js	th>Année</th></tr></thead><tbody>	s.map((i,l)=>`<tr><td><input type="checkbox" class="ro-c" data-i="${l}" checked></td><td>${r(i.l.titre,i.nv.titre)}</td><td>${r(i.l.auteur||"",i.nv.auteur)}</td><td>${r(i.l.editeur||"",i.nv.editeur)}</td><td>${r(String(i.l.annee_pub||""),String(i.nv.annee_pub||""))}</td></tr>`).join("")
+espace.js	s="ro-c" data-i="${l}" checked></td><td>	r(i.l.titre,i.nv.titre)
+espace.js	><td>${r(i.l.titre,i.nv.titre)}</td><td>	r(i.l.auteur||"",i.nv.auteur)
+espace.js	e, site prêt, 1re visite ou suivante) :	o&&/perf_detail|function|schema cache/i.test((o.message||"")+"")?"exécutez 116_vitesse_detail.sql dans Supabase.":"les premières mesures arrivent avec les prochaines visites."
+espace.js	t-sm text-muted mb-3">${esc(s)}</p>	e.fichier?'<button type="button" class="linkbtn text-sm mb-3" id="rtLire">📄 Ouvrir le travail rendu</button>':""
+espace.js	: "+e.exclus.map(b=>`${b.source_titre} (	b.motif||"sans motif"
+espace.js	t.Packer.toBlob(m);telecharger(`Plagiat_	String(e.titre||"travail").replace(/[^\p{L}\p{N}]+/gu,"_").slice(0,50)
+espace.js	(G.length?` Sources exclues du calcul :	G.map(N=>`${N.source_titre} (${N.motif})`).join(" ; ")
+espace.js	calcul : ${G.map(N=>`${N.source_titre} (	N.motif
+espace.js	egistrer:l?()=>plagAjouterTexte(`import:	sans(a.name)
+espace.js	b/)||[""])[0];r(`${o+1} / ${a.length} :	c.name
+espace.js	chier(c);await plagAjouterTexte(`import:	sans(c.name)
+espace.js	RTICLES.filter(o=>o.texte))a(`Article :	l.titre
+espace.js	el="Diocèses">${DIOCESES.map(o=>`<option	o===t.origine?" selected":""
+espace.js	gations">${CONGREGATIONS.map(o=>`<option	o===t.origine?" selected":""
+espace.js	&&s.data.valeur||{}},i=n.data||[],l=m=>`	m.prenoms||""
+espace.js	{}},i=n.data||[],l=m=>`${m.prenoms||""}	m.nom||""
+espace.js	ai">🖨 Page d’essai</button></div>	t.email?'<button type="button" class="linkbtn text-bad text-sm" id="sigSuppr">Supprimer ma signature</button>':""
+espace.js	p-2"><input type="checkbox" id="alMail"	a.email!==!1?"checked":""
+espace.js	)}</p>`:""}`} <div class="lt-corps">	n(t.corps)
+espace.js	ing:{before:240,after:120},children:[a(`	t.lieu||"Faliarivo"
+espace.js	exte(s.fin))),n.titre&&c.push(i(`Fait à	t.lieu||"Faliarivo"
+espace.js	href=URL.createObjectURL(h),v.download=`	(n.titre||s.objet||"lettre").replace(/[^\p{L}\p{N}]+/gu,"-").slice(0,50)
+espace.js	()}catch{}return g.map(x=>`<p class="g">	o(String(x.titre||"").replace(/\s*:.*$/,"").replace(/^1er semestre/i,"Premier semestre").replace(/^2e semestre/i,"Second semestre"))
+espace.js	,"’");return lvCalGroupes().map(a=>`###	String(a.titre||"").replace(/^1er semestre/i,"Premier semestre").replace(/^2e semestre/i,"Second semestre")
+espace.js	: ${a.split(` `).join(" – ")}`,`Tél. :	CONTACT.telephone||""
+espace.js	p : ${CONTACT.whatsapp}`:"",`Courriel :	(PIED.courriel||"").trim()||CONTACT.email||""
+espace.js	prof)} | `:"";return`## ${e.an}.${i+1}.	r.nom
+espace.js	h.max(r.length,i.length)},(l,o)=>[r[o]?`	r[o].nom
+espace.js	o]?`${r[o].nom} (${r[o].h} h)`:"",i[o]?`	i[o].nom
+espace.js	/span>`}<div class="lva-qr-c">${h}</div>	lvaHtml(b.texte)
+espace.js	lvcPhoto(b.image))}" alt=""><figcaption>	lvaEnLigne(b.legende||"")
+espace.js	g}`,655,"400 34px Mulish","#FBF7EF"),s(`	SK.lieu
+espace.js	spacing:.1em;color:${t}">RÉSERVATIONS ·	e.tel
+espace.js	-size:56px;line-height:1;color:#A9853F">	t.titre
+espace.js	ze:52px;line-height:1.05;color:#A9853F">	t.titre
+espace.js	-size:60px;line-height:1;color:#A9853F">	t.titre
+espace.js	-size:54px;line-height:1;color:#4F6B3F">	t.titre
+espace.js	-size:52px;line-height:1;color:#7A1F2B">	t.titre
+espace.js	onst i=r.dataset.skmJour,l=skmFond(),o=`	(SK.titre||"Sakafom-pitiavana").toUpperCase()
+espace.js	udes(Number(k.annee))?Number(k.annee):1}	DIOCESES.includes(k.origine)?"i":"e"
+espace.js	etudiant",etudiant_id:k.id,vendeur_nom:`	k.prenoms||""
+espace.js	t_id:k.id,vendeur_nom:`${k.prenoms||""}	k.nom||""
+espace.js	bien reçu le paiement de vos billets du	SK.titre
+espace.js	couverture vides pour garder les actuels	e.fichier||e.pdf_payant?" (un PDF est déjà joint)":""
+espace.js	`Un autre article porte déjà le titre «	n.titre
+espace.js	objet:"Attestation de scolarité",benef:`	r.prenoms||""
+espace.js	n de scolarité",benef:`${r.prenoms||""}	(r.nom||"").toUpperCase()
+espace.js	-lg p-2"> <span><b>${esc(r.nom?`	r.prenoms||""
+espace.js	<span><b>${esc(r.nom?`${r.prenoms||""}	r.nom
+espace.js	p-4"> <div class="md:col-span-2">	s("bqTitre","Titre",e.titre,'required maxlength="300"')
+espace.js	</div> <div class="md:col-span-2">	s("bqAuteur","Auteur(s)",e.auteur,'maxlength="200" list="bqAuteursL" autocomplete="off"')
+espace.js	utmode="numeric" maxlength="4"')}	s("bqSujet","Sujet",e.sujet,'maxlength="120" placeholder="ex. Patrologie"')
+espace.js	p(h=>{const v=[h.lieu?`Lieu d’édition :	String(h.lieu).trim()
+espace.js	c=>c.actif).map(c=>({...c,agent:!0,nom:`	c.nom
+espace.js	if).map(c=>({...c,agent:!0,nom:`${c.nom}	c.prenoms?" "+c.prenoms:""
+espace.js	pan><select id="ceFormat" class="field">	Object.entries(CARTE_FORMATS).map(([c,d])=>`<option value="${c}" ${c===CARTE.format?"selected":""}>${d.label}</option>`).join("")
+espace.js	${c}" ${c===CARTE.format?"selected":""}>	d.label
+espace.js	nnel_agents",b.id,p,b.photo,!1),c.push(`	b.nom
+espace.js	ts",b.id,p,b.photo,!1),c.push(`${b.nom}	b.prenoms||""
+espace.js	.prenoms||""}`.trim())}catch(g){d.push(`	p.name
+espace.js	e.examen.moyenne*1e3)/1e3}:null,source:`	e.fichier
+espace.js	pan><select id="ceFormat" class="field">	Object.entries(CARTE_FORMATS).map(([l,o])=>`<option value="${l}" ${l===CARTE.format?"selected":""}>${o.label}</option>`).join("")
+espace.js	${l}" ${l===CARTE.format?"selected":""}>	o.label
+espace.js	le\)/i.test(m.message+(m.details||""))?`	o.nom
+espace.js	st(m.message+(m.details||""))?`${o.nom}	o.prenoms||""
+espace.js	>{const u=o.find(p=>p.id===d);return u?`	u.prenoms
+espace.js	ind(p=>p.id===d);return u?`${u.prenoms}	u.nom
+espace.js	,"Ex. Jn 10, 11","text",80)}`)}	n("3. Compte à rebours","Il disparaît tout seul après la date.",`${s("aaCompteTitre","Événement",t.compte.titre,"Ex. Ordinations diaconales","text",120)}${s("aaCompteDate","Date et heure",(t.compte.date||"").slice(0,16),"","datetime-local")}`)
+espace.js	Il disparaît tout seul après la date.",`	s("aaCompteTitre","Événement",t.compte.titre,"Ex. Ordinations diaconales","text",120)
+espace.js	lass="flex flex-col gap-2 grow min-w-0">	s("aaPortNom","Nom",t.portrait.nom,"Ex. Fr. Jean RAKOTO","text",100)
+espace.js	())});const f=[m.lieu?`Lieu d’édition :	m.lieu
+espace.js	aria-label="Ajouter ce livre"></td><td>	c("titre",d.titre,"16rem")
+espace.js	d>${c("titre",d.titre,"16rem")}</td><td>	c("auteur",d.auteur,"10rem")
+espace.js	urs ne sont pas encore toutes saisies :	lignes.map(r=>`• ${r.c.nom} (${anLabel(r.c.an)}, semestre ${r.c.sem}) : ${r.saisies}/${r.attendues}`).join("\n")
+espace.js	ore toutes saisies : ${lignes.map(r=>`•	r.c.nom
+espace.js	id]===""?"":Number(x.m[e.id])])],`Notes_	x.c.nom
+espace.js	: ${etu.slice(0,8).map(([e,n,m])=>esc(`	e.nom
+espace.js	"numeric"}))}${n("Montant","Importo",s)}	n("Destination","Destinazione",e.objet)
+espace.js	h.max(...l)+1:1,c=0;[...s].sort((d,u)=>`	d.nom
+espace.js	l)+1:1,c=0;[...s].sort((d,u)=>`${d.nom}	d.prenoms
+espace.js	>`${d.nom} ${d.prenoms}`.localeCompare(`	u.nom
+espace.js	} ${d.prenoms}`.localeCompare(`${u.nom}	u.prenoms
+espace.js	)===a&&c.get(b.id)===Number(x)).map(b=>`	b.nom
+espace.js	get(b.id)===Number(x)).map(b=>`${b.nom}	b.prenoms
+espace.js	tivement(e,t,s){const n=e==="etudiant"?`	t.prenoms||""
+espace.js	onst n=e==="etudiant"?`${t.prenoms||""}	t.nom
+espace.js	essentiels) : `+lg.slice(0,10).map(c=>`	c.nom
+espace.js	gth-a.length)[0]||"";(await gl(`intitle:	String(l.titre||"").replace(/[:;,.].*$/,"").slice(0,80)
+aide.js	n’ai pas pu lire les données maintenant	/Réservé|permission|denied/i.test(r&&r.message||"")?" (réservé à l’administration)":" (connexion ?)"
+aide.js	ble}</b> · taille du texte du site : <b>	e.texte
+aide.js	port]",()=>aideEnvoyerDiag(`Dépannage «	t.titre
+aide.js	ns la bibliothèque"}</button></div>	r.theme&&!n.some(c=>c.sujet)?'<p class="text-xs text-muted mt-2">Recherche d’après le titre et le résumé : le « sujet » des livres n’est pas encore rempli au catalogue, quelques résultats peuvent être approximatifs.</p>':""
+aide.js	&s)return{html:`<p class="text-sm">📊 <b>	i.filter(u=>u.annee===s&&CONGREGATIONS.includes(u.origine)).reduce((u,c)=>u+c.n,0)
+aide.js	data||[]).filter(m=>m.actif!==!1),o=m=>`	m.nom||""
+aide.js	ter(m=>m.actif!==!1),o=m=>`${m.nom||""}	m.prenoms||""
+aide.js	.has(l(m.origine))).map(m=>`${o(m)} : «	m.origine
+aide.js	ur|mme|m|mr|mgr|rp)\.? /i,""))).map(m=>`	m[0].nom
+aide.js	",n.filter(m=>!m.enseignant_id).map(m=>`	m.nom
+aide.js	c.has(String(m.enseignant_id))).map(m=>`	m.nom
+aide.js	ilter(m=>!(Number(m.heures)>0)).map(m=>`	m.nom
+aide.js	e",d(n,m=>l(m.nom)+"|"+m.annee).map(m=>`	m[0].nom
+m-agenda.js	ATE:${t.fin}`:`DTEND:${t.fin}`,`SUMMARY:	s(e.titre)
+m-agenda.js	fin}`,`SUMMARY:${s(e.titre)}`,`LOCATION:	s(e.lieu||"Grand Séminaire de Faliarivo")
+m-agenda.js	Séminaire de Faliarivo")}`,`DESCRIPTION:	s(e.description||"")
+m-agenda.js	ER:-PT2H","ACTION:DISPLAY",`DESCRIPTION:	s(e.titre)
+m-agenda.js	dez-vous modifié":"Rendez-vous ajouté",`	d.titre
+m-articles.js	e_le),s=new Date,n=["TY - ELEC",`TI -	e.titre
+m-articles.js	,`TI - ${e.titre}`,...e.auteur?[`AU -	e.auteur
+m-articles.js	}/#article=${e.id}`,...e.resume?[`AB -	e.resume.replace(/\s+/g," ")
+m-bibliotheque.js	,toast("➕ Dans votre liste de travail",`	e.titre
+m-bibliotheque.js	place(/[\/?#].*$/,"");return e.k==="r"?`	ressAut(e.auteur,"nom",t)
+m-bibliotheque.js	e.k==="r"?`${ressAut(e.auteur,"nom",t)}	e.auteur?", ":""
+m-bibliotheque.js	(e.auteur,"nom",t)}${e.auteur?", ":""}«	a(e.titre)
+m-bibliotheque.js	:""} (cons. ${s}). URL : ${a(e.url)}.`:`	auteursCitation(e.auteur,"nom",t)
+m-bibliotheque.js	.`:`${auteursCitation(e.auteur,"nom",t)}	e.auteur?", ":""
+m-bibliotheque.js	uteur,"nom",t)}${e.auteur?", ":""}${n},	a(e.lieu||"s. l.")
+m-bibliotheque.js	kbtn text-left" data-doc-voir="${d.id}">	d.video&&!d.fichier?"▶️":/\.pdf$/i.test(d.fichier_nom||"")?"📕":/\.docx?$/i.test(d.fichier_nom||"")?"📝":"📄"
+m-bibliotheque.js	kbtn text-left" data-doc-voir="${c.id}">	c.video&&!c.fichier?"▶️":/\.pdf$/i.test(c.fichier_nom||"")?"📕":/\.docx?$/i.test(c.fichier_nom||"")?"📝":c.fichier?"📄":"💬"
+m-marial.js	${e_(r.jours)}</p><h3 class="mar-ros-t">	e_(r.nom)
+m-marial.js	roup" aria-label="Choisir les mystères">	Object.keys(ROSAIRE).map(k => `<button type="button" data-ros="${k}" class="${k === cle ? "on" : ""}" aria-pressed="${k === cle}">${e_(ROSAIRE[k].nom.replace("Mystères ", ""))}</button>`).join("")
+m-marial.js	"on" : ""}" aria-pressed="${k === cle}">	e_(ROSAIRE[k].nom.replace("Mystères ", ""))
+m-marial.js	e="background:${p.b}"></i>${e_(rang)} ·	e_(p.nom)
+m-master.js	votre identifiant et votre mot de passe	p.telephone ? " par WhatsApp" : " par email"
+m-master.js	aliarivo.ovh"; const txt = `Bonjour	[m.titre_rel, m.prenoms].filter(Boolean).join(" ")
+m-master.js	", "Mme"], v.titre_rel || "Fr.")}	champ("diocese", "Diocèse ou congrégation", v.diocese || "", 'maxlength="120"')
+m-master.js	iocese || "", 'maxlength="120"')}	champ("prenoms", "Prénom(s)", v.prenoms || "", 'required maxlength="80"')
+m-master.js	| "", 'required maxlength="80"')}	champ("nom", "Nom", v.nom || "", 'required maxlength="80"')
+m-master.js	| "", 'required maxlength="80"')}	champ("telephone", "Téléphone (WhatsApp)", v.telephone || "", 'maxlength="30"')
+m-master.js	div> <div style="margin-top:10px">	champ("titre", "Titre du mémoire", v.titre || "", 'maxlength="300"')
+m-master.js	rr); const msg = (m, r) => `Bonjour	[m.titre_rel, m.prenoms].filter(Boolean).join(" ")
+m-master.js	R, m, logo); const nom = `Memoire_	sansAcc(m.nom || "").replace(/[^\w]+/g, "_")
+m-master.js	vo"; const msg = (j) => `Bonjour	j && j.nom ? " " + j.nom : ""
+m-master.js	${j ? " de " + nomComplet(m) : ""} :\n«	m.titre || ""
+m-master.js	re de Master II en ${m.specialite} :\n«	m.titre || ""
+m-master.js	""} »\nle ${quandTxt}, ${lieu}.\nJury :	(m.jury || []).filter((j) => j.nom).map((j) => `${j.nom} (${String(j.role || "").toLowerCase()})`).join(", ")
+m-master.js	|| []).filter((j) => j.nom).map((j) => `	j.nom
+m-master.js	a-conv]").innerHTML = `<p class="ligne">	(m.jury || []).map((j) => lien(j.tel, j.email, msg(j), j.nom || j.role)).join("")
+m-master.js	ail, msg(j), j.nom || j.role)).join("")}	lien(m.telephone, m.email_perso, msg(null), "Étudiant")
+m-master.js	`<tr><td>${esc(c)}</td><td>/ ${mx}</td>	(m.jury || []).filter((j) => j.nom).map(() => "<td></td>").join("") || "<td></td>"
+m-master.js	${G.reduce((s, [, x]) => s + x, 0)}</th>	(m.jury || []).filter((j) => j.nom).map(() => "<td></td>").join("") || "<td></td>"
+m-master.js	Component(`Bonjour ${m.titre_rel || ""}	m.prenoms
+m-master.js	"} (${esc(dateLongue(m.soutenance_le))})	(m.jury || []).some((x) => x.nom && !x.confirme) ? " · jury pas encore confirmé" : ""
+m-portail.js	"A").length;$("#stuTitle").textContent=`	e.prenoms
+m-portail.js	("#stuTitle").textContent=`${e.prenoms}	e.nom
+m-portail.js	ub").textContent=`${anLabel(e.annee)} ·	e.origine
+m-portail.js	.statut==="arrete",a=n?"disabled":"",r=`	(t.nom||"").toUpperCase()
+m-portail.js	led":"",r=`${(t.nom||"").toUpperCase()}	t.prenoms||""
+m-portail.js	"field" data-cs="objet" ${a||(e.id,"")}>	Object.entries(SCR_OBJETS).map(([o,c])=>`<option value="${o}" ${e.objet===o?"selected":""}>${c}</option>`).join("")
+m-portail.js	ETS).map(([o,c])=>`<option value="${o}"	e.objet===o?"selected":""
+m-portail.js	/h1> <p><b>Séminariste :</b> ${esc(`	(t.nom||"").toUpperCase()
+m-portail.js	/b> ${esc(`${(t.nom||"").toUpperCase()}	t.prenoms||""
+m-portail.js	.stringify({html:s.outerHTML,css:n,nom:`	t.prenoms||""
+m-portail.js	s.outerHTML,css:n,nom:`${t.prenoms||""}	t.nom||""
