@@ -98,6 +98,13 @@ for f in non_publies:
     if qui:
         erreurs.append(f"{f} est demandé par {', '.join(qui[:3])} mais absent de la liste blanche : l'ajouter à outils/publication/racine.txt (sinon le site serait cassé)")
 
+# 2 bis (v717). un DOSSIER de la racine non publié est-il demandé par ce qui est publié ?
+for d in sorted(x for x in os.listdir(RACINE) if os.path.isdir(os.path.join(RACINE, x)) and not x.startswith(".") and x not in dossiers and x != "outils"):
+    motif = re.compile(r"(?<![A-Za-z0-9_.-])/?" + re.escape(d) + r"/[A-Za-z0-9_.-]")
+    qui = [rel for rel, t in textes.items() if motif.search(t)]
+    if qui:
+        erreurs.append(f"le dossier {d}/ est demandé par {', '.join(qui[:3])} mais absent de la liste blanche : ajouter « {d}/ » à outils/publication/racine.txt")
+
 # 4. l'essentiel est là
 for nom in ("index.html", "404.html", "version.json", "CNAME"):
     if not os.path.isfile(os.path.join(SORTIE, nom)):

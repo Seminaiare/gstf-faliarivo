@@ -1,0 +1,29 @@
+# GSTF · Fichiers et dossiers de la RACINE du dépôt qui ne sont PAS publiés, et qui ont le droit d'y être (v717).
+# Le garde-fou (outils/verifier.py, contrôle 7) refuse tout fichier ou dossier de la racine qui n'est
+# ni dans racine.txt (publié) ni ici. Un fichier oublié (note, liste, copie…) fait donc passer le garde-fou au rouge.
+# Une ligne = un nom ; un dossier se termine par « / ». Les lignes qui commencent par « # » sont des commentaires.
+
+# --- Dossiers du dépôt
+outils/
+.github/
+
+# --- Présentation du dépôt
+README.md
+
+# --- Inventaire 2010 de la bibliothèque (source du catalogue)
+Bibliotheque_inventaire_2010_rayon_A.xlsx
+Bibliotheque_inventaire_2010_rayon_B.xlsx
+Bibliotheque_inventaire_2010_rayon_C.xlsx
+Bibliotheque_inventaire_2010_rayon_D.xlsx
+Bibliotheque_inventaire_2010_rayon_E.xlsx
+Bibliotheque_inventaire_2010_rayon_F.xlsx
+Bibliotheque_inventaire_2010_rayon_G.xlsx
+Bibliotheque_inventaire_2010_rayon_H.xlsx
+
+# --- Anciennes photos de la maison mariale, plus utilisées par le site
+marial-maison.webp
+marial-maison-m.webp
+marial-maison4.webp
+marial-maison4-m.webp
+marial-maison5.webp
+marial-maison5-m.webp

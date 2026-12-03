@@ -70,6 +70,9 @@ version.json
 chiffres.json
 
 # --- Correcteur Grammalecte (licence GPL 3 : la licence et la notice restent publiées)
+# v717 : le site charge /grammalecte/correcteur.js (dossier envoyé le 3 déc.) : le dossier entier est publié.
+# Les copies à plat ci-dessous (racine) ne sont plus appelées par le site ; à retirer dans une version à part.
+grammalecte/
 LICENSE-GPL3.txt
 README.txt
 LISEZ-MOI-GSTF.txt
