@@ -8,7 +8,9 @@ Contrôles (aucun accès à la base, aucune clé) :
   4. les fichiers sont à leur place (ex. bannieres.py dans outils/bannieres/, pas à la racine) ;
   5. (v691) aucun fichier interne dans le dépôt public : notes, bancs, résultats, copies de base, clés ;
   6. (v715) aucune NOUVELLE insertion de texte non protégée dans les pages (outils/insertions.py) :
-     chaque endroit doit être protégé par esc(…), ou relu et inscrit dans outils/insertions_relues.txt.
+     chaque endroit doit être protégé par esc(…), ou relu et inscrit dans outils/insertions_relues.txt ;
+  7. (v717) aucun fichier ni dossier INCONNU à la racine du dépôt : chacun est soit publié
+     (outils/publication/racine.txt), soit déclaré non publié (outils/publication/hors_publication.txt).
 
 Sortie : 0 si tout va bien, 1 sinon. Le résumé est écrit en français dans le journal
 et dans la page du run (GITHUB_STEP_SUMMARY).
@@ -155,6 +157,33 @@ try:
     (bons if not e6 else avertis).append(bilan6)
 except Exception as e:
     erreurs.append(f"contrôle des insertions de texte impossible ({e}) : outils/insertions.py manque ou a une erreur")
+
+# 7. racine du dépôt : rien d'inconnu (v717)
+def lire_liste(nom):
+    p = os.path.join(RACINE, "outils", "publication", nom)
+    if not os.path.exists(p):
+        return None
+    return {l.split("#", 1)[0].strip() for l in open(p, encoding="utf-8") if l.split("#", 1)[0].strip()}
+pub, hors = lire_liste("racine.txt"), lire_liste("hors_publication.txt")
+if pub is None or hors is None:
+    erreurs.append("outils/publication/racine.txt ou hors_publication.txt manque : contrôle de la racine impossible")
+else:
+    connus = pub | hors
+    inconnus = []
+    for nomr in sorted(os.listdir(RACINE)):
+        if nomr in (".git",):
+            continue
+        cle = nomr + "/" if os.path.isdir(os.path.join(RACINE, nomr)) else nomr
+        if cle not in connus:
+            inconnus.append(cle)
+    for x in inconnus:
+        erreurs.append(f"« {x} » est à la racine du dépôt mais n'est ni publié (racine.txt) ni déclaré non publié "
+                       f"(hors_publication.txt) : le retirer, ou l'ajouter à la bonne liste dans outils/publication/")
+    doubles = sorted(pub & hors)
+    for x in doubles:
+        erreurs.append(f"« {x} » est à la fois dans racine.txt et dans hors_publication.txt : choisir")
+    if not inconnus and not doubles:
+        bons.append(f"racine du dépôt : {len([x for x in os.listdir(RACINE) if x != '.git'])} noms, tous connus (publiés ou déclarés non publiés)")
 
 # résumé
 lignes = ["## Garde-fou GSTF", ""]
