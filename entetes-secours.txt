@@ -1,0 +1,6 @@
+https://gstf-faliarivo.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.gstf-faliarivo.pages.dev/*
+  X-Robots-Tag: noindex
+https://secours.gstf-faliarivo.ovh/*
+  X-Robots-Tag: noindex
