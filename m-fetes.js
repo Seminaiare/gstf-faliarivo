@@ -61,6 +61,7 @@
     fp_note: "Le programme complet et l’invitation seront publiés ici.",
     /* l'invitation : même carte que Noël, seul le contenu change */
     fp_carte: "non",
+    fp_modele: "therese",
     fp_couleurs: "vives",
     fp_titre_carte: "Fête patronale",
     fp_malgache: "",
@@ -88,7 +89,7 @@
   const CHAMPS = [
     ["Noël · la carte", [
       ["noel_afficher", "Montrer Noël dans l’onglet Fêtes", "select:oui=Oui,non=Non"],
-      ["noel_modele", "Modèle de la carte", "select:therese=Sainte Thérèse (médaillon, pluie de roses),sakafo=Marial, comme le Sakafom-pitiavana (photo du Séminaire, lys),roses=Roses et houx"],
+      ["noel_modele", "Modèle de la carte", "select:therese=Sainte Thérèse (médaillon, pluie de roses),sakafo=Marial, comme le Sakafom-pitiavana (photo du Séminaire, lys),roses=Roses et houx,nuit=Nuit de Bethléem (ciel étoilé),vitrail=Vitrail (verres de couleur),icone=Icône dorée (fond d’or),malagasy=Malagasy (lamba et terre rouge),enluminure=Enluminure (manuscrit, vigne et or),mosaique=Mosaïque (tesselles d’or et de bleu),brocart=Brocart (velours rouge et or),banque_v=Carte bancaire debout (105 × 148),banque_h=Carte bancaire couchée (148 × 105, pliée en haut)"],
       ["noel_annee", "Petit titre au-dessus (ex. Noël 2026)", "text"],
       ["noel_entete_1", "En-tête, 1re ligne", "text"],
       ["noel_entete_2", "En-tête, 2e ligne", "text"],
@@ -104,7 +105,7 @@
       ["noel_devise", "Phrase finale (écriture manuscrite)", "long"],
       ["noel_devise_ref", "Référence de la phrase finale", "text"],
       ["noel_pied", "Bas de la carte", "long"],
-      ["noel_couleurs", "Couleurs (modèle Sainte Thérèse)", "select:vives=Marevaka : ciel bleu, soleil, rouge et or,rouge=Rouge royal et or,vert=Vert sapin et or,bleu=Bleu marial et or,douces=Douces : crème et rose"],
+      ["noel_couleurs", "Couleurs (modèles Sainte Thérèse et carte bancaire)", "select:vives=Marevaka : ciel bleu, soleil, rouge et or,rouge=Rouge royal et or,vert=Vert sapin et or,bleu=Bleu marial et or,douces=Douces : crème et rose"],
       ["noel_image", "Nativité sur la couverture (modèle Sainte Thérèse)", "select:tableau=Un tableau (Honthorst, ou l’image choisie ci-dessous),dessin=Le dessin du Séminaire,aucune=Aucune"],
       ["noel_img_nativite", "Image du tableau (vide = L’Adoration des bergers de Honthorst)", "image"],
       ["noel_legende", "Légende sous le tableau (vide = pas de légende)", "long"],
@@ -149,6 +150,7 @@
     ]],
     ["Fête patronale · l’invitation (même carte que Noël, autre contenu)", [
       ["fp_carte", "Montrer l’invitation (carte) dans l’onglet Fêtes", "select:non=Non (en préparation),oui=Oui"],
+      ["fp_modele", "Modèle de l’invitation", "select:therese=Sainte Thérèse (médaillon, pluie de roses),nuit=Nuit étoilée,vitrail=Vitrail (verres de couleur),icone=Icône dorée (fond d’or),malagasy=Malagasy (lamba et terre rouge),enluminure=Enluminure (manuscrit, vigne et or),mosaique=Mosaïque (tesselles d’or et de bleu),brocart=Brocart (velours rouge et or),banque_v=Carte bancaire debout (105 × 148),banque_h=Carte bancaire couchée (148 × 105, pliée en haut)"],
       ["fp_couleurs", "Couleurs de l’invitation", "select:vives=Marevaka (ciel bleu et soleil),rouge=Rouge royal et or,vert=Vert sapin et or,bleu=Bleu marial et or,douces=Douces (crème et rose)"],
       ["fp_titre_carte", "Couverture : grand titre", "text"],
       ["fp_malgache", "Couverture : ligne en malgache (vide = pas affichée)", "long"],
@@ -416,7 +418,7 @@ ${(R.__fete ? rosesF : bouquetT)(u, 27, 97, 1, .8)}${gloireF(u, 18.5, 17.5, 8)}$
   function mapFete(R) {
     const quand = [dateFr(R.fp_date), R.fp_heure].filter(plein).join(" · ");
     const lieu = [[dateFr(R.fp_date), plein(R.fp_heure) ? "à " + R.fp_heure : ""].filter(plein).join(", "), R.fp_lieu].filter(plein).join(", ");
-    return { ...R, __fete: 1, noel_modele: "therese", noel_couleurs: R.fp_couleurs, noel_image: "tableau", noel_img_nativite: R.fp_img, noel_legende: R.fp_legende,
+    return { ...R, __fete: 1, noel_modele: ["therese", ...MODELES_G].includes(R.fp_modele) ? R.fp_modele : "therese", noel_couleurs: R.fp_couleurs, noel_image: "tableau", noel_img_nativite: R.fp_img, noel_legende: R.fp_legende,
       noel_img_saint: R.fp_img_saint, noel_ruban: R.fp_saint, noel_titre: R.fp_titre_carte, noel_sous_titre: quand, noel_malgache: R.fp_malgache, noel_annee: R.fp_titre,
       noel_guirlandes: R.fp_guirlandes, noel_anges: R.fp_anges, noel_ornements: R.fp_ornements, noel_coins: R.fp_coins, noel_acclamation: R.fp_acclamation,
       noel_verset: R.fp_verset_carte, noel_verset_ref: R.fp_verset_carte_ref, noel_verset_mg: R.fp_verset_mg, noel_verset_mg_ref: R.fp_verset_mg_ref,
@@ -433,11 +435,12 @@ ${(R.__fete ? rosesF : bouquetT)(u, 27, 97, 1, .8)}${gloireF(u, 18.5, 17.5, 8)}$
     if (/accueil|arrivée|ouverture|procession/i.test(l)) return sv(`<path d="M10 2 L12 8 L18 10 L12 12 L10 18 L8 12 L2 10 L8 8Z" fill="${o}" stroke="#8E6A1E" stroke-width=".4"/>`);
     return sv(`<path d="M10 4 C11.4 6.6 13.4 8.6 16 10 C13.4 11.4 11.4 13.4 10 16 C8.6 13.4 6.6 11.4 4 10 C6.6 8.6 8.6 6.6 10 4Z" fill="${o}"/>`);
   }
-  function programmeT(R, or) {
+  function programmeT(R, or, box) {
+    box = box || { top: 131, h: 44, l: 30 };
     const prog = String(R.fp_programme || "").split("\n").map((l) => l.trim()).filter(Boolean);
     const ligne = (l) => { const m = l.match(/^([^:]{1,14}?)\s*:\s*(.+)$/); return `<p style="font-size:12pt;line-height:1.5">${iconeProg(l, or)}${m ? `<b style="font-family:Cinzel,serif;font-size:9.5pt;color:${esc(or)}">${esc(m[1])}</b> · ${esc(m[2])}` : esc(l)}</p>`; };
     if (!prog.length && !plein(R.fp_participation) && !plein(R.fp_reservations)) return "";
-    return `<div class="fnt-c" style="top:131mm;height:44mm;padding:0 30mm;display:flex;flex-direction:column;justify-content:center">${prog.length ? `<p class="fnt-cap" style="font-size:10pt;letter-spacing:.8mm;color:${esc(or)};margin-bottom:1.2mm">Programme</p>${prog.map(ligne).join("")}` : ""}
+    return `<div class="fnt-c" style="top:${box.top}mm;height:${box.h}mm;${box.r != null ? `left:${box.l}mm;right:${box.r}mm;padding:0 1mm` : `padding:0 ${box.l}mm`};display:flex;flex-direction:column;justify-content:center">${prog.length ? `<p class="fnt-cap" style="font-size:10pt;letter-spacing:.8mm;color:${esc(or)};margin-bottom:1.2mm">Programme</p>${prog.map(ligne).join("")}` : ""}
 ${plein(R.fp_participation) ? `<p style="margin-top:2mm;font-size:11pt">Participation : <b>${esc(R.fp_participation)}</b></p>` : ""}
 ${plein(R.fp_reservations) ? `<p style="margin-top:1.5mm;font-size:10.5pt;font-style:italic">${esc(R.fp_reservations)}</p>` : ""}</div>`;
   }
@@ -587,7 +590,211 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
   }
 
   /* La carte garde sa vraie taille (560 × 794) et se réduit à la largeur disponible. */
-  const faces = (R) => (R.noel_modele === "therese" || !["sakafo", "roses"].includes(R.noel_modele) ? facesTherese(R) : [["Carte", carte(R)]]);
+  /* ---------- Autres modèles de la carte pliée : Nuit de Bethléem, Vitrail, Icône dorée, Malagasy,
+     et « carte bancaire » (seulement la disposition : debout 105 × 148, ou couchée 148 × 105 pliée en haut).
+     Même contenu que la carte « Sainte Thérèse » (Noël ou fête patronale), autre habillage. ---------- */
+  const MODELES_G = ["nuit", "vitrail", "icone", "malagasy", "enluminure", "mosaique", "brocart", "banque_v", "banque_h"];
+  const couchee = (R) => R.noel_modele === "banque_h";
+  const dimsFaces = (R) => (couchee(R) ? [794, 561] : [560, 794]);
+  const BANQUE = { vives: ["#0B1E5B", "#3B1F7A", "#0E7490"], rouge: ["#4A0710", "#8E1027", "#C2410C"], vert: ["#05372A", "#0F6B4F", "#1E7A6B"], bleu: ["#0B2A66", "#1D4ED8", "#38BDF8"], "": ["#5B4126", "#9C7A45", "#C9A15A"] };
+  const CSS_G = `<style>
+.fnt.fg-nuit{background:#0A1640;color:#F8EFD4}.fg-nuit .fnt-ti{color:#F7D774;text-shadow:0 0 2mm rgba(247,215,116,.55)}.fg-nuit .fnt-cap{color:#F2D27A}
+.fg-nuit .fg-p{background:rgba(8,18,56,.66);border:.5mm solid #D4AF37;box-shadow:inset 0 0 0 .9mm rgba(8,18,56,.66),inset 0 0 0 1.15mm rgba(212,175,55,.7),0 0 4mm rgba(247,215,116,.3)}
+.fnt.fg-vitrail{background:#1B1B1B;color:#2A1B12}.fg-vitrail .fnt-ti{color:#8B0F1A;text-shadow:0 .3mm 0 rgba(212,175,55,.6)}.fg-vitrail .fnt-cap{color:#1E3A8A}
+.fg-vitrail .fg-p{background:rgba(255,255,255,.75);border:.8mm solid #1B1B1B;box-shadow:inset 0 0 0 .5mm #D4AF37}
+.fnt.fg-icone{background:#D9AE4A;color:#3B0A0A}.fg-icone .fnt-ti{color:#7A0E14;text-shadow:0 .25mm 0 rgba(255,240,190,.8)}.fg-icone .fnt-cap{color:#7A0E14}.fg-icone .fnt-or{background:none;color:#7A0E14;-webkit-text-fill-color:#7A0E14}
+.fg-icone .fg-p{background:#FBF3DD;border:.6mm solid #7A0E14;box-shadow:inset 0 0 0 .8mm #FBF3DD,inset 0 0 0 1.1mm #B8862A,0 .8mm 2mm rgba(60,20,0,.3)}
+.fnt.fg-malagasy{background:#A8401F;color:#3A1E10}.fg-malagasy .fnt-ti{font-family:Lobster,cursive;color:#FFF3D6;text-shadow:0 .4mm 0 #5A1E0A}.fg-malagasy .fnt-cap{color:#FFE7B0}.fg-malagasy .fnt-or{background:none;color:#FFE7B0;-webkit-text-fill-color:#FFE7B0;text-shadow:0 .4mm 0 #5A1E0A}
+.fg-malagasy .fg-p{background:#FFF6E5;border:.8mm solid #1F6B46;box-shadow:inset 0 0 0 1.3mm #FFF6E5,inset 0 0 0 1.7mm #B23A48,0 .8mm 2.5mm rgba(60,20,0,.35)}
+.fg-malagasy .fg-p .fnt-ti,.fg-malagasy .fg-in .fnt-ti{color:#B23A48;text-shadow:none}.fg-malagasy .fg-p .fnt-cap,.fg-malagasy .fg-in .fnt-cap{color:#1F6B46}
+.fnt.fg-banque{background:#0B1E5B;color:#FFFFFF}.fg-banque .fnt-ti{color:#FFFFFF;text-shadow:0 .35mm 0 rgba(0,0,0,.45),0 -.2mm 0 rgba(255,255,255,.35),0 0 2mm rgba(255,255,255,.25)}
+.fg-banque .fnt-cap{color:#F1E3B5;text-shadow:0 .25mm 0 rgba(0,0,0,.45),0 -.15mm 0 rgba(255,255,255,.3)}
+.fg-banque .fg-p{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:.3mm solid rgba(255,255,255,.45);box-shadow:0 1mm 3mm rgba(0,0,0,.25)}
+.fnt.fg-enluminure{background:#F6EBD0;color:#3B2414}.fg-enluminure .fnt-ti{color:#8B1A1A;text-shadow:0 .3mm 0 rgba(212,175,55,.55)}.fg-enluminure .fnt-cap{color:#1E3A8A}
+.fg-enluminure .fg-p{background:rgba(255,250,236,.85);border:.35mm solid #8B1A1A;box-shadow:inset 0 0 0 .7mm rgba(255,250,236,.85),inset 0 0 0 .95mm #1E3A8A}
+.fnt.fg-mosaique{background:#C99A2E;color:#2B1A0C}.fg-mosaique .fnt-ti{color:#0B3B6E;text-shadow:0 .3mm 0 rgba(255,244,200,.85)}.fg-mosaique .fnt-cap{color:#7A0E14}.fg-mosaique .fnt-or{background:none;color:#0B3B6E;-webkit-text-fill-color:#0B3B6E}
+.fg-mosaique .fg-p{background:#FFF8E6;border:1mm solid #0E7490;box-shadow:inset 0 0 0 .6mm #FFF8E6,inset 0 0 0 1mm #B8862A,0 1mm 2.5mm rgba(40,20,0,.35)}
+.fnt.fg-brocart{background:#7A0F1E;color:#3B0A0A}.fg-brocart .fnt-ti{color:#F7DC7A;text-shadow:0 .4mm 0 #3B0508,0 0 2mm rgba(247,220,122,.35)}.fg-brocart .fnt-cap{color:#F3D98B}
+.fg-brocart .fg-p{background:#FFF7E8;border:.8mm solid #D4AF37;box-shadow:inset 0 0 0 1.2mm #FFF7E8,inset 0 0 0 1.5mm #7A0F1E,0 1mm 3mm rgba(30,0,0,.45)}
+.fg-brocart .fg-p .fnt-ti,.fg-brocart .fg-in .fnt-ti{color:#8B1A1A;text-shadow:none}.fg-brocart .fg-p .fnt-cap,.fg-brocart .fg-in .fnt-cap{color:#7A0F1E}.fnt.fg-brocart>p{color:#FCEBC4}
+.fnt.fg-malagasy>p,.fnt.fg-nuit>p,.fnt.fg-banque>p{color:#FFF3D6}.fg .fg-p{position:absolute;border-radius:3mm}.fg p.fg-l{text-align:left!important}.fg p.fg-r{text-align:right!important}
+</style>`;
+  /* le décor de fond, propre à chaque modèle (n = numéro de la face : 0 couverture, 1 et 2 intérieur, 3 dos) */
+  function fondG(st, u, W, H, n, R, or) {
+    const tr = (i, a) => ((Math.sin(i * 12.9898 + a * 78.233) * 43758.5453) % 1 + 1) % 1;
+    let g = "";
+    if (st === "nuit") {
+      g += `<radialGradient id="gN${u}" cx=".5" cy=".12" r="1.05"><stop offset="0" stop-color="#3159C4"/><stop offset=".35" stop-color="#18307E"/><stop offset=".7" stop-color="#0C1A4F"/><stop offset="1" stop-color="#060D2E"/></radialGradient><rect width="${W}" height="${H}" fill="url(#gN${u})"/>`;
+      g += `<ellipse cx="${W * .55}" cy="${H * .3}" rx="${W * .7}" ry="${H * .09}" transform="rotate(-24 ${W * .55} ${H * .3})" fill="#BFD4FF" opacity=".08"/>`;
+      g += [...Array(120)].map((_, i) => `<circle cx="${(tr(i, 1) * W).toFixed(1)}" cy="${(tr(i, 2) * H).toFixed(1)}" r="${(.12 + tr(i, 3) * .38).toFixed(2)}" fill="${i % 7 ? "#FFFFFF" : "#FFE6A0"}" opacity="${(.45 + tr(i, 4) * .55).toFixed(2)}"/>`).join("");
+      g += [...Array(9)].map((_, i) => `<use href="#tEt${u}" transform="translate(${(tr(i, 5) * W).toFixed(1)} ${(tr(i, 6) * H).toFixed(1)}) scale(${(.6 + tr(i, 7) * .5).toFixed(2)})"/>`).join("");
+      const etoile = (cx, cy, k) => `<g transform="translate(${cx} ${cy}) scale(${k})"><circle r="16" fill="url(#tHalo${u})" opacity=".55"/><path d="M0 -40 L.8 -2 L0 60 L-.8 -2Z M-26 0 L-1 -.6 L26 0 L-1 .6Z" fill="#FFF3C4" opacity=".75"/><path d="M0 -10 L1.8 -1.8 L10 0 L1.8 1.8 L0 13 L-1.8 1.8 L-10 0 L-1.8 -1.8Z" fill="url(#tOr${u})" stroke="#FFF6C8" stroke-width=".3"/><circle r="1.6" fill="#FFFFFF"/></g>`;
+      if (n === 0) {
+        g += etoile(W / 2, couchee(R) ? 18 : 12, couchee(R) ? .55 : .5);
+        if (!R.__fete) g += `<path d="M0 ${H} V${H - 22} H10 V${H - 28} H18 V${H - 22} H24 V${H - 34} Q30 ${H - 43} 36 ${H - 34} V${H - 22} H44 V${H - 30} H52 V${H - 38} H56 V${H - 30} H62 V${H - 24} H${W - 62} V${H - 30} H${W - 56} V${H - 38} H${W - 52} V${H - 30} H${W - 44} V${H - 34} Q${W - 38} ${H - 44} ${W - 32} ${H - 34} V${H - 22} H${W - 24} V${H - 28} H${W - 16} V${H - 22} H${W} V${H}Z" fill="#050A22"/>` + [[14, H - 25], [27, H - 30], [33, H - 30], [48, H - 27], [W - 49, H - 27], [W - 35, H - 30], [W - 28, H - 30], [W - 13, H - 25]].map(([x, y]) => `<rect x="${x}" y="${y}" width="1.4" height="1.8" fill="#F7D774" opacity=".85"/>`).join("");
+      } else g += etoile(W - 22, 20, .3);
+      g += `<radialGradient id="gNh${u}" cx=".5" cy="1" r=".75"><stop offset="0" stop-color="#FFC861" stop-opacity=".55"/><stop offset=".45" stop-color="#E9A24A" stop-opacity=".18"/><stop offset="1" stop-color="#E9A24A" stop-opacity="0"/></radialGradient><rect width="${W}" height="${H}" fill="url(#gNh${u})"/>`;
+      if (n === 0) g += `<path d="M${W * .78} ${H * .08} Q${W * .6} ${H * .11} ${W / 2 + 6} ${couchee(R) ? 20 : 14}" stroke="#FFF3C4" stroke-width=".5" fill="none" opacity=".55"/>`;
+      if (n === 1 || n === 2) { const fil = (x0, x1, sag) => `<path d="M${x0} 8 Q${(x0 + x1) / 2} ${8 + sag} ${x1} 8" fill="none" stroke="#D4AF37" stroke-width=".25" opacity=".8"/>` + [.15, .32, .5, .68, .85].map((tt, k) => { const x = x0 + (x1 - x0) * tt, y = 8 + 2 * sag * tt * (1 - tt) * 2; return `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + 3 + (k % 2) * 3).toFixed(1)}" stroke="#D4AF37" stroke-width=".18"/><use href="#tEt${u}" transform="translate(${x.toFixed(1)} ${(y + 4.5 + (k % 2) * 3).toFixed(1)}) scale(${k % 2 ? .75 : .95})"/>`; }).join(""); g += fil(8, 34, 5) + fil(W - 34, W - 8, 5); }
+      g += `<rect x="5" y="5" width="${W - 10}" height="${H - 10}" rx="3" fill="none" stroke="url(#tOr${u})" stroke-width=".7"/><rect x="7" y="7" width="${W - 14}" height="${H - 14}" rx="2.2" fill="none" stroke="url(#tOr${u})" stroke-width=".2" stroke-dasharray=".3 .8"/>`;
+    }
+    if (st === "vitrail") {
+      const C = ["#B3122E", "#1D4ED8", "#15803D", "#D4A017", "#7C3AED", "#0E7490", "#C2410C", "#2563EB"], b = 13;
+      g += `<linearGradient id="gVl${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".25"/></linearGradient><linearGradient id="gVi${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF0"/><stop offset=".5" stop-color="#FFF4D6"/><stop offset="1" stop-color="#FBE7B8"/></linearGradient>`;
+      g += `<rect width="${W}" height="${H}" fill="#1B1B1B"/>`;
+      const piece = (pts, i) => `<polygon points="${pts}" fill="${C[i % C.length]}" stroke="#1B1B1B" stroke-width=".8" stroke-linejoin="round"/>`;
+      let i = 0;
+      const nx = Math.round(W / 12), ny = Math.round(H / 12), sx = W / nx, sy = H / ny;
+      for (let k = 0; k < nx; k++) { const x0 = k * sx, x1 = x0 + sx; g += piece(`${x0},0 ${x1},0 ${k % 2 ? x0 : x1},${b}`, i++) + piece(`${k % 2 ? x1 : x0},0 ${x0},${b} ${x1},${b}`, i += 3) + piece(`${x0},${H} ${x1},${H} ${k % 2 ? x1 : x0},${H - b}`, i += 2) + piece(`${k % 2 ? x0 : x1},${H} ${x0},${H - b} ${x1},${H - b}`, i += 5); }
+      for (let k = 0; k < ny; k++) { const y0 = k * sy, y1 = y0 + sy; if (y1 <= b || y0 >= H - b) continue; g += piece(`0,${y0} 0,${y1} ${b},${k % 2 ? y0 : y1}`, i += 3) + piece(`${b},${y0} ${b},${y1} 0,${k % 2 ? y1 : y0}`, i += 2) + piece(`${W},${y0} ${W},${y1} ${W - b},${k % 2 ? y1 : y0}`, i += 5) + piece(`${W - b},${y0} ${W - b},${y1} ${W},${k % 2 ? y0 : y1}`, i += 3); }
+      const ros = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${b * .62}" fill="#D4A017" stroke="#1B1B1B" stroke-width=".9"/>${[...Array(8)].map((_, k) => `<path d="M${cx} ${cy} L${(cx + Math.cos(k * Math.PI / 4) * b * .62).toFixed(2)} ${(cy + Math.sin(k * Math.PI / 4) * b * .62).toFixed(2)} A${b * .62} ${b * .62} 0 0 1 ${(cx + Math.cos((k + 1) * Math.PI / 4) * b * .62).toFixed(2)} ${(cy + Math.sin((k + 1) * Math.PI / 4) * b * .62).toFixed(2)}Z" fill="${C[(k * 3) % C.length]}" stroke="#1B1B1B" stroke-width=".6"/>`).join("")}<circle cx="${cx}" cy="${cy}" r="${b * .2}" fill="#FFF3C4" stroke="#1B1B1B" stroke-width=".6"/>`;
+      g += ros(b / 2, b / 2) + ros(W - b / 2, b / 2) + ros(b / 2, H - b / 2) + ros(W - b / 2, H - b / 2);
+      g += `<rect width="${W}" height="${H}" fill="url(#gVl${u})"/>`;
+      g += `<rect x="${b}" y="${b}" width="${W - 2 * b}" height="${H - 2 * b}" fill="url(#gVi${u})" stroke="#1B1B1B" stroke-width="1.3"/><rect x="${b + 1.6}" y="${b + 1.6}" width="${W - 2 * b - 3.2}" height="${H - 2 * b - 3.2}" fill="none" stroke="url(#tOr${u})" stroke-width=".45"/>`;
+      g += `<path d="M${b} ${b} L${W * .45} ${H - b}" stroke="#FFFFFF" stroke-width="${W * .18}" opacity=".12"/>`;
+    }
+    if (st === "icone") {
+      g += `<linearGradient id="gI${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8862A"/><stop offset=".3" stop-color="#F3D98B"/><stop offset=".55" stop-color="#D9AE4A"/><stop offset=".78" stop-color="#F6E3A1"/><stop offset="1" stop-color="#B07B22"/></linearGradient>`;
+      g += `<rect width="${W}" height="${H}" fill="url(#gI${u})"/>`;
+      g += [...Array(70)].map((_, i) => `<circle cx="${(tr(i, 1) * W).toFixed(1)}" cy="${(tr(i, 2) * H).toFixed(1)}" r="${(.3 + tr(i, 3) * .9).toFixed(2)}" fill="#FFF6D0" opacity="${(.12 + tr(i, 4) * .2).toFixed(2)}"/>`).join("");
+      g += `<rect x="3" y="3" width="${W - 6}" height="${H - 6}" fill="none" stroke="#7A0E14" stroke-width="6"/><rect x="6.6" y="6.6" width="${W - 13.2}" height="${H - 13.2}" fill="none" stroke="#1E3A5F" stroke-width=".7"/>`;
+      const dots = []; for (let x = 10; x <= W - 10; x += 2.4) dots.push([x, 9.4], [x, H - 9.4]); for (let y = 12.4; y <= H - 12.4; y += 2.4) dots.push([9.4, y], [W - 9.4, y]);
+      g += `<g fill="#8E6A1E" opacity=".75">${dots.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".42"/>`).join("")}</g>`;
+      const croix = (x, y) => `<g transform="translate(${x} ${y})"><circle r="3.4" fill="#7A0E14" stroke="url(#tOr${u})" stroke-width=".5"/><path d="M-.7 -2.4 H.7 V-.7 H2.4 V.7 H.7 V2.4 H-.7 V.7 H-2.4 V-.7 H-.7Z" fill="url(#tOr${u})"/></g>`;
+      g += croix(3.2, 3.2) + croix(W - 3.2, 3.2) + croix(3.2, H - 3.2) + croix(W - 3.2, H - 3.2);
+      g += `<g fill="#F3D98B">${[...Array(Math.floor((W - 12) / 8))].map((_, k) => `<circle cx="${10 + k * 8}" cy="3" r=".7"/><circle cx="${10 + k * 8}" cy="${H - 3}" r=".7"/>`).join("")}${[...Array(Math.floor((H - 12) / 8))].map((_, k) => `<circle cx="3" cy="${10 + k * 8}" r=".7"/><circle cx="${W - 3}" cy="${10 + k * 8}" r=".7"/>`).join("")}</g>`;
+    }
+    if (st === "malagasy") {
+      g += `<linearGradient id="gM${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E2F14"/><stop offset=".5" stop-color="#B5482A"/><stop offset="1" stop-color="#C9672F"/></linearGradient><pattern id="pM${u}" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M4 0 L8 4 L4 8 L0 4Z" fill="none" stroke="#FFE7B0" stroke-width=".25"/></pattern>`;
+      g += `<rect width="${W}" height="${H}" fill="url(#gM${u})"/><rect width="${W}" height="${H}" fill="url(#pM${u})" opacity=".18"/>`;
+      const bande = (y0, sens) => { const S = [[1.2, "#1B1B1B"], [2, "#E9C46A"], [.8, "#1B1B1B"], [2.4, "#2A7F62"], [.8, "#F4EBD0"], [2.4, "#B23A48"], [.8, "#1B1B1B"], [2, "#E9C46A"], [1.6, "#1B1B1B"]]; let y = y0, h = ""; (sens < 0 ? S.slice().reverse() : S).forEach(([e, c]) => { h += `<rect x="0" y="${y.toFixed(2)}" width="${W}" height="${e}" fill="${c}"/>`; y += e; }); const ym = y0 + 7.8; h += [...Array(Math.floor(W / 6))].map((_, k) => `<path d="M${3 + k * 6} ${ym - 1.1} L${4.2 + k * 6} ${ym} L${3 + k * 6} ${ym + 1.1} L${1.8 + k * 6} ${ym}Z" fill="#F4EBD0"/>`).join(""); return h; };
+      g += bande(4, 1) + bande(H - 18, -1);
+      g += `<g stroke="#E9C46A" stroke-width=".35" fill="none" opacity=".85"><path d="M5.5 22 ${[...Array(Math.floor((H - 44) / 4))].map((_, k) => `L${k % 2 ? 5.5 : 8} ${24 + k * 4}`).join(" ")}"/><path d="M${W - 5.5} 22 ${[...Array(Math.floor((H - 44) / 4))].map((_, k) => `L${k % 2 ? W - 5.5 : W - 8} ${24 + k * 4}`).join(" ")}"/></g>`;
+      g += `<g stroke="#1B1B1B" stroke-width=".3">${[...Array(Math.floor(W / 1.6))].map((_, k) => `<line x1="${(k * 1.6 + .8).toFixed(1)}" y1="${H - 4}" x2="${(k * 1.6 + .8).toFixed(1)}" y2="${H - .5}"/>`).join("")}</g>`;
+    }
+    if (st === "enluminure") {
+      g += `<radialGradient id="gE${u}" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#FFF8E4"/><stop offset=".7" stop-color="#F3E3BE"/><stop offset="1" stop-color="#D9BC86"/></radialGradient><rect width="${W}" height="${H}" fill="url(#gE${u})"/>`;
+      g += [...Array(40)].map((_, i) => `<circle cx="${(tr(i, 1) * W).toFixed(1)}" cy="${(tr(i, 2) * H).toFixed(1)}" r="${(2 + tr(i, 3) * 6).toFixed(1)}" fill="#C8A26A" opacity="${(.03 + tr(i, 4) * .05).toFixed(2)}"/>`).join("");
+      const vigne = (pts) => { let h = `<path d="M${pts.map((q) => q.join(" ")).join(" L")}" fill="none" stroke="#2F6B3A" stroke-width=".45"/>`; pts.forEach(([x, y], k) => { if (k % 2) h += `<path d="M${x} ${y} q2.4 -1.2 3.6 -3.4 q-2.6 .2 -3.6 3.4z" fill="#3F8F4A"/><circle cx="${x + 3.4}" cy="${y - 3.6}" r=".75" fill="#D4A017"/>`; else h += `<g transform="translate(${x} ${y})">${[0, 1, 2, 3, 4].map((j) => `<circle cx="${(Math.cos(j * 1.2566) * 1.3).toFixed(2)}" cy="${(Math.sin(j * 1.2566) * 1.3).toFixed(2)}" r="1.1" fill="${k % 4 ? "#1E40AF" : "#B3122E"}"/>`).join("")}<circle r=".7" fill="#F7DC7A"/></g>`; }); return h; };
+      const L = [], B = [], T = [], Rr = []; for (let y = 16; y <= H - 16; y += 7) { L.push([8 + (y / 7 % 2 ? 1.6 : -1.2), y]); Rr.push([W - 8 + (y / 7 % 2 ? -1.6 : 1.2), y]); } for (let x = 16; x <= W - 16; x += 7) { T.push([x, 8 + (x / 7 % 2 ? 1.4 : -1)]); B.push([x, H - 8 + (x / 7 % 2 ? -1.4 : 1)]); }
+      g += vigne(L) + vigne(Rr) + vigne(T) + vigne(B);
+      const coinE = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-6" y="-6" width="12" height="12" fill="#1E3A8A" stroke="url(#tOr${u})" stroke-width=".8"/><rect x="-4.2" y="-4.2" width="8.4" height="8.4" fill="#8B1A1A"/><path d="M0 -3.4 L.9 -.9 L3.4 0 L.9 .9 L0 3.4 L-.9 .9 L-3.4 0 L-.9 -.9Z" fill="url(#tOr${u})"/></g>`;
+      g += coinE(8.5, 8.5) + coinE(W - 8.5, 8.5) + coinE(8.5, H - 8.5) + coinE(W - 8.5, H - 8.5);
+      g += `<rect x="13.5" y="13.5" width="${W - 27}" height="${H - 27}" fill="none" stroke="#8B1A1A" stroke-width=".35"/><rect x="14.6" y="14.6" width="${W - 29.2}" height="${H - 29.2}" fill="none" stroke="url(#tOr${u})" stroke-width=".3"/>`;
+    }
+    if (st === "mosaique") {
+      g += `<pattern id="pT${u}" width="3.2" height="3.2" patternUnits="userSpaceOnUse"><rect width="3.2" height="3.2" fill="#C9A24A"/><rect x=".2" y=".2" width="1.3" height="1.3" fill="#E8C35A"/><rect x="1.7" y=".2" width="1.3" height="1.3" fill="#D4A733"/><rect x=".2" y="1.7" width="1.3" height="1.3" fill="#C99A2E"/><rect x="1.7" y="1.7" width="1.3" height="1.3" fill="#F3D98B"/></pattern><pattern id="pB${u}" width="3.2" height="3.2" patternUnits="userSpaceOnUse"><rect width="3.2" height="3.2" fill="#1B2A3A"/><rect x=".2" y=".2" width="1.3" height="1.3" fill="#0E7490"/><rect x="1.7" y=".2" width="1.3" height="1.3" fill="#1D4ED8"/><rect x=".2" y="1.7" width="1.3" height="1.3" fill="#0B3B6E"/><rect x="1.7" y="1.7" width="1.3" height="1.3" fill="#14A3B8"/></pattern><radialGradient id="gMo${u}" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".35"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>`;
+      g += `<rect width="${W}" height="${H}" fill="url(#pB${u})"/><rect x="9" y="9" width="${W - 18}" height="${H - 18}" fill="url(#pT${u})"/><rect x="9" y="9" width="${W - 18}" height="${H - 18}" fill="#FFF6DC" opacity=".42"/><rect x="9" y="9" width="${W - 18}" height="${H - 18}" fill="url(#gMo${u})"/>`;
+      g += `<rect x="9" y="9" width="${W - 18}" height="${H - 18}" fill="none" stroke="#B3122E" stroke-width="1.4"/><rect x="11" y="11" width="${W - 22}" height="${H - 22}" fill="none" stroke="#F7F0DC" stroke-width=".6"/>`;
+      g += `<g fill="#B3122E" stroke="#F7F0DC" stroke-width=".3">${[...Array(Math.floor((W - 10) / 9))].map((_, k) => `<path d="M${9 + k * 9} 4.5 l2.2 -2.2 l2.2 2.2 l-2.2 2.2z"/><path d="M${9 + k * 9} ${H - 4.5} l2.2 -2.2 l2.2 2.2 l-2.2 2.2z"/>`).join("")}${[...Array(Math.floor((H - 10) / 9))].map((_, k) => `<path d="M2.3 ${11 + k * 9} l2.2 -2.2 l2.2 2.2 l-2.2 2.2z"/><path d="M${W - 6.7} ${11 + k * 9} l2.2 -2.2 l2.2 2.2 l-2.2 2.2z"/>`).join("")}</g>`;
+    }
+    if (st === "brocart") {
+      g += `<pattern id="pD${u}" width="18" height="24" patternUnits="userSpaceOnUse"><g fill="none" stroke="#F3D98B" stroke-width=".3" opacity=".28"><path d="M9 2 C13 6 13 10 9 12 C5 10 5 6 9 2Z"/><path d="M9 12 C12 14 15 13 16 10 M9 12 C6 14 3 13 2 10"/><path d="M9 12 V20 M9 16 C11 17 12 19 11 21 M9 16 C7 17 6 19 7 21"/><circle cx="9" cy="7" r="1.1"/><path d="M0 0 C2 3 2 5 0 6 M18 0 C16 3 16 5 18 6 M0 24 C2 21 2 19 0 18 M18 24 C16 21 16 19 18 18"/></g></pattern><radialGradient id="gDr${u}" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#A4182C"/><stop offset=".7" stop-color="#7A0F1E"/><stop offset="1" stop-color="#4A0710"/></radialGradient>`;
+      g += `<rect width="${W}" height="${H}" fill="url(#gDr${u})"/><rect width="${W}" height="${H}" fill="url(#pD${u})"/>`;
+      g += `<rect x="5" y="5" width="${W - 10}" height="${H - 10}" rx="2" fill="none" stroke="url(#tOr${u})" stroke-width="1.6"/><rect x="7.6" y="7.6" width="${W - 15.2}" height="${H - 15.2}" rx="1.4" fill="none" stroke="url(#tOr${u})" stroke-width=".35"/>`;
+      g += `<g fill="url(#tOr${u})">${[...Array(Math.floor((W - 16) / 5))].map((_, k) => `<circle cx="${10 + k * 5}" cy="5" r=".75"/><circle cx="${10 + k * 5}" cy="${H - 5}" r=".75"/>`).join("")}${[...Array(Math.floor((H - 16) / 5))].map((_, k) => `<circle cx="5" cy="${10 + k * 5}" r=".75"/><circle cx="${W - 5}" cy="${10 + k * 5}" r=".75"/>`).join("")}</g>`;
+      const cart = (x, y, sx, sy) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})" fill="url(#tOr${u})" stroke="#6E4A10" stroke-width=".2"><path d="M0 0 C6 0 10 2 12 6 C9 4.5 6 4.6 4 6.2 C6 7.4 6.4 9.8 5 11.4 C4.2 9 2.4 7.6 0 7.8 C1.4 5.6 1 2.6 0 0Z"/><circle cx="2.2" cy="2.2" r="1.3" fill="#B3122E"/></g>`;
+      g += cart(6.5, 6.5, 1, 1) + cart(W - 6.5, 6.5, -1, 1) + cart(6.5, H - 6.5, 1, -1) + cart(W - 6.5, H - 6.5, -1, -1);
+    }
+    if (st === "banque") {
+      const [c0, c1, c2] = BANQUE[theme(R)] || BANQUE.vives;
+      g += `<linearGradient id="gB${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c0}"/><stop offset=".55" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><linearGradient id="gBn${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".45" stop-color="#FFE9F6" stop-opacity=".22"/><stop offset=".55" stop-color="#D8F3FF" stop-opacity=".26"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>`;
+      g += `<rect width="${W}" height="${H}" fill="url(#gB${u})"/>`;
+      g += `<g fill="none" stroke="#FFFFFF" stroke-width=".22" opacity=".1">${[...Array(18)].map((_, k) => { const y = k * H / 16; return `<path d="M-10 ${y.toFixed(1)} C${W * .3} ${(y - 14).toFixed(1)} ${W * .6} ${(y + 14).toFixed(1)} ${W + 10} ${y.toFixed(1)}"/>`; }).join("")}</g>`;
+      g += `<rect x="${-W * .2}" y="${H * .3}" width="${W * 1.4}" height="${H * .22}" fill="url(#gBn${u})" transform="rotate(-28 ${W / 2} ${H / 2})"/>`;
+      g += `<circle cx="${W * .85}" cy="${H * .12}" r="${W * .35}" fill="#FFFFFF" opacity=".05"/><circle cx="${W * .1}" cy="${H * .95}" r="${W * .45}" fill="#000000" opacity=".1"/>`;
+      g += [[0, 0, W * .55, 0, 0, H * .4, .06], [W, 0, W, H * .45, W * .5, 0, .05], [0, H, W * .4, H, 0, H * .55, .07], [W, H, W * .6, H, W, H * .6, .04], [W * .3, H * .35, W * .75, H * .5, W * .45, H * .7, .035]].map(([a, b, c, d, e, f, o]) => `<polygon points="${a},${b} ${c},${d} ${e},${f}" fill="#FFFFFF" opacity="${o}"/>`).join("");
+      const cx = W * (couchee(R) ? .3 : .5), cy = H * (couchee(R) ? .55 : .62), rr = Math.min(W, H) * .32;
+      g += `<g fill="none" stroke="#FFFFFF" stroke-width=".3" opacity=".09">${[...Array(12)].map((_, k) => `<ellipse cx="${cx}" cy="${cy}" rx="${rr}" ry="${rr * .38}" transform="rotate(${k * 15} ${cx} ${cy})"/>`).join("")}<circle cx="${cx}" cy="${cy}" r="${rr * .3}"/></g>`;
+      g += [...Array(12)].map((_, i) => `<use href="#${R.__fete && i % 2 ? "tPt" : "tEt"}${u}" transform="translate(${(i % 2 ? W - 11 + tr(i, 8) * 4 : 7 + tr(i, 8) * 4).toFixed(1)} ${(14 + tr(i, 9) * (H - 28)).toFixed(1)}) rotate(${(tr(i, 10) * 90).toFixed(0)}) scale(${(.45 + tr(i, 11) * .45).toFixed(2)})" opacity=".85"/>`).join("");
+      g += `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="6" fill="none" stroke="#FFFFFF" stroke-opacity=".38" stroke-width=".35"/><rect x="6.2" y="6.2" width="${W - 12.4}" height="${H - 12.4}" rx="4.6" fill="none" stroke="url(#tOr${u})" stroke-width=".5"/>`;
+    }
+    return `<svg class="fnt-l" viewBox="0 0 ${W} ${H}" style="width:${W}mm;height:${H}mm" aria-hidden="true">${defsT(u, or)}${g}</svg>`;
+  }
+  /* emblème doré (style carte bancaire) : une plaque d'or gravée d'une rose */
+  const plaqueG = (u, x, y, w, h) => `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="2" fill="url(#tOr${u})" stroke="#8E6A1E" stroke-width=".3"/><g fill="none" stroke="#8E6A1E" stroke-width=".25" opacity=".8"><path d="M${w * .32} 0 V${h * .3} M${w * .68} 0 V${h * .3} M${w * .32} ${h} V${h * .7} M${w * .68} ${h} V${h * .7} M0 ${h * .5} H${w * .2} M${w} ${h * .5} H${w * .8}"/></g><g transform="translate(${w / 2} ${h / 2}) scale(${h / 7})" fill="#F7DC7A" stroke="#7A5512" stroke-width=".14">${[0, 1, 2, 3, 4].map((i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return `<circle cx="${(Math.cos(a) * 1.25).toFixed(2)}" cy="${(Math.sin(a) * 1.25).toFixed(2)}" r="1.25"/>`; }).join("")}<circle r="1.05"/></g></g>`;
+
+  /* coins dorés en filigrane posés sur un cadre (x0, y0) – (x1, y1) */
+  const coinsP = (u, x0, y0, x1, y1) => [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].map(([x, y, a, b]) => `<g transform="translate(${x} ${y}) scale(${a} ${b})" fill="none" stroke="url(#tOr${u})" stroke-width=".45" stroke-linecap="round"><path d="M2 12 V4.5 Q2 2 4.5 2 H12"/><path d="M4.6 9.5 q0 -4.9 4.9 -4.9"/><circle cx="5" cy="5" r=".9" fill="url(#tOr${u})"/><path d="M12 2 q2.4 0 2.8 2 q-2 .5 -2.8 -2z M2 12 q0 2.4 2 2.8 q.5 -2 -2 -2.8z" fill="url(#tOr${u})"/></g>`).join("");
+  /* pastille holographique (reflets arc-en-ciel) avec une étoile ou une rose */
+  const holoG = (u, x, y, w, h, fete) => `<linearGradient id="hG${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD1F0"/><stop offset=".2" stop-color="#C9B8FF"/><stop offset=".4" stop-color="#A8F0FF"/><stop offset=".6" stop-color="#C8FFD1"/><stop offset=".8" stop-color="#FFF4B0"/><stop offset="1" stop-color="#FFC4D8"/></linearGradient><g transform="translate(${x} ${y})"><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2}" ry="${h / 2}" fill="url(#hG${u})" stroke="#FFFFFF" stroke-width=".3" opacity=".92"/><g stroke="#FFFFFF" stroke-width=".18" opacity=".55">${[...Array(7)].map((_, k) => `<line x1="${(w * k / 6).toFixed(1)}" y1="0" x2="${(w * k / 6 - h * .5).toFixed(1)}" y2="${h}"/>`).join("")}</g>${fete ? `<use href="#tRz${u}" transform="translate(${w / 2} ${h / 2}) scale(${h / 13})"/>` : `<path transform="translate(${w / 2} ${h / 2}) scale(${h / 16})" d="M0 -6 L1.3 -1.3 L6 0 L1.3 1.3 L0 6 L-1.3 1.3 L-6 0 L-1.3 -1.3Z" fill="#FFFFFF" stroke="#8E6A1E" stroke-width=".3"/>`}</g>`;
+  function facesG(R) {
+    const mod = R.noel_modele, st = mod.startsWith("banque") ? "banque" : mod, H_ = couchee(R);
+    const W = H_ ? 210 : 148, H = H_ ? 148.5 : 210, t = (x) => esc(x), dy = st === "malagasy" ? 7 : st === "nuit" ? 6 : 0;
+    const or = st === "icone" ? "#7A0E14" : st === "malagasy" ? "#1F6B46" : st === "vitrail" ? "#B8862A" : st === "enluminure" ? "#8B1A1A" : st === "mosaique" ? "#7A0E14" : st === "brocart" ? "#B8862A" : "#D4AF37";
+    const orT = st === "banque" ? "#F1E3B5" : st === "nuit" ? "#F2D27A" : or;
+    const face = (n, corps, extra) => { const u = "-g" + (++numero); return `${CSS_T}${CSS_G}<div class="fnt fg fg-${st}" style="width:${W}mm;height:${H}mm">${fondG(st, u, W, H, n, R, or).replace("</svg>", (extra ? extra(u) : "") + "</svg>")}${corps}</div>`; };
+    const cadreImg = { enluminure: "border:.8mm solid #1E3A8A;border-radius:1mm;box-shadow:0 0 0 .6mm #F7DC7A,0 0 0 1.2mm #8B1A1A,0 1.2mm 3mm rgba(60,30,0,.3)", mosaique: "border:1.2mm solid #0E7490;border-radius:50% 50% 1mm 1mm / 22% 22% 1mm 1mm;box-shadow:0 0 0 .6mm #F7F0DC,0 0 0 1.4mm #B3122E,0 1.5mm 3mm rgba(40,20,0,.4)", brocart: "border:1mm solid #D4AF37;border-radius:2mm;box-shadow:0 0 0 .5mm #4A0710,0 0 0 1.1mm #F3D98B,0 1.5mm 4mm rgba(0,0,0,.5)", nuit: "border:.6mm solid #D4AF37;border-radius:1.5mm;box-shadow:0 0 5mm rgba(247,215,116,.5)", vitrail: "border:1mm solid #1B1B1B;border-radius:50% 50% 1.5mm 1.5mm / 26% 26% 1.5mm 1.5mm;box-shadow:0 0 0 .5mm #D4AF37", icone: "border:1.2mm solid #7A0E14;border-radius:50% 50% 1mm 1mm / 24% 24% 1mm 1mm;box-shadow:0 0 0 .7mm #F3D98B,0 0 0 1.5mm #7A0E14,0 1.5mm 3mm rgba(60,20,0,.35)", malagasy: "border:1mm solid #F4EBD0;border-radius:1mm;box-shadow:0 0 0 .8mm #1F6B46,0 0 0 1.6mm #E9C46A,0 1.5mm 3mm rgba(40,10,0,.4)", banque: "border:.35mm solid rgba(255,255,255,.65);border-radius:3mm;box-shadow:0 1.5mm 4mm rgba(0,0,0,.4)" }[st];
+    const maison = !image(R.noel_img_nativite, "") && R.__fete;
+    const img = (l, tp, w, h) => R.noel_image === "aucune" ? "" : `<div style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;height:${h}mm;overflow:hidden;${cadreImg}"><img src="${esc(maison ? "marial-maison6-m.webp" : image(R.noel_img_nativite, "fetes-nativite-honthorst.webp"))}" alt="${esc(R.noel_legende || "")}" style="display:block;width:100%;height:100%;object-fit:cover;${maison ? "object-position:50% 88%;transform:scale(1.45);transform-origin:50% 86%" : ""}"></div>`;
+    const legende = (tp, l, w, al) => plein(R.noel_legende) && R.noel_image !== "aucune" ? `<p style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;font-size:6pt;font-style:italic;opacity:.85;${al ? "text-align:" + al + "!important" : ""}">${t(R.noel_legende)}</p>` : "";
+    const ring = { enluminure: "#1E3A8A", mosaique: "#0E7490", brocart: "#D4AF37", nuit: "#D4AF37", vitrail: "#1B1B1B", icone: "#7A0E14", malagasy: "#F4EBD0", banque: "rgba(255,255,255,.85)" }[st];
+    const med = (l, tp, w) => `<div style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;height:${(w * 1.3).toFixed(1)}mm;border-radius:50%;overflow:hidden;border:${(w / 28).toFixed(2)}mm solid ${ring};box-shadow:0 0 0 ${(w / 50).toFixed(2)}mm #F7DC7A,0 1mm 3mm rgba(0,0,0,.35);background:#FFFDF6"><img src="${esc(image(R.noel_img_saint, "sk-therese-marial.webp"))}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%"></div>`;
+    const ruban = (tp, l, w, al) => plein(R.noel_ruban) ? `<div class="fnt-c" style="top:${tp}mm;${l != null ? `left:${l}mm;right:auto;width:${w}mm;text-align:${al || "center"}` : ""}"><p style="display:inline-block;padding:.5mm 4mm;border-radius:3mm;background:${st === "malagasy" ? "#1F6B46" : st === "banque" ? "rgba(255,255,255,.16)" : "#9E1B32"};color:#FFF8F0;font-size:8.5pt;font-style:italic;font-weight:600;border:.25mm solid ${st === "banque" ? "rgba(255,255,255,.5)" : "#D4AF37"}">${t(R.noel_ruban)}</p></div>` : "";
+    const nb = (x) => esc(x).replace(/ ([!?:;»])/g, "&nbsp;$1").replace(/« /g, "«&nbsp;");
+    const verset = (fs) => `${plein(R.noel_verset) ? `<p style="font-size:${fs}pt;font-style:italic;font-weight:600;line-height:1.35">“&nbsp;${nb(R.noel_verset)}&nbsp;”</p>${plein(R.noel_verset_ref) ? `<p class="fnt-cap" style="font-size:8.5pt;margin-top:1.2mm;color:${orT}">${t(R.noel_verset_ref)}</p>` : ""}` : ""}
+${plein(R.noel_verset_mg) ? `<p style="margin-top:3mm;font-size:${fs - 3}pt;font-style:italic;line-height:1.35;opacity:.9">«&nbsp;${nb(R.noel_verset_mg)}&nbsp;»</p>${plein(R.noel_verset_mg_ref) ? `<p class="fnt-cap" style="font-size:8pt;margin-top:1mm;color:${orT}">${t(R.noel_verset_mg_ref)}</p>` : ""}` : ""}`;
+    const voeux = (fs) => `${String(R.noel_voeux || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((x, i) => `<p style="font-size:${fs}pt;line-height:1.42;${i ? "margin-top:2.2mm" : ""}">${t(x)}</p>`).join("")}
+${plein(R.noel_voeux_mg) ? `<p style="margin-top:3mm;font-size:${fs}pt;font-weight:700">${t(R.noel_voeux_mg)}</p>` : ""}
+${plein(R.noel_signature) ? `<p class="fnt-cap" style="margin-top:3.5mm;font-size:8pt;color:${orT}">${t(R.noel_signature)}</p>` : ""}`;
+    const an = R.__fete ? "" : String(R.noel_nouvel_an || "").trim();
+    const anBloc = (tp) => an ? `<div class="fnt-c" style="top:${tp}mm"><p class="fnt-cap" style="font-size:28pt;letter-spacing:1.5mm;line-height:1"><span class="fnt-or">${t(an)}</span></p>${plein(R.noel_bonne_annee) ? `<p class="fnt-ti" style="margin-top:1mm;font-size:${st === "malagasy" ? 15 : 20}pt">${t(R.noel_bonne_annee)}</p>` : ""}</div>` : "";
+    const prog = (box) => R.__fete ? `<div class="fg-p" style="left:${box.l}mm;right:${box.l}mm;top:${box.top - 2}mm;height:${box.h + 4}mm"></div><div class="fg-in">${programmeT(R, or, box)}</div>` : "";
+    const entete = [R.noel_entete_1, R.noel_entete_2].filter(plein);
+    const fleurs = (u, pts, k) => pts.map(([x, y, s]) => (R.__fete ? rosesF : bouquetT)(u, x, y, s, k)).join("");
+    const logo = (l, tp, w) => `<img src="logo-144.webp" alt="" style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;height:${w}mm;object-fit:contain;${st === "nuit" || st === "banque" || st === "malagasy" || st === "brocart" || st === "mosaique" ? "background:#FFFFFF;border-radius:50%;padding:.6mm;box-shadow:0 0 0 .3mm " + ring : "mix-blend-mode:multiply"}">`;
+    const dosMaison = (l, tp, w, h) => `<div style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;height:${h}mm;overflow:hidden;${cadreImg};${st === "banque" ? "" : "border-radius:50%"}">${R.noel_img_maison ? `<img src="${esc(image(R.noel_img_maison, "marial-maison6-m.webp"))}" alt="" style="display:block;width:100%;height:100%;object-fit:cover">` : `<img src="marial-maison6-m.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover;object-position:50% 88%;transform:scale(1.35);transform-origin:50% 80%">`}</div>`;
+
+    if (!H_) {
+      /* ----- debout (105 × 148 fermée) ----- */
+      const banque = st === "banque";
+      const couv = banque ? face(0, `${logo(11, 11, 12)}
+${entete.length ? `<div style="position:absolute;left:26mm;top:12.5mm;right:12mm">${entete.map((x, i) => `<p class="fnt-cap fg-l" style="font-size:${i ? 6.5 : 7.2}pt;letter-spacing:.35mm;line-height:1.35">${t(x)}</p>`).join("")}</div>` : ""}
+<div style="position:absolute;left:12mm;top:48mm;right:12mm">${plein(R.noel_titre) ? `<p class="fnt-ti fg-l" style="font-size:40pt">${t(R.noel_titre)}</p>` : ""}${plein(R.noel_sous_titre) ? `<p class="fnt-cap fg-l" style="margin-top:2mm;font-size:8.5pt">${t(R.noel_sous_titre)}</p>` : ""}${plein(R.noel_malgache) ? `<p class="fg-l" style="margin-top:1.2mm;font-size:10.5pt;font-style:italic">${t(R.noel_malgache)}</p>` : ""}</div>
+${img(12, 98, 124, 62)}${legende(161.5, 12, 124, "right")}
+<div style="position:absolute;left:12mm;bottom:13mm;right:40mm">${plein(R.noel_ruban) ? `<p class="fnt-cap fg-l" style="font-size:7.5pt;letter-spacing:.5mm">${t(R.noel_ruban)}</p>` : ""}${plein(R.noel_annee) ? `<p class="fnt-cap fg-l" style="font-size:10pt;letter-spacing:.9mm;margin-top:1mm">${t(R.noel_annee)}</p>` : ""}</div>
+${med(114, 168, 22)}`, (u) => plaqueG(u, 12, 31, 17, 13) + holoG(u, W - 36, 30, 22, 15, R.__fete) + eclats([[W - 20, 26, .8], [30, 92, .6]]))
+        : face(0, `${med(59, 15 + dy, 30)}${ruban(55.5 + dy)}
+<div class="fnt-c" style="top:${64 + dy}mm;padding:0 12mm">${plein(R.noel_titre) ? `<p class="fnt-ti" style="font-size:${st === "malagasy" ? 34 : 42}pt">${t(R.noel_titre)}</p>` : ""}${plein(R.noel_sous_titre) ? `<p class="fnt-cap" style="margin-top:2mm;font-size:8.5pt">${t(R.noel_sous_titre)}</p>` : ""}${plein(R.noel_malgache) ? `<p style="margin-top:1.2mm;font-size:11pt;font-style:italic;font-weight:600;${st === "malagasy" || st === "nuit" || st === "brocart" ? "color:#FFF3D6" : ""}">${t(R.noel_malgache)}</p>` : ""}</div>
+${img(30, 104 + dy, 88, 56 - dy)}${legende(161.5, 30, 88)}
+${plein(R.noel_annee) ? `<div class="fnt-c" style="bottom:${st === "malagasy" ? 22 : 13}mm"><p class="fnt-cap" style="font-size:9.5pt;letter-spacing:.9mm;${st === "nuit" ? "color:#F7D774" : ""}">${t(R.noel_annee)}</p></div>` : ""}`, (u) => (["vitrail", "icone", "mosaique", "brocart"].includes(st) ? gloireF(u, 74, 34.5, 26) : "") + (["malagasy", "icone", "enluminure", "brocart"].includes(st) ? fleurs(u, [[40, 44 + dy, 1], [108, 44 + dy, -1]], .7) : ""));
+      const intg = face(1, `${plein(R.noel_acclamation) ? `<div class="fnt-c" style="top:${st === "malagasy" ? 25 : 20}mm;padding:0 16mm"><p class="fnt-cap" style="font-size:10.5pt;letter-spacing:.9mm">${t(R.noel_acclamation)}</p></div>` : ""}
+<div class="fg-p" style="left:17mm;right:17mm;top:34mm;height:112mm"></div>
+<div class="fnt-c fg-in" style="top:34mm;height:112mm;padding:0 23mm;display:flex;flex-direction:column;justify-content:center">${verset(14.5)}</div>
+${plein(R.noel_devise) ? `<div class="fnt-c" style="top:153mm;padding:0 12mm"><p class="fnt-ti" style="font-size:${st === "malagasy" ? 15 : 19}pt">${t(R.noel_devise)}</p>${plein(R.noel_devise_ref) ? `<p class="fnt-cap" style="font-size:8pt;margin-top:.6mm">${t(R.noel_devise_ref)}</p>` : ""}</div>` : ""}`, (u) => (banque ? plaqueG(u, W / 2 - 7, 9, 14, 10.5) + coinsP(u, 17, 34, W - 17, 146) : "") + (st !== "banque" && st !== "nuit" ? fleurs(u, [[W / 2, st === "malagasy" ? 182 : 188, 1]], .7) : "") + (st === "nuit" ? (R.__fete ? fleurs(u, [[W / 2, 186, 1]], .8) : crecheT(u, 55, 168, .38)) + coinsP(u, 17, 34, W - 17, 146) : ""));
+      const intd = face(2, `${plein(R.noel_titre_page) ? `<div class="fnt-c" style="top:${st === "malagasy" ? 22 : 16}mm;padding:0 12mm"><p class="fnt-ti" style="font-size:${st === "malagasy" ? 18 : 22}pt">${t(R.noel_titre_page)}</p></div>` : ""}
+<div class="fg-p" style="left:15mm;right:15mm;top:${st === "malagasy" ? 36 : 32}mm;height:${R.__fete ? 92 : 98}mm"></div>
+<div class="fnt-c fg-in" style="top:${st === "malagasy" ? 36 : 32}mm;height:${R.__fete ? 92 : 98}mm;padding:0 21mm;display:flex;flex-direction:column;justify-content:center">${voeux(11.5)}</div>
+${anBloc(st === "malagasy" ? 140 : 145)}${prog({ top: 134, h: 44, l: 28 })}`, (u) => (st === "nuit" || st === "banque" ? coinsP(u, 15, st === "malagasy" ? 36 : 32, W - 15, (st === "malagasy" ? 36 : 32) + (R.__fete ? 92 : 98)) : "") + (an && st !== "banque" ? `<use href="#tCl${u}" transform="translate(42 154) scale(1.3)"/><use href="#tCl${u}" transform="translate(106 154) scale(-1.3 1.3)"/>` : ""));
+      const dos = face(3, `${logo(66, st === "malagasy" ? 23 : 16, 16)}
+${dosMaison(36, st === "malagasy" ? 42 : 38, 76, 52)}
+<div class="fnt-c" style="top:${st === "malagasy" ? 100 : 96}mm;padding:0 16mm">${entete.map((x) => `<p class="fnt-cap" style="font-size:9.5pt;margin-top:1.2mm">${t(x)}</p>`).join("")}${plein(R.noel_ruban) ? `<p class="fnt-ti" style="font-size:${st === "malagasy" ? 14 : 17}pt;margin-top:2mm">${t(R.noel_ruban)}</p>` : ""}</div>
+${plein(R.noel_pied) ? `<div class="fnt-c" style="top:130mm"><p class="fnt-cap" style="font-size:8.5pt">${t(R.noel_pied)}</p></div>` : ""}
+${plein(R.noel_dos) ? `<div class="fnt-c" style="top:139mm;padding:0 18mm"><p style="font-size:10.5pt;${st === "nuit" || st === "banque" ? "color:#FFFFFF" : st === "malagasy" || st === "brocart" ? "color:#FFF3D6" : ""}">${t(R.noel_dos)}</p></div>` : ""}`, (u) => sceauF(u, 74, st === "malagasy" ? 166 : 168, 8));
+      return [["Couverture", couv], ["Intérieur, à gauche", intg], ["Intérieur, à droite", intd], ["Dos", dos]];
+    }
+    /* ----- couchée (148 × 105 fermée, pliée en haut) : faces de 210 × 148,5 ----- */
+    const couv = face(0, `${logo(14, 13, 14)}
+${entete.length ? `<div style="position:absolute;left:31mm;top:14.5mm;width:80mm">${entete.map((x, i) => `<p class="fnt-cap fg-l" style="font-size:${i ? 7 : 7.8}pt;letter-spacing:.4mm;line-height:1.35">${t(x)}</p>`).join("")}</div>` : ""}
+<div style="position:absolute;left:15mm;top:52mm;width:100mm">${plein(R.noel_titre) ? `<p class="fnt-ti fg-l" style="font-size:40pt">${t(R.noel_titre)}</p>` : ""}${plein(R.noel_sous_titre) ? `<p class="fnt-cap fg-l" style="margin-top:2mm;font-size:8.5pt">${t(R.noel_sous_titre)}</p>` : ""}${plein(R.noel_malgache) ? `<p class="fg-l" style="margin-top:1.2mm;font-size:10pt;font-style:italic">${t(R.noel_malgache)}</p>` : ""}</div>
+${img(118, 14, 80, 92)}${legende(107.5, 118, 80, "right")}
+<div style="position:absolute;left:15mm;bottom:13mm;width:100mm">${plein(R.noel_ruban) ? `<p class="fnt-cap fg-l" style="font-size:7.5pt;letter-spacing:.5mm">${t(R.noel_ruban)}</p>` : ""}${plein(R.noel_annee) ? `<p class="fnt-cap fg-l" style="font-size:10.5pt;letter-spacing:1mm;margin-top:1mm">${t(R.noel_annee)}</p>` : ""}</div>
+${med(174, 112, 20)}`, (u) => plaqueG(u, 15, 33, 18, 13.5) + holoG(u, 38, 32.5, 20, 14, R.__fete) + eclats([[W - 16, 12, .8], [110, 40, .6]]));
+    const intg = face(1, `${plein(R.noel_acclamation) ? `<div class="fnt-c" style="top:13mm;padding:0 20mm"><p class="fnt-cap" style="font-size:10.5pt;letter-spacing:.9mm">${t(R.noel_acclamation)}</p></div>` : ""}
+<div class="fg-p" style="left:22mm;right:22mm;top:24mm;height:88mm"></div>
+<div class="fnt-c" style="top:24mm;height:88mm;padding:0 30mm;display:flex;flex-direction:column;justify-content:center">${verset(16.5)}</div>
+${plein(R.noel_devise) ? `<div class="fnt-c" style="top:117mm;padding:0 14mm"><p class="fnt-ti" style="font-size:21pt">${t(R.noel_devise)}</p>${plein(R.noel_devise_ref) ? `<p class="fnt-cap" style="font-size:8pt;margin-top:.4mm">${t(R.noel_devise_ref)}</p>` : ""}</div>` : ""}`, (u) => plaqueG(u, 14, 12, 13, 10) + coinsP(u, 22, 24, W - 22, 112));
+    const intd = face(2, `${plein(R.noel_titre_page) ? `<div class="fnt-c" style="top:9mm;padding:0 14mm"><p class="fnt-ti" style="font-size:24pt">${t(R.noel_titre_page)}</p></div>` : ""}
+<div class="fg-p" style="left:14mm;width:${R.__fete || an ? 118 : 182}mm;top:26mm;height:${R.__fete || an ? 108 : 108}mm"></div>
+<div class="fnt-c" style="top:26mm;height:108mm;left:14mm;right:auto;width:${R.__fete || an ? 118 : 182}mm;padding:0 7mm;display:flex;flex-direction:column;justify-content:center">${voeux(12.5)}</div>
+${an ? `<div class="fnt-c" style="top:58mm;left:136mm;right:12mm"><p class="fnt-cap" style="font-size:26pt;letter-spacing:1.2mm;line-height:1"><span class="fnt-or">${t(an)}</span></p>${plein(R.noel_bonne_annee) ? `<p class="fnt-ti" style="margin-top:1.5mm;font-size:17pt">${t(R.noel_bonne_annee)}</p>` : ""}</div>` : ""}
+${R.__fete ? `<div class="fg-p" style="left:138mm;right:14mm;top:26mm;height:108mm"></div><div class="fg-in">${programmeT(R, or, { top: 28, h: 104, l: 140, r: 16 })}</div>` : ""}`, (u) => coinsP(u, 14, 26, R.__fete || an ? 132 : W - 14, 134));
+    const dos = face(3, `${dosMaison(16, 20, 92, 66)}
+${logo(146, 14, 16)}
+<div class="fnt-c" style="top:36mm;left:112mm;right:8mm">${entete.map((x) => `<p class="fnt-cap" style="font-size:10pt;margin-top:1.2mm">${t(x)}</p>`).join("")}${plein(R.noel_ruban) ? `<p class="fnt-ti" style="font-size:18pt;margin-top:2.5mm">${t(R.noel_ruban)}</p>` : ""}${plein(R.noel_pied) ? `<p class="fnt-cap" style="font-size:9pt;margin-top:4mm">${t(R.noel_pied)}</p>` : ""}${plein(R.noel_dos) ? `<p style="font-size:11.5pt;margin-top:2.5mm;color:#FFFFFF">${t(R.noel_dos)}</p>` : ""}</div>`, (u) => sceauF(u, 62, 116, 10));
+    return [["Couverture", couv], ["Intérieur, en haut", intg], ["Intérieur, en bas", intd], ["Dos", dos]];
+  }
+  const faces = (R) => (MODELES_G.includes(R.noel_modele) ? facesG(R) : R.noel_modele === "therese" || !["sakafo", "roses"].includes(R.noel_modele) ? facesTherese(R) : [["Carte", carte(R)]]);
   function placerCarte(boite, html, L, Ha) {
     L = L || 560; Ha = Ha || 794;
     try { skPolices(); } catch (e) {}
@@ -605,6 +812,14 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     try { skPolices(); } catch (e) {}
     const F4 = faces(R);
     if (F4.length < 4) { printPages(`<style>@page{size:148mm 210mm;margin:0}</style>${F4[0][1]}`); return; }
+    if (couchee(R)) {
+      const kh = 0.7071;
+      const a6h = (h, rot) => `<div style="width:148.5mm;height:105mm;overflow:hidden;position:relative;flex:none"><div style="position:absolute;left:0;top:0;width:210mm;height:148.5mm;transform:${rot ? "translate(148.5mm,105mm) rotate(180deg) " : ""}scale(${kh});transform-origin:0 0">${h}</div></div>`;
+      const col = (hh, bb, rot, der) => `<div style="width:148.5mm;height:210mm;display:flex;flex-direction:column;position:relative;flex:none${der ? "" : ";border-right:.2mm dashed #b9b9b9"}">${a6h(hh, rot)}${a6h(bb)}<div style="position:absolute;left:0;right:0;top:104.9mm;border-top:.15mm dotted #d0d0d0"></div></div>`;
+      const feuilleH = (hh, bb, rot) => `<div style="width:297mm;height:210mm;overflow:hidden;display:flex;break-after:page">${col(hh, bb, rot)}${col(hh, bb, rot, true)}</div>`;
+      printPages(`<style>@page{size:297mm 210mm;margin:0}</style>${feuilleH(F4[3][1], F4[0][1], true)}${feuilleH(F4[1][1], F4[2][1])}`);
+      return;
+    }
     const k = 0.7095;
     const a6 = (h) => `<div style="width:105mm;height:148.5mm;overflow:hidden;position:relative;flex:none"><div style="position:absolute;left:0;top:0;width:148mm;height:210mm;transform:scale(${k});transform-origin:0 0">${h}</div></div>`;
     const carteOuverte = (g, d, bas) => `<div style="width:210mm;height:148.5mm;display:flex;position:relative${bas ? "" : ";border-bottom:.2mm dashed #b9b9b9"}">${a6(g)}${a6(d)}<div style="position:absolute;left:104.9mm;top:0;bottom:0;border-left:.15mm dotted #d0d0d0"></div></div>`;
@@ -655,8 +870,9 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
   /* les morceaux : couverture et message (intérieur droit), ou la carte seule */
   async function morceaux(R, lpx) {
     const F4 = faces(R);
-    const cv = await dessiner(F4[0][1], 560, 794, lpx);
-    const ms = F4.length > 3 ? await dessiner(F4[2][1], 560, 794, lpx) : null;
+    const [L, Hh] = F4.length > 1 ? dimsFaces(R) : [560, 794];
+    const cv = await dessiner(F4[0][1], L, Hh, lpx);
+    const ms = F4.length > 3 ? await dessiner(F4[2][1], L, Hh, lpx) : null;
     return [cv, ms];
   }
   function toile(w, h, R) {
@@ -679,8 +895,8 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     statut: async (R) => { const [cv] = await morceaux(R, 960), [c, x] = toile(1080, 1920, R); ombre(x, cv, 60, Math.round((1920 - cv.height) / 2), 960, cv.height); return [[c, pref(R) + "-statut.jpg"]]; },
     /* écran, télévision, projecteur : 1920 × 1080, couverture et message côte à côte */
     ecran: async (R) => {
-      const [cv, ms] = await morceaux(R, 680), [c, x] = toile(1920, 1080, R), y = Math.round((1080 - cv.height) / 2);
-      if (ms) { ombre(x, cv, 260, y, 680, cv.height); ombre(x, ms, 980, y, 680, ms.height); } else ombre(x, cv, 620, y, 680, cv.height);
+      const lw = couchee(R) ? 860 : 680, [cv, ms] = await morceaux(R, lw), [c, x] = toile(1920, 1080, R), y = Math.round((1080 - cv.height) / 2), g0 = Math.round((1920 - 2 * lw - 40) / 2);
+      if (ms) { ombre(x, cv, g0, y, lw, cv.height); ombre(x, ms, g0 + lw + 40, y, lw, ms.height); } else ombre(x, cv, Math.round((1920 - lw) / 2), y, lw, cv.height);
       return [[c, pref(R) + "-ecran.jpg"]];
     },
     /* e-mail : une seule image, carte ouverte (couverture et message), 1600 px de large */
@@ -739,6 +955,11 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
   function imprimerAffiche(R) {
     try { skPolices(); } catch (e) {}
     const F4 = faces(R), k = 1.414;
+    if (couchee(R)) {
+      const pageH = (h) => `<div style="width:297mm;height:210mm;overflow:hidden;position:relative;break-after:page;background:#fff"><div style="position:absolute;left:0;top:0;width:210mm;height:148.5mm;transform:scale(${k});transform-origin:0 0">${h}</div></div>`;
+      printPages(`<style>@page{size:297mm 210mm;margin:0}</style>${pageH(F4[0][1])}${pageH(F4[2][1])}`);
+      return;
+    }
     const page = (h) => `<div style="width:210mm;height:297mm;overflow:hidden;position:relative;break-after:page;background:#fff"><div style="position:absolute;left:.4mm;top:0;width:148mm;height:210mm;transform:scale(${k});transform-origin:0 0">${h}</div></div>`;
     printPages(`<style>@page{size:210mm 297mm;margin:0}</style>${page(F4[0][1])}${F4.length > 3 ? page(F4[2][1]) : ""}`);
   }
@@ -778,14 +999,14 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     const F4 = faces(R);
     if (F4.length < 4) return `<div ${BOITE} data-fn-face="0" style="max-width:420px"></div>`;
     return `<div style="max-width:420px"><div ${BOITE} data-fn-face="0" role="img" aria-label="${esc(nom)}"></div>
-<p class="text-xs text-muted mt-2">Carte pliée une fois, 105 × 148 mm fermée : couverture, intérieur (gauche et droite) et dos. Impression : une feuille A4 recto-verso (retourner sur le bord long) donne 2 cartes ; couper au milieu, puis plier.</p>
+<p class="text-xs text-muted mt-2">${couchee(R) ? "Carte couchée, pliée en haut, 148 × 105 mm fermée : couverture, intérieur (en haut et en bas) et dos. Impression : une feuille A4 à l’italienne recto-verso (retourner sur le bord long) donne 2 cartes ; couper au milieu, puis plier en haut." : "Carte pliée une fois, 105 × 148 mm fermée : couverture, intérieur (gauche et droite) et dos. Impression : une feuille A4 recto-verso (retourner sur le bord long) donne 2 cartes ; couper au milieu, puis plier."}</p>
 <div class="grid grid-cols-3 gap-2 mt-2">${[1, 2, 3].map((i) => `<figure style="margin:0"><div ${BOITE} data-fn-face="${i}"></div><figcaption class="text-xs text-muted mt-1" style="text-align:center">${esc(F4[i][0])}</figcaption></figure>`).join("")}</div>
 <figure style="margin:.75rem 0 0"><div ${BOITE} data-fn-env></div><figcaption class="text-xs text-muted mt-1" style="text-align:center">Enveloppe C6 (162 × 114 mm)</figcaption></figure></div>`;
   }
   function remplir(racine, R) {
     const Rf = mapFete(R), cache = {};
     const pour = (b) => (b.closest('[data-fn-quoi="fete"]') ? ["f", Rf] : ["n", R]);
-    racine.querySelectorAll("[data-fn-face]").forEach((b) => { const [k, RR] = pour(b); const F4 = cache[k] || (cache[k] = faces(RR)); const f = F4[Number(b.dataset.fnFace)]; if (f) placerCarte(b, f[1]); });
+    racine.querySelectorAll("[data-fn-face]").forEach((b) => { const [k, RR] = pour(b); const F4 = cache[k] || (cache[k] = faces(RR)); const f = F4[Number(b.dataset.fnFace)]; if (f) placerCarte(b, f[1], ...dimsFaces(RR)); });
     racine.querySelectorAll("[data-fn-env]").forEach((b) => placerCarte(b, enveloppeT(pour(b)[1]), 612, 431));
   }
 
@@ -859,7 +1080,7 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
   <details class="bg-surface border border-line rounded-lg p-4"><summary class="font-semibold cursor-pointer">📖 Mode d’emploi pour les responsables (chaque année)</summary>
     <ol class="text-sm mt-3" style="list-style:decimal;padding-left:1.3rem;line-height:1.6">
       <li><b>Nouvelle année</b> : cliquez sur « 📅 Passer à l’année suivante » : toutes les années des textes de Noël avancent d’un an (2026 → 2027, 2027 → 2028). Relisez ensuite chaque texte.</li>
-      <li><b>Choisir le modèle</b> : « Modèle de la carte » (Sainte Thérèse, marial ou Roses et houx), puis « Couleurs » (Marevaka, Rouge royal, Vert sapin, Bleu marial ou Douces). L’aperçu change aussitôt.</li>
+      <li><b>Choisir le modèle</b> : « Modèle de la carte » (Sainte Thérèse, Nuit de Bethléem, Vitrail, Icône dorée, Malagasy, Enluminure, Mosaïque, Brocart, Carte bancaire debout ou couchée, marial, Roses et houx), puis « Couleurs » (Marevaka, Rouge royal, Vert sapin, Bleu marial ou Douces). L’aperçu change aussitôt.</li>
       <li><b>Choisir les images</b> : le tableau de la Nativité, la photo du médaillon et la photo du dos peuvent être remplacés par une image de l’ordinateur ou du téléphone (« 📷 Choisir une image… »). N’utilisez que des images libres de droits (œuvres anciennes du domaine public, photos du Séminaire). Indiquez le peintre et l’œuvre dans « Légende sous le tableau ».</li>
       <li><b>Choisir le décor</b> : anges, guirlandes, ornements dorés et feux d’artifice se montrent ou se cachent un par un.</li>
       <li><b>Les textes</b> : versets en français tirés de la <b>Bible de Jérusalem</b> uniquement ; faites relire le verset et les lignes en malgache par un locuteur, à partir du Baiboly utilisé au Séminaire.</li>
