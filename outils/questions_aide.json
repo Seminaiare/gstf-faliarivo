@@ -86,7 +86,8 @@
   {
    "role": "p",
    "q": "fiche d'émargement de mon cours",
-   "attendu": "Imprimer la fiche de présence de mon cours"
+   "attendu": "Imprimer la fiche de présence de mon cours",
+   "ref": "juste"
   },
   {
    "role": "p",
@@ -773,7 +774,8 @@
    "q": "anciens sujets d'examen",
    "attendu": [
     "S’entraîner sur les annales d’examens"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "v",
@@ -1095,7 +1097,8 @@
    "attendu": [
     "Emprunter ou réserver un livre",
     "Réserver un livre et prolonger mon prêt"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "v",
@@ -1953,14 +1956,16 @@
    "q": "corriger les bibliographies des syllabus",
    "attendu": [
     "Outil des bibliographies des syllabus (normes, lieu des livres, livres à acquérir, corrections)"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "liste des livres à acheter pour les syllabus",
    "attendu": [
     "Outil des bibliographies des syllabus (normes, lieu des livres, livres à acquérir, corrections)"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
@@ -2033,7 +2038,8 @@
    "q": "vérifier la bibliographie d'un mémoire",
    "attendu": [
     "Plagiat : vérifier les références d’une bibliographie"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "p",
@@ -2056,7 +2062,8 @@
    "q": "les livres de mes cours",
    "attendu": [
     "Tous les livres de mes cours"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "p",
@@ -2146,7 +2153,8 @@
    "q": "liste des étudiants sans carte",
    "attendu": [
     "Liste des étudiants qui n’ont pas encore de carte d’étudiant"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
