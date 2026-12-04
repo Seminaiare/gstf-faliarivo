@@ -1,4 +1,4 @@
-/* GSTF : morceau « fetes » (v738 ; v739 : carte « Sainte Thérèse » pliée une fois, décor de Noël et de Nouvel An ; modèle marial), chargé à la demande.
+/* GSTF : morceau « fetes » (v738 ; v739 : carte « Sainte Thérèse » pliée une fois, décor de Noël et de Nouvel An ; modèle marial ; v740 : couleurs vives, ciel et soleil), chargé à la demande.
    L'onglet « Fêtes » et Administration › Fêtes : tout est modifiable, comme le Sakafom-pitiavana.
    - Les réglages sont gardés dans reglages (clé « fetes ») ; sans réglage enregistré, les textes d'origine servent.
    - La carte de Noël est dessinée par le site à partir des réglages (A5, imprimable), sans image figée.
@@ -18,10 +18,22 @@
     noel_verset_ref: "Lc 2, 14",
     noel_verset_mg: "Voninahitra ho an’Andriamanitra any amin’ny avo indrindra, ary fiadanana ho etỳ an-tany amin’ny olona ankasitrahany.",
     noel_verset_mg_ref: "Lk 2, 14",
+    noel_acclamation: "Gloria in excelsis Deo",
     noel_devise: "Emmanuel, ce qui se traduit : “Dieu avec nous”",
     noel_devise_ref: "Mt 1, 23",
     noel_pied: "Noël 2026 · Krismasy 2026",
     noel_modele: "therese",
+    noel_couleurs: "vives",
+    noel_image: "tableau",
+    noel_img_nativite: "",
+    noel_legende: "Gerard van Honthorst, L’Adoration des bergers (1622)",
+    noel_img_saint: "",
+    noel_ruban: "Sainte Thérèse de l’Enfant-Jésus",
+    noel_img_maison: "",
+    noel_anges: "oui",
+    noel_guirlandes: "oui",
+    noel_ornements: "oui",
+    noel_feux: "oui",
     noel_decor: "roses_houx",
     noel_bleu: "#1B4C82",
     noel_or: "#A9853F",
@@ -33,6 +45,7 @@
     noel_nouvel_an: "2027",
     noel_bonne_annee: "Bonne et sainte année",
     noel_dos: "www.gstf-faliarivo.ovh",
+    noel_env_exp: "Grand Séminaire de Théologie\nSainte Thérèse de l’Enfant-Jésus\nFaliarivo - Ambanidia · Lot VB 5 bis\n101 Antananarivo · Madagascar",
     fp_afficher: "oui",
     fp_titre: "Fête patronale 2027",
     fp_saint: "Sainte Thérèse de l’Enfant-Jésus",
@@ -59,6 +72,7 @@
       ["noel_titre", "Grand titre (écriture manuscrite)", "text"],
       ["noel_sous_titre", "Sous le titre", "text"],
       ["noel_malgache", "Ligne en malgache", "long"],
+      ["noel_acclamation", "Acclamation au-dessus du verset, en capitales dorées (vide = pas affichée)", "long"],
       ["noel_verset", "Verset (sans les guillemets ; Bible de Jérusalem)", "area"],
       ["noel_verset_ref", "Référence du verset", "text"],
       ["noel_verset_mg", "Verset en malgache (sans les guillemets)", "area"],
@@ -66,6 +80,17 @@
       ["noel_devise", "Phrase finale (écriture manuscrite)", "long"],
       ["noel_devise_ref", "Référence de la phrase finale", "text"],
       ["noel_pied", "Bas de la carte", "long"],
+      ["noel_couleurs", "Couleurs (modèle Sainte Thérèse)", "select:vives=Marevaka : ciel bleu, soleil, rouge et or,rouge=Rouge royal et or,vert=Vert sapin et or,bleu=Bleu marial et or,douces=Douces : crème et rose"],
+      ["noel_image", "Nativité sur la couverture (modèle Sainte Thérèse)", "select:tableau=Un tableau (Honthorst, ou l’image choisie ci-dessous),dessin=Le dessin du Séminaire,aucune=Aucune"],
+      ["noel_img_nativite", "Image du tableau (vide = L’Adoration des bergers de Honthorst)", "image"],
+      ["noel_legende", "Légende sous le tableau (vide = pas de légende)", "long"],
+      ["noel_img_saint", "Photo du médaillon (vide = sainte Thérèse)", "image"],
+      ["noel_ruban", "Texte du ruban sous le médaillon", "long"],
+      ["noel_img_maison", "Photo au dos (vide = la maison du Séminaire)", "image"],
+      ["noel_anges", "Anges à la trompette (intérieur gauche)", "select:oui=Oui,non=Non"],
+      ["noel_guirlandes", "Guirlandes de sapin (couverture)", "select:oui=Oui,non=Non"],
+      ["noel_ornements", "Ornements dorés des coins", "select:oui=Oui,non=Non"],
+      ["noel_feux", "Feux d’artifice autour de la nouvelle année", "select:oui=Oui,non=Non"],
       ["noel_decor", "Décor des coins (modèle Roses et houx)", "select:roses_houx=Roses et houx,roses=Roses seules,aucun=Sans décor"],
       ["noel_bleu", "Couleur du texte (modèle marial)", "color"],
       ["noel_or", "Couleur de l’or", "color"],
@@ -80,7 +105,8 @@
       ["noel_signature", "Signature, à l’intérieur", "long"],
       ["noel_nouvel_an", "Nouvel An : l’année en chiffres dorés (vide = pas de décor de Nouvel An)", "text"],
       ["noel_bonne_annee", "Nouvel An : le souhait sous l’année", "text"],
-      ["noel_dos", "Dos de la carte : adresse ou site", "long"]
+      ["noel_dos", "Dos de la carte : adresse ou site", "long"],
+      ["noel_env_exp", "Enveloppe (C6) : l’expéditeur, une ligne par ligne", "area"]
     ]],
     ["Fête patronale", [
       ["fp_afficher", "Montrer la fête patronale dans l’onglet Fêtes", "select:oui=Oui,non=Non"],
@@ -182,7 +208,7 @@ ${ligne("fnc-pied", R.noel_pied)}
 .fnt .fnt-l{position:absolute;left:0;top:0;width:148mm;height:210mm}
 .fnt .fnt-c{position:absolute;left:0;right:0;text-align:center}
 .fnt .fnt-cap{font-family:Cinzel,serif;font-weight:600;letter-spacing:.45mm;text-transform:uppercase}
-.fnt .fnt-ti{font-family:'Great Vibes',cursive;line-height:1;color:#9E3A54}
+.fnt .fnt-ti{font-family:'Great Vibes',cursive;line-height:1;color:#9E3A54;text-shadow:0 .3mm 0 rgba(184,134,11,.55),0 0 1.8mm rgba(255,226,122,.65)}
 .fnt .fnt-or{background:linear-gradient(180deg,#E6C873 0%,#B8912F 45%,#8E6A1E 60%,#D9B860 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>`;
   function defsT(u, or) {
@@ -190,34 +216,97 @@ ${ligne("fnc-pied", R.noel_pied)}
 <radialGradient id="tFond${u}" cx=".5" cy=".2" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FBF3EC"/><stop offset="1" stop-color="#F3E3D8"/></radialGradient>
 <linearGradient id="tOr${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E3C36A"/><stop offset=".35" stop-color="${esc(or)}"/><stop offset=".55" stop-color="#E9CF83"/><stop offset=".8" stop-color="#9C7524"/><stop offset="1" stop-color="#D4AF5A"/></linearGradient>
 <radialGradient id="tHalo${u}"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".95"/><stop offset=".6" stop-color="#FCE9C8" stop-opacity=".55"/><stop offset="1" stop-color="#FCE9C8" stop-opacity="0"/></radialGradient>
-<g id="tRz${u}"><circle r="5" fill="#F4CCD3" stroke="#C9788A" stroke-width=".35"/><path d="M-4.6 1.5 q1 -5 5.5 -5 q-1.5 2.5 -5.5 5z" fill="#EAA9B6"/><path d="M4.6 -1 q-.5 5 -5 5.5 q1.5 -3 5 -5.5z" fill="#EAA9B6"/><path d="M-2.4 0 a2.4 2.4 0 1 1 2.4 2.4 a1.5 1.5 0 1 1 -.8 -2.7" fill="none" stroke="#B85C70" stroke-width=".45"/></g>
+<radialGradient id="tRg${u}" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#FFE3EA"/><stop offset=".55" stop-color="#F7B6C6"/><stop offset="1" stop-color="#E58AA2"/></radialGradient><radialGradient id="tRc${u}" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#E0708E"/><stop offset="1" stop-color="#F4B3C3"/></radialGradient><g id="tRz${u}"><g fill="url(#tRg${u})" stroke="#C9788A" stroke-width=".22"><path d="M0,-5 C2.7,-5 4.3,-2.3 3.4,.2 C2.5,2.3 -2.5,2.3 -3.4,.2 C-4.3,-2.3 -2.7,-5 0,-5Z" transform="rotate(0)"/><path d="M0,-5 C2.7,-5 4.3,-2.3 3.4,.2 C2.5,2.3 -2.5,2.3 -3.4,.2 C-4.3,-2.3 -2.7,-5 0,-5Z" transform="rotate(72)"/><path d="M0,-5 C2.7,-5 4.3,-2.3 3.4,.2 C2.5,2.3 -2.5,2.3 -3.4,.2 C-4.3,-2.3 -2.7,-5 0,-5Z" transform="rotate(144)"/><path d="M0,-5 C2.7,-5 4.3,-2.3 3.4,.2 C2.5,2.3 -2.5,2.3 -3.4,.2 C-4.3,-2.3 -2.7,-5 0,-5Z" transform="rotate(216)"/><path d="M0,-5 C2.7,-5 4.3,-2.3 3.4,.2 C2.5,2.3 -2.5,2.3 -3.4,.2 C-4.3,-2.3 -2.7,-5 0,-5Z" transform="rotate(288)"/></g><g fill="#FBD3DD" stroke="#D88CA0" stroke-width=".18"><path d="M0,-5 C2.7,-5 4.3,-2.3 3.4,.2 C2.5,2.3 -2.5,2.3 -3.4,.2 C-4.3,-2.3 -2.7,-5 0,-5Z" transform="rotate(36) scale(.66)"/><path d="M0,-5 C2.7,-5 4.3,-2.3 3.4,.2 C2.5,2.3 -2.5,2.3 -3.4,.2 C-4.3,-2.3 -2.7,-5 0,-5Z" transform="rotate(108) scale(.66)"/><path d="M0,-5 C2.7,-5 4.3,-2.3 3.4,.2 C2.5,2.3 -2.5,2.3 -3.4,.2 C-4.3,-2.3 -2.7,-5 0,-5Z" transform="rotate(180) scale(.66)"/><path d="M0,-5 C2.7,-5 4.3,-2.3 3.4,.2 C2.5,2.3 -2.5,2.3 -3.4,.2 C-4.3,-2.3 -2.7,-5 0,-5Z" transform="rotate(252) scale(.66)"/><path d="M0,-5 C2.7,-5 4.3,-2.3 3.4,.2 C2.5,2.3 -2.5,2.3 -3.4,.2 C-4.3,-2.3 -2.7,-5 0,-5Z" transform="rotate(324) scale(.66)"/></g><circle r="1.9" fill="url(#tRc${u})" stroke="#B85C70" stroke-width=".18"/><path d="M.4 -.9 C1.4 -.8 1.4 .8 .1 1 C-1.2 1.1 -1.5 -.4 -.6 -1.2 C.4 -2 1.9 -1.1 1.9 .3" fill="none" stroke="#A84A62" stroke-width=".25" stroke-linecap="round"/></g>
 <path id="tLv${u}" d="M0 0 q3.5 -2.6 8 0 q-4.5 2.6 -8 0z" fill="#8DB58A" stroke="#5F8A5C" stroke-width=".25"/>
 <ellipse id="tPt${u}" rx="1.6" ry=".9" fill="#EAA9B6" stroke="#C9788A" stroke-width=".15" opacity=".85"/>
+<ellipse id="tPv${u}" rx="1.5" ry=".85" fill="#A78BFA" stroke="#7C3AED" stroke-width=".15" opacity=".85"/>
 <g id="tHx${u}"><path d="M0,0 L2.3,-2.6 L4,-.9 L6.3,-3.7 L8,-1.4 L10.6,-4 L12,-1.1 L16,0 L12,1.1 L10.6,4 L8,1.4 L6.3,3.7 L4,.9 L2.3,2.6 Z" fill="#2F5A3A" stroke="#1F4029" stroke-width=".25" stroke-linejoin="round"/><path d="M.8,0 L14.8,0" stroke="#1F4029" stroke-width=".22"/></g>
 <g id="tBa${u}"><circle r="1.4" fill="#B3202A" stroke="#7E1820" stroke-width=".2"/><circle cx="2.2" cy="-1.4" r="1.25" fill="#B3202A" stroke="#7E1820" stroke-width=".2"/><circle cx="2" cy="1.4" r="1.15" fill="#B3202A" stroke="#7E1820" stroke-width=".2"/><circle cx="-.4" cy="-.4" r=".35" fill="#E36A70"/></g>
 <g id="tSp${u}"><path d="M0,0 C6,-3 12,-8.5 15,-16.5" fill="none" stroke="#2E4D35" stroke-width=".7"/><path d="M0.95,-1.65 l-1.66,-2.51 M0.95,-1.65 l2.72,-0.91 M2.17,-3.30 l-1.57,-2.36 M2.17,-3.30 l2.56,-0.85 M3.54,-4.95 l-1.47,-2.22 M3.54,-4.95 l2.40,-0.80 M5.00,-6.60 l-1.37,-2.07 M5.00,-6.60 l2.25,-0.75 M6.53,-8.25 l-1.28,-1.93 M6.53,-8.25 l2.09,-0.70 M8.13,-9.90 l-1.18,-1.78 M8.13,-9.90 l1.93,-0.64 M9.78,-11.55 l-1.08,-1.63 M9.78,-11.55 l1.77,-0.59 M11.48,-13.20 l-0.99,-1.49 M11.48,-13.20 l1.61,-0.54 M13.22,-14.85 l-0.89,-1.34 M13.22,-14.85 l1.45,-0.48" stroke="#3F6B4A" stroke-width=".55" stroke-linecap="round"/></g>
 <g id="tBo${u}"><line x1="0" y1="-7" x2="0" y2="-2.4" stroke="#B8912F" stroke-width=".25"/><rect x="-.8" y="-2.8" width="1.6" height="1" rx=".2" fill="url(#tOr${u})"/><circle r="2.3" cy="0" fill="#B3202A" stroke="#7E1820" stroke-width=".2"/><path d="M-1.2 -.9 q.6 -.7 1.4 -.6" stroke="#F3A5A9" stroke-width=".4" fill="none" stroke-linecap="round"/></g>
 <path id="tEt${u}" d="M0 -3 L.7 -.7 L3 0 L.7 .7 L0 3 L-.7 .7 L-3 0 L-.7 -.7Z" fill="url(#tOr${u})"/>
 <g id="tCl${u}"><path d="M-4.2 4 C-4.2 -1 -3 -5.2 0 -5.2 C3 -5.2 4.2 -1 4.2 4 L5.4 5.4 L-5.4 5.4 Z" fill="url(#tOr${u})" stroke="#8E6A1E" stroke-width=".25"/><circle cy="6.4" r="1.1" fill="#9C7524"/><path d="M-3 -1 Q0 -2 3 -1" fill="none" stroke="#FFF3C9" stroke-width=".35" opacity=".8"/></g>
+<g id="tAn${u}"><path d="M13 18 C5 8 -1 3 -3.5 3.6 C0 8.2 1.6 12.6 6.6 17.6 C2 15.8 -1.4 16.6 -3.2 18.8 C2.6 21.8 8.6 22 12.6 20.4 Z" fill="url(#tOr${u})" stroke="#8E6A1E" stroke-width=".25"/><path d="M3 9 C6 11 8 13 10 16 M1 13 C4 14.4 6.6 16 9 18" fill="none" stroke="#8E6A1E" stroke-width=".22" opacity=".7"/><path d="M15.6 16 C12.4 22 10.4 28.4 8.4 35 L27 35 C25 28.4 23 22 20.2 16 Z" fill="#FFFDF4" stroke="url(#tOr${u})" stroke-width=".55"/><path d="M9.2 32.4 L26.2 32.4" stroke="url(#tOr${u})" stroke-width=".8"/><path d="M14.4 22 C16.6 24 19.4 24 21.6 22" fill="none" stroke="url(#tOr${u})" stroke-width=".4"/><circle cx="17.9" cy="11.6" r="5.4" fill="none" stroke="url(#tOr${u})" stroke-width=".55"/><circle cx="17.9" cy="12.4" r="3.4" fill="#F6D3B0" stroke="#B8860B" stroke-width=".25"/><path d="M14.6 11.6 C14.6 8.4 21 8.2 21.2 11.4 C20 10 16 10 14.6 11.6Z" fill="#C98A3A"/><path d="M16.3 12.8 q.6 .5 1.2 0 M18.5 12.8 q.6 .5 1.2 0" fill="none" stroke="#7A4A22" stroke-width=".25" stroke-linecap="round"/><path d="M17.3 14.4 q.6 .4 1.2 0" fill="none" stroke="#C2185B" stroke-width=".25" stroke-linecap="round"/><circle cx="16.2" cy="13.9" r=".55" fill="#F7A6A6" opacity=".7"/><circle cx="19.6" cy="13.9" r=".55" fill="#F7A6A6" opacity=".7"/><path d="M19.4 18.4 L26.6 12" stroke="#F6D3B0" stroke-width="1.5" stroke-linecap="round"/><path d="M24.4 13.4 L37.4 4.4" stroke="url(#tOr${u})" stroke-width="1.1" stroke-linecap="round"/><path d="M36.2 3.4 L39.6 1 L40.6 6.6 Z" fill="url(#tOr${u})" stroke="#8E6A1E" stroke-width=".25"/></g>
+<g id="tFeu${u}" stroke="url(#tOr${u})" stroke-width=".45" stroke-linecap="round">${[...Array(12)].map((_, i) => { const a = i * Math.PI / 6, r1 = 1.6, r2 = i % 2 ? 4.6 : 6.4; return `<line x1="${(Math.cos(a) * r1).toFixed(2)}" y1="${(Math.sin(a) * r1).toFixed(2)}" x2="${(Math.cos(a) * r2).toFixed(2)}" y2="${(Math.sin(a) * r2).toFixed(2)}"/>`; }).join("")}<circle r=".8" fill="#FFF1B8" stroke="none"/></g>
+<g id="tNv${u}"><path d="M0 0 C-2 -3.4 -7.5 -4.2 -8 -1 C-8.4 1.6 -3.2 1.4 0 0Z M0 0 C2 -3.4 7.5 -4.2 8 -1 C8.4 1.6 3.2 1.4 0 0Z" fill="#D7192F" stroke="#8E0F1D" stroke-width=".3"/><path d="M-6.6 -1.4 C-4.6 -2.6 -2.4 -1.6 -1 -.4 M6.6 -1.4 C4.6 -2.6 2.4 -1.6 1 -.4" fill="none" stroke="#FF8A95" stroke-width=".35" opacity=".8"/><path d="M-.8 .4 L-3.6 7.5 L-2 6.6 L-1.2 8.2 L.6 .8Z M.8 .4 L3.6 7.5 L2 6.6 L1.2 8.2 L-.6 .8Z" fill="#C3142A" stroke="#8E0F1D" stroke-width=".25"/><ellipse rx="1.6" ry="1.3" fill="#E8293F" stroke="#8E0F1D" stroke-width=".3"/></g>
 <g id="tNo${u}"><path d="M0 0 q-3 -3 -5.5 -1.2 q1.6 2.4 5.5 1.2z M0 0 q3 -3 5.5 -1.2 q-1.6 2.4 -5.5 1.2z" fill="#B3202A" stroke="#7E1820" stroke-width=".2"/><path d="M0 0 l-2.4 4.5 M0 0 l2.4 4.5" stroke="#B3202A" stroke-width=".9" stroke-linecap="round"/><circle r=".9" fill="#7E1820"/></g>
 </defs>`;
   }
   /* bouquet de Noël : sapin, houx, baies et roses de sainte Thérèse */
   function bouquetT(u, x, y, sx, k) {
     const U = (id, t) => `<use href="#${id}${u}" transform="${t}"/>`;
-    return `<g transform="translate(${x} ${y}) scale(${sx * (k || 1)} ${k || 1})">${U("tSp", "translate(-2 3) rotate(-80) scale(1.25)")}${U("tSp", "translate(2 3) rotate(-8) scale(1.2)")}${U("tSp", "translate(0 2) rotate(-45) scale(1.05)")}${U("tHx", "translate(-6 1) rotate(195) scale(1.2)")}${U("tHx", "translate(5 -5) rotate(-55) scale(1.15)")}${U("tHx", "translate(4 3) rotate(15) scale(1.05)")}${U("tLv", "translate(9 2) rotate(-20) scale(1.1)")}${U("tRz", "translate(0 0) scale(1.45)")}${U("tRz", "translate(-8 -4) rotate(30) scale(1.05)")}${U("tRz", "translate(8.5 -4.5) rotate(-20) scale(.95)")}${U("tBa", "translate(-11 4)")}${U("tBa", "translate(13 2) scale(.9)")}</g>`;
+    return `<g transform="translate(${x} ${y}) scale(${sx * (k || 1)} ${k || 1})">${U("tSp", "translate(-2 3) rotate(-80) scale(1.25)")}${U("tSp", "translate(2 3) rotate(-8) scale(1.2)")}${U("tSp", "translate(0 2) rotate(-45) scale(1.05)")}${U("tHx", "translate(-6 1) rotate(195) scale(1.2)")}${U("tHx", "translate(5 -5) rotate(-55) scale(1.15)")}${U("tHx", "translate(4 3) rotate(15) scale(1.05)")}${U("tLv", "translate(9 2) rotate(-20) scale(1.1)")}${U("tRz", "translate(0 0) scale(1.45)")}${U("tRz", "translate(-8 -4) rotate(30) scale(1.05)")}${U("tRz", "translate(8.5 -4.5) rotate(-20) scale(.95)")}${U("tBa", "translate(-11 4)")}${U("tBa", "translate(13 2) scale(.9)")}${U("tNv", "translate(0 7.5) scale(.7)")}</g>`;
   }
-  function cadreT(u, extra, or) {
+  /* guirlande drapée : sapin le long d'une courbe, boules et noeuds de velours */
+  function guirlande(u, x0, y0, cx, cy, x1, y1) {
+    const pt = (t) => [(1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1];
+    const ang = (t) => { const [a, b] = pt(Math.max(0, t - .02)), [c, d] = pt(Math.min(1, t + .02)); return Math.atan2(d - b, c - a) * 180 / Math.PI; };
+    let g = "";
+    for (let i = 0; i <= 14; i++) { const t = i / 14, [x, y] = pt(t), a = ang(t); g += `<use href="#tSp${u}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a - 60 + (i % 2) * 120).toFixed(0)}) scale(.62)"/>`; }
+    for (let i = 1; i < 14; i += 2) { const [x, y] = pt(i / 14); g += `<use href="#tBa${u}" transform="translate(${x.toFixed(1)} ${(y + .8).toFixed(1)}) scale(.6)"/>`; }
+    [.3, .62].forEach((t, i) => { const [x, y] = pt(t); g += `<use href="#tBo${u}" transform="translate(${x.toFixed(1)} ${(y + 6.5).toFixed(1)}) scale(${i ? .95 : 1.1})"/>`; });
+    [0, 1].forEach((t) => { const [x, y] = pt(t); g += `<use href="#tNv${u}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.75)"/>`; });
+    return g;
+  }
+  function cadreT(u, extra, or, vif, rayons, orne) {
     const W = 148, H = 210;
     return `<svg class="fnt-l" viewBox="0 0 ${W} ${H}" aria-hidden="true">${defsT(u, or || "#A9853F")}
-<rect width="${W}" height="${H}" fill="url(#tFond${u})"/>
+<rect width="${W}" height="${H}" fill="url(#tFond${u})"/>${vif ? `<linearGradient id="tCiel${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD0FF"/><stop offset=".28" stop-color="#DCEEFF"/><stop offset=".5" stop-color="#FFF8E1"/><stop offset="1" stop-color="#FFFDF5"/></linearGradient><radialGradient id="tSol${u}" cx=".5" cy="0" r=".6"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".3" stop-color="#FFF3B0" stop-opacity=".95"/><stop offset=".7" stop-color="#FFE27A" stop-opacity=".35"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient><rect width="${W}" height="${H}" fill="url(#tCiel${u})"/><rect width="${W}" height="${H * .75}" fill="url(#tSol${u})"/><g stroke="#FFE27A" stroke-width="2.4" opacity="${rayons ? .42 : 0}">${[...Array(13)].map((_, i) => { const a = Math.PI * (0.12 + i * 0.0635); return `<line x1="74" y1="-4" x2="${(74 + Math.cos(a) * 190).toFixed(1)}" y2="${(-4 + Math.sin(a) * 190).toFixed(1)}"/>`; }).join("")}</g>` : ""}
 <rect x="5" y="5" width="${W - 10}" height="${H - 10}" rx="4" fill="none" stroke="url(#tOr${u})" stroke-width=".7"/>
-<rect x="7" y="7" width="${W - 14}" height="${H - 14}" rx="3" fill="none" stroke="#C9788A" stroke-width=".25" stroke-dasharray=".6 .9" stroke-linecap="round"/>
+<rect x="7" y="7" width="${W - 14}" height="${H - 14}" rx="3" fill="none" stroke="url(#tOr${u})" stroke-width=".18" stroke-dasharray=".3 .7" stroke-linecap="round"/>
 <rect x="8.6" y="8.6" width="${W - 17.2}" height="${H - 17.2}" rx="2.4" fill="none" stroke="url(#tOr${u})" stroke-width=".25"/>
+${orne === false ? "" : `<g id="tCoin${u}" fill="url(#tOr${u})" stroke="#8E6A1E" stroke-width=".2" transform="translate(4.6 4.6) scale(.6) translate(-4 -4)"><path d="M4 4 C13 3.2 19 6 21.5 12 C18.5 8.6 14.5 7.4 10.5 8.6 C13.5 10.2 14.2 13.6 12.4 15.6 C11.2 12.4 8.8 10.4 5.6 10.6 C7.2 8.4 6.4 5.6 4 4Z"/><path d="M4 4 C3.2 13 6 19 12 21.5 C8.6 18.5 7.4 14.5 8.6 10.5 C10.2 13.5 13.6 14.2 15.6 12.4 C12.4 11.2 10.4 8.8 10.6 5.6 C8.4 7.2 5.6 6.4 4 4Z"/><circle cx="5.4" cy="5.4" r="2.1"/><circle cx="5.4" cy="5.4" r="1" fill="#E01F3D" stroke="none"/><circle cx="23.5" cy="13.4" r=".8"/><circle cx="13.4" cy="23.5" r=".8"/></g>
+<g transform="translate(${W} 0) scale(-1 1)"><use href="#tCoin${u}"/></g><g transform="translate(0 ${H}) scale(1 -1)"><use href="#tCoin${u}"/></g><g transform="translate(${W} ${H}) scale(-1 -1)"><use href="#tCoin${u}"/></g>
+<g id="tFl${u}" fill="url(#tOr${u})" stroke="#8E6A1E" stroke-width=".15"><path d="M0 -1.6 C3 -1.6 6 -4.6 10 -3.6 C7.2 -2.4 5.2 -.6 0 0 C5.2 .6 7.2 2.4 10 3.6 C6 4.6 3 1.6 0 1.6Z"/><path d="M0 -1.6 C-3 -1.6 -6 -4.6 -10 -3.6 C-7.2 -2.4 -5.2 -.6 0 0 C-5.2 .6 -7.2 2.4 -10 3.6 C-6 4.6 -3 1.6 0 1.6Z"/><circle r="1.5"/><circle r=".7" fill="#E01F3D" stroke="none"/></g>
+<use href="#tFl${u}" transform="translate(${W / 2} ${H - 5.2}) scale(.7)"/><use href="#tFl${u}" transform="translate(5.2 ${H / 2}) rotate(90) scale(.7)"/><use href="#tFl${u}" transform="translate(${W - 5.2} ${H / 2}) rotate(90) scale(.7)"/>`}
 ${extra}</svg>`;
   }
   /* pétales et petites étoiles, placés à la main pour rester légers et loin du texte */
-  const semis = (u, L) => L.map(([g, x, y, a, k]) => `<use href="#${g === "p" ? "tPt" : "tEt"}${u}" transform="translate(${x} ${y}) rotate(${a}) scale(${k})"/>`).join("");
+  const semis = (u, L) => L.map(([g, x, y, a, k], i) => `<use href="#${g === "p" ? (i % 3 === 2 ? "tPv" : "tPt") : "tEt"}${u}" transform="translate(${x} ${y}) rotate(${a}) scale(${k})"/>`).join("");
+
+  /* Nativité en couleurs (dessin original) : étable, Marie, Joseph, l’Enfant, le bœuf, l’âne et un agneau ; dessin 100 × 80 */
+  const nativiteT = (u, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" stroke-linejoin="round" stroke-linecap="round">
+<radialGradient id="nLum${u}"><stop offset="0" stop-color="#FFF4C2"/><stop offset=".55" stop-color="#FFD66B" stop-opacity=".55"/><stop offset="1" stop-color="#FFD66B" stop-opacity="0"/></radialGradient>
+<ellipse cx="50" cy="76" rx="49" ry="4.5" fill="#E2C27A"/>
+<rect x="14" y="31" width="72" height="44" fill="#8B5A2B" stroke="#5A3A1E" stroke-width=".5"/>
+<rect x="18" y="35" width="64" height="40" fill="#4A2E17"/>
+<circle cx="50" cy="60" r="30" fill="url(#nLum${u})"/>
+<rect x="11" y="29" width="4.5" height="47" fill="#6B4423" stroke="#4A2E17" stroke-width=".4"/><rect x="84.5" y="29" width="4.5" height="47" fill="#6B4423" stroke="#4A2E17" stroke-width=".4"/>
+<path d="M3 33 L50 7 L97 33 L93 37 L50 13.5 L7 37 Z" fill="#C8562E" stroke="#7A3418" stroke-width=".5"/>
+<path d="M14 30.5 L50 11 M24 25 L50 11 M86 30.5 L50 11 M76 25 L50 11" stroke="#9E3F1F" stroke-width=".35" opacity=".7"/>
+<path d="M20 57 q-1 -6 3 -8 q4 -1 8 1 q3 2 2 7 q-1 4 -6 4 q-6 0 -7 -4z" fill="#9A7458" stroke="#5A3A1E" stroke-width=".4"/><ellipse cx="25.5" cy="59" rx="4" ry="2.6" fill="#D8B898" stroke="#5A3A1E" stroke-width=".3"/><path d="M20.5 50 q-3 -2 -4 -5 M31 50 q3 -2 4 -5" fill="none" stroke="#EDE3CF" stroke-width="1"/><circle cx="23" cy="54" r=".6" fill="#2B1A0E"/><circle cx="28.5" cy="54" r=".6" fill="#2B1A0E"/>
+<path d="M69 49 l-2.5 -9 l2.5 1.5z M76 49 l2.5 -9 l-2.5 1.5z" fill="#8C8C8C" stroke="#555" stroke-width=".35"/><ellipse cx="72.5" cy="55" rx="5" ry="6.5" fill="#9A9A9A" stroke="#555" stroke-width=".4"/><ellipse cx="72.5" cy="60" rx="3.4" ry="2.4" fill="#DADADA" stroke="#555" stroke-width=".3"/><circle cx="70.5" cy="53.5" r=".6" fill="#222"/><circle cx="74.5" cy="53.5" r=".6" fill="#222"/>
+<circle cx="37" cy="45" r="6.5" fill="#FFE27A" opacity=".85"/><path d="M27.5 75 C27.5 62 30 52 35 47.5 L39.5 47.5 C44 52 46.5 62 47 75 Z" fill="#2F6FD6" stroke="#1D4ED8" stroke-width=".4"/><path d="M33 75 C33.5 66 35 58 37.5 54 C40 58 41 66 41.5 75 Z" fill="#F7A8C0"/><path d="M32.5 47 C32.5 41.5 41.5 41.5 41.5 47 L40.5 52 L33.5 52 Z" fill="#FFFFFF" stroke="#C9D7EE" stroke-width=".35"/><circle cx="37" cy="46.2" r="3" fill="#F2C9A0"/><path d="M42 60 q4 2 6.5 5" fill="none" stroke="#F2C9A0" stroke-width="1.4"/>
+<circle cx="65" cy="40" r="6.5" fill="#FFE27A" opacity=".85"/><path d="M58 75 C58 59 60 47 63 43.5 L67 43.5 C70 47 72 59 72 75 Z" fill="#E8901F" stroke="#B4650C" stroke-width=".4"/><path d="M62 75 C62.5 64 63.5 55 65 49 C66.5 55 67.5 64 68 75 Z" fill="#2E8B57"/><circle cx="65" cy="40.2" r="3" fill="#E9B98C"/><path d="M62.2 41 q2.8 5 5.6 0 q-.5 3.6 -2.8 4.2 q-2.3 -.6 -2.8 -4.2z" fill="#6B4423"/><path d="M62 38.5 q3 -3.2 6 0" fill="none" stroke="#6B4423" stroke-width="1"/><path d="M76 33 V75" stroke="#7B4F2C" stroke-width="1.2"/><path d="M76 33 q2.5 -2 1.5 -4" fill="none" stroke="#7B4F2C" stroke-width="1.2"/>
+<circle cx="50" cy="63" r="7" fill="#FFE27A" opacity=".9"/>
+<path d="M41.5 66 H58.5 L56 72.5 H44 Z" fill="#A0662F" stroke="#5A3A1E" stroke-width=".45"/><path d="M44.5 72.5 L42 76 M55.5 72.5 L58 76" stroke="#5A3A1E" stroke-width=".9"/>
+<path d="M42 66 l2 -2 M45 66 l1.5 -2.4 M48 66 l1 -2 M52 66 l-1 -2.2 M55 66 l-1.5 -2 M58 66 l-2 -2" stroke="#E8C25A" stroke-width=".6"/>
+<ellipse cx="51" cy="64" rx="6" ry="2.6" fill="#FFFDF5" stroke="#E8D8B0" stroke-width=".3"/><circle cx="45.6" cy="63.4" r="2.1" fill="#F2C9A0"/>
+<g fill="#FFFFFF" stroke="#D0CBC0" stroke-width=".3"><circle cx="88" cy="71" r="2.6"/><circle cx="91" cy="70" r="2.6"/><circle cx="93.5" cy="71.5" r="2.4"/><circle cx="90" cy="72.5" r="2.6"/></g><ellipse cx="86" cy="69" rx="1.6" ry="1.9" fill="#3B3B3B"/>
+<path d="M8 75 l3 -3 M18 76 l2 -3 M80 76 l2 -3 M96 75 l-3 -3" stroke="#C9A33F" stroke-width=".6"/>
+</g>`;
+
+  /* Enveloppe C6 (162 × 114 mm) au nom du Séminaire, pour la carte fermée de 105 × 148 mm */
+  function enveloppeT(R) {
+    const th = theme(R), vif = !!th, u = "-e" + (++numero), W = 162, H = 114;
+    const or = vif && couleur(R.noel_or, DEFAUT.noel_or) === DEFAUT.noel_or ? "#D4A017" : couleur(R.noel_or, DEFAUT.noel_or);
+    const exp = String(R.noel_env_exp || "").split("\n").map((x) => x.trim()).filter(Boolean);
+    const svg = `<svg class="fnt-l" viewBox="0 0 ${W} ${H}" style="width:${W}mm;height:${H}mm" aria-hidden="true">${defsT(u, or)}
+${vif ? `<linearGradient id="eCiel${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4F1FF"/><stop offset=".45" stop-color="#FFFBEA"/><stop offset="1" stop-color="#FFFDF5"/></linearGradient><rect width="${W}" height="${H}" fill="url(#eCiel${u})"/>` : `<rect width="${W}" height="${H}" fill="#FBF6F0"/>`}
+<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="3" fill="none" stroke="url(#tOr${u})" stroke-width=".6"/>
+<rect x="5.8" y="5.8" width="${W - 11.6}" height="${H - 11.6}" rx="2.4" fill="none" stroke="#C9788A" stroke-width=".22" stroke-dasharray=".6 .9" stroke-linecap="round"/>
+${semis(u, [["e", 128, 18, 0, 1.1], ["p", 140, 30, 30, 1.1], ["e", 146, 14, 0, .7], ["e", 112, 16, 0, .8], ["p", 116, 30, 30, 1], ["e", 60, 46, 0, .6], ["p", 100, 44, -20, .9], ["e", 16, 64, 0, .6], ["p", 150, 104, 40, .8]])}
+${bouquetT(u, 27, 97, 1, .8)}
+<g stroke="${esc(or)}" stroke-width=".4" stroke-dasharray=".4 1.1" stroke-linecap="round">${[60, 72, 84, 96].map((y) => `<line x1="68" y1="${y}" x2="148" y2="${y}"/>`).join("")}</g>
+</svg>`;
+    const h = `${CSS_T}<div class="fnt" style="width:${W}mm;height:${H}mm">${svg}
+<img src="logo-144.webp" alt="" style="position:absolute;left:11mm;top:10mm;width:15mm;height:15mm;object-fit:contain;mix-blend-mode:multiply">
+<div style="position:absolute;left:28mm;top:10.5mm;right:40mm">${exp.map((x, i) => `<p style="text-align:left!important;font-size:${i ? 8.5 : 9.5}pt;line-height:1.3;${i ? "" : "font-family:Cinzel,serif;font-weight:600;letter-spacing:.3mm;color:#7A4E2D"}">${esc(x)}</p>`).join("")}</div>
+<p style="position:absolute;left:61mm;top:52mm;text-align:left!important;font-family:'Great Vibes',cursive;font-size:18pt;color:#9E3A54">À</p>
+<p class="fnt-ti" style="position:absolute;left:12mm;top:40mm;text-align:left!important;font-size:15pt">${esc(R.noel_titre || "")}</p>
+</div>`;
+    return vif ? raviver(h, th) : h;
+  }
 
   /* crèche au trait doré (étable, étoile, Marie, Joseph, l’Enfant) ; dessin 100 × 80, placé à (x, y) */
   const crecheT = (u, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="url(#tOr${u})" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round">
@@ -225,10 +314,26 @@ ${extra}</svg>`;
 <path d="M41 68 H59 L56 74 H44 Z"/><path d="M44 74 L41 78 M56 74 L59 78"/><ellipse cx="50.5" cy="66.5" rx="6" ry="2.4"/><circle cx="46" cy="65.5" r="3.6" stroke-opacity=".6"/>
 <circle cx="31" cy="50" r="2.6"/><circle cx="31" cy="50" r="4.6" stroke-opacity=".5"/><path d="M28.5 53 C26.5 62 25.5 70 25 77 H37 C36.5 70 35.5 62 33.5 53"/>
 <circle cx="69" cy="46" r="2.6"/><circle cx="69" cy="46" r="4.6" stroke-opacity=".5"/><path d="M66.5 49 C65 60 64.5 70 64 77 H74 C73.5 70 73 60 71.5 49"/><path d="M77 42 V77"/></g>`;
+  const VIVES = [["#FBF6F0", "#FFFDF2"], ["#5A3825", "#1E40AF"], ["#7A4E2D", "#1D4ED8"], ["#9E3A54", "#E0112B"], ["#6E4A35", "#2563EB"], ["#F4CCD3", "#FFA3BA"], ["#EAA9B6", "#FF6F91"], ["#C9788A", "#E91E63"], ["#B85C70", "#C2185B"], ["#C9A656", "#F2B705"], ["#2F5A3A", "#12A150"], ["#1F4029", "#0B6B30"], ["#2E4D35", "#178A40"], ["#3F6B4A", "#22B05A"], ["#B3202A", "#F01E32"], ["#FFE3EA", "#FFD6E2"], ["#F7B6C6", "#FF86A8"], ["#E58AA2", "#F0477A"], ["#FBD3DD", "#FFBCD0"], ["#E0708E", "#E01F63"], ["#E3C36A", "#FFD95C"], ["#E9CF83", "#FFF1B8"], ["#9C7524", "#B8860B"], ["#D4AF5A", "#F5C842"], ["#9FD0FF", "#4FA9FF"], ["#DCEEFF", "#B5DCFF"]];
+  /* Autres thèmes : mêmes ors, mêmes verts ; fond, textes, titres et roses changent */
+  const COMMUN = VIVES.filter(([a]) => ["#C9A656", "#2F5A3A", "#1F4029", "#2E4D35", "#3F6B4A", "#B3202A", "#E3C36A", "#E9CF83", "#9C7524", "#D4AF5A"].includes(a));
+  const ROSES_ROUGES = [["#F4CCD3", "#F7A1A8"], ["#EAA9B6", "#E5484D"], ["#C9788A", "#B3001B"], ["#B85C70", "#8A0012"], ["#FFE3EA", "#FFD0D3"], ["#F7B6C6", "#F06B73"], ["#E58AA2", "#C8102E"], ["#FBD3DD", "#FFB3B8"], ["#E0708E", "#A50021"]];
+  const ROSES_VIVES = VIVES.filter(([a]) => ["#F4CCD3", "#EAA9B6", "#C9788A", "#B85C70", "#FFE3EA", "#F7B6C6", "#E58AA2", "#FBD3DD", "#E0708E"].includes(a));
+  const THEMES = {
+    vives: VIVES,
+    rouge: [["#FBF6F0", "#FFF8F0"], ["#5A3825", "#5C1A1A"], ["#7A4E2D", "#9B1B1B"], ["#9E3A54", "#B3001B"], ["#6E4A35", "#7A2E2E"], ["#9FD0FF", "#FFC9A8"], ["#DCEEFF", "#FFEBDC"], ...ROSES_ROUGES, ...COMMUN],
+    vert: [["#FBF6F0", "#FBFFF6"], ["#5A3825", "#14532D"], ["#7A4E2D", "#166534"], ["#9E3A54", "#C8102E"], ["#6E4A35", "#1F6B3A"], ["#9FD0FF", "#A8E0B5"], ["#DCEEFF", "#E3F6E7"], ...ROSES_VIVES, ...COMMUN],
+    bleu: [["#FBF6F0", "#F7FAFF"], ["#5A3825", "#1E3A8A"], ["#7A4E2D", "#1D4ED8"], ["#9E3A54", "#1E40AF"], ["#6E4A35", "#2B4C9B"], ["#9FD0FF", "#7DB8FF"], ["#DCEEFF", "#D4E6FF"], ...ROSES_VIVES, ...COMMUN]
+  };
+  const theme = (R) => (THEMES[R.noel_couleurs] ? R.noel_couleurs : R.noel_couleurs === "douces" ? "" : "vives");
+  const raviver = (h, th) => (THEMES[th || "vives"] || VIVES).reduce((x, [a, b]) => x.split(a).join(b), h);
+  /* image choisie dans les réglages (photo envoyée, gardée dans le réglage) ou image du site */
+  const image = (v, d) => (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(v || "")) ? String(v) : d);
   function facesTherese(R) {
-    const or = couleur(R.noel_or, DEFAUT.noel_or), t = (x) => esc(x);
-    const face = (u, deco, corps) => `${CSS_T}<div class="fnt">${cadreT(u, deco, or)}${corps}</div>`;
-    const medaillon = (u, l, tp, w) => `<div style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;height:${(w * 1.32).toFixed(1)}mm"><svg viewBox="0 0 50 66" style="position:absolute;inset:0;width:100%;height:100%;display:block" aria-hidden="true"><ellipse cx="25" cy="33" rx="23.8" ry="31.8" fill="#FFFDF6"/></svg><img src="sk-therese-marial.webp" alt="" style="position:absolute;left:8%;top:6%;width:84%;height:88%;object-fit:cover;object-position:50% 20%;border-radius:50%"><svg viewBox="0 0 50 66" style="position:absolute;inset:0;width:100%;height:100%;display:block" aria-hidden="true"><ellipse cx="25" cy="33" rx="23.8" ry="31.8" fill="none" stroke="url(#tOr${u})" stroke-width="1.6"/><ellipse cx="25" cy="33" rx="21.2" ry="29.2" fill="none" stroke="#C9788A" stroke-width=".45"/></svg></div>`;
+    const th = theme(R), vif = !!th;
+    const or = vif && couleur(R.noel_or, DEFAUT.noel_or) === DEFAUT.noel_or ? "#D4A017" : couleur(R.noel_or, DEFAUT.noel_or), t = (x) => esc(x);
+    const face = (u, deco, corps, rayons) => `${CSS_T}<div class="fnt">${cadreT(u, deco, or, vif, rayons, R.noel_ornements !== "non")}${corps}</div>`;
+    const medaillon = (u, l, tp, w) => `<div style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;height:${(w * 1.32).toFixed(1)}mm"><svg viewBox="0 0 50 66" style="position:absolute;inset:0;width:100%;height:100%;display:block" aria-hidden="true"><ellipse cx="25" cy="33" rx="23.8" ry="31.8" fill="#FFFDF6"/></svg><img src="${esc(image(R.noel_img_saint, "sk-therese-marial.webp"))}" alt="" style="position:absolute;left:8%;top:6%;width:84%;height:88%;object-fit:cover;object-position:50% 20%;border-radius:50%"><svg viewBox="0 0 50 66" style="position:absolute;inset:0;width:100%;height:100%;display:block" aria-hidden="true"><ellipse cx="25" cy="33" rx="23.8" ry="31.8" fill="none" stroke="url(#tOr${u})" stroke-width="1.6"/><ellipse cx="25" cy="33" rx="21.2" ry="29.2" fill="none" stroke="#C9788A" stroke-width=".45"/></svg></div>`;
     const entete = [R.noel_entete_1, R.noel_entete_2].filter(plein).map(t).join(" · ");
     const filet = `<svg viewBox="0 0 60 6" style="width:46mm;height:4.6mm;display:block;margin:2mm auto 1mm" aria-hidden="true"><line x1="2" y1="3" x2="24" y2="3" stroke="${esc(or)}" stroke-width=".4"/><line x1="36" y1="3" x2="58" y2="3" stroke="${esc(or)}" stroke-width=".4"/><path d="M30 .2 L30.9 2.1 L32.8 3 L30.9 3.9 L30 5.8 L29.1 3.9 L27.2 3 L29.1 2.1Z" fill="${esc(or)}"/></svg>`;
     const etoileB = (cx, cy, k) => `<g transform="translate(${cx} ${cy}) scale(${k})"><circle r="9" fill="url(#tHalo-X)"/><g stroke="#C9A656" stroke-width=".25" opacity=".7">${[...Array(16)].map((_, i) => { const a = i * Math.PI / 8, r1 = 4.5, r2 = i % 2 ? 9 : 13; return `<line x1="${(Math.cos(a) * r1).toFixed(2)}" y1="${(Math.sin(a) * r1).toFixed(2)}" x2="${(Math.cos(a) * r2).toFixed(2)}" y2="${(Math.sin(a) * r2).toFixed(2)}"/>`; }).join("")}</g><path d="M0 -7.5 L1.3 -1.3 L7.5 0 L1.3 1.3 L0 9.5 L-1.3 1.3 L-7.5 0 L-1.3 -1.3Z" fill="url(#tOr-X)" stroke="#8E6A1E" stroke-width=".2"/><path d="M-3 -3 L3 3 M3 -3 L-3 3" stroke="#B8912F" stroke-width=".5"/></g>`;
@@ -237,57 +342,72 @@ ${extra}</svg>`;
     /* 1. couverture */
     const u1 = "-t" + (++numero);
     const couv = face(u1,
-      semis(u1, [["p",20,48,20,1.4],["e",28,30,0,1],["p",16,70,60,1.2],["e",126,34,0,1.1],["p",128,52,-25,1.3],["e",132,74,0,.8],["p",14,96,10,1],["e",18,120,0,.8],["p",134,104,-15,1],["e",130,128,0,.7],["p",40,22,75,.9],["p",108,22,-70,.9]]) +
-      eB(u1, 74, 30, 1) +
-      `<ellipse cx="74" cy="62" rx="28" ry="26" fill="url(#tHalo${u1})"/><use href="#tBo${u1}" transform="translate(28 36) scale(1.2)"/><use href="#tBo${u1}" transform="translate(120 36) scale(1.2)"/><use href="#tBo${u1}" transform="translate(38 30) scale(.9)"/><use href="#tBo${u1}" transform="translate(110 30) scale(.9)"/>` +
-      bouquetT(u1, 50, 83, 1, 1.1) + bouquetT(u1, 98, 83, -1, 1.1) + crecheT(u1, 52, 136, .44) + bouquetT(u1, 29, 193, 1, .92) + bouquetT(u1, 119, 193, -1, .92),
-      `${entete ? `<div class="fnt-c" style="top:13mm;padding:0 14mm"><p class="fnt-cap" style="font-size:8.5pt;color:#7A4E2D">${entete}</p></div>` : ""}
-${medaillon(u1, 57, 40, 34)}
-<div class="fnt-c" style="top:87.5mm"><p style="display:inline-block;padding:.6mm 5mm;border-radius:3mm;background:#9E3A54;color:#FFF8F0;font-size:9pt;font-style:italic;font-weight:600">Sainte Thérèse de l’Enfant-Jésus</p></div>
-<div class="fnt-c" style="top:96mm;padding:0 14mm">
-${plein(R.noel_titre) ? `<p class="fnt-ti" style="font-size:52pt">${t(R.noel_titre)}</p>` : ""}
+      semis(u1, [["e",18,58,0,1],["e",130,58,0,1],["e",16,96,0,.8],["e",132,96,0,.8],["p",20,78,20,1.2],["p",128,78,-20,1.2]]) + `<g fill="#FFD95C">${[[24,26],[124,26],[14,44],[134,44],[30,62],[118,62],[12,112],[136,112],[22,132],[126,132],[16,152],[132,152],[26,170],[122,170],[40,104],[108,104]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${(i % 3 ? .45 : .7)}"/>`).join("")}</g>` + `<ellipse cx="74" cy="142" rx="56" ry="40" fill="url(#tHalo${u1})"/>` +
+      eB(u1, 74, 26, .72) +
+      `<ellipse cx="74" cy="51" rx="25" ry="23" fill="url(#tHalo${u1})"/>` + (R.noel_guirlandes !== "non" ? guirlande(u1, 15, 22, 34, 42, 56, 33) + guirlande(u1, 133, 22, 114, 42, 92, 33) : "") +
+      bouquetT(u1, 53, 68, 1, .95) + bouquetT(u1, 95, 68, -1, .95) + (R.noel_image === "dessin" ? (vif ? nativiteT(u1, 35, 124, .78) : crecheT(u1, 52, 136, .44)) : "") + bouquetT(u1, 29, 193, 1, .92) + bouquetT(u1, 119, 193, -1, .92),
+      `<div class="fnt-c" style="top:9mm;display:flex;justify-content:center"><img src="logo-144.webp" alt="" style="display:block;width:9mm;height:9mm;object-fit:contain;mix-blend-mode:multiply"></div>
+${medaillon(u1, 60, 32, 28)}
+${plein(R.noel_ruban) ? `<div class="fnt-c" style="top:71.5mm"><p style="display:inline-block;padding:.6mm 5mm;border-radius:3mm;background:#9E3A54;color:#FFF8F0;font-size:9pt;font-style:italic;font-weight:600">${t(R.noel_ruban)}</p></div>` : ""}
+<div class="fnt-c" style="top:79mm;padding:0 14mm">
+${plein(R.noel_titre) ? `<p class="fnt-ti" style="font-size:46pt">${t(R.noel_titre)}</p>` : ""}
 ${plein(R.noel_sous_titre) ? `<p class="fnt-cap" style="margin-top:2mm;font-size:9pt;color:${esc(or)}">${t(R.noel_sous_titre)}</p>` : ""}
 ${plein(R.noel_malgache) ? `<p style="margin-top:1.5mm;font-size:12pt;font-style:italic;font-weight:600">${t(R.noel_malgache)}</p>` : ""}
 </div>
-${plein(R.noel_annee) ? `<div class="fnt-c" style="bottom:14mm"><p class="fnt-cap" style="font-size:9pt;color:#7A4E2D">${t(R.noel_annee)}</p></div>` : ""}`);
+${R.noel_image === "tableau" || !["dessin", "aucune"].includes(R.noel_image) ? `<div style="position:absolute;left:32mm;top:113.5mm;width:84mm;height:58mm;padding:1.1mm;border-radius:2.4mm;background:linear-gradient(135deg,#F2D98A,#B8912F 40%,#FCEBB0 55%,#9C7524 80%,#E3C36A);box-shadow:0 1.4mm 3.5mm rgba(60,40,10,.35)"><div style="width:100%;height:100%;padding:1.6mm;border-radius:1.6mm;background:#FFFBEF;box-shadow:inset 0 0 0 .25mm #C9A656"><img src="${esc(image(R.noel_img_nativite, "fetes-nativite-honthorst.webp"))}" alt="${esc(R.noel_legende || "Nativité")}" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:.8mm;box-shadow:0 0 0 .3mm #B8912F"></div>${[["left:-1.6mm;top:-1.6mm", ""], ["right:-1.6mm;top:-1.6mm", "scaleX(-1)"], ["left:-1.6mm;bottom:-1.6mm", "scaleY(-1)"], ["right:-1.6mm;bottom:-1.6mm", "scale(-1,-1)"]].map(([pos, tr]) => `<svg viewBox="0 0 12 12" style="position:absolute;${pos};width:7mm;height:7mm;transform:${tr || "none"}" aria-hidden="true"><path d="M1 11 V3 Q1 1 3 1 H11" fill="none" stroke="#8E6A1E" stroke-width=".7"/><circle cx="3.2" cy="3.2" r="1.5" fill="#D4A017" stroke="#8E6A1E" stroke-width=".3"/><path d="M6 1 q1.5 -.9 2.6 0 q-1.2 1 -2.6 0z M1 6 q-.9 1.5 0 2.6 q1 -1.2 0 -2.6z" fill="#D4A017"/></svg>`).join("")}</div>${plein(R.noel_legende) ? `<div class="fnt-c" style="top:172.5mm"><p style="font-size:6.5pt;font-style:italic;color:#6E4A35">${t(R.noel_legende)}</p></div>` : ""}` : ""}
+${plein(R.noel_annee) ? `<div class="fnt-c" style="bottom:14mm"><p class="fnt-cap" style="font-size:9pt;color:#7A4E2D">${t(R.noel_annee)}</p></div>` : ""}`, true);
 
-    /* 2. intérieur gauche : la Parole */
+    /* 2. intérieur gauche (verso de la couverture) : la Parole, solennelle et éclatante */
     const u2 = "-t" + (++numero);
+    const nb = (x) => esc(x).replace(/ ([!?:;»])/g, "&nbsp;$1").replace(/« /g, "«&nbsp;");
+    const coinOr = (x, y, sx, sy) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})" fill="none" stroke="url(#tOr${u2})" stroke-width=".5" stroke-linecap="round"><path d="M0 14 V3 Q0 0 3 0 H14"/><path d="M3.2 10 q0 -6.8 6.8 -6.8"/><path d="M14 0 q2.5 0 3 2.2 q-2.2 .6 -3 -2.2z M0 14 q0 2.5 2.2 3 q.6 -2.2 -2.2 -3z" fill="url(#tOr${u2})"/><circle cx="5.6" cy="5.6" r="1" fill="url(#tOr${u2})"/></g>`;
     const intg = face(u2,
-      semis(u2, [["e",24,50,0,.9],["p",14,96,30,1.1],["e",126,52,0,.9],["p",134,100,-30,1.1],["e",18,150,0,.7],["p",130,152,40,1]]) +
-      bouquetT(u2, 29, 24, 1, .85) + bouquetT(u2, 119, 24, -1, .85) + eB(u2, 74, 46, .8) + bouquetT(u2, 74, 190, 1, .95) + `<use href="#tBo${u2}" transform="translate(52 188) scale(1.1)"/><use href="#tBo${u2}" transform="translate(96 188) scale(1.1)"/>`,
-      `<div class="fnt-c" style="top:62mm;padding:0 17mm">
-${plein(R.noel_verset) ? `<p style="font-size:14pt;font-style:italic;font-weight:600;line-height:1.35">« ${t(R.noel_verset)} »</p>${plein(R.noel_verset_ref) ? `<p style="font-size:10.5pt;margin-top:1mm">${t(R.noel_verset_ref)}</p>` : ""}` : ""}
+      semis(u2, [["e",22,56,0,.9],["e",126,58,0,.9]]) +
+      `<ellipse cx="74" cy="41" rx="30" ry="22" fill="url(#tHalo${u2})"/>` +
+      (R.noel_anges !== "non" ? `<use href="#tAn${u2}" transform="translate(18 14) scale(1.05)"/><g transform="translate(130 14) scale(-1.05 1.05)"><use href="#tAn${u2}"/></g>` : bouquetT(u2, 29, 24, 1, .85) + bouquetT(u2, 119, 24, -1, .85)) + `<g transform="translate(74 56.5)"><path d="M-54 -1 L-46 -4.6 L-46 4.6 Z M54 -1 L46 -4.6 L46 4.6 Z" fill="#A5121F"/><path d="M-58 -4 L-48 -4 L-48 5 L-58 5 L-55 .5 Z M58 -4 L48 -4 L48 5 L58 5 L55 .5 Z" fill="#C3142A" stroke="url(#tOr${u2})" stroke-width=".35"/><path d="M-47 -5.4 Q0 -9.6 47 -5.4 L47 4 Q0 -.2 -47 4 Z" fill="#D7192F" stroke="url(#tOr${u2})" stroke-width=".6"/><path d="M-45 -3.9 Q0 -8 45 -3.9 M-45 2.5 Q0 -1.7 45 2.5" fill="none" stroke="#F2C744" stroke-width=".25"/></g>` + eB(u2, 74, 39, 1) +
+      `<rect x="17" y="66" width="114" height="86" rx="3.5" fill="#FFFFFF" fill-opacity=".9" stroke="url(#tOr${u2})" stroke-width="1.1"/><rect x="19.2" y="68.2" width="109.6" height="81.6" rx="2.6" fill="none" stroke="url(#tOr${u2})" stroke-width=".3"/>` +
+      coinOr(21, 70, 1, 1) + coinOr(127, 70, -1, 1) + coinOr(21, 148, 1, -1) + coinOr(127, 148, -1, -1) +
+      bouquetT(u2, 74, 194, 1, .85) + `<use href="#tBo${u2}" transform="translate(54 192) scale(1)"/><use href="#tBo${u2}" transform="translate(94 192) scale(1)"/>`,
+      `${plein(R.noel_acclamation) ? `<div class="fnt-c" style="top:51.6mm;padding:0 22mm"><p class="fnt-cap" style="font-size:10.5pt;letter-spacing:.9mm;line-height:1.2;color:#FFF1B8;text-shadow:0 .2mm .4mm rgba(90,10,20,.6)">${t(R.noel_acclamation)}</p></div>` : ""}
+<div class="fnt-c" style="top:68mm;height:82mm;padding:0 21mm;display:flex;flex-direction:column;justify-content:center">
+${plein(R.noel_verset) ? `<p style="font-size:16pt;font-style:italic;font-weight:700;line-height:1.35"><span style="color:${esc(or)};font-size:24pt;line-height:0;position:relative;top:1.5mm">“</span> ${nb(R.noel_verset)} <span style="color:${esc(or)};font-size:24pt;line-height:0;position:relative;top:1.5mm">”</span></p>${plein(R.noel_verset_ref) ? `<p class="fnt-cap" style="font-size:9pt;margin-top:1.5mm;color:${esc(or)}">${t(R.noel_verset_ref)}</p>` : ""}` : ""}
 ${filet}
-${plein(R.noel_verset_mg) ? `<p style="margin-top:1mm;font-size:12pt;font-style:italic;line-height:1.35;color:#6E4A35">« ${t(R.noel_verset_mg)} »</p>${plein(R.noel_verset_mg_ref) ? `<p style="font-size:10.5pt;margin-top:1mm">${t(R.noel_verset_mg_ref)}</p>` : ""}` : ""}
-${plein(R.noel_devise) ? `<p class="fnt-ti" style="margin-top:7mm;font-size:20pt">${t(R.noel_devise)}</p>${plein(R.noel_devise_ref) ? `<p style="font-size:10.5pt;margin-top:.5mm">${t(R.noel_devise_ref)}</p>` : ""}` : ""}
-</div>`);
+${plein(R.noel_verset_mg) ? `<p style="margin-top:.5mm;font-size:13pt;font-style:italic;line-height:1.35;color:#6E4A35">«&nbsp;${nb(R.noel_verset_mg)}&nbsp;»</p>${plein(R.noel_verset_mg_ref) ? `<p class="fnt-cap" style="font-size:9pt;margin-top:1.5mm;color:${esc(or)}">${t(R.noel_verset_mg_ref)}</p>` : ""}` : ""}
+</div>
+${plein(R.noel_devise) ? `<div class="fnt-c" style="top:156mm;padding:0 12mm"><p class="fnt-ti" style="font-size:21pt;white-space:nowrap">${t(R.noel_devise)}</p>${plein(R.noel_devise_ref) ? `<p class="fnt-cap" style="font-size:8.5pt;margin-top:.5mm;color:${esc(or)}">${t(R.noel_devise_ref)}</p>` : ""}</div>` : ""}`);
 
-    /* 3. intérieur droit : les vœux, puis la nouvelle année */
+    /* 3. intérieur droit : les vœux dans un cadre doré, puis la nouvelle année */
     const u3 = "-t" + (++numero);
     const an = String(R.noel_nouvel_an || "").trim();
+    const coin3 = (x, y, sx, sy) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})" fill="none" stroke="url(#tOr${u3})" stroke-width=".5" stroke-linecap="round"><path d="M0 14 V3 Q0 0 3 0 H14"/><path d="M3.2 10 q0 -6.8 6.8 -6.8"/><path d="M14 0 q2.5 0 3 2.2 q-2.2 .6 -3 -2.2z M0 14 q0 2.5 2.2 3 q.6 -2.2 -2.2 -3z" fill="url(#tOr${u3})"/><circle cx="5.6" cy="5.6" r="1" fill="url(#tOr${u3})"/></g>`;
     const intd = face(u3,
-      semis(u3, [["e",16,16,0,.7],["e",132,16,0,.7],["p",13,40,20,1],["p",135,44,-30,1]]) +
-      (an ? `<g transform="translate(74 158)"><g fill="#C9A656">${[[-44,-14,.9],[-48,6,.6],[44,-14,.9],[48,6,.6],[-22,-22,.6],[22,-22,.6],[0,-27,.7],[-40,18,.5],[40,18,.5]].map(([x, y, k]) => `<use href="#tEt${u3}" transform="translate(${x} ${y}) scale(${k})"/>`).join("")}</g><use href="#tCl${u3}" transform="translate(-33 -4) rotate(-16) scale(1.25)"/><use href="#tCl${u3}" transform="translate(33 -4) rotate(16) scale(1.25)"/><use href="#tNo${u3}" transform="translate(0 -14) scale(1.1)"/></g>` : "") +
-      bouquetT(u3, 29, 193, 1, .88) + bouquetT(u3, 119, 193, -1, .88),
-      `<div class="fnt-c" style="top:18mm;padding:0 16mm">
-${plein(R.noel_titre_page) ? `<p class="fnt-ti" style="font-size:24pt">${t(R.noel_titre_page)}</p>` : ""}
-<div style="margin-top:3mm">${String(R.noel_voeux || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((x) => `<p style="font-size:12pt;line-height:1.4;margin-top:2mm">${t(x)}</p>`).join("")}</div>
-${plein(R.noel_voeux_mg) ? `<p style="margin-top:3mm;font-size:12pt;font-weight:700">${t(R.noel_voeux_mg)}</p>` : ""}
-${plein(R.noel_signature) ? `<p style="margin-top:4mm;font-size:11pt;font-style:italic">${t(R.noel_signature)}</p>` : ""}
+      semis(u3, [["e",16,16,0,.7],["e",132,16,0,.7]]) +
+      `<rect x="14" y="31" width="120" height="96" rx="3.5" fill="#FFFFFF" fill-opacity=".9" stroke="url(#tOr${u3})" stroke-width="1.1"/><rect x="16.2" y="33.2" width="115.6" height="91.6" rx="2.6" fill="none" stroke="url(#tOr${u3})" stroke-width=".3"/>` +
+      coin3(18, 35, 1, 1) + coin3(130, 35, -1, 1) + coin3(18, 123, 1, -1) + coin3(130, 123, -1, -1) +
+      (an ? (R.noel_feux !== "non" ? `<use href="#tFeu${u3}" transform="translate(30 138) scale(1.1)"/><use href="#tFeu${u3}" transform="translate(118 138) scale(1.1)"/><use href="#tFeu${u3}" transform="translate(50 130) scale(.7)"/><use href="#tFeu${u3}" transform="translate(98 130) scale(.7)"/><use href="#tFeu${u3}" transform="translate(74 126) scale(.6)"/>` : "") + `<g transform="translate(74 152)"><g fill="#C9A656">${[[-44,-14,.9],[-48,6,.6],[44,-14,.9],[48,6,.6],[-22,-22,.6],[22,-22,.6],[0,-27,.7],[-40,18,.5],[40,18,.5]].map(([x, y, k]) => `<use href="#tEt${u3}" transform="translate(${x} ${y}) scale(${k})"/>`).join("")}</g><use href="#tCl${u3}" transform="translate(-33 -4) rotate(-16) scale(1.25)"/><use href="#tCl${u3}" transform="translate(33 -4) rotate(16) scale(1.25)"/><use href="#tNo${u3}" transform="translate(0 -14) scale(1.1)"/></g>` : "") +
+      bouquetT(u3, 29, 194, 1, .85) + bouquetT(u3, 119, 194, -1, .85),
+      `${plein(R.noel_titre_page) ? `<div class="fnt-c" style="top:14mm;padding:0 12mm"><p class="fnt-ti" style="font-size:24pt">${t(R.noel_titre_page)}</p></div>` : ""}
+<div class="fnt-c" style="top:33mm;height:92mm;padding:0 21mm;display:flex;flex-direction:column;justify-content:center">
+${String(R.noel_voeux || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((x, i) => `<p style="font-size:12.5pt;line-height:1.42;${i ? "margin-top:2.5mm" : ""}">${t(x)}</p>`).join("")}
+${plein(R.noel_voeux_mg) ? `<p style="margin-top:3.5mm;font-size:12.5pt;font-weight:700">${t(R.noel_voeux_mg)}</p>` : ""}
+${plein(R.noel_signature) ? `<p class="fnt-cap" style="margin-top:4mm;font-size:8.5pt;color:${esc(or)}">${t(R.noel_signature)}</p>` : ""}
 </div>
-${an ? `<div class="fnt-c" style="top:150mm"><p class="fnt-cap" style="font-size:30pt;letter-spacing:1.5mm;line-height:1"><span class="fnt-or">${t(an)}</span></p>${plein(R.noel_bonne_annee) ? `<p class="fnt-ti" style="margin-top:1.5mm;font-size:22pt">${t(R.noel_bonne_annee)}</p>` : ""}</div>` : ""}`);
+${an ? `<div class="fnt-c" style="top:144mm"><p class="fnt-cap" style="font-size:30pt;letter-spacing:1.5mm;line-height:1"><span class="fnt-or">${t(an)}</span></p>${plein(R.noel_bonne_annee) ? `<p class="fnt-ti" style="margin-top:1.5mm;font-size:22pt">${t(R.noel_bonne_annee)}</p>` : ""}</div>` : ""}`);
 
-    /* 4. dos */
+    /* 4. dos : la maison du Séminaire dans un médaillon doré */
     const u4 = "-t" + (++numero);
     const dos = face(u4,
-      semis(u4, [["e",40,60,0,.8],["p",108,62,-20,1],["e",110,150,0,.7],["p",38,148,30,1]]) + bouquetT(u4, 74, 132, 1, .85),
-      `<img src="logo-144.webp" alt="" style="position:absolute;left:62mm;top:70mm;width:24mm;height:24mm;object-fit:contain;mix-blend-mode:multiply">
-<div class="fnt-c" style="top:98mm;padding:0 18mm">${[R.noel_entete_1, R.noel_entete_2].filter(plein).map((x) => `<p class="fnt-cap" style="font-size:9pt;color:#7A4E2D;margin-top:1mm">${t(x)}</p>`).join("")}<p style="font-size:10pt;font-style:italic;margin-top:1mm">Sainte Thérèse de l’Enfant-Jésus</p></div>
-${plein(R.noel_pied) ? `<div class="fnt-c" style="top:148mm"><p class="fnt-cap" style="font-size:9pt;color:${esc(or)}">${t(R.noel_pied)}</p></div>` : ""}
-${plein(R.noel_dos) ? `<div class="fnt-c" style="bottom:16mm;padding:0 18mm"><p style="font-size:11pt">${t(R.noel_dos)}</p></div>` : ""}`);
+      semis(u4, [["e",24,40,0,.8],["e",124,40,0,.8]]) +
+      `<ellipse cx="74" cy="72" rx="40" ry="28.5" fill="none" stroke="url(#tOr${u4})" stroke-width="1.4"/><ellipse cx="74" cy="72" rx="42.2" ry="30.7" fill="none" stroke="url(#tOr${u4})" stroke-width=".3"/>` +
+      bouquetT(u4, 40, 98, 1, .75) + bouquetT(u4, 108, 98, -1, .75) + bouquetT(u4, 74, 194, 1, .8),
+      `<img src="logo-144.webp" alt="" style="position:absolute;left:66mm;top:18mm;width:16mm;height:16mm;object-fit:contain;mix-blend-mode:multiply">
+<div style="position:absolute;left:34.6mm;top:44.1mm;width:78.8mm;height:55.8mm;border-radius:50%;overflow:hidden;background:#DCEEFF">${R.noel_img_maison ? `<img src="${esc(image(R.noel_img_maison, "marial-maison6-m.webp"))}" alt="" style="display:block;width:100%;height:100%;object-fit:cover">` : `<img src="marial-maison6-m.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover;object-position:50% 88%;transform:scale(1.35);transform-origin:50% 80%">`}</div>
+<div class="fnt-c" style="top:109mm;padding:0 16mm">${[R.noel_entete_1, R.noel_entete_2].filter(plein).map((x) => `<p class="fnt-cap" style="font-size:10pt;color:#7A4E2D;margin-top:1.2mm">${t(x)}</p>`).join("")}${plein(R.noel_ruban) ? `<p class="fnt-ti" style="font-size:17pt;margin-top:2mm">${t(R.noel_ruban)}</p>` : ""}</div>
+${plein(R.noel_pied) ? `<div class="fnt-c" style="top:140mm"><p class="fnt-cap" style="font-size:9pt;color:${esc(or)}">${t(R.noel_pied)}</p></div>` : ""}
+${plein(R.noel_dos) ? `<div class="fnt-c" style="top:150mm;padding:0 18mm"><p style="font-size:11pt">${t(R.noel_dos)}</p></div>` : ""}`);
 
-    return [["Couverture", couv], ["Intérieur, à gauche", intg], ["Intérieur, à droite", intd], ["Dos", dos]];
+    const L = [["Couverture", couv], ["Intérieur, à gauche", intg], ["Intérieur, à droite", intd], ["Dos", dos]];
+    return vif ? L.map(([n, h]) => [n, raviver(h, th)]) : L;
   }
   function carteTherese(R) { return facesTherese(R)[0][1]; }
 
@@ -356,11 +476,12 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
 
   /* La carte garde sa vraie taille (560 × 794) et se réduit à la largeur disponible. */
   const faces = (R) => (R.noel_modele === "therese" || !["sakafo", "roses"].includes(R.noel_modele) ? facesTherese(R) : [["Carte", carte(R)]]);
-  function placerCarte(boite, html) {
+  function placerCarte(boite, html, L, Ha) {
+    L = L || 560; Ha = Ha || 794;
     try { skPolices(); } catch (e) {}
-    boite.innerHTML = `<div class="fnc-zoom" style="width:560px;transform-origin:0 0">${html}</div>`;
+    boite.innerHTML = `<div class="fnc-zoom" style="width:${L}px;transform-origin:0 0">${html}</div>`;
     const z = boite.firstElementChild;
-    const ajuster = () => { const k = Math.min(1, (boite.clientWidth || 560) / 560); z.style.transform = `scale(${k})`; boite.style.height = Math.round(794 * k) + "px"; };
+    const ajuster = () => { const k = Math.min(1, (boite.clientWidth || L) / L); z.style.transform = `scale(${k})`; boite.style.height = Math.round(Ha * k) + "px"; };
     ajuster();
     try { if (boite._ro) boite._ro.disconnect(); boite._ro = new ResizeObserver(ajuster); boite._ro.observe(boite); } catch (e) {}
   }
@@ -378,17 +499,23 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     const feuille = (g, d) => `<div style="width:210mm;height:297mm;overflow:hidden;break-after:page">${carteOuverte(g, d)}${carteOuverte(g, d, true)}</div>`;
     printPages(`<style>@page{size:210mm 297mm;margin:0}</style>${feuille(F4[3][1], F4[0][1])}${feuille(F4[1][1], F4[2][1])}`);
   }
+  function imprimerEnveloppe(R) {
+    try { skPolices(); } catch (e) {}
+    printPages(`<style>@page{size:162mm 114mm;margin:0}</style>${enveloppeT(R)}`);
+  }
   const BOITE = 'class="fn-boite" style="width:100%;overflow:hidden;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.12);background:#fff"';
   function vitrine(R, nom) {
     const F4 = faces(R);
     if (F4.length < 4) return `<div ${BOITE} data-fn-face="0" style="max-width:420px"></div>`;
     return `<div style="max-width:420px"><div ${BOITE} data-fn-face="0" role="img" aria-label="${esc(nom)}"></div>
 <p class="text-xs text-muted mt-2">Carte pliée une fois, 105 × 148 mm fermée : couverture, intérieur (gauche et droite) et dos. Impression : une feuille A4 recto-verso (retourner sur le bord long) donne 2 cartes ; couper au milieu, puis plier.</p>
-<div class="grid grid-cols-3 gap-2 mt-2">${[1, 2, 3].map((i) => `<figure style="margin:0"><div ${BOITE} data-fn-face="${i}"></div><figcaption class="text-xs text-muted mt-1" style="text-align:center">${esc(F4[i][0])}</figcaption></figure>`).join("")}</div></div>`;
+<div class="grid grid-cols-3 gap-2 mt-2">${[1, 2, 3].map((i) => `<figure style="margin:0"><div ${BOITE} data-fn-face="${i}"></div><figcaption class="text-xs text-muted mt-1" style="text-align:center">${esc(F4[i][0])}</figcaption></figure>`).join("")}</div>
+<figure style="margin:.75rem 0 0"><div ${BOITE} data-fn-env></div><figcaption class="text-xs text-muted mt-1" style="text-align:center">Enveloppe C6 (162 × 114 mm)</figcaption></figure></div>`;
   }
   function remplir(racine, R) {
     const F4 = faces(R);
     racine.querySelectorAll("[data-fn-face]").forEach((b) => { const f = F4[Number(b.dataset.fnFace)]; if (f) placerCarte(b, f[1]); });
+    racine.querySelectorAll("[data-fn-env]").forEach((b) => placerCarte(b, enveloppeT(R), 612, 431));
   }
 
   const paragraphes = (t) => String(t || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
@@ -403,7 +530,7 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     if (R.noel_afficher !== "non") {
       morceaux.push(`<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start max-w-4xl">
   <div>${vitrine(R, "Carte de vœux : " + [R.noel_titre, R.noel_sous_titre].filter(plein).join(" "))}
-  <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-print>🖨 Imprimer (A4, 2 cartes)</button></div>
+  <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-print>🖨 Imprimer (A4, 2 cartes)</button>${faces(R).length > 1 ? ' <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-env-print>✉ Imprimer l’enveloppe (C6)</button>' : ""}</div>
   <div>${plein(R.noel_annee) ? `<p class="eyebrow mb-1">${esc(R.noel_annee)}</p>` : ""}
   ${plein(R.noel_titre_page) ? `<h3 class="font-display text-2xl font-semibold mb-2">${esc(R.noel_titre_page)}</h3>` : ""}
   ${paragraphes(R.noel_voeux)}
@@ -429,12 +556,15 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     remplir(app, R);
     const b = app.querySelector("[data-fn-print]");
     if (b) b.onclick = () => imprimer(R);
+    const be = app.querySelector("[data-fn-env-print]");
+    if (be) be.onclick = () => imprimerEnveloppe(R);
   }
 
   /* ---------- Administration › Fêtes ---------- */
   function champ([k, libelle, genre], R) {
     const v = R[k] == null ? "" : R[k];
     if (genre === "color") return `<label class="text-sm"><span class="block font-semibold mb-1">${esc(libelle)}</span><input type="color" data-fn="${esc(k)}" value="${esc(couleur(v, DEFAUT[k]))}" style="width:4rem;height:2.5rem;padding:2px;border:1px solid var(--line, #ccc);border-radius:6px;background:transparent;cursor:pointer"></label>`;
+    if (genre === "image") { const ok = image(v, ""); return `<div class="text-sm sm:col-span-2"><span class="block font-semibold mb-1">${esc(libelle)}</span><div class="flex flex-wrap items-center gap-2"><img alt="" data-fn-img="${esc(k)}" src="${esc(ok)}" style="width:4.5rem;height:3.2rem;object-fit:cover;border-radius:4px;border:1px solid #C9A656;${ok ? "" : "display:none"}"><input type="hidden" data-fn="${esc(k)}" value="${esc(ok)}"><button type="button" class="btn btn-ghost btn-sm" data-fn-choisir="${esc(k)}">📷 ${ok ? "Changer" : "Choisir"} une image…</button><button type="button" class="btn btn-ghost btn-sm" data-fn-retirer="${esc(k)}" ${ok ? "" : "hidden"}>✕ Image d’origine</button></div></div>`; }
     if (genre === "long") return `<label class="text-sm sm:col-span-2"><span class="block font-semibold mb-1">${esc(libelle)}</span><input class="field" type="text" data-fn="${esc(k)}" value="${esc(v)}"></label>`;
     if (genre === "area") return `<label class="text-sm sm:col-span-2"><span class="block font-semibold mb-1">${esc(libelle)}</span><textarea class="field" rows="3" data-fn="${esc(k)}">${esc(v)}</textarea></label>`;
     if (genre.startsWith("select:")) return `<label class="text-sm"><span class="block font-semibold mb-1">${esc(libelle)}</span><select class="field" data-fn="${esc(k)}">${genre.slice(7).split(",").map((o) => { const [val, lib] = o.split("="); return `<option value="${esc(val)}" ${String(v) === val ? "selected" : ""}>${esc(lib)}</option>`; }).join("")}</select></label>`;
@@ -448,14 +578,27 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     await lire();
     e.innerHTML = `<div class="flex flex-col gap-5 max-w-5xl">
   <div><h2 class="h2">✨ Fêtes</h2><p class="text-sm text-muted">L’onglet « Fêtes » du site : la carte de vœux de Noël et la fête patronale. Un champ laissé vide n’apparaît pas sur le site. Citations bibliques en français : Bible de Jérusalem.</p></div>
+  <details class="bg-surface border border-line rounded-lg p-4"><summary class="font-semibold cursor-pointer">📖 Mode d’emploi pour les responsables (chaque année)</summary>
+    <ol class="text-sm mt-3" style="list-style:decimal;padding-left:1.3rem;line-height:1.6">
+      <li><b>Nouvelle année</b> : cliquez sur « 📅 Passer à l’année suivante » : toutes les années des textes de Noël avancent d’un an (2026 → 2027, 2027 → 2028). Relisez ensuite chaque texte.</li>
+      <li><b>Choisir le modèle</b> : « Modèle de la carte » (Sainte Thérèse, marial ou Roses et houx), puis « Couleurs » (Marevaka, Rouge royal, Vert sapin, Bleu marial ou Douces). L’aperçu change aussitôt.</li>
+      <li><b>Choisir les images</b> : le tableau de la Nativité, la photo du médaillon et la photo du dos peuvent être remplacés par une image de l’ordinateur ou du téléphone (« 📷 Choisir une image… »). N’utilisez que des images libres de droits (œuvres anciennes du domaine public, photos du Séminaire). Indiquez le peintre et l’œuvre dans « Légende sous le tableau ».</li>
+      <li><b>Choisir le décor</b> : anges, guirlandes, ornements dorés et feux d’artifice se montrent ou se cachent un par un.</li>
+      <li><b>Les textes</b> : versets en français tirés de la <b>Bible de Jérusalem</b> uniquement ; faites relire le verset et les lignes en malgache par un locuteur, à partir du Baiboly utilisé au Séminaire.</li>
+      <li><b>Enregistrer</b> : « Enregistrer les réglages ». L’onglet Fêtes du site est aussitôt à jour, sans nouvelle version du site.</li>
+      <li><b>Imprimer la carte</b> : « 🖨 Imprimer (A4, 2 cartes) », papier épais (250 à 300 g), <b>recto-verso en retournant sur le bord long</b>, à 100 % (sans « ajuster à la page »). Couper la feuille au milieu, puis plier chaque carte en deux (carte fermée : 105 × 148 mm).</li>
+      <li><b>Imprimer les enveloppes</b> : « ✉ Imprimer l’enveloppe (C6) », sur enveloppes C6 (114 × 162 mm). Faites d’abord un essai sur papier ordinaire.</li>
+      <li><b>Après Noël</b> : mettez « Montrer Noël dans l’onglet Fêtes » sur Non, et préparez la fête patronale (dernier dimanche d’octobre) dans la partie « Fête patronale ».</li>
+    </ol>
+  </details>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
     <details class="bg-surface border border-line rounded-lg p-4" open><summary class="font-semibold cursor-pointer">⚙️ Réglages (tout est modifiable)</summary>
       ${CHAMPS.map(([titre, liste]) => `<p class="eyebrow mt-4 mb-2">${esc(titre)}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${liste.map((c) => champ(c, F)).join("")}</div>`).join("")}
-      <div class="flex flex-wrap gap-2 mt-4"><button type="button" class="btn btn-sm" id="fnSauver">Enregistrer les réglages</button><button type="button" class="btn btn-ghost btn-sm" id="fnOrigine">↺ Reprendre les textes d’origine</button></div>
+      <div class="flex flex-wrap gap-2 mt-4"><button type="button" class="btn btn-sm" id="fnSauver">Enregistrer les réglages</button><button type="button" class="btn btn-ghost btn-sm" id="fnAnnee">📅 Passer à l’année suivante</button><button type="button" class="btn btn-ghost btn-sm" id="fnOrigine">↺ Reprendre les textes d’origine</button></div>
       <p class="text-sm mt-2" id="fnMsg" role="status"></p>
     </details>
     <div><p class="eyebrow mb-2">Aperçu de la carte (mis à jour pendant la saisie)</p><div id="fnApercu"></div>
-      <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost btn-sm" id="fnPrint">🖨 Imprimer (A4, 2 cartes)</button><button type="button" class="btn btn-ghost btn-sm" id="fnVoir">Voir l’onglet Fêtes →</button></div></div>
+      <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost btn-sm" id="fnPrint">🖨 Imprimer (A4, 2 cartes)</button><button type="button" class="btn btn-ghost btn-sm" id="fnEnv">✉ Imprimer l’enveloppe (C6)</button><button type="button" class="btn btn-ghost btn-sm" id="fnVoir">Voir l’onglet Fêtes →</button></div></div>
   </div>
 </div>`;
     const lireForm = () => { const R = { ...F }; e.querySelectorAll("[data-fn]").forEach((x) => { R[x.dataset.fn] = x.value; }); return R; };
@@ -463,12 +606,57 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     const apercu = () => { const R = lireForm(), z = $("#fnApercu"); z.innerHTML = vitrine(R, "Aperçu de la carte"); remplir(z, R); };
     apercu();
     e.querySelectorAll("[data-fn]").forEach((x) => x.addEventListener("input", () => { clearTimeout(t); t = setTimeout(apercu, 250); $("#fnMsg").textContent = "Modifications non enregistrées."; }));
+    const majImage = (k, v) => {
+      const x = e.querySelector(`[data-fn="${k}"]`), im = e.querySelector(`[data-fn-img="${k}"]`), ch = e.querySelector(`[data-fn-choisir="${k}"]`), rt = e.querySelector(`[data-fn-retirer="${k}"]`);
+      if (x) x.value = v;
+      if (im) { im.src = v; im.style.display = v ? "" : "none"; }
+      if (ch) ch.textContent = v ? "📷 Changer une image…" : "📷 Choisir une image…";
+      if (rt) rt.hidden = !v;
+      apercu();
+      $("#fnMsg").textContent = "Modifications non enregistrées.";
+    };
+    e.querySelectorAll("[data-fn-choisir]").forEach((b) => b.onclick = () => {
+      const k = b.dataset.fnChoisir, f = document.createElement("input");
+      f.type = "file"; f.accept = "image/*";
+      f.onchange = () => {
+        const fi = f.files && f.files[0];
+        if (!fi) return;
+        const lr = new FileReader();
+        lr.onload = () => {
+          const g = new Image();
+          g.onload = () => {
+            const m = Math.min(1, 1200 / Math.max(g.naturalWidth, g.naturalHeight)), c = document.createElement("canvas");
+            c.width = Math.round(g.naturalWidth * m); c.height = Math.round(g.naturalHeight * m);
+            c.getContext("2d").drawImage(g, 0, 0, c.width, c.height);
+            if (Math.max(g.naturalWidth, g.naturalHeight) < 700) toast("Image petite", "Elle risque d’être floue à l’impression.", "warn");
+            majImage(k, c.toDataURL("image/jpeg", 0.82));
+          };
+          g.onerror = () => toast("Image illisible", "Choisissez une image JPEG ou PNG.", "bad");
+          g.src = lr.result;
+        };
+        lr.readAsDataURL(fi);
+      };
+      f.click();
+    });
+    e.querySelectorAll("[data-fn-retirer]").forEach((b) => b.onclick = () => majImage(b.dataset.fnRetirer, ""));
+    $("#fnAnnee").onclick = () => {
+      let n = 0;
+      e.querySelectorAll("[data-fn]").forEach((x) => {
+        if (!/^noel_/.test(x.dataset.fn) || /^noel_img_/.test(x.dataset.fn) || x.tagName === "SELECT" || x.type === "color" || x.type === "hidden") return;
+        const v = x.value.replace(/\b(20\d\d)\b/g, (a) => { n++; return String(Number(a) + 1); });
+        x.value = v;
+      });
+      apercu();
+      $("#fnMsg").textContent = n ? `${n} année(s) avancée(s) d’un an : relisez les textes, puis « Enregistrer les réglages ».` : "Aucune année trouvée dans les textes de Noël.";
+    };
     $("#fnOrigine").onclick = () => {
       e.querySelectorAll("[data-fn]").forEach((x) => { x.value = DEFAUT[x.dataset.fn] == null ? "" : DEFAUT[x.dataset.fn]; });
+      e.querySelectorAll("[data-fn-img]").forEach((k) => majImage(k.dataset.fnImg, ""));
       apercu();
       $("#fnMsg").textContent = "Textes d’origine remis : cliquez sur « Enregistrer les réglages » pour les garder.";
     };
     $("#fnPrint").onclick = () => imprimer(lireForm());
+    $("#fnEnv").onclick = () => imprimerEnveloppe(lireForm());
     $("#fnVoir").onclick = () => showTab("fetes");
     $("#fnSauver").onclick = async () => {
       const R = lireForm();
@@ -484,6 +672,6 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     };
   }
 
-  window.FETES = { public: publicRender, admin: adminRender, DEFAUT, faces: (R) => faces({ ...DEFAUT, ...(R || {}) }) };
+  window.FETES = { public: publicRender, admin: adminRender, DEFAUT, faces: (R) => faces({ ...DEFAUT, ...(R || {}) }), enveloppe: (R) => enveloppeT({ ...DEFAUT, ...(R || {}) }) };
   window.__M_fetes = 1;
 })();
