@@ -120,6 +120,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
         <button class="tab" role="tab" data-tab="documents" id="tab-documents">Études</button>
         <button class="tab" role="tab" data-tab="bibliotheque" id="tab-bibliotheque">Bibliothèque</button>
         <button class="tab" role="tab" data-tab="agenda" id="tab-agenda">Agenda</button>
+        <button class="tab" role="tab" data-tab="fetes" id="tab-fetes">Fêtes</button>
         <button class="tab" role="tab" data-tab="articles" id="tab-articles">Articles</button>
         <button class="tab" role="tab" data-tab="contact" id="tab-contact">Contact</button>
         <button class="tab" role="tab" data-tab="admin" id="tab-admin">Administration</button>
@@ -642,6 +643,14 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
       <div id="agApp"></div>
     </section>
 
+    <!-- ================= FÊTES (v738) : contenu réglé dans Administration › Fêtes (m-fetes.js) ================= -->
+    <section id="panel-fetes" role="tabpanel" hidden>
+      <div class="mb-6"><p class="eyebrow mb-1">Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus · Faliarivo</p>
+      <h2 data-titre-page class="font-display text-3xl sm:text-4xl font-semibold">Fêtes</h2>
+      <p class="text-muted">Les grandes fêtes du Séminaire : vœux, célébrations et invitations.</p></div>
+      <div id="fetesApp"></div>
+    </section>
+
     <section id="panel-memoire" role="tabpanel" hidden>
       <div class="mb-6"><p class="eyebrow mb-1">Le Séminaire</p>
       <h2 data-titre-page class="font-display text-3xl sm:text-4xl font-semibold">Mémoire du Séminaire</h2>
@@ -1077,6 +1086,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
         <button type="button" data-adm="livret" aria-pressed="false" data-nouveau="2026-11-15">Livret académique</button>
         <button type="button" data-adm="master2" aria-pressed="false" data-nouveau="2026-11-30">Master II</button>
         <button type="button" data-adm="sakafo" aria-pressed="false" data-nouveau="2026-11-18">Sakafom-pitiavana</button>
+        <button type="button" data-adm="fetes" aria-pressed="false" data-nouveau="2026-12-04">Fêtes</button>
         <button type="button" data-adm="sauvegarde" aria-pressed="false">Sauvegarde</button>
         <button type="button" data-adm="etat" aria-pressed="false">État du site</button>
         <button type="button" data-adm="echeances" aria-pressed="false">Échéances et abonnements</button>
@@ -1191,6 +1201,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
       <div id="adm-sauvegarde" hidden></div>
       <div id="adm-livret" hidden></div>       <div id="adm-master2" hidden></div>
       <div id="adm-sakafo" hidden></div>
+      <div id="adm-fetes" hidden></div>
       <div id="adm-releves" hidden></div>
       <div id="adm-anciens" hidden></div>
       <div id="adm-cartes" hidden></div>
@@ -1311,7 +1322,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
 <div id="printArea" hidden></div>
 <div id="toastHost" class="fixed z-30 flex flex-col gap-2" style="right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; align-items: flex-end"></div>
 
-<script>window.GSTF_V=737;window.GSTF_EMP={"fiches.js":"ff8d9cfab1","i18n.js":"68d28b747a","aide.js":"33754165a8","nouveautes.js":"494ee4ae91","espace.js":"d040b5b988","chiffres.json":"97c3cd2f7d","app.js":"cc50c2f128","site.css":"fe2154f84a","m-agenda.js":"993e702438","m-articles.js":"cddc60b3fd","m-bibliotheque.js":"85bb6a571d","m-portail.js":"bc8d1c1e31","m-marial.js":"e223999b3d","le-seminaire.html":"1be788c38d","programme-des-etudes.html":"0af56ab7ea","corps-enseignant.html":"b4085d06e5","calendrier-academique.html":"dd2a108faa","contact-acces.html":"9eef65252f","inscription-seminaire.html":"caebc0f58a","bibliotheque-seminaire.html":"e434c59b6d","soutenir-seminaire.html":"ec7076a504","preparer-son-memoire.html":"3603cfebd0","m-master.js":"0b9218a272","m-accueil.js":"4dda9f32e5","m-references.js":"494ce834d5","biblio-normes.js":"dc9e0fd781","restauration.js":"d3d2dd6ab7"};window.GSTF_TAILLES={"app.js":378,"espace.js":500,"aide.js":137,"site.css":34}</script><script defer src="/app.js?v=cc50c2f128"></script>
+<script>window.GSTF_V=738;window.GSTF_EMP={"fiches.js":"ff8d9cfab1","i18n.js":"1547ed40bd","aide.js":"33754165a8","nouveautes.js":"c89199067e","espace.js":"4cb0b3471f","chiffres.json":"97c3cd2f7d","app.js":"23e8ab8e2a","site.css":"fe2154f84a","m-agenda.js":"993e702438","m-articles.js":"cddc60b3fd","m-bibliotheque.js":"85bb6a571d","m-portail.js":"bc8d1c1e31","m-marial.js":"e223999b3d","le-seminaire.html":"1be788c38d","programme-des-etudes.html":"0af56ab7ea","corps-enseignant.html":"b4085d06e5","calendrier-academique.html":"dd2a108faa","contact-acces.html":"9eef65252f","inscription-seminaire.html":"caebc0f58a","bibliotheque-seminaire.html":"e434c59b6d","soutenir-seminaire.html":"ec7076a504","preparer-son-memoire.html":"3603cfebd0","m-master.js":"0b9218a272","m-accueil.js":"4dda9f32e5","m-references.js":"494ce834d5","biblio-normes.js":"dc9e0fd781","restauration.js":"d3d2dd6ab7","m-fetes.js":"80fbd5e7d1"};window.GSTF_TAILLES={"app.js":378,"espace.js":500,"aide.js":137,"site.css":34}</script><script defer src="/app.js?v=23e8ab8e2a"></script>
 <script>/* v683 : améliorations de la page d’accueil (m-accueil.js) */addEventListener("DOMContentLoaded",function(){try{chargerMorceau("accueil")}catch(e){}});</script>
 </body>
 </html>

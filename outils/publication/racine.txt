@@ -52,6 +52,7 @@ nouveautes.js
 sw.js
 text.js
 m-accueil.js
+m-fetes.js
 m-agenda.js
 m-articles.js
 m-bibliotheque.js
