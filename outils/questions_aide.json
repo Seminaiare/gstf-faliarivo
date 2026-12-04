@@ -2179,6 +2179,65 @@
     "Déclarer perdue la carte d’un étudiant et en imprimer une nouvelle"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "ajouter un personnel",
+   "attendu": [
+    "Ajouter un enseignant, un formateur ou une secrétaire (avec un compte sur le site)",
+    "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "nouveau personnel",
+   "attendu": [
+    "Ajouter un enseignant, un formateur ou une secrétaire (avec un compte sur le site)",
+    "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "inscrire un professeur",
+   "attendu": [
+    "Ajouter un enseignant, un formateur ou une secrétaire (avec un compte sur le site)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "ajouter un formateur",
+   "attendu": [
+    "Ajouter un enseignant, un formateur ou une secrétaire (avec un compte sur le site)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "créer un compte pour la secrétaire",
+   "attendu": [
+    "Ajouter un enseignant, un formateur ou une secrétaire (avec un compte sur le site)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "enregistrer un employé",
+   "attendu": [
+    "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel",
+    "Ajouter un enseignant, un formateur ou une secrétaire (avec un compte sur le site)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "ajouter un nouveau cuisinier",
+   "attendu": [
+    "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
