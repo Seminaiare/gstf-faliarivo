@@ -2124,6 +2124,61 @@
    "role": "a",
    "q": "Donne-moi les absences de la semaine prochaine du personnel",
    "attendu": "@NON"
+  },
+  {
+   "role": "a",
+   "q": "Donne-moi la liste des étudiants sans carte d'étudiant",
+   "attendu": [
+    "Liste des étudiants qui n’ont pas encore de carte d’étudiant"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Quels étudiants n'ont pas de carte d'étudiant ?",
+   "attendu": [
+    "Liste des étudiants qui n’ont pas encore de carte d’étudiant"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "liste des étudiants sans carte",
+   "attendu": [
+    "Liste des étudiants qui n’ont pas encore de carte d’étudiant"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "comment imprimer les cartes d'étudiant",
+   "attendu": [
+    "Imprimer les cartes d’étudiant (toute une classe ou quelques étudiants)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "imprimer les cartes de la 1re année",
+   "attendu": [
+    "Imprimer les cartes d’étudiant (toute une classe ou quelques étudiants)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "un étudiant a perdu sa carte, que faire ?",
+   "attendu": [
+    "Déclarer perdue la carte d’un étudiant et en imprimer une nouvelle"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "déclarer une carte perdue",
+   "attendu": [
+    "Déclarer perdue la carte d’un étudiant et en imprimer une nouvelle"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
