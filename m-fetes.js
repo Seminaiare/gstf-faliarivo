@@ -343,11 +343,10 @@ ${bouquetT(u, 27, 97, 1, .8)}
     const u1 = "-t" + (++numero);
     const couv = face(u1,
       semis(u1, [["e",18,58,0,1],["e",130,58,0,1],["e",16,96,0,.8],["e",132,96,0,.8],["p",20,78,20,1.2],["p",128,78,-20,1.2]]) + `<g fill="#FFD95C">${[[24,26],[124,26],[14,44],[134,44],[30,62],[118,62],[12,112],[136,112],[22,132],[126,132],[16,152],[132,152],[26,170],[122,170],[40,104],[108,104]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${(i % 3 ? .45 : .7)}"/>`).join("")}</g>` + `<ellipse cx="74" cy="142" rx="56" ry="40" fill="url(#tHalo${u1})"/>` +
-      eB(u1, 74, 26, .72) +
+      eB(u1, 74, 17, .72) +
       `<ellipse cx="74" cy="51" rx="25" ry="23" fill="url(#tHalo${u1})"/>` + (R.noel_guirlandes !== "non" ? guirlande(u1, 15, 22, 34, 42, 56, 33) + guirlande(u1, 133, 22, 114, 42, 92, 33) : "") +
       bouquetT(u1, 53, 68, 1, .95) + bouquetT(u1, 95, 68, -1, .95) + (R.noel_image === "dessin" ? (vif ? nativiteT(u1, 35, 124, .78) : crecheT(u1, 52, 136, .44)) : "") + bouquetT(u1, 29, 193, 1, .92) + bouquetT(u1, 119, 193, -1, .92),
-      `<div class="fnt-c" style="top:9mm;display:flex;justify-content:center"><img src="logo-144.webp" alt="" style="display:block;width:9mm;height:9mm;object-fit:contain;mix-blend-mode:multiply"></div>
-${medaillon(u1, 60, 32, 28)}
+      `${medaillon(u1, 60, 32, 28)}
 ${plein(R.noel_ruban) ? `<div class="fnt-c" style="top:71.5mm"><p style="display:inline-block;padding:.6mm 5mm;border-radius:3mm;background:#9E3A54;color:#FFF8F0;font-size:9pt;font-style:italic;font-weight:600">${t(R.noel_ruban)}</p></div>` : ""}
 <div class="fnt-c" style="top:79mm;padding:0 14mm">
 ${plein(R.noel_titre) ? `<p class="fnt-ti" style="font-size:46pt">${t(R.noel_titre)}</p>` : ""}
@@ -503,6 +502,148 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     try { skPolices(); } catch (e) {}
     printPages(`<style>@page{size:162mm 114mm;margin:0}</style>${enveloppeT(R)}`);
   }
+  /* ---------- Diffuser la carte : téléphone, WhatsApp, écran, affiche, e-mail ----------
+     La carte (HTML + SVG) est dessinée dans une image : SVG <foreignObject> → canvas → JPEG.
+     Les images du site et les polices sont mises dans l'image (data:), sinon le navigateur les ignore. */
+  const FONDS = { vives: ["#0B2A66", "#1D4ED8"], rouge: ["#4A0A12", "#9B1B1B"], vert: ["#0B3320", "#166534"], bleu: ["#0B2A66", "#2B4C9B"], "": ["#5A3825", "#9E3A54"] };
+  const enData = {};
+  async function versData(url) {
+    if (!url || /^(data:|#)/.test(url)) return url;
+    if (!enData[url]) enData[url] = fetch(url).then((r) => { if (!r.ok) throw new Error("Image introuvable : " + url); return r.blob(); })
+      .then((b) => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = ko; f.readAsDataURL(b); }));
+    return enData[url];
+  }
+  let policesTexte = null;
+  async function policesCss() {
+    if (policesTexte == null) { try { policesTexte = await fetch("polices-sk.css").then((r) => (r.ok ? r.text() : "")); } catch (e) { policesTexte = ""; } }
+    return policesTexte;
+  }
+  const BASE_CSS = ":where(*,*::before,*::after){box-sizing:border-box;border:0 solid;margin:0;padding:0}:where(img,svg){display:block;vertical-align:middle}:where(img){max-width:100%;height:auto}";
+  /* une face (L × H en px CSS) dessinée sur un canvas de largeur lpx */
+  async function dessiner(html, L, H, lpx) {
+    const d = document.createElement("div");
+    d.innerHTML = html;
+    const tous = [...d.querySelectorAll("img[src]")].map((i) => [i, "src", i.getAttribute("src")])
+      .concat([...d.querySelectorAll("image")].map((i) => [i, i.hasAttribute("href") ? "href" : "xlink:href", i.getAttribute("href") || i.getAttribute("xlink:href")]));
+    await Promise.all(tous.map(async ([el, a, u]) => { try { el.setAttribute(a, await versData(u)); } catch (e) { el.remove(); } }));
+    const k = lpx / L, hpx = Math.round(H * k);
+    const xml = new XMLSerializer().serializeToString(d);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${lpx}" height="${hpx}"><foreignObject x="0" y="0" width="${lpx}" height="${hpx}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${L}px;height:${H}px;position:relative;overflow:hidden;transform:scale(${k});transform-origin:0 0;font-family:'Cormorant Garamond',Georgia,serif;line-height:1.5;color:#1f2937;background:#fff"><style>${(await policesCss()).replace(/<\//g, "<\\/")}${BASE_CSS}</style>${xml}</div></foreignObject></svg>`;
+    const img = new Image();
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    await img.decode();
+    await new Promise((r) => setTimeout(r, 250)); /* Safari : laisser le temps aux polices */
+    const c = document.createElement("canvas");
+    c.width = lpx; c.height = hpx;
+    c.getContext("2d").drawImage(img, 0, 0, lpx, hpx);
+    return c;
+  }
+  const versFichier = (c, nom) => new Promise((ok, ko) => c.toBlob((b) => (b ? ok(new File([b], nom, { type: "image/jpeg" })) : ko(new Error("Image impossible sur ce navigateur"))), "image/jpeg", 0.9));
+  /* les morceaux : couverture et message (intérieur droit), ou la carte seule */
+  async function morceaux(R, lpx) {
+    const F4 = faces(R);
+    const cv = await dessiner(F4[0][1], 560, 794, lpx);
+    const ms = F4.length > 3 ? await dessiner(F4[2][1], 560, 794, lpx) : null;
+    return [cv, ms];
+  }
+  function toile(w, h, R) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"), [a, b] = FONDS[theme(R)] || FONDS.vives, g = x.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, a); g.addColorStop(0.5, b); g.addColorStop(1, a);
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    return [c, x];
+  }
+  function ombre(x, img, X, Y, w, h) {
+    x.save(); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = Math.round(w * 0.04); x.shadowOffsetY = Math.round(w * 0.015);
+    x.drawImage(img, X, Y, w, h); x.restore();
+    x.strokeStyle = "#E3C36A"; x.lineWidth = Math.max(2, w * 0.004); x.strokeRect(X, Y, w, h);
+  }
+  const FORMATS = {
+    /* téléphone et WhatsApp : la couverture et le message, chacun 1080 px de large */
+    telephone: async (R) => { const [cv, ms] = await morceaux(R, 1080); return [[cv, "carte-noel-couverture.jpg"], ...(ms ? [[ms, "carte-noel-message.jpg"]] : [])]; },
+    /* statut WhatsApp (et fond d'écran) : 1080 × 1920 */
+    statut: async (R) => { const [cv] = await morceaux(R, 960), [c, x] = toile(1080, 1920, R); ombre(x, cv, 60, Math.round((1920 - cv.height) / 2), 960, cv.height); return [[c, "carte-noel-statut.jpg"]]; },
+    /* écran, télévision, projecteur : 1920 × 1080, couverture et message côte à côte */
+    ecran: async (R) => {
+      const [cv, ms] = await morceaux(R, 680), [c, x] = toile(1920, 1080, R), y = Math.round((1080 - cv.height) / 2);
+      if (ms) { ombre(x, cv, 260, y, 680, cv.height); ombre(x, ms, 980, y, 680, ms.height); } else ombre(x, cv, 620, y, 680, cv.height);
+      return [[c, "carte-noel-ecran.jpg"]];
+    },
+    /* e-mail : une seule image, carte ouverte (couverture et message), 1600 px de large */
+    email: async (R) => {
+      const [cv, ms] = await morceaux(R, 800);
+      if (!ms) return [[cv, "carte-noel.jpg"]];
+      const c = document.createElement("canvas"); c.width = 1600; c.height = cv.height;
+      const x = c.getContext("2d"); x.drawImage(cv, 0, 0); x.drawImage(ms, 800, 0);
+      return [[c, "carte-noel-email.jpg"]];
+    }
+  };
+  async function fichiers(R, f) { return Promise.all((await FORMATS[f](R)).map(([c, n]) => versFichier(c, n))); }
+  function telecharger(liste) {
+    liste.forEach((f, i) => setTimeout(() => { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, i * 600));
+  }
+  /* le texte qui accompagne la carte (WhatsApp, e-mail) */
+  function texteVoeux(R) {
+    const l = [];
+    if (plein(R.noel_titre_page)) l.push(R.noel_titre_page);
+    if (plein(R.noel_voeux)) l.push(String(R.noel_voeux).trim());
+    if (plein(R.noel_verset)) l.push(`« ${R.noel_verset} »${plein(R.noel_verset_ref) ? " (" + R.noel_verset_ref + ")" : ""}`);
+    if (plein(R.noel_voeux_mg)) l.push(R.noel_voeux_mg);
+    const s = [R.noel_signature, R.noel_dos].filter(plein).join("\n");
+    if (s) l.push(s);
+    return l.join("\n\n");
+  }
+  const objetMail = (R) => [R.noel_titre, R.noel_sous_titre].filter(plein).join(" ") + " · Grand Séminaire de Faliarivo";
+  /* les boutons, pour l'onglet public (court) et pour l'administration (complet) */
+  function boutonsDiffuser(complet) {
+    const b = (act, txt) => `<button type="button" class="btn btn-ghost btn-sm" data-fn-diff="${act}">${txt}</button>`;
+    if (!complet) return `<div class="flex flex-wrap gap-2 mt-2">${b("partager", "📱 Partager (WhatsApp…)")}${b("telephone", "⬇ Images pour téléphone")}</div><p class="text-sm mt-1" data-fn-diff-msg role="status"></p>`;
+    return `<div class="cadre-info mt-4"><p class="eyebrow mb-2">📤 Envoyer et afficher la carte</p>
+<p class="text-sm mb-1"><b>📱 Téléphone et WhatsApp</b> : la couverture et le message, en deux images.</p>
+<div class="flex flex-wrap gap-2">${b("partager", "📱 Partager (WhatsApp…)")}${b("telephone", "⬇ Images pour téléphone")}${b("statut", "⬇ Statut WhatsApp (1080 × 1920)")}</div>
+<p class="text-sm mt-3 mb-1"><b>🖼 Affichage</b> : affiche à imprimer pour le panneau ou l’église, image pour la télévision ou le projecteur.</p>
+<div class="flex flex-wrap gap-2">${b("affiche", "🖨 Affiche A4 (ou A3)")}${b("ecran", "⬇ Image pour écran (1920 × 1080)")}</div>
+<p class="text-sm mt-3 mb-1"><b>✉️ E-mail</b> : télécharger l’image, préparer le message, puis joindre l’image.</p>
+<div class="flex flex-wrap gap-2">${b("email", "⬇ Image pour e-mail")}${b("mail", "✉ Préparer l’e-mail")}${b("copier", "📋 Copier le texte des vœux")}</div>
+<p class="text-sm mt-2" data-fn-diff-msg role="status"></p></div>`;
+  }
+  /* affiche : couverture puis message, chacun sur une page A4 (choisir A3 dans l'imprimante pour agrandir) */
+  function imprimerAffiche(R) {
+    try { skPolices(); } catch (e) {}
+    const F4 = faces(R), k = 1.414;
+    const page = (h) => `<div style="width:210mm;height:297mm;overflow:hidden;position:relative;break-after:page;background:#fff"><div style="position:absolute;left:.4mm;top:0;width:148mm;height:210mm;transform:scale(${k});transform-origin:0 0">${h}</div></div>`;
+    printPages(`<style>@page{size:210mm 297mm;margin:0}</style>${page(F4[0][1])}${F4.length > 3 ? page(F4[2][1]) : ""}`);
+  }
+  function brancherDiffuser(racine, lireR) {
+    const msg = (t) => { const m = racine.querySelector("[data-fn-diff-msg]"); if (m) m.textContent = t; };
+    racine.querySelectorAll("[data-fn-diff]").forEach((bt) => {
+      bt.onclick = async () => {
+        const R = lireR(), act = bt.dataset.fnDiff;
+        if (act === "affiche") { imprimerAffiche(R); return; }
+        if (act === "mail") { location.href = `mailto:?subject=${encodeURIComponent(objetMail(R))}&body=${encodeURIComponent(texteVoeux(R) + "\n\n(Image de la carte en pièce jointe.)")}`; msg("Message préparé : joignez l’image « carte-noel-email.jpg » (bouton « Image pour e-mail »)."); return; }
+        if (act === "copier") { try { await navigator.clipboard.writeText(texteVoeux(R)); msg("Texte des vœux copié : collez-le dans le message."); } catch (e) { msg("Copie impossible sur ce navigateur."); } return; }
+        bt.disabled = true; msg("Préparation de l’image…");
+        try {
+          try { skPolices(); } catch (e) {}
+          const liste = await fichiers(R, act === "partager" ? "telephone" : act);
+          if (act === "partager") {
+            const donnees = { files: liste, text: texteVoeux(R), title: objetMail(R) };
+            if (navigator.canShare && navigator.canShare({ files: liste })) {
+              try { await navigator.share(donnees); msg(""); } catch (e) { if (e && e.name !== "AbortError") throw e; msg(""); }
+            } else {
+              telecharger(liste);
+              msg("Ce navigateur ne partage pas directement : les images sont téléchargées. Envoyez-les dans WhatsApp, avec le texte des vœux.");
+            }
+          } else {
+            telecharger(liste);
+            msg(liste.length > 1 ? `${liste.length} images téléchargées.` : "Image téléchargée : " + liste[0].name);
+          }
+        } catch (e) {
+          msg("Image impossible ici : " + ((e && e.message) || e) + ". Essayez avec Chrome, ou utilisez « Imprimer ».");
+        } finally { bt.disabled = false; }
+      };
+    });
+  }
   const BOITE = 'class="fn-boite" style="width:100%;overflow:hidden;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.12);background:#fff"';
   function vitrine(R, nom) {
     const F4 = faces(R);
@@ -530,7 +671,7 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     if (R.noel_afficher !== "non") {
       morceaux.push(`<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start max-w-4xl">
   <div>${vitrine(R, "Carte de vœux : " + [R.noel_titre, R.noel_sous_titre].filter(plein).join(" "))}
-  <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-print>🖨 Imprimer (A4, 2 cartes)</button>${faces(R).length > 1 ? ' <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-env-print>✉ Imprimer l’enveloppe (C6)</button>' : ""}</div>
+  <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-print>🖨 Imprimer (A4, 2 cartes)</button>${faces(R).length > 1 ? ' <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-env-print>✉ Imprimer l’enveloppe (C6)</button>' : ""}${boutonsDiffuser(false)}</div>
   <div>${plein(R.noel_annee) ? `<p class="eyebrow mb-1">${esc(R.noel_annee)}</p>` : ""}
   ${plein(R.noel_titre_page) ? `<h3 class="font-display text-2xl font-semibold mb-2">${esc(R.noel_titre_page)}</h3>` : ""}
   ${paragraphes(R.noel_voeux)}
@@ -558,6 +699,7 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     if (b) b.onclick = () => imprimer(R);
     const be = app.querySelector("[data-fn-env-print]");
     if (be) be.onclick = () => imprimerEnveloppe(R);
+    brancherDiffuser(app, () => R);
   }
 
   /* ---------- Administration › Fêtes ---------- */
@@ -588,6 +730,7 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
       <li><b>Enregistrer</b> : « Enregistrer les réglages ». L’onglet Fêtes du site est aussitôt à jour, sans nouvelle version du site.</li>
       <li><b>Imprimer la carte</b> : « 🖨 Imprimer (A4, 2 cartes) », papier épais (250 à 300 g), <b>recto-verso en retournant sur le bord long</b>, à 100 % (sans « ajuster à la page »). Couper la feuille au milieu, puis plier chaque carte en deux (carte fermée : 105 × 148 mm).</li>
       <li><b>Imprimer les enveloppes</b> : « ✉ Imprimer l’enveloppe (C6) », sur enveloppes C6 (114 × 162 mm). Faites d’abord un essai sur papier ordinaire.</li>
+      <li><b>Envoyer et afficher</b> (cadre « 📤 Envoyer et afficher la carte ») : « 📱 Partager (WhatsApp…) » sur le téléphone ; « Statut WhatsApp » ; « Affiche A4 (ou A3) » pour le panneau ; « Image pour écran » pour la télévision ou le projecteur ; pour l’e-mail, télécharger l’image, « Préparer l’e-mail », puis joindre l’image.</li>
       <li><b>Après Noël</b> : mettez « Montrer Noël dans l’onglet Fêtes » sur Non, et préparez la fête patronale (dernier dimanche d’octobre) dans la partie « Fête patronale ».</li>
     </ol>
   </details>
@@ -598,7 +741,7 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
       <p class="text-sm mt-2" id="fnMsg" role="status"></p>
     </details>
     <div><p class="eyebrow mb-2">Aperçu de la carte (mis à jour pendant la saisie)</p><div id="fnApercu"></div>
-      <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost btn-sm" id="fnPrint">🖨 Imprimer (A4, 2 cartes)</button><button type="button" class="btn btn-ghost btn-sm" id="fnEnv">✉ Imprimer l’enveloppe (C6)</button><button type="button" class="btn btn-ghost btn-sm" id="fnVoir">Voir l’onglet Fêtes →</button></div></div>
+      <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost btn-sm" id="fnPrint">🖨 Imprimer (A4, 2 cartes)</button><button type="button" class="btn btn-ghost btn-sm" id="fnEnv">✉ Imprimer l’enveloppe (C6)</button><button type="button" class="btn btn-ghost btn-sm" id="fnVoir">Voir l’onglet Fêtes →</button></div>${boutonsDiffuser(true)}</div>
   </div>
 </div>`;
     const lireForm = () => { const R = { ...F }; e.querySelectorAll("[data-fn]").forEach((x) => { R[x.dataset.fn] = x.value; }); return R; };
@@ -658,6 +801,7 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     $("#fnPrint").onclick = () => imprimer(lireForm());
     $("#fnEnv").onclick = () => imprimerEnveloppe(lireForm());
     $("#fnVoir").onclick = () => showTab("fetes");
+    brancherDiffuser(e, lireForm);
     $("#fnSauver").onclick = async () => {
       const R = lireForm();
       ["noel_or", "noel_fond"].forEach((k) => { R[k] = couleur(R[k], DEFAUT[k]); });
@@ -672,6 +816,6 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     };
   }
 
-  window.FETES = { public: publicRender, admin: adminRender, DEFAUT, faces: (R) => faces({ ...DEFAUT, ...(R || {}) }), enveloppe: (R) => enveloppeT({ ...DEFAUT, ...(R || {}) }) };
+  window.FETES = { public: publicRender, admin: adminRender, DEFAUT, faces: (R) => faces({ ...DEFAUT, ...(R || {}) }), enveloppe: (R) => enveloppeT({ ...DEFAUT, ...(R || {}) }), images: (R, f) => fichiers({ ...DEFAUT, ...(R || {}) }, f || "telephone") };
   window.__M_fetes = 1;
 })();
