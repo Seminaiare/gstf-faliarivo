@@ -18,6 +18,9 @@
    v772 (fichier 236) : sujets d'examen déposés par le professeur du cours dans un casier privé
    (Père Préfet et secrétariat seuls avant l'épreuve ; annales ensuite), aménagements notés par le
    Père Préfet, visibles des seuls surveillants concernés (colonne de la liste d'émargement).
+   v773 (fichier 237) : préparer l'emploi du temps. Semaine type créée depuis la semaine affichée,
+   brouillon, génération des dates, copie du publié, cours en bloc, contrôle et comparaison du
+   brouillon, publication par le Père Préfet.
    Administration : état de la base, import, comparaison base / site (sur le PRÉVU) de chaque semaine. */
 let EDT_CTRL=null;
 let EDT_SEM=null,EDT_VUE=null,EDT_ETAT=null;
@@ -115,6 +118,7 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
       <button type="button" class="linkbtn text-xs" id="edtEtatMaj">Actualiser</button></p>${bl.length?`<div class="mt-2">${grp(bl,!0)}</div>`:""}
       ${av.length?`<details class="mt-2"><summary class="text-sm">Avertissements</summary><div class="ml-2">${grp(av)}</div></details>`:""}</div>`}
   if(etat.etape>=5&&state.profil)html+=`<details class="mt-6 p-3 border border-line rounded-lg" id="edtExam"><summary class="font-semibold">Examens${admin?" : surveillance, plans de salle, procès-verbaux":state.profil.type==="etudiant"?" : ma salle et ma place":" : mes surveillances"}</summary><div id="edtExamCorps" class="text-sm mt-2">Chargement…</div></details>`;
+  if(etat.etape>=7&&gere)html+=`<details class="mt-3 p-3 border border-line rounded-lg" id="edtPrep"><summary class="font-semibold">Préparer l’emploi du temps (semaine type, brouillon, publication)</summary><div id="edtPrepCorps" class="text-sm mt-2">Chargement…</div></details>`;
   if(etat.etape>=6&&(gere||prof))html+=`<details class="mt-3 p-3 border border-line rounded-lg" id="edtSujets"><summary class="font-semibold">Sujets d’examen</summary><div id="edtSujetsCorps" class="text-sm mt-2">Chargement…</div></details>`;
   if(etat.etape>=4&&(admin||prof))html+=`<details class="mt-6 p-3 border border-line rounded-lg" id="edtHeures"><summary class="font-semibold">Heures et volume horaire</summary><div id="edtHeuresCorps" class="text-sm mt-2">Chargement…</div></details>`;
   if(admin){html+='<div class="text-sm text-muted mt-6 pt-4 border-t border-line">';
@@ -135,6 +139,7 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
   const dh=$("#edtHeures");if(dh)dh.addEventListener("toggle",()=>{if(dh.open)edtHeures(admin,prof)},{once:!0});
   const dx=$("#edtExam");if(dx)dx.addEventListener("toggle",()=>{if(dx.open)edtExamens(gere)},{once:!0});
   const ds=$("#edtSujets");if(ds)ds.addEventListener("toggle",()=>{if(ds.open)edtSujets(gere)},{once:!0});
+  const dp=$("#edtPrep");if(dp)dp.addEventListener("toggle",()=>{if(dp.open)edtPreparer()},{once:!0});
   const em=$("#edtEtatMaj");if(em)em.onclick=()=>{EDT_CTRL=null;renderEdtOnglet()};
   const lu=$("#edtLus");if(lu)lu.onclick=()=>{try{const s=edtLu();chg.forEach(n=>s.add(n.id));localStorage.setItem("gstf-edt-lus",JSON.stringify([...s].slice(-300)))}catch{}renderEdtOnglet()};
   box.querySelectorAll(".edt-l").forEach(li=>{const ok=li.querySelector("[data-ok]");if(!ok)return;const q=s=>li.querySelector(s);
@@ -240,6 +245,40 @@ async function edtSujets(gere){const z=$("#edtSujetsCorps");if(!z)return;
         if(r2.error){m.textContent=errText(r2.error);dep.disabled=!1;return}edtSujets(gere)};
       const ou=d.querySelector("[data-ouvrir]");if(ou)ou.onclick=async()=>{const u=await sb.storage.from("sujets-examens").createSignedUrl(x.chemin,300);if(u.error){m.textContent=errText(u.error);return}window.open(u.data.signedUrl,"_blank")};
       const an=d.querySelector("[data-ann]");if(an)an.onclick=async()=>{const r2=await sb.rpc("edt_envoyer_aux_annales",{p_examen:id,p_oui:!0});m.textContent=r2.error?errText(r2.error):"Envoyé aux annales."}})
+  }catch(e){z.innerHTML=`<p style="color:var(--bad)">${esc(errText(e))}</p>`}}
+
+/* v773 : préparer l'emploi du temps (fichier 237). */
+async function edtPreparer(){const z=$("#edtPrepCorps");if(!z)return;const prefet=state.profil&&state.profil.role==="prefet";
+  const opt=(l,f)=>l.map(x=>`<option value="${esc(x.id)}">${esc(f(x))}</option>`).join("");
+  try{const b=(await sb.rpc("edt_brouillons")).data||[],st=(await sb.from("edt_semaines_types").select("id, libelle").order("id",{ascending:!1})).data||[];
+    z.innerHTML=`<p class="text-muted">Un brouillon n’est vu que par l’administration. La publication remplace, pour ses classes et à partir d’aujourd’hui, les séances publiées de sa période ; celles qui ont un changement ou un appel sont gardées. Seul le Père Préfet publie.</p>
+      <div class="flex flex-wrap gap-1 items-center mt-2"><input class="field py-0 text-xs" data-stl placeholder="Nom de la semaine type"><button type="button" class="btn btn-ghost btn-sm" data-st>Semaine type depuis la semaine affichée</button>
+      <input class="field py-0 text-xs" data-bl placeholder="Nom du brouillon"><button type="button" class="btn btn-ghost btn-sm" data-nb>Nouveau brouillon</button></div>
+      ${b.length?b.map(x=>`<div class="py-2 border-b border-line" data-v="${x.id}"><p><b>${esc(x.libelle)}</b> · ${esc(x.seances)} séance(s)${x.du?" · du "+esc(edtJourLbl(x.du))+" au "+esc(edtJourLbl(x.au)):""}</p>
+        <div class="flex flex-wrap gap-1 items-center mt-1">
+          <select class="field py-0 text-xs" data-g>${opt(st,x=>x.libelle)}</select><input type="date" class="field py-0 text-xs" data-du><input type="date" class="field py-0 text-xs" data-au>
+          <button type="button" class="btn btn-ghost btn-sm" data-gen ${st.length?"":"disabled"}>Générer</button><button type="button" class="btn btn-ghost btn-sm" data-cop>Copier le publié</button></div>
+        <div class="flex flex-wrap gap-1 items-center mt-1"><select class="field py-0 text-xs" data-bc>${COURS.map(c=>`<option value="${esc(c.id)}">${esc(c.nom+" ("+edtAn(c.an)+")")}</option>`).join("")}</select>
+          <input type="number" min="1" class="field py-0 text-xs" data-bh placeholder="Heures" style="max-width:5rem"><button type="button" class="btn btn-ghost btn-sm" data-bloc>Cours en bloc (dates ci-dessus)</button></div>
+        <div class="flex flex-wrap gap-1 items-center mt-1"><button type="button" class="btn btn-ghost btn-sm" data-ctl>Contrôler</button><button type="button" class="btn btn-ghost btn-sm" data-cmp>Comparer au publié</button>
+          ${prefet?'<button type="button" class="btn btn-sm" data-pub>Publier</button>':""}<button type="button" class="btn btn-ghost btn-sm" data-ab>Abandonner</button></div><div data-o class="mt-1"></div></div>`).join(""):'<p class="mt-2 text-muted">Aucun brouillon.</p>'}`;
+    const q=k=>z.querySelector(k),ok=async(r,f)=>{if(r.error){toast("Préparation",errText(r.error),"bad");return null}return f?f(r.data):r.data};
+    q("[data-st]").onclick=async()=>{const n=q("[data-stl]").value.trim()||"Semaine du "+edtJourLbl(EDT_SEM);await ok(await sb.rpc("edt_semaine_type_depuis",{p_libelle:n,p_lundi:EDT_SEM}),()=>toast("Semaine type créée",n));edtPreparer()};
+    q("[data-nb]").onclick=async()=>{const n=q("[data-bl]").value.trim();if(!n){toast("Brouillon","Donnez un nom au brouillon.","warn");return}await ok(await sb.rpc("edt_nouveau_brouillon",{p_libelle:n}));edtPreparer()};
+    z.querySelectorAll("[data-v]").forEach(d=>{const v=Number(d.dataset.v),g=k=>d.querySelector(k),o=g("[data-o]"),dates=()=>{const du=g("[data-du]").value,au=g("[data-au]").value;if(!du||!au){o.textContent="Choisissez les dates (du, au).";return null}return[du,au]};
+      const liste=(l,f)=>o.innerHTML=l.length?`<ul class="text-xs">${l.slice(0,200).map(f).join("")}</ul>${l.length>200?`<p class="text-xs">… et ${l.length-200} de plus.</p>`:""}`:'<p class="text-xs">Rien à signaler.</p>';
+      g("[data-gen]").onclick=async()=>{const p=dates();if(!p)return;await ok(await sb.rpc("edt_generer",{p_type:Number(g("[data-g]").value),p_version:v,p_du:p[0],p_au:p[1]}),r=>toast("Génération",`${r.seances_creees} séance(s) ; sautées : ${r.sautees_jours_sans_cours} jour(s) sans cours, ${r.sautees_examens} examen(s)`));edtPreparer()};
+      g("[data-cop]").onclick=async()=>{const p=dates();if(!p)return;await ok(await sb.rpc("edt_copier_publie",{p_version:v,p_du:p[0],p_au:p[1]}),n=>toast("Copie",n+" séance(s) copiée(s)"));edtPreparer()};
+      g("[data-bloc]").onclick=async()=>{const p=dates();if(!p)return;const c=g("[data-bc]").value,h=Number(g("[data-bh]").value);if(!h){o.textContent="Indiquez le nombre d’heures.";return}
+        await ok(await sb.rpc("edt_placer_bloc",{p_version:v,p_cours:c,p_classe:C[c].an,p_du:p[0],p_au:p[1],p_heures:h}),r=>toast("Cours en bloc",`${r.seances} séance(s), ${r.heures} h${r.complet?"":" — pas assez de créneaux libres"}`));edtPreparer()};
+      g("[data-ctl]").onclick=async()=>{const l=await ok(await sb.rpc("edt_controles_brouillon",{p_version:v}));l&&liste(l,x=>`<li>${x.gravite==="bloquant"?"⛔":"⚠"} ${esc(edtJourLbl(x.jour))} · ${esc(x.message)}</li>`)};
+      g("[data-cmp]").onclick=async()=>{const l=await ok(await sb.rpc("edt_comparer_brouillon",{p_version:v}));l&&liste(l,x=>`<li>${esc({ajoutee:"Ajouté",retiree:"Retiré",changee:"Changé"}[x.changement])} · ${esc(edtJourLbl(x.jour))} · ${esc(edtAn(x.classe))} · ${esc(CRENEAUX[x.creneau-1]||"")} : ${esc(x.avant||"—")} → ${esc(x.apres||"—")}</li>`)};
+      g("[data-ab]").onclick=async()=>{if(!confirm("Abandonner ce brouillon ?"))return;await ok(await sb.rpc("edt_effacer_brouillon",{p_version:v}));edtPreparer()};
+      const pb=g("[data-pub]");if(pb)pb.onclick=async()=>{if(!confirm("Publier ce brouillon ? Les étudiants et les professeurs le verront aussitôt."))return;
+        let r=await ok(await sb.rpc("edt_publier",{p_version:v,p_motif:null}));if(!r)return;
+        if(!r.publiee&&r.bloquants){o.textContent=r.bloquants+" bloquant(s) : « Contrôler » pour les voir.";return}
+        if(!r.publiee&&r.avertissements){const m=prompt(`${r.avertissements} avertissement(s). Motif pour publier quand même ?`);if(!m)return;r=await ok(await sb.rpc("edt_publier",{p_version:v,p_motif:m}));if(!r)return}
+        toast("Emploi du temps publié",`${r.remplacees} séance(s) remplacée(s), ${r.gardees} gardée(s) (changement ou appel).`);EDT_ETAT=null;EDT_CTRL=null;try{await edtChargerBase();recomputeWeeks()}catch{}renderEdtOnglet()}})
   }catch(e){z.innerHTML=`<p style="color:var(--bad)">${esc(errText(e))}</p>`}}
 (function(){try{const s=document.createElement("style");s.textContent="@media print{body.edt-impression *{visibility:hidden}body.edt-impression #edtFeuille,body.edt-impression #edtFeuille *{visibility:visible}body.edt-impression #edtFeuille{position:absolute;left:0;top:0;width:100%}body.edt-impression .edt-actions{display:none!important}@page{size:A4;margin:12mm}}";document.head.appendChild(s)}catch{}})();
 window.__M_edt=1;

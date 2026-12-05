@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · Essai de l'onglet « Emploi du temps » (v766 à v772), dans un vrai navigateur.
+"""GSTF · Essai de l'onglet « Emploi du temps » (v766 à v773), dans un vrai navigateur.
 
 Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'est lu ni
 écrit dans Supabase. Vérifie, sur ordinateur et sur téléphone :
@@ -98,7 +98,8 @@ def essai(largeur, nom):
             window.__DB.edt_heures_professeurs = [{enseignant_id:'tongamana', nom:'P. Raymond TONGAMANA', mois:'2026-10-01', heures_payables:8, seances_payables:4, a_regulariser:0}];
             window.__DB.examens_calendrier = [{id:7, annee_academique:ANNEE, classe:1, cours_id:'1LH', intitule:null, jour:'2027-01-25', heure_debut:'08:00:00', heure_fin:'10:00:00', nature:'ecrit', salle:'Salle A'}];
             window.__DB.edt_surveillances = [];
-            sb.rpc = async (n) => n==='edt_etat_base' ? {data:{etape:6, seances:914, jours_compares:3, ecarts_14_jours:0, data_edt_retire:false}, error:null}
+            window.__DB.edt_semaines_types = [{id:1, libelle:'Semaine type S1'}];
+            sb.rpc = async (n) => n==='edt_etat_base' ? {data:{etape:7, seances:914, jours_compares:3, ecarts_14_jours:0, data_edt_retire:false}, error:null}
               : n==='edt_semaine' ? {data:lignes, error:null}
               : n==='edt_mes_changements' ? {data:[{id:1, titre:'Cours annulé', message:'Livres historiques du 07/12 — Professeur malade', classe:1, du_jour:false}], error:null}
               : n==='edt_etat' ? {data:{bloquants:1, avertissements:1, rattrapages_a_placer:2, lignes:[
@@ -106,6 +107,7 @@ def essai(largeur, nom):
                   {gravite:'avertissement', regle:'volume_insuffisant', message:'Catéchèse (3e) : 24 h placées pour 30 h', jour:null, classe:3}]}, error:null}
               : n==='edt_a_verifier' ? {data:[{type:'sans_appel', cours_id:'1LH', intitule:'Livres historiques', classe:1, jour:'2026-10-12', message:'Séance prévue sans appel : cours fait sans appel ?'}], error:null}
               : n==='edt_sujets_attendus' ? {data:[{examen_id:7, intitule:'Livres historiques', classe:1, jour:'2027-01-25', date_limite:'2027-01-18', depose:false, etudiants:3}], error:null}
+              : n==='edt_brouillons' ? {data:[{id:9, libelle:'Fin du semestre', seances:42, du:'2027-01-18', au:'2027-01-29'}], error:null}
               : n==='edt_exceptions_semaine' ? {data:[{id:1, type:'annule', motif:'Professeur malade', intitule:'Livres historiques', classe:1, prevu_debut:'2026-12-07T08:00:00', auteur_nom:'Essai', retiree:false}], error:null}
               : {data:null, error:null};
             state.profil = {type:'enseignant', role:'prefet', id:'rodolphe'}; EDT_VUE = {classe:1}; EDT_SEM = '2026-12-07'; EDT_ETAT = null;
@@ -142,6 +144,11 @@ def essai(largeur, nom):
             return document.querySelector('#edtSujetsCorps').innerText + ' | ' + document.querySelectorAll('#edtSujetsCorps [data-dep]').length; }""")
         if "pas encore déposé" not in t5 or not t5.endswith("| 1"):
             problemes.append(f"[{nom}] v772 : le volet « Sujets d’examen » est incomplet : {t5[:160]!r}")
+        t6 = pg.evaluate("""async () => { const d = document.querySelector('#edtPrep'); if (!d) return 'volet absent';
+            d.open = true; d.dispatchEvent(new Event('toggle')); for (let i = 0; i < 30 && /Chargement/.test(document.querySelector('#edtPrepCorps').innerText); i++) await new Promise(r => setTimeout(r, 100));
+            return document.querySelector('#edtPrepCorps').innerText + ' | ' + document.querySelectorAll('#edtPrepCorps [data-pub]').length; }""")
+        if "Fin du semestre" not in t6 or not t6.endswith("| 1"):
+            problemes.append(f"[{nom}] v773 : le volet « Préparer l’emploi du temps » est incomplet : {t6[:160]!r}")
         if "identique" not in t[0]:
             problemes.append(f"[{nom}] v767 : la comparaison base / site (prévu) n'est pas identique")
         t = pg.evaluate("""async () => { state.profil = {type:'etudiant', annee:1}; EDT_VUE = null; await renderEdtOnglet();
@@ -187,7 +194,7 @@ essai(390, "telephone")
 secours("base sans le fichier 234 (séances de la base remises en grille)", "window.__EDT_SANS_EXPORT=1", '["2MAR","~Langue hébraïque",null]')
 secours("base injoignable, première visite (emploi du temps vide)", "window.__EDT_SANS_EXPORT=1;window.__EDT_VIDE=1", "null")
 srv.shutdown()
-print("## Emploi du temps (v766 à v772)\n")
+print("## Emploi du temps (v766 à v773)\n")
 for x in bons:
     print("- ✅ " + x)
 for x in problemes:
