@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · Essai de l'onglet « Emploi du temps » (v766 à v769), dans un vrai navigateur.
+"""GSTF · Essai de l'onglet « Emploi du temps » (v766 à v770), dans un vrai navigateur.
 
 Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'est lu ni
 écrit dans Supabase. Vérifie, sur ordinateur et sur téléphone :
@@ -143,10 +143,38 @@ def essai(largeur, nom):
         b.close()
 
 
+def secours(nom, init, attendu):
+    """v770 : l'emploi du temps vient de la base ; sans le fichier 234, ou sans rien, aucune erreur."""
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_context(viewport={"width": 390, "height": 900}, service_workers="block").new_page()
+        err = []
+        pg.on("pageerror", lambda e: err.append(str(e)))
+        pg.add_init_script(init)
+        pg.add_init_script(FAUSSE)
+        pg.route("**/*", lambda r: r.fulfill(status=404, body="") if "supabase" in r.request.url and r.request.url.endswith(".js")
+                 else r.fulfill(status=204, body="") if not r.request.url.startswith("http://127.0.0.1") else r.continue_())
+        pg.goto("http://127.0.0.1:8766/index.html", wait_until="domcontentloaded")
+        pg.wait_for_timeout(3000)
+        t = pg.evaluate("() => JSON.stringify(EDT['2026-10-05'] ? EDT['2026-10-05'].y[2] : null)")
+        if t != attendu:
+            problemes.append(f"[{nom}] emploi du temps du 5 octobre, 2e année : {t} au lieu de {attendu}")
+        t = pg.evaluate(VUE, None)
+        if "Semaine du" not in t:
+            problemes.append(f"[{nom}] l'onglet ne s'ouvre pas")
+        if err:
+            problemes.append(f"[{nom}] erreur(s) JavaScript : " + " | ".join(err[:3]))
+        else:
+            bons.append(f"{nom} : sans erreur")
+        b.close()
+
+
 essai(1280, "ordinateur")
 essai(390, "telephone")
+secours("base sans le fichier 234 (séances de la base remises en grille)", "window.__EDT_SANS_EXPORT=1", '["2MAR","~Langue hébraïque",null]')
+secours("base injoignable, première visite (emploi du temps vide)", "window.__EDT_SANS_EXPORT=1;window.__EDT_VIDE=1", "null")
 srv.shutdown()
-print("## Emploi du temps (v766 à v769)\n")
+print("## Emploi du temps (v766 à v770)\n")
 for x in bons:
     print("- ✅ " + x)
 for x in problemes:
