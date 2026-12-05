@@ -2788,6 +2788,30 @@
    "attendu": [
     "Lire ou télécharger un article payant"
    ]
+  },
+  {
+   "role": "a",
+   "q": "comment restaurer la base en un clic apres une perte",
+   "attendu": [
+    "Restaurer la base depuis une sauvegarde du Drive (page Restauration, sans connexion)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "ou est la structure de la base pour restaurer",
+   "attendu": [
+    "Restaurer la base depuis une sauvegarde du Drive (page Restauration, sans connexion)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "comment faire l'essai de restauration chaque trimestre",
+   "attendu": [
+    "Tester une restauration de la base sans toucher aux vraies données"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [

@@ -5,7 +5,8 @@ Imprimer les relevés de tous
 📤 Envoyer et afficher l’invitation
 📣 Relancer les N professeurs en retard
 🎟 Mes billets du Sakafom-pitiavana
-# — téléphone, ordinateur, imprimante, GitHub, Google
+# — téléphone, ordinateur, imprimante, GitHub, Google, Supabase
+Copy as CSV
 Ajouter cet agenda ?
 S’abonner au calendrier ?
 Commit changes
