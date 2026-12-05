@@ -249,14 +249,13 @@ async function edtSujets(gere){const z=$("#edtSujetsCorps");if(!z)return;
 
 /* v773 : préparer l'emploi du temps (fichier 237). */
 async function edtPreparer(){const z=$("#edtPrepCorps");if(!z)return;const prefet=state.profil&&state.profil.role==="prefet";
-  const opt=(l,f)=>l.map(x=>`<option value="${esc(x.id)}">${esc(f(x))}</option>`).join("");
   try{const b=(await sb.rpc("edt_brouillons")).data||[],st=(await sb.from("edt_semaines_types").select("id, libelle").order("id",{ascending:!1})).data||[];
     z.innerHTML=`<p class="text-muted">Un brouillon n’est vu que par l’administration. La publication remplace, pour ses classes et à partir d’aujourd’hui, les séances publiées de sa période ; celles qui ont un changement ou un appel sont gardées. Seul le Père Préfet publie.</p>
       <div class="flex flex-wrap gap-1 items-center mt-2"><input class="field py-0 text-xs" data-stl placeholder="Nom de la semaine type"><button type="button" class="btn btn-ghost btn-sm" data-st>Semaine type depuis la semaine affichée</button>
       <input class="field py-0 text-xs" data-bl placeholder="Nom du brouillon"><button type="button" class="btn btn-ghost btn-sm" data-nb>Nouveau brouillon</button></div>
       ${b.length?b.map(x=>`<div class="py-2 border-b border-line" data-v="${x.id}"><p><b>${esc(x.libelle)}</b> · ${esc(x.seances)} séance(s)${x.du?" · du "+esc(edtJourLbl(x.du))+" au "+esc(edtJourLbl(x.au)):""}</p>
         <div class="flex flex-wrap gap-1 items-center mt-1">
-          <select class="field py-0 text-xs" data-g>${opt(st,x=>x.libelle)}</select><input type="date" class="field py-0 text-xs" data-du><input type="date" class="field py-0 text-xs" data-au>
+          <select class="field py-0 text-xs" data-g>${st.map(x=>`<option value="${esc(x.id)}">${esc(x.libelle)}</option>`).join("")}</select><input type="date" class="field py-0 text-xs" data-du><input type="date" class="field py-0 text-xs" data-au>
           <button type="button" class="btn btn-ghost btn-sm" data-gen ${st.length?"":"disabled"}>Générer</button><button type="button" class="btn btn-ghost btn-sm" data-cop>Copier le publié</button></div>
         <div class="flex flex-wrap gap-1 items-center mt-1"><select class="field py-0 text-xs" data-bc>${COURS.map(c=>`<option value="${esc(c.id)}">${esc(c.nom+" ("+edtAn(c.an)+")")}</option>`).join("")}</select>
           <input type="number" min="1" class="field py-0 text-xs" data-bh placeholder="Heures" style="max-width:5rem"><button type="button" class="btn btn-ghost btn-sm" data-bloc>Cours en bloc (dates ci-dessus)</button></div>
