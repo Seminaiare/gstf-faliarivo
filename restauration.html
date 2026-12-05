@@ -108,7 +108,7 @@
   });
   $('preparer').addEventListener('click', function () {
     if (!sv) return;
-    var parties = svSqlRestauration(sv, 8e6), d = sv.date ? String(sv.date).slice(0, 10) : 'sans-date';
+    var parties = svSqlRestauration(sv, 8e5), d = sv.date ? String(sv.date).slice(0, 10) : 'sans-date';
     parties.forEach(function (S, i) {
       setTimeout(function () { telecharger('GSTF_restauration_' + d + (parties.length > 1 ? '_partie' + (i + 1) : '') + '.sql', S); }, i * 700);
     });
