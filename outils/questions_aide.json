@@ -2246,6 +2246,85 @@
     "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "ou est la carte de noel du seminaire",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "comment envoyer la carte de voeux sur whatsapp",
+   "attendu": [
+    "Partager la carte de Noël ou l’invitation sur WhatsApp"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "c est quand la fete patronale",
+   "attendu": [
+    "Quand est la fête patronale du Séminaire ?"
+   ]
+  },
+  {
+   "role": "v",
+   "q": "imprimer la carte de noel recto verso",
+   "attendu": [
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "changer les couleurs de la carte de noel",
+   "attendu": [
+    "Changer le modèle ou les couleurs de la carte de Noël"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "mettre l annee suivante sur la carte de noel",
+   "attendu": [
+    "Changer les textes, le verset ou l’année de la carte de Noël"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "mettre ma photo sur la carte de noel",
+   "attendu": [
+    "Mettre ma propre image sur la carte de Noël ou l’invitation"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "imprimer les enveloppes c6",
+   "attendu": [
+    "Imprimer les enveloppes C6 de la carte de Noël"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "preparer l invitation a la fete patronale",
+   "attendu": [
+    "Préparer l’invitation à la fête patronale et la montrer sur le site"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "faire une affiche de la carte de noel pour le panneau",
+   "attendu": [
+    "Faire l’affiche, l’image pour écran, l’image pour e-mail ou le statut WhatsApp de la carte"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
