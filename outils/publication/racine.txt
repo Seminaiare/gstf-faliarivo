@@ -25,6 +25,7 @@ sitemap-articles.xml
 index.html
 offline.html
 restauration.html
+restauration-directe.html
 aujourdhui.html
 le-seminaire.html
 programme-des-etudes.html
