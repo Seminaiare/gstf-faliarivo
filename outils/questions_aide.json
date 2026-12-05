@@ -2557,6 +2557,165 @@
     "Vérifier que l’installation du site est en ordre (État du site)"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "comment passer la charge au nouveau prefet",
+   "attendu": [
+    "Passer la charge de Préfet des études à un successeur"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "revenir a la version d avant du site",
+   "attendu": [
+    "Revenir à la version précédente du site"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "quelle version du site est en ligne",
+   "attendu": [
+    "Quelle version du site est en ligne ? Où lire les nouveautés ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "que verifie le garde fou",
+   "attendu": [
+    "Le garde-fou : que vérifie-t-il avant de publier le site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "la base supabase peut elle se mettre en pause",
+   "attendu": [
+    "La base de données peut-elle se mettre en pause ou être pleine ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "tester une restauration de la base",
+   "attendu": [
+    "Tester une restauration de la base sans toucher aux vraies données"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "exporter toutes les donnees du site",
+   "attendu": [
+    "Exporter toutes les données du site (sauvegarde complète)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "mot de passe administrateur pirate",
+   "attendu": [
+    "Le mot de passe d’un administrateur a peut-être fuité : que faire ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "le lien facebook ne marche plus",
+   "attendu": [
+    "Le lien avec Facebook ou YouTube ne marche plus"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "ajouter une page sans programmeur",
+   "attendu": [
+    "Que peut-on ajouter au site sans programmeur ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "combien d espace reste t il sur le site",
+   "attendu": [
+    "Combien d’espace reste-t-il (base et fichiers) ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "changer l adresse du site",
+   "attendu": [
+    "Changer l’adresse du site (nom de domaine)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "administrateur a perdu son telephone et son deuxieme code",
+   "attendu": [
+    "Un administrateur a perdu l’accès (deuxième code, téléphone perdu)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "le nom de domaine n est pas paye",
+   "attendu": [
+    "Le nom de domaine n’est pas payé à temps"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "effacer les donnees d un ancien etudiant",
+   "attendu": [
+    "Effacer ou garder les données d’un ancien étudiant"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "une note est fausse sur un releve archive",
+   "attendu": [
+    "Une note est fausse sur un relevé archivé"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "un etudiant a deux fiches",
+   "attendu": [
+    "Deux fiches ou deux comptes pour une même personne"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "qui a vu ou modifie une donnee",
+   "attendu": [
+    "Qui a vu ou modifié une donnée ?"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "trop de spam par le formulaire de contact",
+   "attendu": [
+    "Messages indésirables par le formulaire de contact"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "faux compte facebook au nom du seminaire",
+   "attendu": [
+    "Un faux site ou un faux compte au nom du Séminaire"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
