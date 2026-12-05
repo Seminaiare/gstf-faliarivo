@@ -92,7 +92,8 @@
   {
    "role": "p",
    "q": "comment avoir la liste de présence de ma classe ?",
-   "attendu": "Imprimer la fiche de présence de mon cours"
+   "attendu": "Imprimer la fiche de présence de mon cours",
+   "ref": "juste"
   },
   {
    "role": "a",
@@ -333,7 +334,8 @@
   {
    "role": "a",
    "q": "modifier le volume horaire d'une matière",
-   "attendu": "Changer le semestre, la classe, les heures ou l’enseignant d’un cours"
+   "attendu": "Changer le semestre, la classe, les heures ou l’enseignant d’un cours",
+   "ref": "juste"
   },
   {
    "role": "a",
@@ -355,7 +357,8 @@
   {
    "role": "a",
    "q": "la base est perdue, que faire ?",
-   "attendu": "Restaurer la base depuis une sauvegarde du Drive (page Restauration, sans connexion)"
+   "attendu": "Restaurer la base depuis une sauvegarde du Drive (page Restauration, sans connexion)",
+   "ref": "juste"
   },
   {
    "role": "a",
@@ -492,7 +495,8 @@
   {
    "role": "e",
    "q": "demander un relevé de notes",
-   "attendu": "Obtenir mon relevé de notes"
+   "attendu": "Obtenir mon relevé de notes",
+   "ref": "juste"
   },
   {
    "role": "e",
@@ -552,7 +556,8 @@
   {
    "role": "e",
    "q": "carte d'étudiant perdue",
-   "attendu": "J’ai perdu ma carte d’étudiant"
+   "attendu": "J’ai perdu ma carte d’étudiant",
+   "ref": "juste"
   },
   {
    "role": "e",
@@ -567,7 +572,8 @@
    "q": "déposer mon travail",
    "attendu": [
     "Remettre un devoir ou mon mémoire"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "e",
@@ -1089,7 +1095,8 @@
     "Trouver un livre à la bibliothèque",
     "Voir tous les livres du GSTF (le catalogue entier)",
     "@re:📚"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "v",
@@ -1420,7 +1427,8 @@
    "attendu": [
     "Faire un compte rendu de lecture : la méthode et les étapes",
     "@re:🙏"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "v",
@@ -1525,7 +1533,8 @@
    "q": "que peut faire ce site ?",
    "attendu": [
     "Que peut faire ce site ? (tout ce qu’il sait faire)"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "v",
@@ -1600,7 +1609,8 @@
   {
    "role": "p",
    "q": "fiche de presance",
-   "attendu": "Imprimer la fiche de présence de mon cours"
+   "attendu": "Imprimer la fiche de présence de mon cours",
+   "ref": "juste"
   },
   {
    "role": "p",
@@ -1932,7 +1942,8 @@
   {
    "role": "a",
    "q": "Donne-moi les notes de la 1re année en christologie",
-   "attendu": "Voir les notes d’un cours ou d’un étudiant (statistiques, an dernier)"
+   "attendu": "Voir les notes d’un cours ou d’un étudiant (statistiques, an dernier)",
+   "ref": "juste"
   },
   {
    "role": "a",
@@ -2699,7 +2710,8 @@
    "q": "qui a vu ou modifie une donnee",
    "attendu": [
     "Qui a vu ou modifié une donnée ?"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
@@ -2810,6 +2822,190 @@
    "q": "comment faire l'essai de restauration chaque trimestre",
    "attendu": [
     "Tester une restauration de la base sans toucher aux vraies données"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "ajouter le cuisinier pour qu'il ait sa carte",
+   "attendu": [
+    "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "est-ce que les TP comptent dans la moyenne ?",
+   "attendu": [
+    "Les TP comptent-ils dans la moyenne du relevé ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "comment personnaliser mon cadre bonjour",
+   "attendu": [
+    "Personnaliser mon cadre « Bonjour » (cartes, ordre, noms, ma note)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "comment prier la liturgie des heures",
+   "attendu": [
+    "Prier la Liturgie des Heures (Prière du temps présent) : laudes, vêpres, complies"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "où sont les réglages du site ?",
+   "attendu": [
+    "Administration ou Paramètres : où sont les réglages ?"
+   ]
+  },
+  {
+   "role": "v",
+   "q": "comment emprunter un livre ?",
+   "attendu": [
+    "Emprunter ou réserver un livre"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "événements inoubliables",
+   "attendu": [
+    "Événements inoubliables : voir et ajouter"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "la page est décalée sur mon téléphone",
+   "attendu": [
+    "Sur téléphone, la page ou une fenêtre n’est pas centrée, décalée ou coupée (Saint du jour, article…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "chercher une homélie avec l'aide",
+   "attendu": [
+    "Chercher un article, une homélie, un livre ou un événement avec « Aide »"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "où trouver mon matricule",
+   "attendu": [
+    "Où est mon matricule ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "partager un article sur whatsapp",
+   "attendu": [
+    "Partager un événement, un article ou un livre sur WhatsApp"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "la bibliothèque n'a pas le livre que je cherche",
+   "attendu": [
+    "Trouver ailleurs un livre ou un article que la bibliothèque n’a pas"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "où est le bouton aide ?",
+   "attendu": [
+    "Où est le bouton « Aide »"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "que veut dire fiche incomplète ?",
+   "attendu": [
+    "Que veulent dire « Pas de fiche », « Incomplète » et « Complète » ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "comment lire l'agenda de la semaine",
+   "attendu": [
+    "Lire l’agenda : aujourd’hui, cette semaine, les 30 prochains jours"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "que veut dire fond perdu",
+   "attendu": [
+    "Lexique : que veut dire « fond perdu » ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "comment écrire la méditation du jour",
+   "attendu": [
+    "Écrire une méditation (Méditation du jour)",
+    "@re:Administration › Communication › Méditations"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "comment traiter une demande d'inscription",
+   "attendu": [
+    "Traiter une demande d’inscription (accepter, refuser, doublon)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Emprunter ou réserver un livre",
+   "attendu": [
+    "Emprunter ou réserver un livre"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Lexique : que veut dire « fond perdu » ?",
+   "attendu": [
+    "Lexique : que veut dire « fond perdu » ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "Personnaliser mon cadre « Bonjour » (cartes, ordre, noms, ma note)",
+   "attendu": [
+    "Personnaliser mon cadre « Bonjour » (cartes, ordre, noms, ma note)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Partager un événement, un article ou un livre sur WhatsApp",
+   "attendu": [
+    "Partager un événement, un article ou un livre sur WhatsApp"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel",
+   "attendu": [
+    "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel"
    ],
    "ref": "juste"
   }
