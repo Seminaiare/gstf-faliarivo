@@ -9,6 +9,9 @@
    secrétariat : changer une séance, placer un rattrapage, annulation en masse, retirer un changement.
    v768 (fichier 232) : tableau « État de l'emploi du temps » (bloquants, avertissements), chaque
    ligne ouvre la semaine concernée ; les changements sont contrôlés par la base avant d'être enregistrés.
+   v769 (fichier 233) : heures et volume horaire. Professeur : ses heures par mois (comptées sur
+   l'appel) et le volume de ses cours ; administration : volume horaire de la classe affichée,
+   heures par professeur (base des indemnités), séances à vérifier (sans appel, hors emploi du temps).
    Administration : état de la base, import, comparaison base / site (sur le PRÉVU) de chaque semaine. */
 let EDT_CTRL=null;
 let EDT_SEM=null,EDT_VUE=null,EDT_ETAT=null;
@@ -105,6 +108,7 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
       <p class="text-sm"><b style="color:${bl.length?"var(--bad,#a00)":"inherit"}">${bl.length} bloquant(s)</b> · ${av.length} avertissement(s) · ${esc(EDT_CTRL.rattrapages_a_placer)} rattrapage(s) à placer
       <button type="button" class="linkbtn text-xs" id="edtEtatMaj">Actualiser</button></p>${bl.length?`<div class="mt-2">${grp(bl,!0)}</div>`:""}
       ${av.length?`<details class="mt-2"><summary class="text-sm">Avertissements</summary><div class="ml-2">${grp(av)}</div></details>`:""}</div>`}
+  if(etat.etape>=4&&(admin||prof))html+=`<details class="mt-6 p-3 border border-line rounded-lg" id="edtHeures"><summary class="font-semibold">Heures et volume horaire</summary><div id="edtHeuresCorps" class="text-sm mt-2">Chargement…</div></details>`;
   if(admin){html+='<div class="text-sm text-muted mt-6 pt-4 border-t border-line">';
     if(etat.absente)html+="<p>Base de l’emploi du temps : pas encore installée. Exécutez d’abord le fichier 229 dans Supabase (sur un projet d’essai, puis sur le vrai projet). En attendant, l’onglet montre l’emploi du temps actuel du site.</p>";
     else{html+=`<p>Base de l’emploi du temps : étape ${esc(etat.etape)} installée · ${esc(etat.seances)} séances publiées · source affichée : ${source==="base"?"la base":"le site"}.</p>`;
@@ -120,6 +124,7 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
   $("#edtVue").onchange=e=>{const v=e.target.value;EDT_VUE=v==="p"?{prof:state.profil.id}:{classe:Number(v.slice(1))};renderEdtOnglet()};
   $("#edtImp").onclick=()=>{document.body.classList.add("edt-impression");window.print();setTimeout(()=>document.body.classList.remove("edt-impression"),500)};
   box.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>{EDT_SEM=edtLundi(b.dataset.voir);if(b.dataset.cl)EDT_VUE={classe:Number(b.dataset.cl)};renderEdtOnglet().then(()=>{const f=$("#edtFeuille");f&&f.scrollIntoView({behavior:"smooth"})})});
+  const dh=$("#edtHeures");if(dh)dh.addEventListener("toggle",()=>{if(dh.open)edtHeures(admin,prof)},{once:!0});
   const em=$("#edtEtatMaj");if(em)em.onclick=()=>{EDT_CTRL=null;renderEdtOnglet()};
   const lu=$("#edtLus");if(lu)lu.onclick=()=>{try{const s=edtLu();chg.forEach(n=>s.add(n.id));localStorage.setItem("gstf-edt-lus",JSON.stringify([...s].slice(-300)))}catch{}renderEdtOnglet()};
   box.querySelectorAll(".edt-l").forEach(li=>{const ok=li.querySelector("[data-ok]");if(!ok)return;const q=s=>li.querySelector(s);
@@ -145,5 +150,25 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
   /* une comparaison notée par semaine, par vue et par jour, sur cet appareil */
   if(comp&&comp.length){const k="gstf-edt-cmp-"+EDT_SEM+"-"+JSON.stringify(EDT_VUE)+"-"+TODAY;let deja=!1;try{deja=!!sessionStorage.getItem(k)}catch{}
     if(!deja)sb.rpc("edt_noter_comparaison",{p_lignes:comp}).then(r=>{if(!r.error)try{sessionStorage.setItem(k,"1")}catch{}},()=>{})}}
+
+/* v769 : heures et volume horaire (fichier 233). Chargé à l'ouverture du volet. */
+async function edtHeures(admin,prof){const z=$("#edtHeuresCorps");if(!z)return;
+  const an=typeof ANNEE=="string"&&/^\d{4}-\d{4}$/.test(ANNEE)?ANNEE.split("-"):["2026","2027"],du=an[0]+"-09-01",au=an[1]+"-08-31";
+  const tab=(tete,lignes)=>lignes.length?`<div class="overflow-x-auto"><table class="text-sm" style="border-collapse:collapse"><thead><tr>${tete.map(t=>`<th class="text-left pr-3">${esc(t)}</th>`).join("")}</tr></thead><tbody>${lignes.map(l=>`<tr>${l.map(c=>`<td class="pr-3 num">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:'<p class="text-muted">—</p>';
+  const mois=m=>{try{return new Date(m+"T12:00:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}catch{return m}};
+  let h="";
+  try{
+    if(prof){const r=await sb.rpc("edt_mes_heures",{p_du:du,p_au:au});
+      h+=`<p class="font-semibold mt-1">Mes heures (comptées sur l’appel)</p>`+tab(["Mois","Heures","Séances","À régulariser"],(r.data||[]).map(x=>[esc(mois(x.mois)),esc(x.heures_payables??0),esc(x.seances),esc(x.a_regulariser)]))}
+    const v=await sb.from("edt_volume_horaire").select("*").order("classe").order("intitule");
+    const vl=(v.data||[]).filter(x=>!admin||!EDT_VUE.classe||x.classe===EDT_VUE.classe);
+    h+=`<p class="font-semibold mt-3">Volume horaire${admin&&EDT_VUE.classe?" · "+esc(edtAn(EDT_VUE.classe)):prof?" de mes cours":""}</p>`
+      +tab(["Cours","Programme","Placées","Données","Restantes"],vl.map(x=>[esc(x.intitule),esc(x.programme_h)+" h",esc(x.placees_h)+" h",esc(x.donnees_h)+" h",esc(x.restantes_h)+" h"]));
+    if(admin){const p=await sb.from("edt_heures_professeurs").select("*").order("mois",{ascending:!1}).order("nom");
+      h+=`<p class="font-semibold mt-3">Heures par professeur (base des indemnités)</p>`+tab(["Professeur","Mois","Heures","Séances","À régulariser"],(p.data||[]).map(x=>[esc(x.nom||x.enseignant_id||"?"),esc(mois(x.mois)),esc(x.heures_payables??0),esc(x.seances_payables),esc(x.a_regulariser)]));
+      const a=await sb.rpc("edt_a_verifier"),al=a.data||[];
+      h+=`<p class="font-semibold mt-3">À vérifier (${al.length})</p>`+(al.length?`<ul class="text-sm">${al.slice(0,60).map(x=>`<li>${esc(edtJourLbl(x.jour))} · ${esc(x.intitule||x.cours_id)} (${esc(edtAn(x.classe))}) — ${esc(x.message)}</li>`).join("")}</ul>${al.length>60?`<p class="text-muted">… et ${al.length-60} de plus.</p>`:""}`:'<p class="text-muted">Rien à vérifier.</p>')}
+  }catch(e){h+=`<p style="color:var(--bad)">${esc(errText(e))}</p>`}
+  z.innerHTML=h}
 (function(){try{const s=document.createElement("style");s.textContent="@media print{body.edt-impression *{visibility:hidden}body.edt-impression #edtFeuille,body.edt-impression #edtFeuille *{visibility:visible}body.edt-impression #edtFeuille{position:absolute;left:0;top:0;width:100%}body.edt-impression .edt-actions{display:none!important}@page{size:A4;margin:12mm}}";document.head.appendChild(s)}catch{}})();
 window.__M_edt=1;

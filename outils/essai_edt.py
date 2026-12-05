@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · Essai de l'onglet « Emploi du temps » (v766 à v768), dans un vrai navigateur.
+"""GSTF · Essai de l'onglet « Emploi du temps » (v766 à v769), dans un vrai navigateur.
 
 Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'est lu ni
 écrit dans Supabase. Vérifie, sur ordinateur et sur téléphone :
@@ -94,12 +94,15 @@ def essai(largeur, nom):
             lignes[0] = Object.assign(lignes[0], {statut:'annulee', motif:'Professeur malade', change_le:'2026-12-05T10:00:00+00:00', exceptions:['annule']});
             Object.assign(lignes[1], {statut:'deplacee', motif:'Visite', jour:'2026-12-08', debut:'2026-12-08T14:30:00', fin:'2026-12-08T16:30:00', exceptions:['deplace']});
             EDT_CTRL = null;
-            sb.rpc = async (n) => n==='edt_etat_base' ? {data:{etape:3, seances:914, jours_compares:3, ecarts_14_jours:0, data_edt_retire:false}, error:null}
+            window.__DB.edt_volume_horaire = [{cours_id:'1LH', intitule:'Livres historiques', classe:1, programme_h:30, placees_h:30, donnees_h:12, restantes_h:18}];
+            window.__DB.edt_heures_professeurs = [{enseignant_id:'tongamana', nom:'P. Raymond TONGAMANA', mois:'2026-10-01', heures_payables:8, seances_payables:4, a_regulariser:0}];
+            sb.rpc = async (n) => n==='edt_etat_base' ? {data:{etape:4, seances:914, jours_compares:3, ecarts_14_jours:0, data_edt_retire:false}, error:null}
               : n==='edt_semaine' ? {data:lignes, error:null}
               : n==='edt_mes_changements' ? {data:[{id:1, titre:'Cours annulé', message:'Livres historiques du 07/12 — Professeur malade', classe:1, du_jour:false}], error:null}
               : n==='edt_etat' ? {data:{bloquants:1, avertissements:1, rattrapages_a_placer:2, lignes:[
                   {gravite:'bloquant', regle:'professeur_double', message:'P. Abdon RAFIDISON : deux cours au même moment', jour:'2026-12-16', classe:1},
                   {gravite:'avertissement', regle:'volume_insuffisant', message:'Catéchèse (3e) : 24 h placées pour 30 h', jour:null, classe:3}]}, error:null}
+              : n==='edt_a_verifier' ? {data:[{type:'sans_appel', cours_id:'1LH', intitule:'Livres historiques', classe:1, jour:'2026-10-12', message:'Séance prévue sans appel : cours fait sans appel ?'}], error:null}
               : n==='edt_exceptions_semaine' ? {data:[{id:1, type:'annule', motif:'Professeur malade', intitule:'Livres historiques', classe:1, prevu_debut:'2026-12-07T08:00:00', auteur_nom:'Essai', retiree:false}], error:null}
               : {data:null, error:null};
             state.profil = {type:'enseignant', role:'prefet', id:'rodolphe'}; EDT_VUE = {classe:1}; EDT_SEM = '2026-12-07'; EDT_ETAT = null;
@@ -121,6 +124,11 @@ def essai(largeur, nom):
         t2 = pg.evaluate("""async () => { document.querySelector('[data-voir="2026-12-16"]').click(); await new Promise(r => setTimeout(r, 400)); return EDT_SEM; }""")
         if t2 != "2026-12-14":
             problemes.append(f"[{nom}] v768 : le lien de l’état n’ouvre pas la bonne semaine ({t2})")
+        t3 = pg.evaluate("""async () => { const d = document.querySelector('#edtHeures'); if (!d) return 'volet absent';
+            d.open = true; d.dispatchEvent(new Event('toggle')); for (let i = 0; i < 30 && /Chargement/.test(document.querySelector('#edtHeuresCorps').innerText); i++) await new Promise(r => setTimeout(r, 100));
+            return document.querySelector('#edtHeuresCorps').innerText; }""")
+        if "Livres historiques" not in t3 or "TONGAMANA" not in t3 or "sans appel" not in t3:
+            problemes.append(f"[{nom}] v769 : le volet « Heures et volume horaire » est incomplet : {t3[:160]!r}")
         if "identique" not in t[0]:
             problemes.append(f"[{nom}] v767 : la comparaison base / site (prévu) n'est pas identique")
         t = pg.evaluate("""async () => { state.profil = {type:'etudiant', annee:1}; EDT_VUE = null; await renderEdtOnglet();
@@ -138,7 +146,7 @@ def essai(largeur, nom):
 essai(1280, "ordinateur")
 essai(390, "telephone")
 srv.shutdown()
-print("## Emploi du temps (v766 à v768)\n")
+print("## Emploi du temps (v766 à v769)\n")
 for x in bons:
     print("- ✅ " + x)
 for x in problemes:
