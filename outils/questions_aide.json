@@ -2325,6 +2325,78 @@
     "Faire l’affiche, l’image pour écran, l’image pour e-mail ou le statut WhatsApp de la carte"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "publier une actualite avec des photos",
+   "attendu": [
+    "Nouvelle actualité avec photos, vidéos ou PDF (Administration › Actualités)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "envoyer une annonce aux etudiants de 2e annee",
+   "attendu": [
+    "Envoyer une annonce aux étudiants ou aux professeurs"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "comment publier un article sur le site",
+   "attendu": [
+    "Mettre en ligne ou modifier un article (Administration › Articles)",
+    "Proposer un article (séminaristes, professeurs, groupes)"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "mettre l homelie du dimanche en ligne",
+   "attendu": [
+    "Mettre en ligne l’homélie du dimanche (vidéo) ou une homélie écrite"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "publier une meditation",
+   "attendu": [
+    "Écrire une méditation (Méditation du jour)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "ajouter un album photos",
+   "attendu": [
+    "Ajouter un album de photos"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "changer la parole de la semaine",
+   "attendu": [
+    "Changer le bandeau de photos, la parole de la semaine, le compte à rebours ou le portrait du mois"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "creer une page pour les menus de la cuisine",
+   "attendu": [
+    "Créer une page à soi : menus, tours de service, horaires"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "changer les couleurs du site pour l avent",
+   "attendu": [
+    "Changer les couleurs et la présentation du site"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
