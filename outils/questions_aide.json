@@ -3008,6 +3008,196 @@
     "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "Comment me déconnecter du site ?",
+   "attendu": [
+    "Se déconnecter du site"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "se deconnecter",
+   "attendu": [
+    "Se déconnecter du site"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "J’ai ouvert ma session sur le téléphone d’un ami : comment en sortir ?",
+   "attendu": [
+    "Mon compte est resté ouvert sur un autre appareil : le fermer à distance"
+   ]
+  },
+  {
+   "role": "e",
+   "q": "je suis resté connecté sur l'ordinateur de la bibliothèque",
+   "attendu": [
+    "Mon compte est resté ouvert sur un autre appareil : le fermer à distance"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Oublier mes appareils connus",
+   "attendu": [
+    "« Oublier mes appareils connus » : à quoi sert ce bouton ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "Activer le deuxième code (double vérification) sur mon compte",
+   "attendu": [
+    "Le deuxième code (double vérification) : qui peut l’activer ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "Changer le téléphone de mon compte",
+   "attendu": [
+    "Changer mon numéro de téléphone (annuaire et connexion)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "j'ai changé de numéro de téléphone",
+   "attendu": [
+    "Changer mon numéro de téléphone (annuaire et connexion)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "Comment corriger ma congrégation ?",
+   "attendu": [
+    "Corriger mon nom, mes prénoms ou mon diocèse"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Ma carte du personnel est sur un téléphone qui n’est pas le mien : comment l’effacer ?",
+   "attendu": [
+    "Ma carte du personnel est restée sur un téléphone qui n’est pas le mien"
+   ]
+  },
+  {
+   "role": "v",
+   "q": "Le code à 4 chiffres pour ma carte du personnel : qui le donne ?",
+   "attendu": [
+    "Le code à 4 chiffres de ma carte du personnel : qui le donne ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "je n'ai pas de code pour ma carte du personnel",
+   "attendu": [
+    "Le code à 4 chiffres de ma carte du personnel : qui le donne ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Être prévenu quand un livre sur un sujet entre au catalogue",
+   "attendu": [
+    "Être prévenu quand un livre sur mon sujet entre au catalogue"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "Proposer à la bibliothèque l’achat d’un livre",
+   "attendu": [
+    "Proposer à la bibliothèque l’achat d’un livre (et suivre ma proposition)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "Où voir mes propositions d’achat de livres ?",
+   "attendu": [
+    "Proposer à la bibliothèque l’achat d’un livre (et suivre ma proposition)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Exporter une référence vers Zotero",
+   "attendu": [
+    "Exporter une référence vers Zotero (article du site ou livre)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Regarder la messe en direct sur le site",
+   "attendu": [
+    "Regarder une messe ou une célébration en direct, ou revoir un direct"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Revoir un direct précédent",
+   "attendu": [
+    "Regarder une messe ou une célébration en direct, ou revoir un direct"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Le mode chapelle : qu’est-ce que c’est ?",
+   "attendu": [
+    "Le mode chapelle : à quoi sert-il, comment en sortir ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "comment sortir du mode chapelle",
+   "attendu": [
+    "Le mode chapelle : à quoi sert-il, comment en sortir ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Quels mémoires de Master II ont déjà été soutenus au Séminaire ?",
+   "attendu": [
+    "Quels mémoires de Master II ont déjà été soutenus au Séminaire ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "Annuler mon rendez-vous avec le Père Préfet",
+   "attendu": [
+    "Annuler mon rendez-vous avec le Père Préfet"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "je ne peux pas venir à mon rendez-vous avec le préfet",
+   "attendu": [
+    "Annuler mon rendez-vous avec le Père Préfet"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "peut-on commenter un article ?",
+   "attendu": [
+    "Poser une question sur un article (questions des lecteurs)"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
