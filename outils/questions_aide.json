@@ -2397,6 +2397,166 @@
     "Changer les couleurs et la présentation du site"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "repondre a un message du formulaire de contact",
+   "attendu": [
+    "Lire les messages du formulaire de contact et y répondre"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "accepter une demande d inscription",
+   "attendu": [
+    "Traiter une demande d’inscription (accepter, refuser, doublon)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "inscrire un nouveau seminariste",
+   "attendu": [
+    "Inscrire un nouveau séminariste et créer son compte"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "recevoir une alerte whatsapp pour chaque demande",
+   "attendu": [
+    "Être prévenu par mail et WhatsApp de chaque nouvelle demande"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "ajouter ma signature sur les releves",
+   "attendu": [
+    "Ma signature manuscrite sur les relevés, bulletins et lettres"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "preparer une lettre de recommandation",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "valider une correction de nom",
+   "attendu": [
+    "Traiter une demande de correction de nom, de prénoms ou de diocèse"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "passer a l annee suivante",
+   "attendu": [
+    "Passer à l’année suivante (juillet)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "imprimer les releves de notes de la classe",
+   "attendu": [
+    "Relevés de notes : verrouiller, remettre, archiver (administration)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "retrouver le releve d un ancien etudiant",
+   "attendu": [
+    "Retrouver le relevé d’un ancien étudiant (depuis 1998)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "resultats de l evaluation des cours",
+   "attendu": [
+    "Lire l’évaluation des cours par les étudiants"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "signaler l absence d un professeur",
+   "attendu": [
+    "Noter l’absence d’un professeur et suivre les heures faites"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "preparer le livret academique",
+   "attendu": [
+    "Fabriquer le livret académique entier (parties, textes, mise en page)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "preparer les actes du symposium",
+   "attendu": [
+    "Préparer les actes du symposium"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "etudiants en difficulte a suivre",
+   "attendu": [
+    "Suivre un étudiant qui a besoin de soutien (Étudiants à suivre)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "qui a acces au conseil des formateurs",
+   "attendu": [
+    "Le conseil des formateurs : qui y a accès ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "modifier les groupes d activite",
+   "attendu": [
+    "Gérer les groupes d’activité des séminaristes"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "repartir les billets du sakafom pitiavana",
+   "attendu": [
+    "Sakafom-pitiavana : billets, enveloppes, vendeurs et ventes (administration)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "combien de visiteurs sur le site",
+   "attendu": [
+    "Combien de visiteurs sur le site ? (statistiques de visites)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "verifier l etat du site",
+   "attendu": [
+    "Vérifier que l’installation du site est en ordre (État du site)"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
