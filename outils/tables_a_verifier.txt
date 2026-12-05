@@ -87,6 +87,10 @@ notes_archives
 notes_proclamation
 notes_publication
 notes_verrous
+ospa_annees
+ospa_journal
+ospa_lignes
+ospa_rubriques
 pages_site
 paiements
 perf_mesures

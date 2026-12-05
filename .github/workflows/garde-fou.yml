@@ -3,6 +3,7 @@
 # 2) le site s'ouvre vraiment dans un navigateur (accueil + Administration › Master II),
 # 3) le correcteur de bibliographie donne toujours les formes de la Méthodologie du GSTF,
 # 4) les normes (normes-gstf.json) sont les mêmes partout : page « Préparer son mémoire », Master II, correcteur,
+# 4 bis) les calculs du rapport OSPA (totaux, dollars, arrondis, équilibre, continuité), sur des données inventées,
 # 5) (v691) aucun secret (gitleaks) et aucun fichier interne (note, banc, résultat, copie de base) dans ce dépôt PUBLIC,
 #    avec une FAUSSE base : rien n'est lu ni écrit dans Supabase, aucune clé n'est utilisée.
 # En cas de problème, le run devient rouge et GitHub envoie un email.
@@ -88,6 +89,11 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_normes.py .
 
+      - name: 4 bis. Rapport OSPA (calculs, données inventées)
+        id: ospa
+        continue-on-error: true
+        run: python3 outils/essai_ospa.py .
+
       - name: 5. Aide (questions écrites comme les vraies, détresse)
         id: aide
         continue-on-error: true
@@ -112,7 +118,7 @@ jobs:
       - name: Verdict
         if: always()
         run: |
-          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.secrets.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ] || [ "${{ steps.aide.outcome }}" != "success" ]; then
+          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.secrets.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ] || [ "${{ steps.ospa.outcome }}" != "success" ] || [ "${{ steps.aide.outcome }}" != "success" ]; then
             echo "❌ Le garde-fou a trouvé un problème : voir le résumé du run (en haut de la page)."
             exit 1
           fi
