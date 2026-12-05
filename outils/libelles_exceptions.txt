@@ -1,0 +1,57 @@
+# Citations entre « » de l'Aide qui ne sont PAS des boutons du site, ou que le code compose (texte variable).
+# Une par ligne. Version du 5 décembre 2026 (v753) : 20 citations triées une à une dans le code.
+# — composées par le code (vérifiées à l'écran)
+Imprimer les relevés de tous
+📤 Envoyer et afficher l’invitation
+📣 Relancer les N professeurs en retard
+🎟 Mes billets du Sakafom-pitiavana
+# — téléphone, ordinateur, imprimante, GitHub, Google
+Ajouter cet agenda ?
+S’abonner au calendrier ?
+Commit changes
+Courrier indésirable
+Promotions
+Date et heure automatiques
+Fichier › Enregistrer sous › PDF
+Imprimer › Enregistrer en PDF
+Imprimer des deux côtés
+Recto verso
+Ne pas déranger
+Verr. Maj
+Paramètres avancés
+Load failed
+Garde-fou
+Principal ; Secondaire
+# — exemples (titres, références, messages d'état, modèles)
+200 RAH
+Contexte et signification de la Déclaration Dominus Iesus
+Fomba malagasy rehefa misy fahoriana
+Lettre apostolique Tertio Millennio Adveniente
+Postface. Le dialogue devant nous
+État et Église en Allemagne
+ID.
+Ibid., p. 95.
+Où est l’article sur Lc 18 ?
+Fermé · ouvre lundi à 8 h
+Ouvert maintenant · ferme à 12 h
+Incomplète (2/4)
+Signalement n° 12
+SEMESTRE : 1
+— laisser en blanc —
+Question | mots-clés | étape 1 ; étape 2 | pour qui
+CONTRÔLE : relevés figés et remis intacts
+Installer une version
+Les trois pièces du site (GitHub, Supabase, OVH)
+Pourquoi cacher un bouton ne protège rien
+# — boutons et titres de « Aide » elle-même (composés dans aide.js, après les réponses)
+📮 Signaler un problème
+📤 Envoyer le diagnostic
+Revenir à la langue du site
+🔎 Aussi dans le site
+# — composé avec un retour à la ligne (app.js : « Appel de ce cours<br>(Portail Professeur) »)
+Appel de ce cours (Portail Professeur)
+# — textes des emails envoyés par la fonction « inviter » (hors du dépôt public)
+Ne plus recevoir
+Choisir mon nouveau mot de passe
+# — pages créées dans la base (Administration › Communication › Pages du site)
+🍽️ Menus de la semaine

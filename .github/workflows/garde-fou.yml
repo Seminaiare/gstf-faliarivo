@@ -97,6 +97,10 @@ jobs:
         continue-on-error: true
         run: python3 outils/relire_aide.py .
 
+      - name: 7. Noms de boutons cités par l'Aide (v753, avertit seulement)
+        continue-on-error: true
+        run: python3 outils/verifier_libelles.py . | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Captures d'écran
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
