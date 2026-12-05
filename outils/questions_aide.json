@@ -1970,7 +1970,7 @@
   {
    "role": "a",
    "q": "différence entre les deux dépôts GitHub",
-   "attendu": "Les deux dépôts : gstf-faliarivo (public) et gstf-sauvegarde (privé), quelle différence ?",
+   "attendu": "Les deux dépôts : le public (le site) et le privé (les sauvegardes), quelle différence ?",
    "ref": "juste"
   },
   {
