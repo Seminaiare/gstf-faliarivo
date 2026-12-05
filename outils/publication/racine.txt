@@ -55,6 +55,7 @@ text.js
 m-accueil.js
 m-fetes.js
 m-agenda.js
+m-edt.js
 m-articles.js
 m-bibliotheque.js
 m-marial.js

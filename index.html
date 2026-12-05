@@ -120,6 +120,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
         <button class="tab" role="tab" data-tab="documents" id="tab-documents">Études</button>
         <button class="tab" role="tab" data-tab="bibliotheque" id="tab-bibliotheque">Bibliothèque</button>
         <button class="tab" role="tab" data-tab="agenda" id="tab-agenda">Agenda</button>
+        <button class="tab" role="tab" data-tab="emploi" id="tab-emploi">Emploi du temps</button>
         <button class="tab" role="tab" data-tab="fetes" id="tab-fetes">Fêtes</button>
         <button class="tab" role="tab" data-tab="articles" id="tab-articles">Articles</button>
         <button class="tab" role="tab" data-tab="contact" id="tab-contact">Contact</button>
@@ -633,6 +634,14 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
       <div class="max-w-xl"><p class="eyebrow mb-1">Vérification</p>
       <h2 data-titre-page class="font-display text-3xl sm:text-4xl font-semibold mb-5">Carte d’étudiant</h2>
       <div id="carteRes"><p class="text-muted">Pour vérifier une carte d’étudiant du Séminaire, scannez le code QR imprimé sur la carte avec l’appareil photo d’un téléphone : cette page s’ouvre et indique si la carte est authentique et valable.</p></div></div>
+    </section>
+
+    <!-- ================= EMPLOI DU TEMPS (v766) : m-edt.js ================= -->
+    <section id="panel-emploi" role="tabpanel" hidden>
+      <div class="mb-6"><p class="eyebrow mb-1">Études</p>
+      <h2 data-titre-page class="font-display text-3xl sm:text-4xl font-semibold">Emploi du temps</h2>
+      <p class="text-muted">Votre semaine de cours : votre classe si vous êtes étudiant, vos cours si vous êtes professeur. Choisissez une autre classe dans la liste.</p></div>
+      <div id="edtApp"></div>
     </section>
 
     <section id="panel-agenda" role="tabpanel" hidden>
@@ -1322,7 +1331,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
 <div id="printArea" hidden></div>
 <div id="toastHost" class="fixed z-30 flex flex-col gap-2" style="right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; align-items: flex-end"></div>
 
-<script>window.GSTF_V=765;window.GSTF_EMP={"fiches.js":"ff8d9cfab1","i18n.js":"1547ed40bd","aide.js":"981aa41703","nouveautes.js":"3760c27ec4","espace.js":"da5b050a4e","chiffres.json":"97c3cd2f7d","app.js":"e76979e5e1","site.css":"fe2154f84a","m-agenda.js":"993e702438","m-articles.js":"cddc60b3fd","m-bibliotheque.js":"85bb6a571d","m-portail.js":"bc8d1c1e31","m-marial.js":"e223999b3d","le-seminaire.html":"1be788c38d","programme-des-etudes.html":"0af56ab7ea","corps-enseignant.html":"b4085d06e5","calendrier-academique.html":"dd2a108faa","contact-acces.html":"9eef65252f","inscription-seminaire.html":"caebc0f58a","bibliotheque-seminaire.html":"e434c59b6d","soutenir-seminaire.html":"ec7076a504","preparer-son-memoire.html":"3603cfebd0","m-master.js":"0b9218a272","m-accueil.js":"4dda9f32e5","m-references.js":"494ce834d5","biblio-normes.js":"dc9e0fd781","restauration.js":"a580ab97f0","m-fetes.js":"f1356639d2"};window.GSTF_TAILLES={"app.js":378,"espace.js":500,"aide.js":137,"site.css":34}</script><script defer src="/app.js?v=e76979e5e1"></script>
+<script>window.GSTF_V=766;window.GSTF_EMP={"fiches.js":"ff8d9cfab1","i18n.js":"1547ed40bd","aide.js":"981aa41703","nouveautes.js":"b0f50c7e56","espace.js":"da5b050a4e","chiffres.json":"97c3cd2f7d","app.js":"57cc2dc94c","site.css":"fe2154f84a","m-agenda.js":"993e702438","m-articles.js":"cddc60b3fd","m-bibliotheque.js":"85bb6a571d","m-portail.js":"bc8d1c1e31","m-marial.js":"e223999b3d","le-seminaire.html":"1be788c38d","programme-des-etudes.html":"0af56ab7ea","corps-enseignant.html":"b4085d06e5","calendrier-academique.html":"dd2a108faa","contact-acces.html":"9eef65252f","inscription-seminaire.html":"caebc0f58a","bibliotheque-seminaire.html":"e434c59b6d","soutenir-seminaire.html":"ec7076a504","preparer-son-memoire.html":"3603cfebd0","m-master.js":"0b9218a272","m-accueil.js":"4dda9f32e5","m-references.js":"494ce834d5","biblio-normes.js":"dc9e0fd781","restauration.js":"a580ab97f0","m-fetes.js":"f1356639d2","m-edt.js":"8d90e29e5a"};window.GSTF_TAILLES={"app.js":378,"espace.js":500,"aide.js":137,"site.css":34}</script><script defer src="/app.js?v=57cc2dc94c"></script>
 <script>/* v683 : améliorations de la page d’accueil (m-accueil.js) */addEventListener("DOMContentLoaded",function(){try{chargerMorceau("accueil")}catch(e){}});</script>
 </body>
 </html>

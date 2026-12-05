@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""GSTF · Essai de l'onglet « Emploi du temps » (v766), dans un vrai navigateur.
+
+Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'est lu ni
+écrit dans Supabase. Vérifie, sur ordinateur et sur téléphone :
+  - l'onglet s'ouvre sans erreur JavaScript et montre la semaine ;
+  - visiteur : 1re année ; étudiant de 2e année : sa classe ; professeur : « Mes cours » ;
+  - les séances affichées pour une semaine connue sont celles de DATA.EDT ;
+  - la navigation d'une semaine à l'autre ;
+  - administration, base absente : « Exécutez d'abord le fichier 229 ».
+Usage : python3 outils/essai_edt.py .
+"""
+import functools, http.server, os, sys, threading
+from playwright.sync_api import sync_playwright
+
+RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+FAUSSE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fausse_base_essai.js"), encoding="utf-8").read()
+problemes, bons = [], []
+
+
+class Silence(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8766), functools.partial(Silence, directory=RACINE))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+VUE = """async (profil) => {
+  state.profil = profil; EDT_VUE = null; EDT_SEM = null; EDT_ETAT = null;
+  showTab('emploi');
+  for (let i = 0; i < 40 && !(document.querySelector('#edtApp') || {}).innerText; i++) await new Promise(r => setTimeout(r, 100));
+  for (let i = 0; i < 40 && typeof renderEdtOnglet !== 'function'; i++) await new Promise(r => setTimeout(r, 100));
+  await renderEdtOnglet();
+  return document.querySelector('#edtApp').innerText;
+}"""
+
+
+def essai(largeur, nom):
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        c = b.new_context(viewport={"width": largeur, "height": 900}, service_workers="block")
+        pg = c.new_page()
+        err = []
+        pg.on("pageerror", lambda e: err.append(str(e)))
+        pg.add_init_script(FAUSSE)
+
+        def route(r):
+            u = r.request.url
+            if "supabase" in u and u.endswith(".js"):
+                return r.fulfill(status=404, body="")
+            if not u.startswith("http://127.0.0.1"):
+                return r.fulfill(status=204, body="")
+            return r.continue_()
+
+        pg.route("**/*", route)
+        pg.goto("http://127.0.0.1:8766/index.html", wait_until="domcontentloaded")
+        pg.wait_for_timeout(2500)
+        if not pg.query_selector("#tab-emploi"):
+            problemes.append(f"[{nom}] bouton « Emploi du temps » absent du menu")
+        t = pg.evaluate(VUE, None)
+        if "Semaine du" not in t or "1re" not in t and "1ère" not in t and "année" not in t:
+            problemes.append(f"[{nom}] visiteur : semaine non affichée ({t[:120]!r})")
+        # Semaine connue : 5 octobre 2026, 2e année = 10 séances dans DATA.EDT
+        t = pg.evaluate("""async () => { state.profil = {type:'etudiant', annee:2}; EDT_VUE = null; EDT_SEM = '2026-10-05';
+            await renderEdtOnglet(); return [document.querySelectorAll('#edtFeuille li').length, document.querySelector('#edtApp').innerText,
+              ['2026-10-05','2026-10-06','2026-10-07','2026-10-08','2026-10-09','2026-10-10'].reduce((n,j)=>n+(EDT[j]?EDT[j].y[2].filter(Boolean).length+(EDT[j].ev?1:0):0),0)]; }""")
+        if t[0] != t[2]:
+            problemes.append(f"[{nom}] étudiant de 2e année : {t[0]} lignes au lieu de {t[2]} (DATA.EDT)")
+        if "Mariologie" not in t[1]:
+            problemes.append(f"[{nom}] étudiant de 2e année : « Mariologie » absent de la semaine du 5 octobre")
+        t = pg.evaluate("""async () => { document.querySelector('#edtSuiv').click(); await new Promise(r => setTimeout(r, 300));
+            return EDT_SEM; }""")
+        if t != "2026-10-12":
+            problemes.append(f"[{nom}] semaine suivante : {t} au lieu de 2026-10-12")
+        t = pg.evaluate("""async () => { state.profil = {type:'enseignant', role:'enseignant', id:'luca'}; EDT_VUE = null; EDT_SEM = '2026-10-19';
+            await renderEdtOnglet(); return document.querySelector('#edtApp').innerText; }""")
+        if "Mes cours" not in t or "Langue hébraïque biblique" not in t or "Mariologie" in t:
+            problemes.append(f"[{nom}] professeur : « Mes cours » ne montre pas seulement ses cours")
+        t = pg.evaluate("""async () => { state.profil = {type:'enseignant', role:'prefet', id:'rodolphe'}; EDT_VUE = null; EDT_ETAT = null;
+            await renderEdtOnglet(); return document.querySelector('#edtApp').innerText; }""")
+        if "fichier 229" not in t:
+            problemes.append(f"[{nom}] administration : l'état de la base n'est pas indiqué")
+        pg.screenshot(path=os.path.join(RACINE, f"edt_{nom}.png") if os.environ.get("EDT_CAPTURES") else "/dev/null")
+        if err:
+            problemes.append(f"[{nom}] erreur(s) JavaScript : " + " | ".join(err[:3]))
+        else:
+            bons.append(f"{nom} : onglet ouvert, semaine juste, sans erreur")
+        b.close()
+
+
+essai(1280, "ordinateur")
+essai(390, "telephone")
+srv.shutdown()
+print("## Emploi du temps (v766)\n")
+for x in bons:
+    print("- ✅ " + x)
+for x in problemes:
+    print("- ❌ " + x)
+sys.exit(1 if problemes else 0)
