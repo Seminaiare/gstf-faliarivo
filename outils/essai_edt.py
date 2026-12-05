@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · Essai de l'onglet « Emploi du temps » (v766), dans un vrai navigateur.
+"""GSTF · Essai de l'onglet « Emploi du temps » (v766, v767), dans un vrai navigateur.
 
 Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'est lu ni
 écrit dans Supabase. Vérifie, sur ordinateur et sur téléphone :
@@ -7,7 +7,9 @@ Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'e
   - visiteur : 1re année ; étudiant de 2e année : sa classe ; professeur : « Mes cours » ;
   - les séances affichées pour une semaine connue sont celles de DATA.EDT ;
   - la navigation d'une semaine à l'autre ;
-  - administration, base absente : « Exécutez d'abord le fichier 229 ».
+  - administration, base absente : « Exécutez d'abord le fichier 229 » ;
+  - (v767) base installée, simulée : cours annulé barré, déplacé aux deux dates, changements,
+    gestes de l'administration ; comparaison base / site identique sur le prévu.
 Usage : python3 outils/essai_edt.py .
 """
 import functools, http.server, os, sys, threading
@@ -81,6 +83,41 @@ def essai(largeur, nom):
             await renderEdtOnglet(); return document.querySelector('#edtApp').innerText; }""")
         if "fichier 229" not in t:
             problemes.append(f"[{nom}] administration : l'état de la base n'est pas indiqué")
+        # v767 : base installée (réponses simulées), semaine du 7 décembre 2026, 1re année
+        t = pg.evaluate("""async () => {
+            const S = (id, cle, j, k, st, extra) => Object.assign({seance_id:id, classe:1, creneau:k, cours_id:cle, intitule:C[cle].nom,
+              enseignant_id:C[cle].prof, enseignant_nom:null, statut:st, origine:'import', motif:null, change_le:null, exceptions:[],
+              jour:j, debut:j+'T'+['08:00','10:00','14:30'][k-1]+':00', fin:j+'T'+['10:00','12:00','16:30'][k-1]+':00',
+              prevu_debut:j+'T'+['08:00','10:00','14:30'][k-1]+':00', prevu_fin:j+'T'+['10:00','12:00','16:30'][k-1]+':00'}, extra||{});
+            const lignes = [];
+            ['2026-12-07','2026-12-08','2026-12-09','2026-12-11','2026-12-12'].forEach(j => EDT[j].y[1].forEach((v,i) => { if (v && !v.startsWith('~')) lignes.push(S(lignes.length+1, v, j, i+1, 'prevue')); }));
+            lignes[0] = Object.assign(lignes[0], {statut:'annulee', motif:'Professeur malade', change_le:'2026-12-05T10:00:00+00:00', exceptions:['annule']});
+            Object.assign(lignes[1], {statut:'deplacee', motif:'Visite', jour:'2026-12-08', debut:'2026-12-08T14:30:00', fin:'2026-12-08T16:30:00', exceptions:['deplace']});
+            sb.rpc = async (n) => n==='edt_etat_base' ? {data:{etape:2, seances:914, jours_compares:3, ecarts_14_jours:0, data_edt_retire:false}, error:null}
+              : n==='edt_semaine' ? {data:lignes, error:null}
+              : n==='edt_mes_changements' ? {data:[{id:1, titre:'Cours annulé', message:'Livres historiques du 07/12 — Professeur malade', classe:1, du_jour:false}], error:null}
+              : n==='edt_exceptions_semaine' ? {data:[{id:1, type:'annule', motif:'Professeur malade', intitule:'Livres historiques', classe:1, prevu_debut:'2026-12-07T08:00:00', auteur_nom:'Essai', retiree:false}], error:null}
+              : {data:null, error:null};
+            state.profil = {type:'enseignant', role:'prefet', id:'rodolphe'}; EDT_VUE = {classe:1}; EDT_SEM = '2026-12-07'; EDT_ETAT = null;
+            await renderEdtOnglet();
+            const box = document.querySelector('#edtApp');
+            return [box.innerText, box.querySelectorAll('.edt-l [data-ok]').length, box.querySelectorAll('#edtMOk').length,
+                    [...box.querySelectorAll('.edt-l span[style*=line-through]')].length];
+        }""")
+        if "annulé" not in t[0] or "Professeur malade" not in t[0]:
+            problemes.append(f"[{nom}] v767 : le cours annulé et son motif ne s'affichent pas")
+        if "déplacé au" not in t[0] or "déplacé (prévu" not in t[0]:
+            problemes.append(f"[{nom}] v767 : le cours déplacé n'apparaît pas aux deux dates")
+        if t[3] < 2:
+            problemes.append(f"[{nom}] v767 : annulé et ancienne date non barrés ({t[3]})")
+        if "Changements" not in t[0] or t[1] < 5 or t[2] != 1:
+            problemes.append(f"[{nom}] v767 : encadré des changements ou gestes de l'administration absents")
+        if "identique" not in t[0]:
+            problemes.append(f"[{nom}] v767 : la comparaison base / site (prévu) n'est pas identique")
+        t = pg.evaluate("""async () => { state.profil = {type:'etudiant', annee:1}; EDT_VUE = null; await renderEdtOnglet();
+            return [document.querySelectorAll('#edtApp [data-ok]').length, document.querySelectorAll('#edtMOk').length]; }""")
+        if t != [0, 0]:
+            problemes.append(f"[{nom}] v767 : un étudiant voit les gestes de l'administration")
         pg.screenshot(path=os.path.join(RACINE, f"edt_{nom}.png") if os.environ.get("EDT_CAPTURES") else "/dev/null")
         if err:
             problemes.append(f"[{nom}] erreur(s) JavaScript : " + " | ".join(err[:3]))
@@ -92,7 +129,7 @@ def essai(largeur, nom):
 essai(1280, "ordinateur")
 essai(390, "telephone")
 srv.shutdown()
-print("## Emploi du temps (v766)\n")
+print("## Emploi du temps (v766, v767)\n")
 for x in bons:
     print("- ✅ " + x)
 for x in problemes:

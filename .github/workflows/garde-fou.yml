@@ -104,7 +104,7 @@ jobs:
       - name: 4 quater. Emploi du temps (onglet, données du site)
         id: edt
         continue-on-error: true
-        run: python3 outils/essai_edt.py . | tee -a "$GITHUB_STEP_SUMMARY"
+        run: set -o pipefail; python3 outils/essai_edt.py . | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: 5. Aide (questions écrites comme les vraies, détresse)
         id: aide
