@@ -7,7 +7,10 @@
    v767 (fichier 231) : les changements (annulé, déplacé, remplacé, rattrapage) s'affichent avec
    leur motif ; encadré « Changements » pour sa classe ou ses cours ; pour le Père Préfet et le
    secrétariat : changer une séance, placer un rattrapage, annulation en masse, retirer un changement.
+   v768 (fichier 232) : tableau « État de l'emploi du temps » (bloquants, avertissements), chaque
+   ligne ouvre la semaine concernée ; les changements sont contrôlés par la base avant d'être enregistrés.
    Administration : état de la base, import, comparaison base / site (sur le PRÉVU) de chaque semaine. */
+let EDT_CTRL=null;
 let EDT_SEM=null,EDT_VUE=null,EDT_ETAT=null;
 function edtIso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function edtLundi(s){const d=new Date(s+"T12:00:00");d.setDate(d.getDate()-(d.getDay()+6)%7);return edtIso(d)}
@@ -64,7 +67,8 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
       lignes=b.concat(edtSemaineSite(EDT_SEM,EDT_VUE).filter(l=>l.ev));source="base";
       if(admin&&!etat.data_edt_retire&&EDT_VUE.classe)comp=edtComparer(edtSemaineSite(EDT_SEM,EDT_VUE),b)}catch{lignes=null}
     if(state.profil&&etat.etape>=2){try{const r=await sb.rpc("edt_mes_changements",{p_jours:14});chg=r.error?[]:r.data||[]}catch{}
-      if(gere)try{const r=await sb.rpc("edt_exceptions_semaine",{p_lundi:EDT_SEM});exs=r.error?[]:r.data||[]}catch{}}}
+      if(gere)try{const r=await sb.rpc("edt_exceptions_semaine",{p_lundi:EDT_SEM});exs=r.error?[]:r.data||[]}catch{}}
+    if(admin&&etat.etape>=3&&!EDT_CTRL)try{const r=await sb.rpc("edt_etat");EDT_CTRL=r.error?null:r.data}catch{}}
   if(!lignes)lignes=edtSemaineSite(EDT_SEM,EDT_VUE);
   const jours=[...new Set(lignes.map(l=>l.j))].sort(),lus=edtLu(),nonlus=chg.filter(n=>!lus.has(n.id));
   const prof=state.profil&&state.profil.type==="enseignant"&&COURS.some(c=>c.prof===state.profil.id);
@@ -91,6 +95,16 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
         <label>Du <input type="datetime-local" class="field py-1" id="edtMDu"></label><label>Au <input type="datetime-local" class="field py-1" id="edtMAu"></label>
         ${[1,2,3].map(a=>`<label><input type="checkbox" class="edtMC" value="${a}" checked> ${esc(edtAn(a))}</label>`).join("")}
         <input class="field py-1" id="edtMMotif" placeholder="Motif"><button type="button" class="btn btn-sm" id="edtMOk">Annuler ces cours</button></div></details>`}
+  if(admin&&EDT_CTRL){const L=EDT_CTRL.lignes||[],bl=L.filter(l=>l.gravite==="bloquant"),av=L.filter(l=>l.gravite!=="bloquant"),
+      reg={classe_double:"Classe à deux endroits",professeur_double:"Professeur à deux endroits",salle_double:"Salle prise deux fois",jour_sans_cours:"Jour sans cours",professeur_indisponible:"Professeur indisponible",salle:"Salle",
+        volume_insuffisant:"Volume horaire non atteint",volume_depasse:"Volume horaire dépassé",hors_semestre:"Hors de son semestre",cours_autre_annee:"Cours d’une autre année",jour_ferie_propose:"Jour férié à valider",
+        professeur_trop_charge:"Professeur trop chargé",trop_de_seances:"Trop de séances",sans_professeur:"Sans professeur",vie_communautaire:"Vie communautaire"},
+      li=l=>`<li>${l.jour?`<button type="button" class="linkbtn" data-voir="${esc(l.jour)}" data-cl="${esc(l.classe||"")}">${esc(edtJourLbl(l.jour))}</button> · `:""}${esc(l.message)}</li>`,
+      grp=(t,ouvert)=>{const g={};t.forEach(l=>(g[l.regle]=g[l.regle]||[]).push(l));return Object.keys(g).map(k=>`<details class="mt-1" ${ouvert?"open":""}><summary>${esc(reg[k]||k)} (${g[k].length})</summary><ul class="text-sm ml-4">${g[k].map(li).join("")}</ul></details>`).join("")};
+    html+=`<div class="mt-6 p-3 border border-line rounded-lg" id="edtEtat"><p class="font-semibold">État de l’emploi du temps</p>
+      <p class="text-sm"><b style="color:${bl.length?"var(--bad,#a00)":"inherit"}">${bl.length} bloquant(s)</b> · ${av.length} avertissement(s) · ${esc(EDT_CTRL.rattrapages_a_placer)} rattrapage(s) à placer
+      <button type="button" class="linkbtn text-xs" id="edtEtatMaj">Actualiser</button></p>${bl.length?`<div class="mt-2">${grp(bl,!0)}</div>`:""}
+      ${av.length?`<details class="mt-2"><summary class="text-sm">Avertissements</summary><div class="ml-2">${grp(av)}</div></details>`:""}</div>`}
   if(admin){html+='<div class="text-sm text-muted mt-6 pt-4 border-t border-line">';
     if(etat.absente)html+="<p>Base de l’emploi du temps : pas encore installée. Exécutez d’abord le fichier 229 dans Supabase (sur un projet d’essai, puis sur le vrai projet). En attendant, l’onglet montre l’emploi du temps actuel du site.</p>";
     else{html+=`<p>Base de l’emploi du temps : étape ${esc(etat.etape)} installée · ${esc(etat.seances)} séances publiées · source affichée : ${source==="base"?"la base":"le site"}.</p>`;
@@ -99,12 +113,14 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
     html+="</div>"}
   box.innerHTML=html;
   const msg=(t,mal)=>{const m=$("#edtMsg");if(m){m.textContent=t;m.style.color=mal?"var(--bad,#a00)":""}};
-  const apres=async r=>{if(r.error){msg(errText(r.error),!0);return}await edtEtat(!0);renderEdtOnglet()};
+  const apres=async r=>{if(r.error){msg(errText(r.error),!0);return}EDT_CTRL=null;await edtEtat(!0);renderEdtOnglet()};
   $("#edtPrec").onclick=()=>{EDT_SEM=edtPlus(EDT_SEM,-7);renderEdtOnglet()};
   $("#edtSuiv").onclick=()=>{EDT_SEM=edtPlus(EDT_SEM,7);renderEdtOnglet()};
   $("#edtAuj").onclick=()=>{EDT_SEM=edtLundi(TODAY);renderEdtOnglet()};
   $("#edtVue").onchange=e=>{const v=e.target.value;EDT_VUE=v==="p"?{prof:state.profil.id}:{classe:Number(v.slice(1))};renderEdtOnglet()};
   $("#edtImp").onclick=()=>{document.body.classList.add("edt-impression");window.print();setTimeout(()=>document.body.classList.remove("edt-impression"),500)};
+  box.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>{EDT_SEM=edtLundi(b.dataset.voir);if(b.dataset.cl)EDT_VUE={classe:Number(b.dataset.cl)};renderEdtOnglet().then(()=>{const f=$("#edtFeuille");f&&f.scrollIntoView({behavior:"smooth"})})});
+  const em=$("#edtEtatMaj");if(em)em.onclick=()=>{EDT_CTRL=null;renderEdtOnglet()};
   const lu=$("#edtLus");if(lu)lu.onclick=()=>{try{const s=edtLu();chg.forEach(n=>s.add(n.id));localStorage.setItem("gstf-edt-lus",JSON.stringify([...s].slice(-300)))}catch{}renderEdtOnglet()};
   box.querySelectorAll(".edt-l").forEach(li=>{const ok=li.querySelector("[data-ok]");if(!ok)return;const q=s=>li.querySelector(s);
     const maj=()=>{const t=q("[data-t]").value;q("[data-d]").hidden=q("[data-k]").hidden=!["deplace","rattrapage"].includes(t);q("[data-p]").hidden=t!=="remplace"};q("[data-t]").onchange=maj;maj();

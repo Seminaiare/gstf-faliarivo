@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · Essai de l'onglet « Emploi du temps » (v766, v767), dans un vrai navigateur.
+"""GSTF · Essai de l'onglet « Emploi du temps » (v766 à v768), dans un vrai navigateur.
 
 Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'est lu ni
 écrit dans Supabase. Vérifie, sur ordinateur et sur téléphone :
@@ -93,9 +93,13 @@ def essai(largeur, nom):
             ['2026-12-07','2026-12-08','2026-12-09','2026-12-11','2026-12-12'].forEach(j => EDT[j].y[1].forEach((v,i) => { if (v && !v.startsWith('~')) lignes.push(S(lignes.length+1, v, j, i+1, 'prevue')); }));
             lignes[0] = Object.assign(lignes[0], {statut:'annulee', motif:'Professeur malade', change_le:'2026-12-05T10:00:00+00:00', exceptions:['annule']});
             Object.assign(lignes[1], {statut:'deplacee', motif:'Visite', jour:'2026-12-08', debut:'2026-12-08T14:30:00', fin:'2026-12-08T16:30:00', exceptions:['deplace']});
-            sb.rpc = async (n) => n==='edt_etat_base' ? {data:{etape:2, seances:914, jours_compares:3, ecarts_14_jours:0, data_edt_retire:false}, error:null}
+            EDT_CTRL = null;
+            sb.rpc = async (n) => n==='edt_etat_base' ? {data:{etape:3, seances:914, jours_compares:3, ecarts_14_jours:0, data_edt_retire:false}, error:null}
               : n==='edt_semaine' ? {data:lignes, error:null}
               : n==='edt_mes_changements' ? {data:[{id:1, titre:'Cours annulé', message:'Livres historiques du 07/12 — Professeur malade', classe:1, du_jour:false}], error:null}
+              : n==='edt_etat' ? {data:{bloquants:1, avertissements:1, rattrapages_a_placer:2, lignes:[
+                  {gravite:'bloquant', regle:'professeur_double', message:'P. Abdon RAFIDISON : deux cours au même moment', jour:'2026-12-16', classe:1},
+                  {gravite:'avertissement', regle:'volume_insuffisant', message:'Catéchèse (3e) : 24 h placées pour 30 h', jour:null, classe:3}]}, error:null}
               : n==='edt_exceptions_semaine' ? {data:[{id:1, type:'annule', motif:'Professeur malade', intitule:'Livres historiques', classe:1, prevu_debut:'2026-12-07T08:00:00', auteur_nom:'Essai', retiree:false}], error:null}
               : {data:null, error:null};
             state.profil = {type:'enseignant', role:'prefet', id:'rodolphe'}; EDT_VUE = {classe:1}; EDT_SEM = '2026-12-07'; EDT_ETAT = null;
@@ -112,6 +116,11 @@ def essai(largeur, nom):
             problemes.append(f"[{nom}] v767 : annulé et ancienne date non barrés ({t[3]})")
         if "Changements" not in t[0] or t[1] < 5 or t[2] != 1:
             problemes.append(f"[{nom}] v767 : encadré des changements ou gestes de l'administration absents")
+        if "État de l’emploi du temps" not in t[0] or "1 bloquant(s)" not in t[0] or "RAFIDISON" not in t[0]:
+            problemes.append(f"[{nom}] v768 : le tableau « État de l’emploi du temps » ne s’affiche pas")
+        t2 = pg.evaluate("""async () => { document.querySelector('[data-voir="2026-12-16"]').click(); await new Promise(r => setTimeout(r, 400)); return EDT_SEM; }""")
+        if t2 != "2026-12-14":
+            problemes.append(f"[{nom}] v768 : le lien de l’état n’ouvre pas la bonne semaine ({t2})")
         if "identique" not in t[0]:
             problemes.append(f"[{nom}] v767 : la comparaison base / site (prévu) n'est pas identique")
         t = pg.evaluate("""async () => { state.profil = {type:'etudiant', annee:1}; EDT_VUE = null; await renderEdtOnglet();
@@ -129,7 +138,7 @@ def essai(largeur, nom):
 essai(1280, "ordinateur")
 essai(390, "telephone")
 srv.shutdown()
-print("## Emploi du temps (v766, v767)\n")
+print("## Emploi du temps (v766 à v768)\n")
 for x in bons:
     print("- ✅ " + x)
 for x in problemes:
