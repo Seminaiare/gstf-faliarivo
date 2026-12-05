@@ -15,6 +15,9 @@
    v771 (fichier 235) : examens, à partir du calendrier des examens existant. Administration :
    surveillants, plan de salle par numéro, émargement, procès-verbal ; surveillant : ses examens ;
    étudiant : sa salle et sa place.
+   v772 (fichier 236) : sujets d'examen déposés par le professeur du cours dans un casier privé
+   (Père Préfet et secrétariat seuls avant l'épreuve ; annales ensuite), aménagements notés par le
+   Père Préfet, visibles des seuls surveillants concernés (colonne de la liste d'émargement).
    Administration : état de la base, import, comparaison base / site (sur le PRÉVU) de chaque semaine. */
 let EDT_CTRL=null;
 let EDT_SEM=null,EDT_VUE=null,EDT_ETAT=null;
@@ -112,6 +115,7 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
       <button type="button" class="linkbtn text-xs" id="edtEtatMaj">Actualiser</button></p>${bl.length?`<div class="mt-2">${grp(bl,!0)}</div>`:""}
       ${av.length?`<details class="mt-2"><summary class="text-sm">Avertissements</summary><div class="ml-2">${grp(av)}</div></details>`:""}</div>`}
   if(etat.etape>=5&&state.profil)html+=`<details class="mt-6 p-3 border border-line rounded-lg" id="edtExam"><summary class="font-semibold">Examens${admin?" : surveillance, plans de salle, procès-verbaux":state.profil.type==="etudiant"?" : ma salle et ma place":" : mes surveillances"}</summary><div id="edtExamCorps" class="text-sm mt-2">Chargement…</div></details>`;
+  if(etat.etape>=6&&(gere||prof))html+=`<details class="mt-3 p-3 border border-line rounded-lg" id="edtSujets"><summary class="font-semibold">Sujets d’examen</summary><div id="edtSujetsCorps" class="text-sm mt-2">Chargement…</div></details>`;
   if(etat.etape>=4&&(admin||prof))html+=`<details class="mt-6 p-3 border border-line rounded-lg" id="edtHeures"><summary class="font-semibold">Heures et volume horaire</summary><div id="edtHeuresCorps" class="text-sm mt-2">Chargement…</div></details>`;
   if(admin){html+='<div class="text-sm text-muted mt-6 pt-4 border-t border-line">';
     if(etat.absente)html+="<p>Base de l’emploi du temps : pas encore installée. Exécutez d’abord le fichier 229 dans Supabase (sur un projet d’essai, puis sur le vrai projet). En attendant, l’onglet montre l’emploi du temps actuel du site.</p>";
@@ -130,6 +134,7 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
   box.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>{EDT_SEM=edtLundi(b.dataset.voir);if(b.dataset.cl)EDT_VUE={classe:Number(b.dataset.cl)};renderEdtOnglet().then(()=>{const f=$("#edtFeuille");f&&f.scrollIntoView({behavior:"smooth"})})});
   const dh=$("#edtHeures");if(dh)dh.addEventListener("toggle",()=>{if(dh.open)edtHeures(admin,prof)},{once:!0});
   const dx=$("#edtExam");if(dx)dx.addEventListener("toggle",()=>{if(dx.open)edtExamens(gere)},{once:!0});
+  const ds=$("#edtSujets");if(ds)ds.addEventListener("toggle",()=>{if(ds.open)edtSujets(gere)},{once:!0});
   const em=$("#edtEtatMaj");if(em)em.onclick=()=>{EDT_CTRL=null;renderEdtOnglet()};
   const lu=$("#edtLus");if(lu)lu.onclick=()=>{try{const s=edtLu();chg.forEach(n=>s.add(n.id));localStorage.setItem("gstf-edt-lus",JSON.stringify([...s].slice(-300)))}catch{}renderEdtOnglet()};
   box.querySelectorAll(".edt-l").forEach(li=>{const ok=li.querySelector("[data-ok]");if(!ok)return;const q=s=>li.querySelector(s);
@@ -195,7 +200,7 @@ async function edtExamens(gere){const z=$("#edtExamCorps");if(!z)return;const p=
       ${gere?`<select class="field py-0 text-xs" data-sv><option value="">Ajouter un surveillant…</option>${profs.map(k=>`<option value="${esc(k)}">${esc(profName(k))}</option>`).join("")}</select><input class="field py-0 text-xs" data-svs placeholder="Salle" style="max-width:7rem"><button type="button" class="btn btn-ghost btn-sm" data-svok>Ajouter</button>
       <input class="field py-0 text-xs" data-salles placeholder="Salles : A:30, B:40" value="${esc(x.salle||"")}" style="max-width:12rem"><button type="button" class="btn btn-ghost btn-sm" data-plan>Plan de salle</button>`:""}
       <button type="button" class="btn btn-ghost btn-sm" data-em>Émargement</button>
-      <button type="button" class="btn btn-ghost btn-sm" data-pv>Procès-verbal</button></div><div data-sortie class="mt-1"></div></div>`}).join("");
+      <button type="button" class="btn btn-ghost btn-sm" data-pv>Procès-verbal</button>${p.role==="prefet"?'<button type="button" class="btn btn-ghost btn-sm" data-am>Aménagement</button>':""}</div><div data-sortie class="mt-1"></div></div>`}).join("");
     z.querySelectorAll("[data-ex]").forEach(d=>{const id=Number(d.dataset.ex),x=mes.find(e=>e.id===id),q=k=>d.querySelector(k),out=q("[data-sortie]");
       const titre=(x.intitule||(C[x.cours_id]&&C[x.cours_id].nom)||"")+" — "+edtAn(x.classe)+" — "+edtJourLbl(x.jour);
       if(q("[data-svok]"))q("[data-svok]").onclick=async()=>{const e=q("[data-sv]").value;if(!e)return;const r=await sb.from("edt_surveillances").insert({examen_id:id,enseignant_id:e,salle:q("[data-svs]").value.trim()});
@@ -203,12 +208,38 @@ async function edtExamens(gere){const z=$("#edtExamCorps");if(!z)return;const p=
       if(q("[data-plan]"))q("[data-plan]").onclick=async()=>{const r=await sb.rpc("edt_generer_plan",{p_examen:id,p_salles:q("[data-salles]").value.trim()||null});
         if(r.error){out.textContent=errText(r.error);return}out.textContent=`${r.data.places} étudiant(s) placé(s)`+(r.data.sans_place?` · ${r.data.sans_place} sans place : ajoutez une salle`:"")+". Imprimez avec « Émargement ».";};
       q("[data-em]").onclick=async()=>{const r=await sb.rpc("edt_liste_examen",{p_examen:id});if(r.error){out.textContent=errText(r.error);return}const l=r.data||[];
+        let am=[];try{const a=await sb.from("edt_amenagements").select("etudiant_id, examen_id, temps_sup_min, salle_a_part, note").eq("actif",!0);am=(a.data||[]).filter(v=>v.examen_id==null||v.examen_id===id)}catch{}
+        const amTxt=e=>am.filter(v=>v.etudiant_id===e.etudiant_id).map(v=>[v.temps_sup_min?"+"+v.temps_sup_min+" min":"",v.salle_a_part?"salle à part":"",v.note||""].filter(Boolean).join(", ")).join(" ; ");
         const salles=[...new Set(l.map(e=>e.salle||""))];
-        imprimer("Émargement — "+titre,salles.map(sa=>`${sa?`<h3>${esc(sa)}</h3>`:""}<table><tr><th>Place</th><th>N°</th><th>Nom et prénoms</th><th>Absences</th><th>Signature</th></tr>${l.filter(e=>(e.salle||"")===sa).sort((a,b)=>(a.place||0)-(b.place||0)||(a.numero||0)-(b.numero||0)).map(e=>`<tr><td>${esc(e.place??"")}</td><td>${esc(e.numero??"")}</td><td>${esc(e.nom)} ${esc(e.prenoms||"")}</td><td>${e.a_signaler?"<b>"+Math.round(e.taux_absence*100)+" %</b>":Math.round((e.taux_absence||0)*100)+" %"}</td><td style="width:35%"></td></tr>`).join("")}</table>`).join(""))};
+        imprimer("Émargement — "+titre,salles.map(sa=>`${sa?`<h3>${esc(sa)}</h3>`:""}<table><tr><th>Place</th><th>N°</th><th>Nom et prénoms</th><th>Absences</th>${am.length?"<th>Aménagement</th>":""}<th>Signature</th></tr>${l.filter(e=>(e.salle||"")===sa).sort((a,b)=>(a.place||0)-(b.place||0)||(a.numero||0)-(b.numero||0)).map(e=>`<tr><td>${esc(e.place??"")}</td><td>${esc(e.numero??"")}</td><td>${esc(e.nom)} ${esc(e.prenoms||"")}</td><td>${e.a_signaler?"<b>"+Math.round(e.taux_absence*100)+" %</b>":Math.round((e.taux_absence||0)*100)+" %"}</td>${am.length?`<td>${esc(amTxt(e))}</td>`:""}<td style="width:30%"></td></tr>`).join("")}</table>`).join(""))};
+      if(q("[data-am]"))q("[data-am]").onclick=async()=>{const r=await sb.rpc("edt_liste_examen",{p_examen:id}),l=r.data||[];
+        out.innerHTML=`<div class="flex flex-wrap gap-1 items-center"><select class="field py-0 text-xs" data-ame>${l.map(e=>`<option value="${e.etudiant_id}">${esc((e.numero??"")+" "+e.nom+" "+(e.prenoms||""))}</option>`).join("")}</select><input type="number" min="0" step="5" class="field py-0 text-xs" data-amt placeholder="Minutes en plus" style="max-width:8rem"><label class="text-xs"><input type="checkbox" data-ams> salle à part</label><label class="text-xs"><input type="checkbox" data-amx checked> cet examen seulement</label><input class="field py-0 text-xs" data-amn placeholder="Note (visible des surveillants)"><button type="button" class="btn btn-sm" data-amok>Enregistrer</button></div>`;
+        out.querySelector("[data-amok]").onclick=async()=>{const g=k=>out.querySelector(k);const r2=await sb.from("edt_amenagements").insert({etudiant_id:Number(g("[data-ame]").value),examen_id:g("[data-amx]").checked?id:null,temps_sup_min:Number(g("[data-amt]").value)||0,salle_a_part:g("[data-ams]").checked,note:g("[data-amn]").value.trim()||null});
+          out.textContent=r2.error?errText(r2.error):"Aménagement noté. Il paraît sur la liste d’émargement des surveillants."}};
       q("[data-pv]").onclick=()=>{out.innerHTML=`<div class="flex flex-wrap gap-1 items-center"><input class="field py-0 text-xs" data-pvs placeholder="Salle" style="max-width:7rem"><input type="number" min="0" class="field py-0 text-xs" data-pvp placeholder="Présents" style="max-width:6rem"><input type="number" min="0" class="field py-0 text-xs" data-pva placeholder="Absents" style="max-width:6rem"><input class="field py-0 text-xs" data-pvi placeholder="Incidents, fraude"><button type="button" class="btn btn-sm" data-pvok>Enregistrer</button></div>`;
         out.querySelector("[data-pvok]").onclick=async()=>{const g=k=>out.querySelector(k).value;const r=await sb.from("edt_pv").upsert({examen_id:id,salle:g("[data-pvs]").trim(),presents:Number(g("[data-pvp]"))||0,absents:Number(g("[data-pva]"))||0,incidents:g("[data-pvi]").trim()||null,signe_par:p.nom||p.id||null,signe_le:new Date().toISOString()});
           out.textContent=r.error?errText(r.error):"Procès-verbal enregistré."}};
     });
+  }catch(e){z.innerHTML=`<p style="color:var(--bad)">${esc(errText(e))}</p>`}}
+
+/* v772 : sujets d'examen (fichier 236). */
+async function edtSujets(gere){const z=$("#edtSujetsCorps");if(!z)return;
+  try{const r=await sb.rpc("edt_sujets_attendus");if(r.error)throw r.error;const l=r.data||[];
+    if(!l.length){z.innerHTML='<p class="text-muted">Aucun examen écrit à venir pour vos cours.</p>';return}
+    z.innerHTML=l.map(x=>`<div class="py-2 border-b border-line" data-ex="${x.examen_id}"><p><b>${esc(x.intitule)}</b> · ${esc(edtAn(x.classe))} · examen ${esc(edtJourLbl(x.jour))} · à remettre avant le ${esc(edtJourLbl(x.date_limite))}
+      · ${x.depose?`<span style="color:var(--ok,#070)">déposé le ${esc(new Date(x.depose_le).toLocaleDateString("fr-FR"))}${x.nb_copies?", "+esc(x.nb_copies)+" copies":""}</span>`:'<b style="color:var(--bad)">pas encore déposé</b>'}</p>
+      <div class="flex flex-wrap gap-1 items-center mt-1">${x.jour>TODAY?`<input type="file" accept=".pdf,.doc,.docx,.odt" class="text-xs" data-f><input type="number" min="1" class="field py-0 text-xs" data-n value="${esc(x.etudiants||"")}" style="max-width:6rem" title="Copies à imprimer"><button type="button" class="btn btn-ghost btn-sm" data-dep>${x.depose?"Remplacer le sujet":"Déposer le sujet"}</button>`:""}
+      ${gere&&x.chemin?'<button type="button" class="btn btn-ghost btn-sm" data-ouvrir>Ouvrir</button>':""}${state.profil.role==="prefet"&&x.depose&&x.jour<=TODAY?'<button type="button" class="btn btn-ghost btn-sm" data-ann>Aux annales</button>':""}</div><p class="text-xs" data-m></p></div>`).join("")
+      +'<p class="text-xs text-muted mt-2">Le sujet n’est lisible que par le Père Préfet et le secrétariat avant l’examen. Un dépôt ne s’efface pas : un nouveau dépôt remplace le précédent.</p>';
+    z.querySelectorAll("[data-ex]").forEach(d=>{const id=Number(d.dataset.ex),x=l.find(v=>v.examen_id===id),m=d.querySelector("[data-m]");
+      const dep=d.querySelector("[data-dep]");if(dep)dep.onclick=async()=>{const f=d.querySelector("[data-f]").files[0];if(!f){m.textContent="Choisissez le fichier du sujet.";return}
+        if(f.size>20*1024*1024){m.textContent="Fichier trop lourd (20 Mo au plus).";return}
+        dep.disabled=!0;m.textContent="Envoi…";const chemin=id+"/"+Date.now()+"-"+f.name.replace(/[^\w.\-]/g,"_");
+        const up=await sb.storage.from("sujets-examens").upload(chemin,f);if(up.error){m.textContent=errText(up.error);dep.disabled=!1;return}
+        const r2=await sb.rpc("edt_deposer_sujet",{p_examen:id,p_chemin:chemin,p_nb_copies:Number(d.querySelector("[data-n]").value)||null});
+        if(r2.error){m.textContent=errText(r2.error);dep.disabled=!1;return}edtSujets(gere)};
+      const ou=d.querySelector("[data-ouvrir]");if(ou)ou.onclick=async()=>{const u=await sb.storage.from("sujets-examens").createSignedUrl(x.chemin,300);if(u.error){m.textContent=errText(u.error);return}window.open(u.data.signedUrl,"_blank")};
+      const an=d.querySelector("[data-ann]");if(an)an.onclick=async()=>{const r2=await sb.rpc("edt_envoyer_aux_annales",{p_examen:id,p_oui:!0});m.textContent=r2.error?errText(r2.error):"Envoyé aux annales."}})
   }catch(e){z.innerHTML=`<p style="color:var(--bad)">${esc(errText(e))}</p>`}}
 (function(){try{const s=document.createElement("style");s.textContent="@media print{body.edt-impression *{visibility:hidden}body.edt-impression #edtFeuille,body.edt-impression #edtFeuille *{visibility:visible}body.edt-impression #edtFeuille{position:absolute;left:0;top:0;width:100%}body.edt-impression .edt-actions{display:none!important}@page{size:A4;margin:12mm}}";document.head.appendChild(s)}catch{}})();
 window.__M_edt=1;
