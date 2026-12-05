@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · Essai de l'onglet « Emploi du temps » (v766 à v770), dans un vrai navigateur.
+"""GSTF · Essai de l'onglet « Emploi du temps » (v766 à v771), dans un vrai navigateur.
 
 Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'est lu ni
 écrit dans Supabase. Vérifie, sur ordinateur et sur téléphone :
@@ -96,7 +96,9 @@ def essai(largeur, nom):
             EDT_CTRL = null;
             window.__DB.edt_volume_horaire = [{cours_id:'1LH', intitule:'Livres historiques', classe:1, programme_h:30, placees_h:30, donnees_h:12, restantes_h:18}];
             window.__DB.edt_heures_professeurs = [{enseignant_id:'tongamana', nom:'P. Raymond TONGAMANA', mois:'2026-10-01', heures_payables:8, seances_payables:4, a_regulariser:0}];
-            sb.rpc = async (n) => n==='edt_etat_base' ? {data:{etape:4, seances:914, jours_compares:3, ecarts_14_jours:0, data_edt_retire:false}, error:null}
+            window.__DB.examens_calendrier = [{id:7, annee_academique:ANNEE, classe:1, cours_id:'1LH', intitule:null, jour:'2027-01-25', heure_debut:'08:00:00', heure_fin:'10:00:00', nature:'ecrit', salle:'Salle A'}];
+            window.__DB.edt_surveillances = [];
+            sb.rpc = async (n) => n==='edt_etat_base' ? {data:{etape:5, seances:914, jours_compares:3, ecarts_14_jours:0, data_edt_retire:false}, error:null}
               : n==='edt_semaine' ? {data:lignes, error:null}
               : n==='edt_mes_changements' ? {data:[{id:1, titre:'Cours annulé', message:'Livres historiques du 07/12 — Professeur malade', classe:1, du_jour:false}], error:null}
               : n==='edt_etat' ? {data:{bloquants:1, avertissements:1, rattrapages_a_placer:2, lignes:[
@@ -129,6 +131,11 @@ def essai(largeur, nom):
             return document.querySelector('#edtHeuresCorps').innerText; }""")
         if "Livres historiques" not in t3 or "TONGAMANA" not in t3 or "sans appel" not in t3:
             problemes.append(f"[{nom}] v769 : le volet « Heures et volume horaire » est incomplet : {t3[:160]!r}")
+        t4 = pg.evaluate("""async () => { const d = document.querySelector('#edtExam'); if (!d) return 'volet absent';
+            d.open = true; d.dispatchEvent(new Event('toggle')); for (let i = 0; i < 30 && /Chargement/.test(document.querySelector('#edtExamCorps').innerText); i++) await new Promise(r => setTimeout(r, 100));
+            return document.querySelector('#edtExamCorps').innerText + ' | ' + document.querySelectorAll('#edtExamCorps [data-plan]').length; }""")
+        if "Livres historiques" not in t4 or "aucun" not in t4 or not t4.endswith("| 1"):
+            problemes.append(f"[{nom}] v771 : le volet « Examens » de l'administration est incomplet : {t4[:160]!r}")
         if "identique" not in t[0]:
             problemes.append(f"[{nom}] v767 : la comparaison base / site (prévu) n'est pas identique")
         t = pg.evaluate("""async () => { state.profil = {type:'etudiant', annee:1}; EDT_VUE = null; await renderEdtOnglet();
@@ -174,7 +181,7 @@ essai(390, "telephone")
 secours("base sans le fichier 234 (séances de la base remises en grille)", "window.__EDT_SANS_EXPORT=1", '["2MAR","~Langue hébraïque",null]')
 secours("base injoignable, première visite (emploi du temps vide)", "window.__EDT_SANS_EXPORT=1;window.__EDT_VIDE=1", "null")
 srv.shutdown()
-print("## Emploi du temps (v766 à v770)\n")
+print("## Emploi du temps (v766 à v771)\n")
 for x in bons:
     print("- ✅ " + x)
 for x in problemes:

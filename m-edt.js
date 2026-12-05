@@ -12,6 +12,9 @@
    v769 (fichier 233) : heures et volume horaire. Professeur : ses heures par mois (comptées sur
    l'appel) et le volume de ses cours ; administration : volume horaire de la classe affichée,
    heures par professeur (base des indemnités), séances à vérifier (sans appel, hors emploi du temps).
+   v771 (fichier 235) : examens, à partir du calendrier des examens existant. Administration :
+   surveillants, plan de salle par numéro, émargement, procès-verbal ; surveillant : ses examens ;
+   étudiant : sa salle et sa place.
    Administration : état de la base, import, comparaison base / site (sur le PRÉVU) de chaque semaine. */
 let EDT_CTRL=null;
 let EDT_SEM=null,EDT_VUE=null,EDT_ETAT=null;
@@ -108,6 +111,7 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
       <p class="text-sm"><b style="color:${bl.length?"var(--bad,#a00)":"inherit"}">${bl.length} bloquant(s)</b> · ${av.length} avertissement(s) · ${esc(EDT_CTRL.rattrapages_a_placer)} rattrapage(s) à placer
       <button type="button" class="linkbtn text-xs" id="edtEtatMaj">Actualiser</button></p>${bl.length?`<div class="mt-2">${grp(bl,!0)}</div>`:""}
       ${av.length?`<details class="mt-2"><summary class="text-sm">Avertissements</summary><div class="ml-2">${grp(av)}</div></details>`:""}</div>`}
+  if(etat.etape>=5&&state.profil)html+=`<details class="mt-6 p-3 border border-line rounded-lg" id="edtExam"><summary class="font-semibold">Examens${admin?" : surveillance, plans de salle, procès-verbaux":state.profil.type==="etudiant"?" : ma salle et ma place":" : mes surveillances"}</summary><div id="edtExamCorps" class="text-sm mt-2">Chargement…</div></details>`;
   if(etat.etape>=4&&(admin||prof))html+=`<details class="mt-6 p-3 border border-line rounded-lg" id="edtHeures"><summary class="font-semibold">Heures et volume horaire</summary><div id="edtHeuresCorps" class="text-sm mt-2">Chargement…</div></details>`;
   if(admin){html+='<div class="text-sm text-muted mt-6 pt-4 border-t border-line">';
     if(etat.absente)html+="<p>Base de l’emploi du temps : pas encore installée. Exécutez d’abord le fichier 229 dans Supabase (sur un projet d’essai, puis sur le vrai projet). En attendant, l’onglet montre l’emploi du temps actuel du site.</p>";
@@ -125,6 +129,7 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
   $("#edtImp").onclick=()=>{document.body.classList.add("edt-impression");window.print();setTimeout(()=>document.body.classList.remove("edt-impression"),500)};
   box.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>{EDT_SEM=edtLundi(b.dataset.voir);if(b.dataset.cl)EDT_VUE={classe:Number(b.dataset.cl)};renderEdtOnglet().then(()=>{const f=$("#edtFeuille");f&&f.scrollIntoView({behavior:"smooth"})})});
   const dh=$("#edtHeures");if(dh)dh.addEventListener("toggle",()=>{if(dh.open)edtHeures(admin,prof)},{once:!0});
+  const dx=$("#edtExam");if(dx)dx.addEventListener("toggle",()=>{if(dx.open)edtExamens(gere)},{once:!0});
   const em=$("#edtEtatMaj");if(em)em.onclick=()=>{EDT_CTRL=null;renderEdtOnglet()};
   const lu=$("#edtLus");if(lu)lu.onclick=()=>{try{const s=edtLu();chg.forEach(n=>s.add(n.id));localStorage.setItem("gstf-edt-lus",JSON.stringify([...s].slice(-300)))}catch{}renderEdtOnglet()};
   box.querySelectorAll(".edt-l").forEach(li=>{const ok=li.querySelector("[data-ok]");if(!ok)return;const q=s=>li.querySelector(s);
@@ -170,5 +175,40 @@ async function edtHeures(admin,prof){const z=$("#edtHeuresCorps");if(!z)return;
       h+=`<p class="font-semibold mt-3">À vérifier (${al.length})</p>`+(al.length?`<ul class="text-sm">${al.slice(0,60).map(x=>`<li>${esc(edtJourLbl(x.jour))} · ${esc(x.intitule||x.cours_id)} (${esc(edtAn(x.classe))}) — ${esc(x.message)}</li>`).join("")}</ul>${al.length>60?`<p class="text-muted">… et ${al.length-60} de plus.</p>`:""}`:'<p class="text-muted">Rien à vérifier.</p>')}
   }catch(e){h+=`<p style="color:var(--bad)">${esc(errText(e))}</p>`}
   z.innerHTML=h}
+
+/* v771 : examens (fichier 235), sur le calendrier des examens existant (examens_calendrier). */
+async function edtExamens(gere){const z=$("#edtExamCorps");if(!z)return;const p=state.profil||{};
+  const ligne=x=>`${esc(edtJourLbl(x.jour))} ${esc(String(x.heure_debut||"").slice(0,5))} · <b>${esc(x.intitule||(C[x.cours_id]&&C[x.cours_id].nom)||x.cours_id||"")}</b> · ${esc(edtAn(x.classe))}${x.salle?" · "+esc(x.salle):""}`;
+  const imprimer=(titre,html)=>{const w=window.open("","_blank");if(!w){toast("Impression","Autorisez l’ouverture de fenêtres pour imprimer.","warn");return}
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(titre)}</title><style>body{font:11pt sans-serif;margin:12mm}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3px 5px;text-align:left}@page{size:A4;margin:12mm}</style><h2>${esc(titre)}</h2>${html}<p style="font-size:8pt">Grand Séminaire de Théologie · ${esc(new Date().toLocaleDateString("fr-FR"))}</p>`);w.document.close();w.focus();w.print()};
+  try{
+    if(p.type==="etudiant"){const r=await sb.rpc("edt_mes_places"),l=r.data||[];
+      z.innerHTML=l.length?`<ul>${l.map(x=>`<li>${esc(edtJourLbl(x.jour))} · <b>${esc(x.intitule)}</b> · ${esc(x.salle)} · place ${esc(x.place)}</li>`).join("")}</ul>`:'<p class="text-muted">Pas encore de plan de salle pour vos examens.</p>';return}
+    const xs=(await sb.from("examens_calendrier").select("*").eq("annee_academique",ANNEE).order("jour").order("heure_debut")).data||[];
+    const sv=(await sb.from("edt_surveillances").select("*")).data||[];
+    const mes=gere?xs:xs.filter(x=>sv.some(s=>s.examen_id===x.id&&s.enseignant_id===p.id));
+    if(!mes.length){z.innerHTML='<p class="text-muted">Aucun examen.</p>';return}
+    const profs=Object.keys(PROFS).sort((a,b)=>profName(a).localeCompare(profName(b)));
+    z.innerHTML=mes.map(x=>{const s=sv.filter(v=>v.examen_id===x.id);return`<div class="py-2 border-b border-line" data-ex="${x.id}"><p>${ligne(x)}</p>
+      <p class="text-xs">Surveillants : ${s.length?esc(s.map(v=>profName(v.enseignant_id)+(v.salle?" ("+v.salle+")":"")).join(", ")):"<b style=\"color:var(--bad)\">aucun</b>"}</p>
+      <div class="flex flex-wrap gap-1 items-center mt-1">
+      ${gere?`<select class="field py-0 text-xs" data-sv><option value="">Ajouter un surveillant…</option>${profs.map(k=>`<option value="${esc(k)}">${esc(profName(k))}</option>`).join("")}</select><input class="field py-0 text-xs" data-svs placeholder="Salle" style="max-width:7rem"><button type="button" class="btn btn-ghost btn-sm" data-svok>Ajouter</button>
+      <input class="field py-0 text-xs" data-salles placeholder="Salles : A:30, B:40" value="${esc(x.salle||"")}" style="max-width:12rem"><button type="button" class="btn btn-ghost btn-sm" data-plan>Plan de salle</button>`:""}
+      <button type="button" class="btn btn-ghost btn-sm" data-em>Émargement</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-pv>Procès-verbal</button></div><div data-sortie class="mt-1"></div></div>`}).join("");
+    z.querySelectorAll("[data-ex]").forEach(d=>{const id=Number(d.dataset.ex),x=mes.find(e=>e.id===id),q=k=>d.querySelector(k),out=q("[data-sortie]");
+      const titre=(x.intitule||(C[x.cours_id]&&C[x.cours_id].nom)||"")+" — "+edtAn(x.classe)+" — "+edtJourLbl(x.jour);
+      if(q("[data-svok]"))q("[data-svok]").onclick=async()=>{const e=q("[data-sv]").value;if(!e)return;const r=await sb.from("edt_surveillances").insert({examen_id:id,enseignant_id:e,salle:q("[data-svs]").value.trim()});
+        if(r.error){out.textContent=errText(r.error);return}edtExamens(gere)};
+      if(q("[data-plan]"))q("[data-plan]").onclick=async()=>{const r=await sb.rpc("edt_generer_plan",{p_examen:id,p_salles:q("[data-salles]").value.trim()||null});
+        if(r.error){out.textContent=errText(r.error);return}out.textContent=`${r.data.places} étudiant(s) placé(s)`+(r.data.sans_place?` · ${r.data.sans_place} sans place : ajoutez une salle`:"")+". Imprimez avec « Émargement ».";};
+      q("[data-em]").onclick=async()=>{const r=await sb.rpc("edt_liste_examen",{p_examen:id});if(r.error){out.textContent=errText(r.error);return}const l=r.data||[];
+        const salles=[...new Set(l.map(e=>e.salle||""))];
+        imprimer("Émargement — "+titre,salles.map(sa=>`${sa?`<h3>${esc(sa)}</h3>`:""}<table><tr><th>Place</th><th>N°</th><th>Nom et prénoms</th><th>Absences</th><th>Signature</th></tr>${l.filter(e=>(e.salle||"")===sa).sort((a,b)=>(a.place||0)-(b.place||0)||(a.numero||0)-(b.numero||0)).map(e=>`<tr><td>${esc(e.place??"")}</td><td>${esc(e.numero??"")}</td><td>${esc(e.nom)} ${esc(e.prenoms||"")}</td><td>${e.a_signaler?"<b>"+Math.round(e.taux_absence*100)+" %</b>":Math.round((e.taux_absence||0)*100)+" %"}</td><td style="width:35%"></td></tr>`).join("")}</table>`).join(""))};
+      q("[data-pv]").onclick=()=>{out.innerHTML=`<div class="flex flex-wrap gap-1 items-center"><input class="field py-0 text-xs" data-pvs placeholder="Salle" style="max-width:7rem"><input type="number" min="0" class="field py-0 text-xs" data-pvp placeholder="Présents" style="max-width:6rem"><input type="number" min="0" class="field py-0 text-xs" data-pva placeholder="Absents" style="max-width:6rem"><input class="field py-0 text-xs" data-pvi placeholder="Incidents, fraude"><button type="button" class="btn btn-sm" data-pvok>Enregistrer</button></div>`;
+        out.querySelector("[data-pvok]").onclick=async()=>{const g=k=>out.querySelector(k).value;const r=await sb.from("edt_pv").upsert({examen_id:id,salle:g("[data-pvs]").trim(),presents:Number(g("[data-pvp]"))||0,absents:Number(g("[data-pva]"))||0,incidents:g("[data-pvi]").trim()||null,signe_par:p.nom||p.id||null,signe_le:new Date().toISOString()});
+          out.textContent=r.error?errText(r.error):"Procès-verbal enregistré."}};
+    });
+  }catch(e){z.innerHTML=`<p style="color:var(--bad)">${esc(errText(e))}</p>`}}
 (function(){try{const s=document.createElement("style");s.textContent="@media print{body.edt-impression *{visibility:hidden}body.edt-impression #edtFeuille,body.edt-impression #edtFeuille *{visibility:visible}body.edt-impression #edtFeuille{position:absolute;left:0;top:0;width:100%}body.edt-impression .edt-actions{display:none!important}@page{size:A4;margin:12mm}}";document.head.appendChild(s)}catch{}})();
 window.__M_edt=1;
