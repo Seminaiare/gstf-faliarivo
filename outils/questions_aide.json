@@ -3438,6 +3438,125 @@
     "Vérifier un document et lire un rapport de plagiat (professeur)"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Lire les intentions de prière reçues",
+   "attendu": [
+    "Lire les intentions de prière reçues"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "où lire les intentions de prière confiées ?",
+   "attendu": [
+    "Lire les intentions de prière reçues"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Programmer la publication d’un article plus tard",
+   "attendu": [
+    "Programmer la publication d’une actualité (publier plus tard)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "publier une actualité demain matin",
+   "attendu": [
+    "Programmer la publication d’une actualité (publier plus tard)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Publier aussi l’article sur la Page Facebook",
+   "attendu": [
+    "Publier aussi une actualité ou un article sur la Page Facebook"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Annoncer un direct",
+   "attendu": [
+    "Annoncer un direct (ordination, fête, rentrée…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Où est le registre des courriers ?",
+   "attendu": [
+    "Où est le registre des courriers ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Changer le prix d’un article payant",
+   "attendu": [
+    "Changer le prix d’un article payant"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Voir les paiements MVola des articles",
+   "attendu": [
+    "Voir et vérifier les paiements MVola des articles"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Voir le site comme un visiteur",
+   "attendu": [
+    "Voir le site comme un visiteur"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Recréer les comptes après une perte de la base",
+   "attendu": [
+    "Recréer les comptes après une perte de la base"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Alléger les anciennes photos",
+   "attendu": [
+    "Alléger les anciennes photos (accueil lent sur téléphone)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "comment payer les frais de scolarité ?",
+   "attendu": [
+    "Frais de scolarité et pension"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "comment payer ma pension ?",
+   "attendu": [
+    "Frais de scolarité et pension"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "comment payer un article avec mvola",
+   "attendu": [
+    "Lire ou télécharger un article payant"
+   ]
   }
  ],
  "detresse": [
