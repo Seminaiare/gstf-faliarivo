@@ -48,10 +48,10 @@
 <div class="carte">
   <p>Il doit déjà avoir la <b>structure de la base</b> (les fichiers <code>structure_gstf_partie1</code> à <code>3</code>, dans le SQL Editor).</p>
   <label for="url">Adresse du projet</label>
-  <input type="text" id="url" placeholder="https://xxxxxxxxxxxxxxxxxxxx.supabase.co" autocomplete="off" spellcheck="false">
+  <input type="text" id="url" name="gstf_projet_adresse" placeholder="https://xxxxxxxxxxxxxxxxxxxx.supabase.co" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false">
   <label for="cle">Clé secrète du projet</label>
-  <input type="password" id="cle" placeholder="sb_secret_… ou service_role" autocomplete="off" spellcheck="false">
-  <p class="sous" style="margin:0">Supabase › ce projet › Settings › API Keys › clé secrète (« secret » ou « service_role »). Elle ne quitte cet ordinateur que vers ce projet, et n’est gardée nulle part.</p>
+  <input type="text" id="cle" name="gstf_projet_cle" placeholder="clé service_role (eyJ…)" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false" style="-webkit-text-security: disc">
+  <p class="sous" style="margin:0">Supabase › ce projet › Settings › API Keys › onglet « Legacy API Keys » › clé <b>service_role</b> (elle commence par <code>eyJ</code>). Les clés <code>sb_secret_…</code> sont refusées par Supabase dans un navigateur. La clé ne quitte cet ordinateur que vers ce projet, et n’est gardée nulle part.</p>
   <p id="vraieBox" hidden><label><input type="checkbox" id="vraie"> J’ai bien compris : c’est le <b>vrai</b> projet du site. Je ne le fais qu’après une vraie perte des données, avec l’accord du Père Préfet.</label></p>
 </div>
 
@@ -153,6 +153,9 @@ select &#x27;Les deux fonctions de la restauration directe sont installées.&#x2
     var r = ref(); $('vraieBox').hidden = r !== VRAI;
     $('go').disabled = !(sv && r && $('cle').value.trim().length > 20 && (r !== VRAI || $('vraie').checked));
   }
+  /* v757 : le navigateur remplissait ces cases avec un identifiant et un mot de passe gardés : on les vide s'ils ne ressemblent pas à une adresse de projet ou à une clé */
+  function nettoyer() { if (!/^https:\/\/[a-z0-9]{20}\.supabase\.co\/?$/.test($('url').value.trim())) $('url').value = ''; if ($('cle').value.trim().length < 100) $('cle').value = ''; pret(); }
+  [0, 400, 1500, 4000].forEach(function (ms) { setTimeout(nettoyer, ms); });
   ['url', 'cle', 'vraie'].forEach(function (id) { $(id).addEventListener('input', pret); $(id).addEventListener('change', pret); });
   $('copier').addEventListener('click', function () {
     var t = $('sqlAide'); t.select();
