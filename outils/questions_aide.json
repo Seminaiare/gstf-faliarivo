@@ -2716,6 +2716,78 @@
     "Un faux site ou un faux compte au nom du Séminaire"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "mon fichier est trop lourd pour la demande d'inscription",
+   "attendu": [
+    "Fichier trop lourd ou refusé : quelle taille et quel format ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "quelle est la taille maximum pour deposer mon devoir",
+   "attendu": [
+    "Fichier trop lourd ou refusé : quelle taille et quel format ?",
+    "Remettre un devoir ou mon mémoire"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "le site me dit trop de demandes en peu de temps reessayez dans une heure",
+   "attendu": [
+    "Que veut dire ce message d’erreur (500, « Failed to fetch »…) ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "ça dit action non autorisée pour votre compte",
+   "attendu": [
+    "Que veut dire ce message d’erreur (500, « Failed to fetch »…) ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "le qr du relevé dit relevé annulé et remplacé",
+   "attendu": [
+    "Le code QR d’un relevé : que montre-t-il ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "carte du personnel : votre telephone n'est plus reconnu",
+   "attendu": [
+    "Montrer ma carte du personnel sur mon téléphone (cuisine, chauffeur, jardin, entretien, bibliothèque)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "le lien de mon abonnement aux articles dit lien expiré",
+   "attendu": [
+    "Recevoir les nouveaux articles par email (abonnement gratuit)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "j'ai payé l'article mais c'est toujours paiement en cours de verification",
+   "attendu": [
+    "Lire ou télécharger un article payant"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "mon accès d'une semaine à l'article est terminé",
+   "attendu": [
+    "Lire ou télécharger un article payant"
+   ]
   }
  ],
  "detresse": [
