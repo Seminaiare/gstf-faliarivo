@@ -134,3 +134,10 @@ espace.js	ans(`${n.nom} ${n.prenoms} ${n.prenoms}	n.nom	texte de recherche (sans
 m-agenda.js	t.agpSup));if(!d||!confirm(`Supprimer «	d.titre	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
 m-master.js	t(f.name)) { toast("Fichier refusé", `«	f.name	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
 m-master.js	> MAX) { toast("Fichier trop lourd", `«	f.name	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+espace.js	cludes(f.type)){toast("Fichier refusé",`	f.name	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+espace.js	e>10485760){toast("Fichier trop lourd",`	f.name	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+espace.js	if(deja&&!confirm(deja.op_id===o.id?`«	f.name	question de confirmation (confirm) : texte brut, jamais inséré dans la page
+espace.js	if(u.error){toast("Pièce non envoyée",`	f.name	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+espace.js	(()=>{});toast("Pièce non enregistrée",`	f.name	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+espace.js	("Pièce jointe",`${FAC_SORTES[sorte]} ·	f.name	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+espace.js	.id}_${Math.round(Number(o.montant))}Ar_	nom(o.libelle||o.categorie)	nom de fichier dans le ZIP : facNorm() ne garde que a-z, 0-9 et des tirets, jamais inséré dans la page

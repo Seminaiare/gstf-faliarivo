@@ -47,12 +47,15 @@ echeances_paiements
 economat
 economat_articles
 economat_categories
+economat_controles
 economat_demandes
 economat_journal
+economat_justificatifs
 economat_mouvements
 economat_ops
 economat_parametres
 economat_pension_tarifs
+economat_pieces_journal
 economat_tarifs_profs
 edt_modifs
 eglise_breves
