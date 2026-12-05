@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · Essai de l'onglet « Emploi du temps » (v766 à v773), dans un vrai navigateur.
+"""GSTF · Essai de l'onglet « Emploi du temps » (v766 à v774), dans un vrai navigateur.
 
 Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'est lu ni
 écrit dans Supabase. Vérifie, sur ordinateur et sur téléphone :
@@ -99,7 +99,7 @@ def essai(largeur, nom):
             window.__DB.examens_calendrier = [{id:7, annee_academique:ANNEE, classe:1, cours_id:'1LH', intitule:null, jour:'2027-01-25', heure_debut:'08:00:00', heure_fin:'10:00:00', nature:'ecrit', salle:'Salle A'}];
             window.__DB.edt_surveillances = [];
             window.__DB.edt_semaines_types = [{id:1, libelle:'Semaine type S1'}];
-            sb.rpc = async (n) => n==='edt_etat_base' ? {data:{etape:7, seances:914, jours_compares:3, ecarts_14_jours:0, data_edt_retire:false}, error:null}
+            sb.rpc = async (n) => n==='edt_etat_base' ? {data:{etape:8, seances:914, jours_compares:3, ecarts_14_jours:0, data_edt_retire:false}, error:null}
               : n==='edt_semaine' ? {data:lignes, error:null}
               : n==='edt_mes_changements' ? {data:[{id:1, titre:'Cours annulé', message:'Livres historiques du 07/12 — Professeur malade', classe:1, du_jour:false}], error:null}
               : n==='edt_etat' ? {data:{bloquants:1, avertissements:1, rattrapages_a_placer:2, lignes:[
@@ -149,6 +149,15 @@ def essai(largeur, nom):
             return document.querySelector('#edtPrepCorps').innerText + ' | ' + document.querySelectorAll('#edtPrepCorps [data-pub]').length; }""")
         if "Fin du semestre" not in t6 or not t6.endswith("| 1"):
             problemes.append(f"[{nom}] v773 : le volet « Préparer l’emploi du temps » est incomplet : {t6[:160]!r}")
+        t7 = pg.evaluate("""async () => { const d = document.querySelector('#edtCal'); if (!d) return 'volet absent';
+            d.open = true; d.dispatchEvent(new Event('toggle')); for (let i = 0; i < 30 && /Chargement/.test(document.querySelector('#edtCalCorps').innerText); i++) await new Promise(r => setTimeout(r, 100));
+            return document.querySelector('#edtCalCorps').innerText; }""")
+        if "Télécharger le calendrier" not in t7:
+            problemes.append(f"[{nom}] v774 : le volet « Calendrier du téléphone » est incomplet : {t7[:160]!r}")
+        t8 = pg.evaluate("""async () => { EDT_SEM = '2026-12-07'; EDT_VUE = {classe:1}; EDT_ETAT = null; await renderEdtOnglet(); const r0 = sb.rpc; sb.rpc = async (n) => n==='edt_semaine' ? {data:null, error:{message:'hors connexion'}} : r0(n);
+            EDT_ETAT = null; await renderEdtOnglet(); sb.rpc = r0; return document.querySelector('#edtMsg').innerText + ' | ' + document.querySelectorAll('#edtFeuille .edt-l').length; }""")
+        if "Hors connexion" not in t8 or t8.endswith("| 0"):
+            problemes.append(f"[{nom}] v774 : sans réseau, la semaine gardée sur l’appareil ne s’affiche pas : {t8[:160]!r}")
         if "identique" not in t[0]:
             problemes.append(f"[{nom}] v767 : la comparaison base / site (prévu) n'est pas identique")
         t = pg.evaluate("""async () => { state.profil = {type:'etudiant', annee:1}; EDT_VUE = null; await renderEdtOnglet();
@@ -194,7 +203,7 @@ essai(390, "telephone")
 secours("base sans le fichier 234 (séances de la base remises en grille)", "window.__EDT_SANS_EXPORT=1", '["2MAR","~Langue hébraïque",null]')
 secours("base injoignable, première visite (emploi du temps vide)", "window.__EDT_SANS_EXPORT=1;window.__EDT_VIDE=1", "null")
 srv.shutdown()
-print("## Emploi du temps (v766 à v773)\n")
+print("## Emploi du temps (v766 à v774)\n")
 for x in bons:
     print("- ✅ " + x)
 for x in problemes:
