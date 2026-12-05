@@ -3198,6 +3198,246 @@
     "Poser une question sur un article (questions des lecteurs)"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "premiers pas professeur",
+   "attendu": [
+    "Premiers pas : professeur"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "je suis nouveau professeur, par où commencer ?",
+   "attendu": [
+    "Premiers pas : professeur"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "signaler mon absence",
+   "attendu": [
+    "Signaler mon absence à l’un de mes cours"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "je ne pourrai pas assurer mon cours mardi",
+   "attendu": [
+    "Signaler mon absence à l’un de mes cours"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "donner un devoir",
+   "attendu": [
+    "Donner un devoir à mes étudiants"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "Publier un devoir pour mes étudiants",
+   "attendu": [
+    "Donner un devoir à mes étudiants"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "Corriger le travail rendu par un étudiant et lui faire un retour",
+   "attendu": [
+    "Corriger un travail rendu et faire un retour à l’étudiant"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "comment noter les devoirs rendus",
+   "attendu": [
+    "Corriger un travail rendu et faire un retour à l’étudiant"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "envoyer un document aux étudiants",
+   "attendu": [
+    "Envoyer un document de cours à mes étudiants"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "Envoyer un document de cours à mes étudiants",
+   "attendu": [
+    "Envoyer un document de cours à mes étudiants"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "actes du symposium",
+   "attendu": [
+    "Déposer ma contribution aux actes du symposium"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "Déposer ma contribution aux actes du symposium",
+   "attendu": [
+    "Déposer ma contribution aux actes du symposium"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "Recommander l’article d’un étudiant",
+   "attendu": [
+    "Relire et recommander l’article d’un étudiant"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "syllabus bibliographie de mon cours",
+   "attendu": [
+    "Compléter ou modifier le syllabus de mon cours",
+    "Lieu d’un livre dans le syllabus (GSTF Bibliothèque, Usuel, UCM, en ligne, hors catalogue)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "Modifier le syllabus de mon cours",
+   "attendu": [
+    "Compléter ou modifier le syllabus de mon cours"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "d",
+   "q": "Premiers pas : éducateur",
+   "attendu": [
+    "Premiers pas : éducateur"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "d",
+   "q": "je suis éducateur, que puis-je faire sur le site ?",
+   "attendu": [
+    "Premiers pas : éducateur"
+   ]
+  },
+  {
+   "role": "b",
+   "q": "Premiers pas : bibliothécaire",
+   "attendu": [
+    "Premiers pas : bibliothécaire"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "b",
+   "q": "Prêter un livre à un lecteur extérieur",
+   "attendu": [
+    "Prêter un livre (à un étudiant ou à un lecteur extérieur)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "b",
+   "q": "prêter un livre à un étudiant",
+   "attendu": [
+    "Prêter un livre (à un étudiant ou à un lecteur extérieur)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "b",
+   "q": "Enregistrer le retour d’un livre",
+   "attendu": [
+    "Enregistrer le retour d’un livre"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "b",
+   "q": "comment enregistrer le retour d'un livre ?",
+   "attendu": [
+    "Enregistrer le retour d’un livre"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "b",
+   "q": "Envoyer une lettre de rappel pour les livres en retard",
+   "attendu": [
+    "Relancer les lecteurs en retard (livres non rendus)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "b",
+   "q": "Marquer un livre « sur place seulement »",
+   "attendu": [
+    "Marquer des livres « sur place seulement »"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "b",
+   "q": "Réunir les doublons du catalogue",
+   "attendu": [
+    "Réunir les livres en double dans le catalogue"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "b",
+   "q": "Télécharger le catalogue en Excel",
+   "attendu": [
+    "Télécharger le catalogue de la bibliothèque (Excel)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "b",
+   "q": "Changer la durée du prêt et le nombre de livres par personne",
+   "attendu": [
+    "Changer la durée du prêt et le nombre de livres par personne"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "saisir les notes et les présences",
+   "attendu": [
+    "Saisir, valider et verrouiller mes notes"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "rapport de plagiat",
+   "attendu": [
+    "Vérifier un document et lire un rapport de plagiat (professeur)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "comment vérifier un mémoire contre le plagiat",
+   "attendu": [
+    "Vérifier un document et lire un rapport de plagiat (professeur)"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
