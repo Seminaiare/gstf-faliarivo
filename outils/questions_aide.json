@@ -4097,6 +4097,102 @@
     "Notes non verrouillées ou non publiées de l’année"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Qu’a-t-on décidé l’an dernier pour un rattrapage ?",
+   "attendu": [
+    "Journal des décisions : qu’a-t-on décidé pour… ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Journal des décisions du Préfet",
+   "attendu": [
+    "Journal des décisions : qu’a-t-on décidé pour… ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Noter une décision",
+   "attendu": [
+    "Journal des décisions : qu’a-t-on décidé pour… ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Je voudrais poser une question au Père Préfet",
+   "attendu": [
+    "Poser ma question au Père Préfet"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Poser ma question au Père Préfet",
+   "attendu": [
+    "Poser ma question au Père Préfet"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Envoyer une question au Préfet",
+   "attendu": [
+    "Poser ma question au Père Préfet"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Mes questions au Père Préfet",
+   "attendu": [
+    "Mes questions au Père Préfet et ses réponses"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Répondre aux questions de la secrétaire",
+   "attendu": [
+    "Mes questions au Père Préfet et ses réponses"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Questions au Père Préfet en attente",
+   "attendu": [
+    "Mes questions au Père Préfet et ses réponses"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Écrire une règle du Séminaire",
+   "attendu": [
+    "Écrire ou corriger une règle du Séminaire (Père Préfet, Père Recteur)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Ajouter une règle pour les attestations",
+   "attendu": [
+    "Écrire ou corriger une règle du Séminaire (Père Préfet, Père Recteur)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Corriger une règle",
+   "attendu": [
+    "Écrire ou corriger une règle du Séminaire (Père Préfet, Père Recteur)"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [

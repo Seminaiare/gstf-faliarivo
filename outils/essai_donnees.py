@@ -29,6 +29,9 @@ window.__D1 = {
  aide_donnees_demandes: [{genre: 'relevé', qui: 'RABE Luc', depuis: '2026-12-01', jours: 5}],
  aide_donnees_messages: [{id: 1, nom: 'Famille R', recu: '2026-12-03', jours: 3}],
  edt_a_verifier: [{jour: '2026-12-16', intitule: 'Écriture sainte', classe: 1, message: 'Professeur à deux endroits'}],
+ chercher_decisions: [{id: 1, sujet: 'Rattrapage de morale', decision: 'Accordé exceptionnellement', motif: 'Maladie', personnes: null, par: 'prefet', le: '2025-12-01T10:00:00Z'}],
+ mes_questions_prefet: [], poser_question_prefet: 3,
+ regles_lire: [{id: 1, sujet: 'Attestation pour un ancien étudiant', question_type: 'Peut-on donner une attestation à un ancien étudiant ?', mots_cles: 'attestation ancien', reponse: 'oui', explication: 'Oui, d’après le registre des anciens.', source: 'Décision du Préfet du 6 décembre 2026', article: null, valide_le: '2026-12-06T10:00:00Z', actif: true}],
  mes_accords: [{id: 7, genre: 'attestation', resume: 'Attestation de scolarité pour RABE Paul', demande_par: 'secr@gstf-faliarivo.ovh', demande_le: '2026-12-06T10:00:00Z', statut: 'en_attente', motif: null, decide_le: null}],
  demander_accord: 12, decider_accord: 'accorde',
  aide_a_faire: [{genre: 'demandes', titre: 'demande(s) en attente depuis plus de 3 jours', nombre: 2, urgence: 'haute', rubrique: 'demandes'}, {genre: 'livres', titre: 'livre(s) en retard à la bibliothèque', nombre: 1, urgence: 'normale', rubrique: 'bibliotheque'}]
@@ -87,7 +90,7 @@ def essai(largeur, nom):
         pg.wait_for_timeout(1500)
         pg.evaluate("""() => { state.profil = {type: 'enseignant', role: 'secretariat', id: 's1', email: 'secr@gstf-faliarivo.ovh', nom: 'ESSAI', prenoms: 'Secr'};
             const o = sb.rpc.bind(sb); window.__refus = false;
-            sb.rpc = (n, a) => (n.startsWith('aide_donnees') || ['aide_a_faire', 'mes_accords', 'demander_accord', 'decider_accord', 'edt_a_verifier'].includes(n)) ? (window.__appels.push({rpc: n, a}),
+            sb.rpc = (n, a) => (n.startsWith('aide_donnees') || ['aide_a_faire', 'mes_accords', 'demander_accord', 'decider_accord', 'edt_a_verifier', 'chercher_decisions', 'mes_questions_prefet', 'poser_question_prefet', 'regles_lire'].includes(n)) ? (window.__appels.push({rpc: n, a}),
                 Promise.resolve(window.__refus ? {data: null, error: {message: 'Action non autorisée pour votre compte'}} : {data: window.__D1[n], error: null})) : o(n, a); }""")
         pg.evaluate("aideOuvrir()")
         pg.wait_for_timeout(1200)
@@ -135,6 +138,27 @@ def essai(largeur, nom):
             pg.wait_for_timeout(500)
             if "demande(s) en attente" in pg.inner_text("#aideRes"):
                 pb.append(f"[{nom}] « ✓ Fait » ne retire pas la ligne")
+        # E6, E5, E1
+        t = demander(pg, "Qu’a-t-on décidé l’an dernier pour un rattrapage ?")
+        if "Rattrapage de morale" not in t:
+            pb.append(f"[{nom}] le journal des décisions ne répond pas")
+        demander(pg, "Poser ma question au Père Préfet")
+        pg.wait_for_timeout(500)
+        if pg.locator("#aideRes [data-qp-f] textarea").count():
+            pg.fill("#aideRes [data-qp-f] textarea", "Peut-on changer la date d’un examen ?")
+            pg.click("#aideRes [data-qp-f] button[type=submit]")
+            pg.wait_for_timeout(400)
+            ap = pg.evaluate("(window.__appels.filter(x => x.rpc === 'poser_question_prefet').pop() || {}).a || null")
+            if not ap or ap.get("p_question") != "Peut-on changer la date d’un examen ?" or "onglet" not in (ap.get("p_contexte") or {}):
+                pb.append(f"[{nom}] la question au Préfet ne part pas avec son contexte ({ap})")
+        else:
+            pb.append(f"[{nom}] le formulaire « Poser ma question au Père Préfet » ne s'affiche pas")
+        pg.evaluate("REGLES = null")
+        pg.evaluate("aideOuvrir()")
+        pg.wait_for_timeout(1000)
+        t = demander(pg, "Est-ce que je peux donner une attestation à un ancien étudiant ?")
+        if "✅ Oui" not in t or "Décision du Préfet du 6 décembre 2026" not in t:
+            pb.append(f"[{nom}] la règle validée n'est pas appliquée ({t[:80]})")
         # E3 : la secrétaire demande l'accord
         demander(pg, "Je voudrais demander l’accord du Père Préfet pour une attestation")
         pg.wait_for_timeout(800)
@@ -178,7 +202,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Réponses par les données (D1.1 à D1.12)", ""]
-lignes.append("- ✅ douze questions : nombre, noms, Voir tout, Excel, semestre demandé, refus poli ; « À faire aujourd’hui » et « ✓ Fait » ; demande d’accord et réponse du Préfet (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ douze questions : nombre, noms, Voir tout, Excel, semestre demandé, refus poli ; « À faire aujourd’hui » et « ✓ Fait » ; demande d’accord et réponse du Préfet ; journal des décisions, question au Préfet, règle appliquée (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

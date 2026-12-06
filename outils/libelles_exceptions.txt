@@ -60,3 +60,7 @@ Choisir mon nouveau mot de passe
 # — boutons dessinés par l’Aide elle-même (aide.js, E3 : accord du Père Préfet à distance)
 Accordé
 ✅ Accordé
+# — boutons et titres dessinés par l’Aide elle-même (aide.js, E5 et E6)
+Mes questions au Père Préfet
+✍️ Noter une décision
+📘 En faire une réponse de l’Aide
