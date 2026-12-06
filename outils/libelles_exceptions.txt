@@ -64,3 +64,5 @@ Accordé
 Mes questions au Père Préfet
 ✍️ Noter une décision
 📘 En faire une réponse de l’Aide
+# — fenêtre d’impression du navigateur (D3, panne « impression »)
+Ajuster à la page

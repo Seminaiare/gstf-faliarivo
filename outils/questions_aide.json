@@ -4193,6 +4193,86 @@
     "Écrire ou corriger une règle du Séminaire (Père Préfet, Père Recteur)"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Mon fichier est trop lourd, il est refusé",
+   "attendu": [
+    "@re:Dépannage pas à pas : Le fichier est refusé ou trop lourd"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "La photo est refusée, que faire ?",
+   "attendu": [
+    "@re:Dépannage pas à pas : Le fichier est refusé ou trop lourd"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "L’étudiant est introuvable dans la liste",
+   "attendu": [
+    "@re:Dépannage pas à pas : Un étudiant est introuvable ou apparaît deux fois"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Un séminariste apparaît deux fois",
+   "attendu": [
+    "@re:Dépannage pas à pas : Un étudiant est introuvable ou apparaît deux fois"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Le bouton est grisé, je ne peux rien faire",
+   "attendu": [
+    "@re:Dépannage pas à pas : Un bouton est grisé ou ne répond pas"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Le bouton Enregistrer ne répond pas",
+   "attendu": [
+    "@re:Dépannage pas à pas : Un bouton est grisé ou ne répond pas"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "L’impression coupe la page",
+   "attendu": [
+    "@re:Dépannage pas à pas : L’impression coupe la page ou sort trop petite"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Le PDF imprimé est trop petit",
+   "attendu": [
+    "@re:Dépannage pas à pas : L’impression coupe la page ou sort trop petite"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Je n’ai jamais reçu l’email du site",
+   "attendu": [
+    "@re:Dépannage pas à pas : Un email du site n’arrive pas"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "L’email de confirmation n’arrive pas",
+   "attendu": [
+    "@re:Dépannage pas à pas : Un email du site n’arrive pas"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
