@@ -175,7 +175,10 @@
    "refs": {
     "faire": [
      "Faire un don au Séminaire",
-     "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+     "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures",
+     "Économat : saisir une opération de caisse (recette, don, dépense)",
+     "Économat : faire le reçu d’un don (imprimé ou par email)",
+     "Économat : dépenses qui attendent l’accord du Père Préfet ou du Père Recteur"
     ],
     "documents": [
      "gen:eco-caisse",

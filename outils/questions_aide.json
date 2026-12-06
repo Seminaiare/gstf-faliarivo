@@ -4377,6 +4377,62 @@
     "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Comment enregistrer un don à l’économat ?",
+   "attendu": [
+    "Économat : saisir une opération de caisse (recette, don, dépense)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Faire le reçu d’un don",
+   "attendu": [
+    "Économat : faire le reçu d’un don (imprimé ou par email)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Envoyer un reçu à un bienfaiteur",
+   "attendu": [
+    "Économat : faire le reçu d’un don (imprimé ou par email)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Une dépense attend l’accord du Préfet",
+   "attendu": [
+    "Économat : dépenses qui attendent l’accord du Père Préfet ou du Père Recteur"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Où voir les dépenses en attente d’autorisation ?",
+   "attendu": [
+    "Économat : dépenses qui attendent l’accord du Père Préfet ou du Père Recteur"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Pièces justificatives manquantes à l’économat",
+   "attendu": [
+    "Économat : joindre et contrôler les pièces (factures, reçus, devis)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Préparer les factures pour l’auditeur",
+   "attendu": [
+    "Économat : joindre et contrôler les pièces (factures, reçus, devis)"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
