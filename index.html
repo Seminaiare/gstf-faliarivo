@@ -55,6 +55,8 @@ const CONFIG = {
   SUPABASE_KEY: 'sb_publishable_o9nFSTGscnNs3K14ADejxA_X6hPgTDW'           // clé « publishable » (sb_publishable_…) ou ancienne clé « anon »
 };
 </script>
+<script>/* C2 : mode exercice (« Me former ») : la vraie base n’est jamais jointe ; exercice.js la remplace par une base en mémoire */
+try{if(sessionStorage.getItem("gstf-exercice")==="1"){CONFIG.SUPABASE_URL="https://exercice.invalid";document.write('<script src="/exercice.js?v=68ed2eb380"><\/script>')}}catch(e){}</script>
 
 <script>/* Mode « connexion faible » : sans les polices décoratives (on garde celles du téléphone).
    v275 : activé tout seul en 2G ou en « économie de données » ; v407 : aussi en 3G, tant que la personne n'a pas choisi elle-même (bouton 📶). */
@@ -189,7 +191,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
       <script>/* v331 : vitesse en 3G. Pour un visiteur (première visite), la lecture de l’accueil part tout de suite, en même temps que le
          programme du site, et la première photo du bandeau s’affiche dès qu’elle est connue. Le programme reprend ensuite la main. */
       (function () { try {
-        if (/[?&]visiteur=1\b/.test(location.search) || localStorage.getItem('sb-lznusbdqkzcxhskgdyip-auth-token') || !window.fetch || navigator.onLine === false) return;
+        if (/[?&]visiteur=1\b/.test(location.search) || window.GSTF_EXERCICE || localStorage.getItem('sb-lznusbdqkzcxhskgdyip-auth-token') || !window.fetch || navigator.onLine === false) return;
         var U = 'https://lznusbdqkzcxhskgdyip.supabase.co', K = 'sb_publishable_o9nFSTGscnNs3K14ADejxA_X6hPgTDW', C = ['plagiat_seuils', 'pied_page', 'equipe', 'apparence', 'accueil', 'groupes', 'annee', 'calendrier', 'congregations', 'directs', 'homelies', 'chaine_videos', 'aide_plus', 'contact', 'soutenir'];
         window.GSTF_LOT0_CLES = JSON.stringify(C);
         window.GSTF_LOT0 = fetch(U + '/rest/v1/rpc/accueil_lot', { method: 'POST', headers: { apikey: K, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_cles: C }) })
@@ -1331,7 +1333,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
 <div id="printArea" hidden></div>
 <div id="toastHost" class="fixed z-30 flex flex-col gap-2" style="right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; align-items: flex-end"></div>
 
-<script>window.GSTF_V=789;window.GSTF_EMP={"fiches.js":"ff8d9cfab1","i18n.js":"1547ed40bd","aide.js":"738c97f55e","nouveautes.js":"2bafee8ba4","espace.js":"51334edc4b","chiffres.json":"97c3cd2f7d","app.js":"5873514b7f","site.css":"d36f3b91b8","m-agenda.js":"993e702438","m-articles.js":"cddc60b3fd","m-bibliotheque.js":"85bb6a571d","m-portail.js":"bc8d1c1e31","m-marial.js":"e223999b3d","le-seminaire.html":"1be788c38d","programme-des-etudes.html":"0af56ab7ea","corps-enseignant.html":"b4085d06e5","calendrier-academique.html":"dd2a108faa","contact-acces.html":"9eef65252f","inscription-seminaire.html":"caebc0f58a","bibliotheque-seminaire.html":"e434c59b6d","soutenir-seminaire.html":"ec7076a504","preparer-son-memoire.html":"3603cfebd0","m-master.js":"0b9218a272","m-accueil.js":"4dda9f32e5","m-references.js":"494ce834d5","biblio-normes.js":"dc9e0fd781","restauration.js":"a580ab97f0","m-fetes.js":"f1356639d2","m-edt.js":"1e7eabd611"};window.GSTF_TAILLES={"app.js":378,"espace.js":500,"aide.js":137,"site.css":34}</script><script defer src="/app.js?v=5873514b7f"></script>
+<script>window.GSTF_V=790;window.GSTF_EMP={"fiches.js":"ff8d9cfab1","i18n.js":"1547ed40bd","aide.js":"5c6711b208","nouveautes.js":"8b7a7f14c1","espace.js":"51334edc4b","chiffres.json":"97c3cd2f7d","app.js":"9f04afdbab","site.css":"d36f3b91b8","m-agenda.js":"993e702438","m-articles.js":"cddc60b3fd","m-bibliotheque.js":"85bb6a571d","m-portail.js":"bc8d1c1e31","m-marial.js":"e223999b3d","le-seminaire.html":"1be788c38d","programme-des-etudes.html":"0af56ab7ea","corps-enseignant.html":"b4085d06e5","calendrier-academique.html":"dd2a108faa","contact-acces.html":"9eef65252f","inscription-seminaire.html":"caebc0f58a","bibliotheque-seminaire.html":"e434c59b6d","soutenir-seminaire.html":"ec7076a504","preparer-son-memoire.html":"3603cfebd0","m-master.js":"0b9218a272","m-accueil.js":"4dda9f32e5","m-references.js":"494ce834d5","biblio-normes.js":"dc9e0fd781","restauration.js":"a580ab97f0","m-fetes.js":"f1356639d2","m-edt.js":"1e7eabd611"};window.GSTF_TAILLES={"app.js":378,"espace.js":500,"aide.js":137,"site.css":34}</script><script defer src="/app.js?v=9f04afdbab"></script>
 <script>/* v683 : améliorations de la page d’accueil (m-accueil.js) */addEventListener("DOMContentLoaded",function(){try{chargerMorceau("accueil")}catch(e){}});</script>
 </body>
 </html>

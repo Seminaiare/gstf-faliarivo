@@ -46,6 +46,7 @@ app.js
 espace.js
 aide.js
 restauration.js
+exercice.js
 fiches.js
 biblio-normes.js
 i18n.js
