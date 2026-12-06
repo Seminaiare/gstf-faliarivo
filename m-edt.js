@@ -24,6 +24,9 @@
    v774 (fichier 238) : calendrier du téléphone (.ics à télécharger ; abonnement quand la fonction
    edt-ics est déployée), relevé d'heures imprimable (professeur : heures données ; étudiant : heures
    suivies), semaine gardée sur l'appareil pour le hors connexion (changements compris).
+   v775 (fichier 239) : préparer l'année suivante (année et périodes recopiées à ajuster, jours
+   fériés proposés à valider par le Père Préfet, brouillon de l'année, vacances sautées) et corriger
+   une semaine type ligne par ligne.
    Administration : état de la base, import, comparaison base / site (sur le PRÉVU) de chaque semaine. */
 let EDT_CTRL=null;
 let EDT_SEM=null,EDT_VUE=null,EDT_ETAT=null;
@@ -257,11 +260,12 @@ async function edtSujets(gere){const z=$("#edtSujetsCorps");if(!z)return;
 
 /* v773 : préparer l'emploi du temps (fichier 237). */
 async function edtPreparer(){const z=$("#edtPrepCorps");if(!z)return;const prefet=state.profil&&state.profil.role==="prefet";
-  try{const b=(await sb.rpc("edt_brouillons")).data||[],st=(await sb.from("edt_semaines_types").select("id, libelle").order("id",{ascending:!1})).data||[];
+  try{const e9=(EDT_ETAT&&EDT_ETAT.etape>=9),b=(await sb.rpc(e9?"edt_brouillons_annees":"edt_brouillons")).data||[],st=(await sb.from("edt_semaines_types").select("id, libelle").order("id",{ascending:!1})).data||[];
     z.innerHTML=`<p class="text-muted">Un brouillon n’est vu que par l’administration. La publication remplace, pour ses classes et à partir d’aujourd’hui, les séances publiées de sa période ; celles qui ont un changement ou un appel sont gardées. Seul le Père Préfet publie.</p>
       <div class="flex flex-wrap gap-1 items-center mt-2"><input class="field py-0 text-xs" data-stl placeholder="Nom de la semaine type"><button type="button" class="btn btn-ghost btn-sm" data-st>Semaine type depuis la semaine affichée</button>
-      <input class="field py-0 text-xs" data-bl placeholder="Nom du brouillon"><button type="button" class="btn btn-ghost btn-sm" data-nb>Nouveau brouillon</button></div>
-      ${b.length?b.map(x=>`<div class="py-2 border-b border-line" data-v="${x.id}"><p><b>${esc(x.libelle)}</b> · ${esc(x.seances)} séance(s)${x.du?" · du "+esc(edtJourLbl(x.du))+" au "+esc(edtJourLbl(x.au)):""}</p>
+      <input class="field py-0 text-xs" data-bl placeholder="Nom du brouillon">${e9?`<select class="field py-0 text-xs" data-ban>${[ANNEE,(Number(String(ANNEE).slice(0,4))+1)+"-"+(Number(String(ANNEE).slice(5,9))+1)].map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join("")}</select>`:""}<button type="button" class="btn btn-ghost btn-sm" data-nb>Nouveau brouillon</button></div>
+      ${e9?'<div data-annee class="mt-3"></div>':""}
+      ${b.length?b.map(x=>`<div class="py-2 border-b border-line" data-v="${x.id}"><p><b>${esc(x.libelle)}</b>${x.annee_id?" · "+esc(x.annee_id):""} · ${esc(x.seances)} séance(s)${x.du?" · du "+esc(edtJourLbl(x.du))+" au "+esc(edtJourLbl(x.au)):""}</p>
         <div class="flex flex-wrap gap-1 items-center mt-1">
           <select class="field py-0 text-xs" data-g>${st.map(x=>`<option value="${esc(x.id)}">${esc(x.libelle)}</option>`).join("")}</select><input type="date" class="field py-0 text-xs" data-du><input type="date" class="field py-0 text-xs" data-au>
           <button type="button" class="btn btn-ghost btn-sm" data-gen ${st.length?"":"disabled"}>Générer</button><button type="button" class="btn btn-ghost btn-sm" data-cop>Copier le publié</button></div>
@@ -271,10 +275,12 @@ async function edtPreparer(){const z=$("#edtPrepCorps");if(!z)return;const prefe
           ${prefet?'<button type="button" class="btn btn-sm" data-pub>Publier</button>':""}<button type="button" class="btn btn-ghost btn-sm" data-ab>Abandonner</button></div><div data-o class="mt-1"></div></div>`).join(""):'<p class="mt-2 text-muted">Aucun brouillon.</p>'}`;
     const q=k=>z.querySelector(k),ok=async(r,f)=>{if(r.error){toast("Préparation",errText(r.error),"bad");return null}return f?f(r.data):r.data};
     q("[data-st]").onclick=async()=>{const n=q("[data-stl]").value.trim()||"Semaine du "+edtJourLbl(EDT_SEM);await ok(await sb.rpc("edt_semaine_type_depuis",{p_libelle:n,p_lundi:EDT_SEM}),()=>toast("Semaine type créée",n));edtPreparer()};
-    q("[data-nb]").onclick=async()=>{const n=q("[data-bl]").value.trim();if(!n){toast("Brouillon","Donnez un nom au brouillon.","warn");return}await ok(await sb.rpc("edt_nouveau_brouillon",{p_libelle:n}));edtPreparer()};
+    q("[data-nb]").onclick=async()=>{const n=q("[data-bl]").value.trim(),an=q("[data-ban]")&&q("[data-ban]").value;if(!n){toast("Brouillon","Donnez un nom au brouillon.","warn");return}
+      await ok(await (an?sb.rpc("edt_brouillon_annee",{p_libelle:n,p_annee:an}):sb.rpc("edt_nouveau_brouillon",{p_libelle:n})));edtPreparer()};
+    if(e9)await edtAnneeSuivante(z.querySelector("[data-annee]"),st);
     z.querySelectorAll("[data-v]").forEach(d=>{const v=Number(d.dataset.v),g=k=>d.querySelector(k),o=g("[data-o]"),dates=()=>{const du=g("[data-du]").value,au=g("[data-au]").value;if(!du||!au){o.textContent="Choisissez les dates (du, au).";return null}return[du,au]};
       const liste=(l,f)=>o.innerHTML=l.length?`<ul class="text-xs">${l.slice(0,200).map(f).join("")}</ul>${l.length>200?`<p class="text-xs">… et ${l.length-200} de plus.</p>`:""}`:'<p class="text-xs">Rien à signaler.</p>';
-      g("[data-gen]").onclick=async()=>{const p=dates();if(!p)return;await ok(await sb.rpc("edt_generer",{p_type:Number(g("[data-g]").value),p_version:v,p_du:p[0],p_au:p[1]}),r=>toast("Génération",`${r.seances_creees} séance(s) ; sautées : ${r.sautees_jours_sans_cours} jour(s) sans cours, ${r.sautees_examens} examen(s)`));edtPreparer()};
+      g("[data-gen]").onclick=async()=>{const p=dates();if(!p)return;await ok(await sb.rpc("edt_generer",{p_type:Number(g("[data-g]").value),p_version:v,p_du:p[0],p_au:p[1]}),r=>toast("Génération",`${r.seances_creees} séance(s) ; sautées : ${r.sautees_jours_sans_cours} jour(s) sans cours, ${r.sautees_examens} examen(s)${r.sautees_vacances!=null?", "+r.sautees_vacances+" en vacances":""}`));edtPreparer()};
       g("[data-cop]").onclick=async()=>{const p=dates();if(!p)return;await ok(await sb.rpc("edt_copier_publie",{p_version:v,p_du:p[0],p_au:p[1]}),n=>toast("Copie",n+" séance(s) copiée(s)"));edtPreparer()};
       g("[data-bloc]").onclick=async()=>{const p=dates();if(!p)return;const c=g("[data-bc]").value,h=Number(g("[data-bh]").value);if(!h){o.textContent="Indiquez le nombre d’heures.";return}
         await ok(await sb.rpc("edt_placer_bloc",{p_version:v,p_cours:c,p_classe:C[c].an,p_du:p[0],p_au:p[1],p_heures:h}),r=>toast("Cours en bloc",`${r.seances} séance(s), ${r.heures} h${r.complet?"":" — pas assez de créneaux libres"}`));edtPreparer()};
@@ -309,5 +315,35 @@ async function edtCalendrier(prof){const z=$("#edtCalCorps");if(!z)return;const 
       <h2>Grand Séminaire de Théologie — relevé d’heures</h2><p>${esc([p.prenoms,p.nom].filter(Boolean).join(" ")||p.email||"")} · du ${esc(edtJourLbl(du))} au ${esc(edtJourLbl(au))}</p>
       <table><tr><th>Jour</th><th>Cours</th><th>Classe</th><th>Heures</th></tr>${l.map(x=>`<tr><td>${esc(edtJourLbl(x.jour))}</td><td>${esc(x.intitule||x.cours_id)}</td><td>${esc(edtAn(x.classe))}</td><td>${esc(x.heures)}</td></tr>`).join("")}
       <tr><th colspan="3">Total</th><th>${esc(Math.round(tot*10)/10)} h</th></tr></table><p style="font-size:8pt">Relevé non officiel, établi le ${esc(new Date().toLocaleDateString("fr-FR"))} d’après l’appel enregistré sur le site.</p>`);w.document.close();w.focus();w.print()}}
+
+/* v775 : année suivante et semaine type ligne par ligne (fichier 239). */
+async function edtAnneeSuivante(z,st){if(!z)return;const prefet=state.profil&&state.profil.role==="prefet",an=String(ANNEE),suiv=(Number(an.slice(0,4))+1)+"-"+(Number(an.slice(5,9))+1);
+  const per=(await sb.from("edt_periodes").select("*").eq("annee_id",suiv).order("debut")).data||[];
+  const jrs=per.length?((await sb.from("edt_jours_sans_cours").select("*").gte("date",suiv.slice(0,4)+"-09-01").lte("date",suiv.slice(5,9)+"-08-31").order("date")).data||[]):[];
+  const jl={1:"lundi",2:"mardi",3:"mercredi",4:"jeudi",5:"vendredi",6:"samedi",7:"dimanche"};
+  z.innerHTML=`<p class="font-semibold">Année suivante (${esc(suiv)})</p>
+    ${per.length?`<p class="text-xs text-muted">Dates recopiées de ${esc(an)} et décalées d’un an : ajustez-les.</p><table class="text-xs">${per.map(p=>`<tr data-per="${p.id}"><td class="pr-2">${esc(p.libelle)}</td><td><input type="date" class="field py-0 text-xs" data-d1 value="${esc(p.debut)}"></td><td><input type="date" class="field py-0 text-xs" data-d2 value="${esc(p.fin)}"></td><td><button type="button" class="linkbtn text-xs" data-pok>Enregistrer</button></td></tr>`).join("")}</table>
+      <p class="font-semibold mt-2 text-xs">Jours sans cours ${esc(suiv)}${prefet?" (à valider)":""}</p><ul class="text-xs">${jrs.map(j=>`<li data-j="${j.id}">${esc(edtJourLbl(j.date))} · ${esc(j.motif)} · <b>${esc({propose:"proposé",valide:"validé",rejete:"rejeté"}[j.statut]||j.statut)}</b>${prefet&&j.statut==="propose"?' <button type="button" class="linkbtn" data-jv="1">Valider</button> <button type="button" class="linkbtn" data-jv="0">Rejeter</button>':""}</li>`).join("")}</ul>`
+     :`<button type="button" class="btn btn-ghost btn-sm" data-prep>Préparer l’année ${esc(suiv)} à partir de ${esc(an)}</button><p class="text-xs text-muted mt-1">Crée l’année, recopie ses semestres, vacances et examens (décalés d’un an, à ajuster) et propose les jours fériés (fêtes mobiles d’après Pâques). Ensuite : semaine type, brouillon « ${esc(suiv)} », Générer, Contrôler, Publier.</p>`}
+    <p class="font-semibold mt-3">Corriger une semaine type</p><div class="flex flex-wrap gap-1 items-center"><select class="field py-0 text-xs" data-stc><option value="">Choisir…</option>${st.map(x=>`<option value="${esc(x.id)}">${esc(x.libelle)}</option>`).join("")}</select></div><div data-lignes class="mt-1"></div>`;
+  const pr=z.querySelector("[data-prep]");if(pr)pr.onclick=async()=>{const r=await sb.rpc("edt_preparer_annee",{p_source:an});if(r.error){toast("Année suivante",errText(r.error),"bad");return}
+    toast("Année "+r.data.annee+" préparée",`${r.data.periodes_copiees} période(s), ${r.data.jours_feries_proposes} jour(s) férié(s) proposé(s)`);edtAnneeSuivante(z,st)};
+  z.querySelectorAll("[data-per]").forEach(t=>t.querySelector("[data-pok]").onclick=async()=>{const r=await sb.from("edt_periodes").update({debut:t.querySelector("[data-d1]").value,fin:t.querySelector("[data-d2]").value}).eq("id",Number(t.dataset.per));toast("Période",r.error?errText(r.error):"Enregistrée",r.error?"bad":"ok")});
+  z.querySelectorAll("[data-jv]").forEach(b=>b.onclick=async()=>{const r=await sb.rpc("edt_valider_jour",{p_id:Number(b.closest("[data-j]").dataset.j),p_valider:b.dataset.jv==="1"});if(r.error){toast("Jour",errText(r.error),"bad");return}edtAnneeSuivante(z,st)});
+  const sel=z.querySelector("[data-stc]"),zl=z.querySelector("[data-lignes]");
+  const lignes=async()=>{const id=Number(sel.value);if(!id){zl.innerHTML="";return}const l=(await sb.from("edt_semaine_type_lignes").select("*").eq("semaine_type_id",id).order("jour_semaine").order("creneau").order("classe")).data||[];
+    const coursDe=a=>COURS.filter(c=>c.an===a);
+    zl.innerHTML=`<table class="text-xs">${l.map(x=>`<tr data-l="${x.id}"><td class="pr-2">${esc(jl[x.jour_semaine])}</td><td class="pr-2">${esc(CRENEAUX[x.creneau-1]||"")}</td><td class="pr-2">${esc(edtAn(x.classe))}</td>
+      <td><select class="field py-0 text-xs" data-lc>${coursDe(x.classe).map(c=>`<option value="${esc(c.id)}" ${c.id===x.cours_id?"selected":""}>${esc(c.nom)}</option>`).join("")}${x.cours_id?"":`<option selected value="">${esc(x.libelle||"")}</option>`}</select></td>
+      <td class="pl-2">${esc(x.enseignant_id?profName(x.enseignant_id):"")}</td><td><button type="button" class="linkbtn" data-lok>Enregistrer</button> <button type="button" class="linkbtn" data-ldel>Retirer</button></td></tr>`).join("")}</table>
+      <div class="flex flex-wrap gap-1 items-center mt-1 text-xs">Ajouter : <select class="field py-0 text-xs" data-nj>${[1,2,3,4,5,6].map(j=>`<option value="${j}">${esc(jl[j])}</option>`).join("")}</select><select class="field py-0 text-xs" data-nk>${CRENEAUX.map((c,i)=>`<option value="${i+1}">${esc(c)}</option>`).join("")}</select>
+      <select class="field py-0 text-xs" data-nc>${COURS.map(c=>`<option value="${esc(c.id)}">${esc(c.nom+" ("+edtAn(c.an)+")")}</option>`).join("")}</select><button type="button" class="btn btn-ghost btn-sm" data-nok>Ajouter</button></div>
+      <p class="text-xs text-muted">Le professeur suit le cours (fiche du cours). Une case déjà prise pour la classe est remplacée en changeant son cours.</p>`;
+    zl.querySelectorAll("[data-l]").forEach(t=>{const lid=Number(t.dataset.l);
+      t.querySelector("[data-lok]").onclick=async()=>{const c=t.querySelector("[data-lc]").value;if(!c)return;const r=await sb.from("edt_semaine_type_lignes").update({cours_id:c,libelle:null,enseignant_id:(C[c]&&C[c].prof)||null}).eq("id",lid);if(r.error){toast("Semaine type",errText(r.error),"bad");return}lignes()};
+      t.querySelector("[data-ldel]").onclick=async()=>{const r=await sb.from("edt_semaine_type_lignes").delete().eq("id",lid);if(r.error){toast("Semaine type",errText(r.error),"bad");return}lignes()}});
+    zl.querySelector("[data-nok]").onclick=async()=>{const c=zl.querySelector("[data-nc]").value,r=await sb.from("edt_semaine_type_lignes").insert({semaine_type_id:id,jour_semaine:Number(zl.querySelector("[data-nj]").value),creneau:Number(zl.querySelector("[data-nk]").value),classe:C[c].an,cours_id:c,enseignant_id:C[c].prof||null});
+      if(r.error){toast("Semaine type",errText(r.error),"bad");return}lignes()}};
+  sel.onchange=lignes}
 (function(){try{const s=document.createElement("style");s.textContent="@media print{body.edt-impression *{visibility:hidden}body.edt-impression #edtFeuille,body.edt-impression #edtFeuille *{visibility:visible}body.edt-impression #edtFeuille{position:absolute;left:0;top:0;width:100%}body.edt-impression .edt-actions{display:none!important}@page{size:A4;margin:12mm}}";document.head.appendChild(s)}catch{}})();
 window.__M_edt=1;
