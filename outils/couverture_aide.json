@@ -4,9 +4,10 @@
   "Cases : faire, donnees, documents, reparer = « ok », « a_faire » ou « sans_objet ». Chaque « ok » cite dans refs ses fiches (titre exact de la question de l’Aide), ses générateurs (gen:…) ou ses fonctions de la base (fn:…).",
   "outils/essai_couverture.py (garde-fou) échoue si un onglet ou une rubrique manque, si une référence n’existe plus, ou si le nombre de « ok » descend sous plancher_ok. Après un ajout de « ok » : remonter plancher_ok, et window.AIDE_COUVERTURE dans aide.js.",
   "État initial relevé automatiquement sur la v783 : faire = une fiche mène à l’écran ; donnees = fiche « live » ou « moi » ; documents = un « ⚙ Générer » ; reparer = une fiche de dépannage (pb). « sans_objet » : décision du Préfet, case par case.",
-  "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version."
+  "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version.",
+  "D2 (tout document) : « modeles » est l’inventaire des modèles du site ; chacun a son « ⚙ Générer » (gen = clé du bouton dans l’Aide). essai_couverture.py échoue si un modèle n’a plus de générateur."
  ],
- "plancher_ok": 79,
+ "plancher_ok": 82,
  "entrees": {
   "tab-accueil": {
    "nom": "Accueil",
@@ -169,11 +170,19 @@
    "nom": "Économat",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "ok",
    "reparer": "a_faire",
    "refs": {
     "faire": [
-     "Faire un don au Séminaire"
+     "Faire un don au Séminaire",
+     "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+    ],
+    "documents": [
+     "gen:eco-caisse",
+     "gen:eco-pensions",
+     "gen:eco-indemnites",
+     "gen:eco-rapport",
+     "gen:eco-ospa"
     ]
    }
   },
@@ -661,13 +670,21 @@
    "nom": "Administration › Lettres et attestations",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "ok",
    "reparer": "a_faire",
    "refs": {
     "faire": [
      "Préparer une réunion des professeurs : convocation et ordre du jour",
      "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
-     "Où est le registre des courriers ?"
+     "Où est le registre des courriers ?",
+     "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+    ],
+    "documents": [
+     "gen:att",
+     "gen:lt-soutien",
+     "gen:lt-remerciement",
+     "gen:lt-recommandation",
+     "gen:lt-convocation"
     ]
    }
   },
@@ -777,7 +794,7 @@
    "nom": "Administration › Relevés de notes",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "ok",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -790,6 +807,9 @@
     "donnees": [
      "Séminaristes qui n’ont pas de note dans une matière (liste nommée)",
      "Notes non verrouillées ou non publiées de l’année"
+    ],
+    "documents": [
+     "gen:releve"
     ]
    }
   },
@@ -898,5 +918,115 @@
     ]
    }
   }
- }
+ },
+ "modeles": [
+  {
+   "nom": "Fiche de présence (émargement)",
+   "gen": "fp"
+  },
+  {
+   "nom": "Liste de classe",
+   "gen": "lc"
+  },
+  {
+   "nom": "Fiches de présence du semestre",
+   "gen": "fps"
+  },
+  {
+   "nom": "Carte d’étudiant",
+   "gen": "carte"
+  },
+  {
+   "nom": "Carte du personnel",
+   "gen": "cartep"
+  },
+  {
+   "nom": "Absences par étudiant et par cours",
+   "gen": "abs"
+  },
+  {
+   "nom": "Attestation de scolarité",
+   "gen": "att"
+  },
+  {
+   "nom": "Lettre : demande de soutien financier",
+   "gen": "lt-soutien"
+  },
+  {
+   "nom": "Lettre : remerciement à un bienfaiteur",
+   "gen": "lt-remerciement"
+  },
+  {
+   "nom": "Lettre de recommandation",
+   "gen": "lt-recommandation"
+  },
+  {
+   "nom": "Convocation",
+   "gen": "lt-convocation"
+  },
+  {
+   "nom": "Lettre libre",
+   "gen": "lt-libre"
+  },
+  {
+   "nom": "Relevé de notes",
+   "gen": "releve"
+  },
+  {
+   "nom": "Fiche d’accès (identifiant et mot de passe)",
+   "gen": "acces"
+  },
+  {
+   "nom": "Reçu de pension, rapport de caisse",
+   "gen": "eco-caisse"
+  },
+  {
+   "nom": "Pensions",
+   "gen": "eco-pensions"
+  },
+  {
+   "nom": "Fiche d’indemnités des professeurs",
+   "gen": "eco-indemnites"
+  },
+  {
+   "nom": "Rapport de l’économat",
+   "gen": "eco-rapport"
+  },
+  {
+   "nom": "Rapport OSPA",
+   "gen": "eco-ospa"
+  },
+  {
+   "nom": "Factures et pièces pour l’auditeur",
+   "gen": "eco-factures"
+  },
+  {
+   "nom": "Marque-places, numéros de table (Sakafom-pitiavana)",
+   "gen": "page"
+  },
+  {
+   "nom": "Carte de Noël, invitation à la fête",
+   "gen": "page"
+  },
+  {
+   "nom": "Couvertures du livret",
+   "gen": "page"
+  },
+  {
+   "nom": "Étiquettes QR des livres",
+   "gen": "page"
+  },
+  {
+   "nom": "Liste des prêts",
+   "gen": "page"
+  },
+  {
+   "nom": "Rapport de la bibliothèque",
+   "gen": "page"
+  },
+  {
+   "nom": "Syllabus d’un cours",
+   "gen": "page"
+  }
+ ]
 }

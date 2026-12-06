@@ -10,7 +10,8 @@ reparer (les pannes courantes). Chaque case vaut « ok », « a_faire » ou « s
  2. une case « ok » renvoie à une fiche de l’Aide (son titre q) ou à un générateur qui n’existe plus ;
  3. le nombre de cases « ok » descend sous « plancher_ok » (une case est repassée de « ok » à « a_faire ») ;
  4. (G1) un onglet ou une rubrique n’a pas sa case « faire » à « ok » (aucune fiche de l’Aide n’y mène) ;
- 5. window.AIDE_COUVERTURE (aide.js, affiché dans Administration › État du site) ne dit pas les mêmes nombres.
+ 5. (D2) un modèle de document de l’inventaire « modeles » n’a plus son « ⚙ Générer » ;
+ 6. window.AIDE_COUVERTURE (aide.js, affiché dans Administration › État du site) ne dit pas les mêmes nombres.
 Avertit seulement si une fiche de l’Aide mène à un onglet ou une rubrique dont la case « faire » n’est pas « ok »,
 et si le nombre de « ok » dépasse le plancher (le remonter dans le même envoi).
 Usage : python3 outils/essai_couverture.py [dossier du dépôt]
@@ -87,6 +88,10 @@ def principal():
         if e.get("faire") != "ok":
             erreurs.append(f"G1 : {ident} ({e.get('nom', '')}) n’a pas de fiche « faire » dans l’Aide : écrire la fiche (go vers cet onglet ou cette rubrique)")
 
+    for m in T.get("modeles", []):
+        if m.get("gen") not in gens:
+            erreurs.append(f"D2 : le modèle « {m.get('nom')} » n’a plus de « ⚙ Générer » ({m.get('gen')}) dans l’Aide")
+
     plancher = int(T.get("plancher_ok", 0))
     if ok < plancher:
         erreurs.append(f"{ok} cases « ok » au lieu d’au moins {plancher} : une case est repassée de « ok » à « a_faire » (recul interdit)")
@@ -108,7 +113,8 @@ def principal():
 if __name__ == "__main__":
     ok, total, n, erreurs, avis = principal()
     lignes = ["## Couverture de l’Aide (D0)", ""]
-    lignes.append(f"- {'❌' if erreurs else '✅'} {n} onglets et rubriques ; {ok} / {total} cases couvertes ({round(100 * ok / max(total, 1))} %).")
+    nm = len(json.load(open(os.path.join(RACINE, "outils", "couverture_aide.json"), encoding="utf-8")).get("modeles", []))
+    lignes.append(f"- {'❌' if erreurs else '✅'} {n} onglets et rubriques ; {ok} / {total} cases couvertes ({round(100 * ok / max(total, 1))} %) ; {nm} modèles de documents, chacun avec son « ⚙ Générer ».")
     lignes += [f"  - ❌ {x}" for x in erreurs] + [f"  - ⚠️ {x}" for x in avis[:30]]
     texte = "\n".join(lignes)
     print(texte)

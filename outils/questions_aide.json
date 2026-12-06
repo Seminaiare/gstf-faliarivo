@@ -4321,6 +4321,62 @@
     "Imprimer le guide du secrétariat"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Refais l’attestation de RAKOTO Jean",
+   "attendu": [
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Prépare le relevé de RABE Paul",
+   "attendu": [
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Fais une lettre de recommandation pour ESSAI Paul",
+   "attendu": [
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Imprimer une convocation pour RAKOTO",
+   "attendu": [
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Imprimer un reçu de pension",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Fiche d’indemnités des professeurs",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Rapport OSPA à imprimer",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
