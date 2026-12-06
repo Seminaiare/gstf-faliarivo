@@ -131,7 +131,7 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_aide.py .
 
-      - name: 6. Relecture des réponses de l'Aide (Grammalecte, F1 : zéro faute, bloque)
+      - name: 6. Relecture des réponses de l'Aide (Grammalecte, F1 zéro faute, bloque)
         id: relecture
         continue-on-error: true
         run: python3 outils/relire_aide.py .
