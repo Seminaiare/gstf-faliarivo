@@ -86,8 +86,11 @@ def essai(largeur, nom):
         n = pg.locator("#aideRes [data-lec]").count()
         if n != 6:
             pb.append(f"[{nom}] Premiers pas : {n} leçons au lieu de 6")
-        verif = pg.evaluate("""() => AIDE_LECONS[0].lecons.map(l => [l.id, !!AIDE.find(a => a.q === l.fiche),
+        verif = pg.evaluate("""() => AIDE_LECONS.flatMap(m => m.lecons).map(l => [l.id, !!AIDE.find(a => a.q === l.fiche),
             l.etapes.length, !!l.but, !!l.pourquoi])""")
+        ctl = pg.evaluate("() => AIDE_LECONS.filter(m => m.lecons.length && !(m.controle && m.controle.length === 5)).map(m => m.titre)")
+        if ctl:
+            pb.append(f"[{nom}] module(s) sans contrôle de 5 questions : {ctl}")
         for i, f, e, bu, po in verif:
             if not f:
                 pb.append(f"[{nom}] leçon {i} : sa fiche de l'Aide n'existe plus")
