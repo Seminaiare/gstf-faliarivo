@@ -3,8 +3,9 @@
 
 Passe le correcteur Grammalecte du site (grammalecte/correcteur.js, sur la machine : rien ne sort)
 sur le titre et les étapes de chaque réponse de aide.js, et liste les fautes trouvées.
-Ce contrôle AVERTIT seulement (il ne bloque pas la version) : un nom propre ou un mot technique
-peut être signalé à tort. Les mots du site connus pour être justes sont dans IGNORER.
+Depuis F1 (« zéro faute »), ce contrôle BLOQUE la version : toute faute signalée fait échouer le garde-fou,
+sauf si elle figure dans ACCEPTEES (fausse alerte relue, avec sa raison). Les mots du site connus pour être
+justes sont dans IGNORER. Toute nouvelle entrée d’ACCEPTEES ou d’IGNORER se relit avant l’envoi.
 Usage : python3 outils/relire_aide.py [dossier du dépôt]
 """
 import functools, http.server, json, os, re, subprocess, sys, threading, unicodedata
@@ -16,6 +17,30 @@ IGNORER = """gstf faliarivo supabase github ovh netlify cloudflare whatsapp face
 qr ects syllabus syllabi ibid id mvola yas sakafom pitiavana romazava ucm cei vatican lodi vespri secondi primi liturgia ore
 sql json csv url wifi email emails https www recto verso copyleaks grammalecte madagascar antananarivo mgr tp tps
 webographie usuel annales recteur préfet prefet séminariste séminaristes""".split()
+
+# Fausses alertes relues (F1, 6 décembre 2026) : (texte signalé, début de la question, raison).
+# Une entrée ne vaut que pour cette question : la même faute ailleurs reste bloquante.
+ACCEPTEES = [
+    ("A A", "Imprimer en une fois les fiches", "lettres-exemples de l’ordre d’impression (A A A, B B B)"),
+    ("B B", "Imprimer en une fois les fiches", "lettres-exemples de l’ordre d’impression"),
+    ("A", "Voir tous les livres du GSTF", "les lettres A B C… Z de l’index"),
+    ("Cours", "Changer le semestre, la classe", "message du site cité : « Cours enregistré »"),
+    ("enlève", "Fixer la date limite de saisie", "« l’enlève » : pronom + verbe, phrase juste"),
+    ("Absents", "Marquer les absents avec les numéros", "nom de la case à l’écran : « Absents : n° … »"),
+    ("Grand", "Relier de nouveau la chaîne YouTube", "nom de la chaîne : « Grand Séminaire… »"),
+    ("Anciens", "Où voir les archives et l’histoire", "nom de la page : « Anciens du Séminaire »"),
+    ("Anciens", "Voir ou ajouter les anciens", "nom de l’onglet : « Anciens »"),
+    ("Onglet", "Voir ou ajouter les anciens", "nom de l’onglet : « Anciens »"),
+    ("Sainte Thérèse", "Adresse du Séminaire", "nom officiel du Séminaire, écrit ainsi sur ses documents (changement : décision du Préfet)"),
+    ("Sainte Thérèse", "Qu’est-ce que le Grand Séminaire", "nom officiel du Séminaire (changement : décision du Préfet)"),
+    ("memoires", "Master II : suivre les mémoires", "nom de fichier : 202_memoires_master.sql"),
+    ("., ", "Normes du GSTF : deuxième citation", "abréviations « Ibid., Id. » des normes du GSTF"),
+    (".,", "Normes du GSTF : deuxième citation", "abréviations « Ibid., Id. » des normes du GSTF"),
+    (", .", "Le site ou l’application peut-il", "extensions de fichiers citées (.exe, .apk…)"),
+    (" .", "Le site ou l’application peut-il", "extensions de fichiers citées (.exe, .apk…)"),
+    ("Cochez la", "Demander une attestation de scolarité", "« Cochez la ou les années » : phrase juste"),
+    ("et", "Corriger ma bibliographie", "après l’abréviation « Ibid. »"),
+]
 
 TYPO = re.compile(r"^(Typographie|Nombre ordinal|Écriture épicène|Points superflus|Pas d’espace|Il manque un espace|Tiret d’incise|Pour indiquer une troncature|Ou il faut une virgule|Espace)")
 
@@ -75,6 +100,8 @@ def relire():
                     continue
             elif TYPO.search(e["msg"]):
                 continue   # choix typographiques du site (4e, …, tirets) : pas des fautes de français
+            if any(extrait == a and q.startswith(d) for a, d, _ in ACCEPTEES):
+                continue
             fautes.append({"reponse": q, "extrait": extrait, "message": e["msg"], "suggestions": e.get("sug") or []})
     return len(T), fautes
 
@@ -83,9 +110,9 @@ if __name__ == "__main__":
     n, F = relire()
     lignes = ["## Relecture des réponses de « Aide » (Grammalecte)", ""]
     if not F:
-        lignes.append(f"- ✅ {n} textes relus : aucune faute signalée.")
+        lignes.append(f"- ✅ {n} textes relus : aucune faute ({len(ACCEPTEES)} fausses alertes relues, voir ACCEPTEES).")
     else:
-        lignes.append(f"- ⚠️ {n} textes relus : {len(F)} faute(s) possible(s) (à vérifier ; un nom propre peut être signalé à tort) :")
+        lignes.append(f"- ❌ {n} textes relus : {len(F)} faute(s). Corriger le texte, ou, si c’est une fausse alerte (nom propre, libellé cité), l’ajouter à ACCEPTEES avec sa raison :")
         for f in F[:80]:
             sug = (" → " + " / ".join(f["suggestions"][:3])) if f["suggestions"] else ""
             lignes.append(f"  - « {f['extrait']} »{sug} : {f['message']} — dans « {f['reponse'][:70]} »")
@@ -93,4 +120,4 @@ if __name__ == "__main__":
     print(texte)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(texte + "\n")
-    sys.exit(0)
+    sys.exit(1 if F else 0)
