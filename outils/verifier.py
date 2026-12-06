@@ -193,6 +193,19 @@ else:
     if not inconnus and not doubles:
         bons.append(f"racine du dépôt : {len([x for x in os.listdir(RACINE) if x != '.git'])} noms, tous connus (publiés ou déclarés non publiés)")
 
+# 8. aucune adresse email personnelle (Gmail, Yahoo…) dans les fichiers publiés (v804) : les coordonnées vont dans la base
+PERMISES = {"seminairetheo@yahoo.fr", "nom@gmail.com", "prenom.nom@gmail.com", "gstf.faliarivo@gmail.com"}
+perso = set()
+for f in sorted(os.listdir(RACINE)):
+    if f.endswith((".js", ".html", ".json")) and os.path.isfile(os.path.join(RACINE, f)):
+        for a in re.findall(r"[A-Za-z0-9._%+-]+@(?:gmail|yahoo|hotmail|outlook|live|jesuits)\.[a-z.]*[a-z]", lire(f)):
+            if a.lower() not in PERMISES:
+                perso.add((f, a))
+for f, a in sorted(perso):
+    erreurs.append(f"{f} : adresse personnelle « {a} » écrite dans un fichier public (la mettre dans la base, lisible après connexion seulement)")
+if not perso:
+    bons.append("aucune adresse email personnelle dans les fichiers publiés")
+
 # résumé
 lignes = ["## Garde-fou GSTF", ""]
 lignes += [f"- ✅ {b}" for b in bons]
