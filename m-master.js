@@ -817,33 +817,8 @@ ${R.sigles.length ? lim("sigles", "Sigles et abréviations", R.sigles.map(([s, v
 <section class="sommaire"><h1 class="hlim">Sommaire</h1><nav>${heads.filter((b) => b.niv <= 1).map((b) => ligne(b, "n" + b.niv)).join("")}<a href="#tdm" data-cible="tdm" class="n1"><span class="t">Table des matières</span><span class="ld"></span><span class="pg"></span></a></nav></section>
 <main>${corps.join("\n")}</main>
 <section class="tdm" id="tdm"><h1 class="hlim">Table des matières</h1><nav>${heads.map((b) => ligne(b, "n" + Math.min(4, b.niv))).join("")}</nav></section>
-<div id="gstf-barre"><span>⏳ Mise en page aux normes du GSTF… (jusqu’à une minute)</span></div>
-<script>
-const mots = (t) => String(t || '').replace(/\\s+/g, '').length; /* signes, sans les espaces */
-window.GSTF_MOTS0 = mots(document.querySelector('main').textContent);
-window.apresMiseEnPage = function () {
-  const pages = [...document.querySelectorAll('.pagedjs_page')];
-  pages.forEach((p, i) => { if (i > 0) { const d = document.createElement('div'); d.className = 'pnum'; d.textContent = i + 1; p.appendChild(d); } });
-  document.querySelectorAll('nav a[data-cible]').forEach((a) => {
-    const c = document.querySelector('.pagedjs_pages #' + a.dataset.cible); const p = c && c.closest('.pagedjs_page');
-    if (p) a.querySelector('.pg').textContent = pages.indexOf(p) + 1;
-  });
-  const b = document.getElementById('gstf-barre');
-  b.innerHTML = '<span>✅ Aux normes du GSTF : ' + pages.length + ' pages A4. Pour le PDF : « Imprimer » puis « Enregistrer au format PDF ».</span>';
-  const k = document.createElement('button'); k.textContent = '🖨 Imprimer / Enregistrer en PDF'; k.onclick = () => window.print(); b.appendChild(k);
-  /* contrôle : rien de perdu ni de répété pendant la mise en page */
-  const m1 = mots([...document.querySelectorAll('.pagedjs_pages main')].map((x) => x.textContent).join(' ')) + mots([...document.querySelectorAll('.pagedjs_footnote_area')].map((x) => x.textContent).join(' '));
-  window.GSTF_MOTS1 = m1;
-  if (Math.abs(m1 - window.GSTF_MOTS0) > 3) { b.style.background = '#b00020'; b.firstChild.textContent = '⚠️ Contrôle : ' + Math.abs(m1 - window.GSTF_MOTS0) + ' signe(s) ' + (m1 > window.GSTF_MOTS0 ? 'en trop' : 'en moins') + ' après la mise en page. N’imprimez pas ce PDF : prenez le Word aux normes, ou prévenez le Préfet des études.'; }
-  window.GSTF_PAGES = pages.length; try { window.opener && window.opener.postMessage({ gstfMemoirePages: pages.length }, '*'); } catch (e) {}
-};
-setTimeout(() => { if (!window.GSTF_PAGES && !document.querySelector('.pagedjs_page')) { const b = document.getElementById('gstf-barre'); b.style.background = '#b00020'; b.firstChild.textContent = '⚠️ La mise en page n’a pas pu se faire (connexion lente ?). Rechargez la page (F5).'; } }, 120000);
-<\/script><script src="${PAGED_JS}" integrity="${SRI[PAGED_JS]}" crossorigin="anonymous"><\/script><script>
-(function () { let fait = false, n = -1, stable = 0; const fin = () => { if (fait) return; fait = true; window.apresMiseEnPage(); };
-  try { window.PagedPolyfill && window.PagedPolyfill.on && window.PagedPolyfill.on('rendered', () => setTimeout(fin, 50)); } catch (e) {}
-  const t = setInterval(() => { const k = document.querySelectorAll('.pagedjs_page').length; if (k && k === n) { if (++stable >= 3) { clearInterval(t); fin(); } } else { stable = 0; n = k; } }, 700);
-})();
-<\/script></body></html>`;
+<div id="gstf-barre" data-imp="memoire"><span>⏳ Mise en page aux normes du GSTF… (jusqu’à une minute)</span></div>
+<script src="${impJs()}"><\/script><script src="${PAGED_JS}" integrity="${SRI[PAGED_JS]}" crossorigin="anonymous"><\/script></body></html>`;
   }
 
   /* --- 4. Word (.docx) aux normes --- */
@@ -1048,7 +1023,7 @@ table.t { border-collapse: collapse; width: 100%; margin: 3mm 0; } .t td, .t th 
 @media screen { body { background: #e9edf3; padding: 56px 0 20px; } .feuille { background: #fff; margin: 0 auto; box-shadow: 0 2px 8px #0003; padding: 20mm 20mm 18mm 25mm; box-sizing: border-box; } }
 @media print { #barre { display: none; } .feuille { padding: 0; } }
 ${css}
-</style></head><body><div id="barre"><span>${esc(titre)}</span><button onclick="window.print()">🖨 Imprimer / Enregistrer en PDF</button></div><div class="feuille">${corps}</div></body></html>`;
+</style></head><body><div id="barre"><span>${esc(titre)}</span><button data-imp-act="imprimer">🖨 Imprimer / Enregistrer en PDF</button></div><div class="feuille">${corps}</div><script src="${impJs()}"></script></body></html>`;
     const u = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
     if (w) w.location.href = u; else location.href = u;
     setTimeout(() => URL.revokeObjectURL(u), 120000);

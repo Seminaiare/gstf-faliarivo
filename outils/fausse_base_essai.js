@@ -47,7 +47,7 @@ function q(table){
 const client={from:q,
   rpc:(n,a)=>{window.__appels.push({rpc:n,a});return Promise.resolve({data:n==="est_prefet"?true:n==="tableau_de_bord"?{}:n==="edt_export_site"?(window.__EDT_SANS_EXPORT?null:JSON.parse(JSON.stringify(EDT_ESSAI))):null,error:null})},
   functions:{invoke:async(n,{body})=>{window.__appels.push({fn:n,body});return {data:{identifiant:"m2."+(body.memoire_id||"x"),mot_de_passe:"Abc-"+Math.floor(Math.random()*9999),memoire_id:body.memoire_id},error:null}}},
-  storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:"about:blank"}})})},
+  storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:"about:blank"}}),getPublicUrl:()=>({data:{publicUrl:""}}),list:async()=>({data:[],error:null}),upload:async()=>({data:null,error:null})})},
   channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},
   auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}})}};
 Object.defineProperty(window,"supabase",{get:()=>({createClient:()=>client}),set:()=>{},configurable:false});

@@ -26,6 +26,15 @@ FEN = [("actes", "()=>acteFenetre('Essai','<p>Bonjour</p>')", "typeof window.gst
        ("dépliant", "a=>{const w=window.open('','_blank');fabriquerDepliant(a,w,3)}", "!!document.querySelector('[data-imp=depliant]')"),
        ("couverture", "a=>{const w=window.open('','_blank');fabriquerCouverture26(a,w)}", "!!document.body.style.paddingTop")]
 pb = []
+# contrôle du code source : aucune balise <script> écrite (hors données JSON) ni attribut on…= dans les fichiers du site
+import glob, re
+for f in sorted(glob.glob(os.path.join(RACINE, "*.js"))):
+    t = open(f, encoding="utf-8").read()
+    for m in re.finditer(r"<script(?![^>]*\bsrc=)[^>]*>", t):
+        if "application/json" not in m.group(0) and "application/ld+json" not in m.group(0):
+            pb.append(f"{os.path.basename(f)} : une balise <script> avec du code écrit dedans (position {m.start()})")
+    for m in re.finditer(r"\son(click|change|error|load|input|submit|keydown)=", t):
+        pb.append(f"{os.path.basename(f)} : un attribut {m.group(0).strip()} (position {m.start()})")
 with sync_playwright() as p:
     b = p.chromium.launch()
     c = b.new_context(service_workers="block")
@@ -60,10 +69,39 @@ with sync_playwright() as p:
                 pb.append(f"{nom} : erreur JavaScript : {e[:140]}")
         except Exception as ex:
             pb.append(f"{nom} : la fenêtre ne s’ouvre pas ({str(ex)[:120]})")
+    # v815 : les trois fenêtres mises en page par Paged.js
+    pg.evaluate("()=>{LVA=lvaDefaut();LVA.reglages.multiple4=true;if(typeof LIVRET!=='undefined'&&!LIVRET)LIVRET={couverture:{}};}")
+    ACTE2 = {"theme": "Essai", "contributions": [{"titre": f"Contribution {k}", "auteurs": [{"nom": "P. ESSAI"}], "texte": "Texte assez long pour remplir des pages. " * 60, "resume": "R"} for k in range(4)], "couv": {}, "date": "2027-01-10", "lieu": "Faliarivo", "preface": {"texte": "Préface."}, "introduction": {"texte": "Intro."}, "conclusion": {"texte": "Fin."}, "ouverture": {"texte": ""}, "cloture": {"texte": ""}, "homelie": {"texte": ""}, "liminaires": [], "programme": [], "dates": [], "comite": [], "auteurs": []}
+    pg.evaluate("()=>chargerMorceau('master')")
+    pg.wait_for_timeout(1500)
+    PAGED = [("livret académique", "()=>{const w=window.open('','_blank');fabriquerLivretAcad(w,{public:true})}", None, "window.LVA_PAGES"),
+             ("livret des actes", "a=>{const w=window.open('','_blank');fabriquerLivret(a,w,{format:'a5',papier:'a5'})}", ACTE2, "document.querySelectorAll('.pagedjs_page').length&&document.getElementById('bLivret')&&1"),
+             ("mémoire aux normes", "()=>{const R={dedicace:[],remerciements:[],sigles:[],blocs:[{t:'h',id:'h1',niv:1,runs:[{t:'Introduction'}]},...Array.from({length:30},(x,i)=>({t:'p',runs:[{t:'Phrase '+i+'. '.repeat(40)}]}))]};const h=m2NormesTest.htmlNormes(R,{titre:'Essai',prenoms:'Jean',nom:'RAKOTO'},null);window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'_blank')}", None, "window.GSTF_PAGES")]
+    for nom, js, arg, fini in PAGED:
+        try:
+            with c.expect_page(timeout=20000) as pi:
+                pg.evaluate(js, arg) if arg is not None else pg.evaluate(js)
+            w = pi.value
+            err = []
+            w.on("pageerror", lambda e: err.append(str(e)))
+            ok = False
+            for _ in range(40):
+                w.wait_for_timeout(1000)
+                if w.evaluate("()=>!!(" + fini + ")"):
+                    ok = True
+                    break
+            if not ok:
+                pb.append(f"{nom} : la mise en page ne se termine pas (impression.js ou Paged.js)")
+            if w.evaluate("()=>document.querySelectorAll('[onclick],[onchange],[onerror],[onload]').length"):
+                pb.append(f"{nom} : attribut onclick/onerror… dans la fenêtre")
+            for e in err:
+                pb.append(f"{nom} : erreur JavaScript : {e[:140]}")
+        except Exception as ex:
+            pb.append(f"{nom} : la fenêtre ne s’ouvre pas ({str(ex)[:120]})")
     b.close()
 print("## Fenêtres d’impression sans code dans la page (v814)\n")
 if pb:
     for x in pb:
         print("- ❌ " + x)
     sys.exit(1)
-print("- ✅ actes, invitation, dépliant et couverture : aucun code dans la page, impression.js actif.")
+print("- ✅ actes, invitation, dépliant, couverture, livret des actes, livret académique et mémoire aux normes : aucun code dans la page, impression.js actif, mise en page terminée.")
