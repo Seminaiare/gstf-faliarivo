@@ -1,0 +1,855 @@
+{
+ "_lisez_moi": [
+  "D0 · Tableau de couverture de l’Aide (spécifications détaillées, point D0). Une entrée par onglet (tab-…) et par rubrique d’Administration (adm-…), identifiants du code.",
+  "Cases : faire, donnees, documents, reparer = « ok », « a_faire » ou « sans_objet ». Chaque « ok » cite dans refs ses fiches (titre exact de la question de l’Aide), ses générateurs (gen:…) ou ses fonctions de la base (fn:…).",
+  "outils/essai_couverture.py (garde-fou) échoue si un onglet ou une rubrique manque, si une référence n’existe plus, ou si le nombre de « ok » descend sous plancher_ok. Après un ajout de « ok » : remonter plancher_ok, et window.AIDE_COUVERTURE dans aide.js.",
+  "État initial relevé automatiquement sur la v783 : faire = une fiche mène à l’écran ; donnees = fiche « live » ou « moi » ; documents = un « ⚙ Générer » ; reparer = une fiche de dépannage (pb). « sans_objet » : décision du Préfet, case par case.",
+  "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version."
+ ],
+ "plancher_ok": 69,
+ "entrees": {
+  "tab-accueil": {
+   "nom": "Accueil",
+   "faire": "ok",
+   "donnees": "ok",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Qu’est-ce que le Grand Séminaire de Faliarivo ?",
+     "Confier une intention de prière",
+     "Que veut dire ce message d’erreur (500, « Failed to fetch »…) ?",
+     "Utiliser le site depuis l’étranger",
+     "Changer le fond d’écran ou la couleur du cadre « Bonjour »"
+    ],
+    "donnees": [
+     "Où trouver le saint du jour, les lectures du jour et la Prière du temps présent ?",
+     "Qui dirige le Séminaire ? (équipe formatrice)"
+    ]
+   }
+  },
+  "tab-admin": {
+   "nom": "Administration",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Les rôles du site (Préfet, Recteur, Secrétariat, enseignant…) : les droits de chaque rôle"
+    ]
+   }
+  },
+  "tab-agenda": {
+   "nom": "Agenda",
+   "faire": "ok",
+   "donnees": "ok",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Horaires des messes au Séminaire",
+     "Sakafom-pitiavana (déjeuner dansant du Séminaire)",
+     "Voir l’agenda de la communauté",
+     "S’abonner à l’agenda dans mon téléphone",
+     "Partager un événement, un article ou un livre sur WhatsApp"
+    ],
+    "donnees": [
+     "Sakafom-pitiavana (déjeuner dansant du Séminaire)"
+    ]
+   }
+  },
+  "tab-anciens": {
+   "nom": "Anciens",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Chercher un ancien du Séminaire",
+     "Voir ou ajouter les anciens du Séminaire"
+    ]
+   }
+  },
+  "tab-annuaire": {
+   "nom": "Annuaire",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Trouver le téléphone ou l’email d’un membre (annuaire)"
+    ]
+   }
+  },
+  "tab-archives": {
+   "nom": "Archives",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Où voir les archives et l’histoire du Séminaire (Mémoire du Séminaire) ?"
+    ]
+   }
+  },
+  "tab-articles": {
+   "nom": "Articles",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Recevoir les nouveaux articles par email (abonnement gratuit)",
+     "Écouter un article ou un texte (lecture à voix haute)",
+     "Lire ou télécharger un article payant",
+     "Lire les articles : le dernier en grand, les autres par mois",
+     "Proposer un article (séminaristes, professeurs, groupes)"
+    ]
+   }
+  },
+  "tab-bibliotheque": {
+   "nom": "Bibliothèque",
+   "faire": "ok",
+   "donnees": "ok",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "La bibliothèque est-elle ouverte au public ?",
+     "Chercher un livre par thème (morale, christologie, ecclésiologie, patrologie…)",
+     "Voir tous les livres du GSTF (le catalogue entier)",
+     "Quand rendre mes livres ? (mes emprunts et réservations)",
+     "Emprunter ou réserver un livre"
+    ],
+    "donnees": [
+     "La bibliothèque est-elle ouverte au public ?",
+     "Quand rendre mes livres ? (mes emprunts et réservations)"
+    ]
+   }
+  },
+  "tab-contact": {
+   "nom": "Contact",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Horaires du secrétariat",
+     "Adresse du Séminaire et comment venir",
+     "Téléphone et email du Séminaire",
+     "Visiter le Séminaire",
+     "Frais de scolarité et pension"
+    ]
+   }
+  },
+  "tab-documents": {
+   "nom": "Études",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Outil des bibliographies des syllabus (normes, lieu des livres, livres à acquérir, corrections)",
+     "Lieu d’un livre dans le syllabus (GSTF Bibliothèque, Usuel, UCM, en ligne, hors catalogue)",
+     "S’entraîner sur les annales d’examens",
+     "Voir les cours et les syllabus",
+     "Voir l’emploi du temps"
+    ]
+   }
+  },
+  "tab-economat": {
+   "nom": "Économat",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Faire un don au Séminaire"
+    ]
+   }
+  },
+  "tab-educateur": {
+   "nom": "Portail Éducateurs",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Premiers pas : éducateur"
+    ]
+   }
+  },
+  "tab-emploi": {
+   "nom": "Emploi du temps",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
+    ]
+   }
+  },
+  "tab-entretiens": {
+   "nom": "Rendez-vous",
+   "faire": "ok",
+   "donnees": "ok",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Mon prochain rendez-vous avec le Père Préfet",
+     "Prendre rendez-vous avec le Père Préfet",
+     "Annuler mon rendez-vous avec le Père Préfet"
+    ],
+    "donnees": [
+     "Mon prochain rendez-vous avec le Père Préfet"
+    ]
+   }
+  },
+  "tab-etudiant": {
+   "nom": "Portail Étudiant",
+   "faire": "ok",
+   "donnees": "ok",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Conditions pour entrer au Grand Séminaire",
+     "Faire un compte rendu de lecture : la méthode et les étapes",
+     "Date limite d’inscription : jusqu’à quand ?",
+     "Pièces à fournir pour l’inscription",
+     "Étudiant en Master II : déposer mon mémoire sur le site"
+    ],
+    "donnees": [
+     "Où en est ma demande ? (attestation, relevé de notes)",
+     "Mes cours aujourd’hui"
+    ]
+   }
+  },
+  "tab-fetes": {
+   "nom": "Fêtes",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+     "Partager la carte de Noël ou l’invitation sur WhatsApp",
+     "Quand est la fête patronale du Séminaire ?",
+     "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+    ]
+   }
+  },
+  "tab-portails": {
+   "nom": "Connexion",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "ok",
+   "refs": {
+    "faire": [
+     "Les noms des onglets : où est « Inscription », « Admin », « Cours » ?",
+     "Comment me connecter au site ?",
+     "J’ai oublié mon mot de passe",
+     "Changer mon mot de passe",
+     "Je n’arrive pas à me connecter à mon compte"
+    ],
+    "reparer": [
+     "Je n’arrive pas à me connecter à mon compte",
+     "Je n’arrive pas à me connecter avec mon nom (professeur, éducateur, administration)"
+    ]
+   }
+  },
+  "tab-prieres": {
+   "nom": "Prières",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Les prières du Séminaire (onglet « Prières »)",
+     "Les Primi Vespri du samedi soir (ou de la veille d’une solennité) : où les trouver ?",
+     "En touchant un office italien (Secondi Vespri, Lodi…), la page générale de la CEI s’affiche au lieu de l’office",
+     "La Prière du temps présent en italien (Liturgia delle Ore), lectures et saint du jour en italien",
+     "Le rite de conclusion ne s’affiche pas sous la Prière du temps présent"
+    ]
+   }
+  },
+  "tab-professeur": {
+   "nom": "Portail Professeur",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "ok",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Imprimer la fiche de présence de mon cours",
+     "Marquer les absents avec les numéros de la fiche de présence",
+     "Saisir, valider et verrouiller mes notes",
+     "Imprimer une fiche de notes vierge (à remplir à la main, puis lue par le site)",
+     "Importer les notes depuis une photo ou un fichier (fiche de notes lue par le site)"
+    ],
+    "documents": [
+     "gen:fp",
+     "gen:lc",
+     "gen:abs"
+    ]
+   }
+  },
+  "tab-souvenirs": {
+   "nom": "Événements inoubliables",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Événements inoubliables : voir et ajouter"
+    ]
+   }
+  },
+  "adm-accueil": {
+   "nom": "Administration › Page d’accueil",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Changer le bandeau de photos, la parole de la semaine, le compte à rebours ou le portrait du mois",
+     "Lire les intentions de prière reçues"
+    ]
+   }
+  },
+  "adm-actes": {
+   "nom": "Administration › Actes du symposium",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Préparer les actes du symposium"
+    ]
+   }
+  },
+  "adm-actus": {
+   "nom": "Administration › Actualités",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Nouvelle actualité avec photos, vidéos ou PDF (Administration › Actualités)",
+     "Programmer la publication d’une actualité (publier plus tard)",
+     "Alléger les anciennes photos (accueil lent sur téléphone)"
+    ]
+   }
+  },
+  "adm-alertes": {
+   "nom": "Administration › Alertes WhatsApp et mail",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Être prévenu par mail et WhatsApp de chaque nouvelle demande"
+    ]
+   }
+  },
+  "adm-anciens": {
+   "nom": "Administration › Relevés des anciens",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Retrouver le relevé d’un ancien étudiant (depuis 1998)"
+    ]
+   }
+  },
+  "adm-annee": {
+   "nom": "Administration › Année académique",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Changer le semestre, la classe, les heures ou l’enseignant d’un cours",
+     "Passer à l’année suivante (juillet)"
+    ]
+   }
+  },
+  "adm-annonces": {
+   "nom": "Administration › Annonces",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Envoyer une annonce aux étudiants ou aux professeurs"
+    ]
+   }
+  },
+  "adm-apparence": {
+   "nom": "Administration › Apparence",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Changer le logo du site et de l’application",
+     "Changer les couleurs et la présentation du site"
+    ]
+   }
+  },
+  "adm-articles": {
+   "nom": "Administration › Articles",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Mettre en ligne ou modifier un article (Administration › Articles)",
+     "Changer le prix d’un article payant",
+     "Voir et vérifier les paiements MVola des articles"
+    ]
+   }
+  },
+  "adm-cartes": {
+   "nom": "Administration › Cartes (étudiants, personnel)",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "ok",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Liste des étudiants qui n’ont pas encore de carte d’étudiant",
+     "Imprimer les cartes d’étudiant (toute une classe ou quelques étudiants)",
+     "Déclarer perdue la carte d’un étudiant et en imprimer une nouvelle",
+     "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel",
+     "Le matricule GSTF-2026-014 : comment est-il formé ?"
+    ],
+    "documents": [
+     "gen:carte",
+     "gen:cartep"
+    ]
+   }
+  },
+  "adm-conseil": {
+   "nom": "Administration › Conseil des formateurs",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Le conseil des formateurs : qui y a accès ?"
+    ]
+   }
+  },
+  "adm-corrections": {
+   "nom": "Administration › Corrections demandées",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Traiter une demande de correction de nom, de prénoms ou de diocèse"
+    ]
+   }
+  },
+  "adm-demandes": {
+   "nom": "Administration › Demandes d’inscription",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Traiter une demande d’inscription (accepter, refuser, doublon)"
+    ]
+   }
+  },
+  "adm-echeances": {
+   "nom": "Administration › Échéances et abonnements",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Échéances : abonnements et factures à renouveler (domaine OVH, services)",
+     "Le nom de domaine n’est pas payé à temps"
+    ]
+   }
+  },
+  "adm-edt": {
+   "nom": "Administration › Emploi du temps",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Noter l’absence d’un professeur et suivre les heures faites"
+    ]
+   }
+  },
+  "adm-enseignants": {
+   "nom": "Administration › Enseignants",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Changer un administrateur : donner ou retirer un rôle d’administration, ou transmettre la charge de Préfet",
+     "Ajouter un enseignant, un formateur ou une secrétaire (avec un compte sur le site)",
+     "Passer la charge de Préfet des études à un successeur",
+     "Le mot de passe d’un administrateur a peut-être fuité : que faire ?"
+    ]
+   }
+  },
+  "adm-etat": {
+   "nom": "Administration › État du site",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Ce qui reste à faire à la main (le site ne le fait pas tout seul)",
+     "Vérifier que l’installation du site est en ordre (État du site)",
+     "La base de données peut-elle se mettre en pause ou être pleine ?",
+     "Combien d’espace reste-t-il (base et fichiers) ?"
+    ]
+   }
+  },
+  "adm-etudiants": {
+   "nom": "Administration › Étudiants",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "ok",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Imprimer les fiches de présence d’une classe (Listes de classe)",
+     "Imprimer en une fois les fiches de présence de toutes les matières du semestre (plusieurs exemplaires)",
+     "Régler la fiche de présence (taille des cases, nombre de pages, colonnes, modèle)",
+     "Recto-verso et nombre de feuilles pour les fiches de présence"
+    ],
+    "documents": [
+     "gen:fp",
+     "gen:lc",
+     "gen:fps"
+    ]
+   }
+  },
+  "adm-evaluation": {
+   "nom": "Administration › Évaluation des cours",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Lire l’évaluation des cours par les étudiants"
+    ]
+   }
+  },
+  "adm-fetes": {
+   "nom": "Administration › Fêtes",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Changer le modèle ou les couleurs de la carte de Noël",
+     "Changer les textes, le verset ou l’année de la carte de Noël",
+     "Mettre ma propre image sur la carte de Noël ou l’invitation",
+     "Imprimer les enveloppes C6 de la carte de Noël",
+     "Préparer l’invitation à la fête patronale et la montrer sur le site"
+    ]
+   }
+  },
+  "adm-groupes": {
+   "nom": "Administration › Groupes d’activité",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Gérer les groupes d’activité des séminaristes"
+    ]
+   }
+  },
+  "adm-historique": {
+   "nom": "Administration › Historique des notes",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Voir qui a modifié une note (historique des notes)"
+    ]
+   }
+  },
+  "adm-homelies": {
+   "nom": "Administration › Homélies",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Mettre en ligne l’homélie du dimanche (vidéo) ou une homélie écrite"
+    ]
+   }
+  },
+  "adm-lettres": {
+   "nom": "Administration › Lettres et attestations",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Préparer une réunion des professeurs : convocation et ordre du jour",
+     "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+     "Où est le registre des courriers ?"
+    ]
+   }
+  },
+  "adm-livret": {
+   "nom": "Administration › Livret académique",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Fabriquer le livret académique entier (parties, textes, mise en page)"
+    ]
+   }
+  },
+  "adm-master2": {
+   "nom": "Administration › Master II",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Master II : suivre les mémoires, créer les comptes, valider"
+    ]
+   }
+  },
+  "adm-meditations": {
+   "nom": "Administration › Méditations",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Écrire une méditation (Méditation du jour)"
+    ]
+   }
+  },
+  "adm-messages": {
+   "nom": "Administration › Messages reçus",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Lire les messages du formulaire de contact et y répondre",
+     "Messages indésirables par le formulaire de contact"
+    ]
+   }
+  },
+  "adm-nouveau": {
+   "nom": "Administration › Nouvelle inscription",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Inscrire un nouveau séminariste et créer son compte"
+    ]
+   }
+  },
+  "adm-pages": {
+   "nom": "Administration › Pages du site",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Créer une page à soi : menus, tours de service, horaires",
+     "Que peut-on ajouter au site sans programmeur ?"
+    ]
+   }
+  },
+  "adm-photos": {
+   "nom": "Administration › Photos",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Ajouter un album de photos"
+    ]
+   }
+  },
+  "adm-plagiat": {
+   "nom": "Administration › Plagiat",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Plagiat (administration) : vérifier un document et répondre à un recours"
+    ]
+   }
+  },
+  "adm-releves": {
+   "nom": "Administration › Relevés de notes",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Donner ou corriger le numéro d’un étudiant",
+     "Relevés de notes : verrouiller, remettre, archiver (administration)",
+     "Une note est fausse sur un relevé archivé"
+    ]
+   }
+  },
+  "adm-reseaux": {
+   "nom": "Administration › Facebook et YouTube",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "La couverture Facebook ou la bannière YouTube n’a pas changé",
+     "Relier de nouveau la chaîne YouTube (bannière automatique)",
+     "Mettre à jour tout de suite la couverture Facebook et la bannière YouTube",
+     "Le lien avec Facebook ou YouTube ne marche plus",
+     "Publier aussi une actualité ou un article sur la Page Facebook"
+    ]
+   }
+  },
+  "adm-sakafo": {
+   "nom": "Administration › Sakafom-pitiavana",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Sakafom-pitiavana : billets, enveloppes, vendeurs et ventes (administration)"
+    ]
+   }
+  },
+  "adm-sauvegarde": {
+   "nom": "Administration › Sauvegarde",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Tester une restauration de la base sans toucher aux vraies données",
+     "Exporter toutes les données du site (sauvegarde complète)",
+     "Recréer les comptes après une perte de la base"
+    ]
+   }
+  },
+  "adm-signature": {
+   "nom": "Administration › Ma signature",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Ma signature manuscrite sur les relevés, bulletins et lettres"
+    ]
+   }
+  },
+  "adm-stats": {
+   "nom": "Administration › Statistiques de visites",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Combien de visiteurs sur le site ? (statistiques de visites)"
+    ]
+   }
+  },
+  "adm-suivi": {
+   "nom": "Administration › Étudiants à suivre",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Suivre un étudiant qui a besoin de soutien (Étudiants à suivre)"
+    ]
+   }
+  },
+  "adm-tableau": {
+   "nom": "Administration › Tableau de bord",
+   "faire": "ok",
+   "donnees": "a_faire",
+   "documents": "a_faire",
+   "reparer": "a_faire",
+   "refs": {
+    "faire": [
+     "Tableau de bord : suivre la saisie des notes",
+     "Relancer un professeur en retard pour ses notes",
+     "Fixer la date limite de saisie des notes",
+     "Voir les notes d’un cours ou d’un étudiant (statistiques, an dernier)",
+     "Personnaliser le tableau de bord ou mettre un point de côté"
+    ]
+   }
+  }
+ }
+}
