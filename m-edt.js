@@ -27,7 +27,14 @@
    v775 (fichier 239) : préparer l'année suivante (année et périodes recopiées à ajuster, jours
    fériés proposés à valider par le Père Préfet, brouillon de l'année, vacances sautées) et corriger
    une semaine type ligne par ligne.
-   Administration : état de la base, import, comparaison base / site (sur le PRÉVU) de chaque semaine. */
+   Administration : état de la base, import, comparaison base / site (sur le PRÉVU) de chaque semaine.
+   EDT1 (grille d'abord) : à l'ouverture, la grille de la semaine selon le rôle (administration et
+   visiteur : les trois classes ; professeur : ses cours ; séminariste : sa classe) ; le samedi et le
+   dimanche, la semaine suivante ; sur téléphone, un jour par écran (pastilles des jours, glisser du
+   doigt) ; une couleur par cours ; tous les volets de gestion rangés dans « Gestion de l'emploi du
+   temps » (administration) ou « Plus » (autres) ; plus de texte technique.
+   EDT4 (alertes utiles) : un conflit passé n'est plus bloquant ; les conflits à venir s'affichent en
+   tête, avec « Régler » ; les avertissements à venir sont triés par importance, chacun avec « Corriger ». */
 let EDT_CTRL=null;
 let EDT_SEM=null,EDT_VUE=null,EDT_ETAT=null;
 function edtIso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -46,7 +53,7 @@ function edtSemaineSite(lundi,vue){const r=[];for(let i=0;i<7;i++){const j=edtPl
 /* Semaine tirée de la base : un cours déplacé paraît à sa nouvelle date, et barré à l'ancienne. */
 async function edtSemaineBase(lundi,vue){const{data,error}=await sb.rpc("edt_semaine",{p_lundi:lundi,p_classe:vue.classe||null,p_enseignant:vue.prof||null});if(error)throw error;
   const hm=t=>String(t).slice(11,16),fin=edtPlus(lundi,6),r=[];
-  (data||[]).forEach(s=>{const b={id:s.seance_id,a:s.classe,k:(s.creneau||1)-1,code:s.cours_id||s.intitule,nom:s.intitule,prof:s.enseignant_nom||(s.enseignant_id?profName(s.enseignant_id):""),
+  (data||[]).forEach(s=>{const b={id:s.seance_id,a:s.classe,k:(s.creneau||1)-1,code:s.cours_id||s.intitule,nom:s.intitule,prof:s.enseignant_nom||(s.enseignant_id?profName(s.enseignant_id):""),pid:s.enseignant_id||null,salle:s.salle_nom||"",
       statut:s.statut,motif:s.motif,change:s.change_le,ex:s.exceptions||[],origine:s.origine,pj:String(s.prevu_debut).slice(0,10),ph:hm(s.prevu_debut)+"–"+hm(s.prevu_fin)};
     if(s.jour>=lundi&&s.jour<=fin)r.push({...b,j:s.jour,h:hm(s.debut)+"–"+hm(s.fin)});
     if(s.statut==="deplacee"&&b.pj>=lundi&&b.pj<=fin&&(b.pj!==s.jour||b.ph!==hm(s.debut)+"–"+hm(s.fin)))r.push({...b,j:b.pj,h:b.ph,ancien:!0,vers:s.debut})});
@@ -54,7 +61,18 @@ async function edtSemaineBase(lundi,vue){const{data,error}=await sb.rpc("edt_sem
   r.prevu=(data||[]).filter(s=>s.origine!=="rattrapage").map(s=>({a:s.classe,k:(s.creneau||1)-1,code:s.cours_id||s.intitule,pj:String(s.prevu_debut).slice(0,10)})).filter(x=>x.pj>=lundi&&x.pj<=fin);
   return r}
 function edtVueDefaut(){const p=state.profil;if(p&&p.type==="etudiant"&&[1,2,3].includes(Number(p.annee)))return{classe:Number(p.annee)};
-  if(p&&p.type==="enseignant"&&COURS.some(c=>c.prof===p.id))return{prof:p.id};return{classe:1}}
+  const admin=typeof isAdmin=="function"&&isAdmin();
+  if(!admin&&!edtGere()&&p&&p.type==="enseignant"&&COURS.some(c=>c.prof===p.id))return{prof:p.id};return{toutes:!0}}
+/* EDT1 : le samedi et le dimanche, la semaine qui vient */
+function edtSemaineDefaut(j=TODAY){const d=new Date(j+"T12:00:00").getDay();return d===0||d===6?edtPlus(edtLundi(j),7):edtLundi(j)}
+/* EDT1 : une couleur stable par cours */
+function edtMaj(t){t=String(t||"");return t.charAt(0).toUpperCase()+t.slice(1)}
+function edtCouleur(code){let h=0;for(const c of String(code||""))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h},55%,42%)`}
+/* EDT4 : ordre d'importance des avertissements et ce qu'il faut faire */
+const EDT_ORDRE=["jour_ferie_propose","sans_professeur","hors_semestre","cours_autre_annee","professeur_indisponible","jour_sans_cours","salle","volume_insuffisant","volume_depasse","professeur_trop_charge","trop_de_seances","vie_communautaire"];
+const EDT_QUOI={jour_ferie_propose:"Valider ou refuser le jour férié (Préparer › Année).",sans_professeur:"Choisir le professeur du cours.",hors_semestre:"Déplacer la séance dans son semestre.",
+  cours_autre_annee:"Vérifier la classe de la séance.",professeur_indisponible:"Remplacer le professeur ou déplacer la séance.",jour_sans_cours:"Déplacer ou annuler la séance.",
+  volume_insuffisant:"Ajouter des séances (Préparer).",volume_depasse:"Retirer des séances en trop.",professeur_trop_charge:"Répartir ses séances sur d’autres jours.",trop_de_seances:"Alléger la journée."};
 async function edtEtat(force){if(EDT_ETAT&&!force)return EDT_ETAT;
   try{const{data,error}=await sb.rpc("edt_etat_base");EDT_ETAT=error||!data?{absente:!0}:data}catch{EDT_ETAT={absente:!0}}return EDT_ETAT}
 /* Comparaison d'une semaine sur le PRÉVU (le site ne connaît pas les changements), par jour et classe. */
@@ -65,20 +83,142 @@ function edtComparer(site,base){const g={},cle=(j,a)=>j+"|"+a,G=(j,a)=>g[cle(j,a
     return{jour:x.jour,classe:x.classe,identique:!ec.length,nb_ecarts:ec.length,detail:ec}})}
 function edtLu(){try{return new Set(JSON.parse(localStorage.getItem("gstf-edt-lus")||"[]"))}catch{return new Set}}
 function edtCreneaux(){return CRENEAUX.map((c,i)=>`<option value="${i+1}">${esc(c)}</option>`).join("")}
-function edtLigne(x){if(x.ev)return`<li><i>${esc(x.ev)}</i></li>`;
-  const barre=x.statut==="annulee"||x.ancien,etat=x.statut==="deplacee"?(x.ancien?"déplacé au "+edtCourt(x.vers):"déplacé (prévu "+edtCourt(x.pj+"T"+String(x.ph||"").slice(0,5))+")")
-    :({annulee:"annulé",remplacee:"remplacé",modifiee:"modifié",rattrapage:"rattrapage"}[x.statut]||"");
-  const neuf=x.change&&String(x.change).slice(0,10)===TODAY;
-  let h=`<li class="edt-l" data-id="${x.id||""}" style="${neuf?"background:var(--warn-bg,#fff3c4);":""}"><span style="${barre?"text-decoration:line-through":""}"><span class="num">${esc(x.h)}</span> · <b>${esc(x.nom)}</b>${x.prof?" · "+esc(x.prof):""}${EDT_VUE.prof?" · "+esc(edtAn(x.a)):""}</span>`
-    +(etat?` <b style="color:var(--bad,#a00)">${esc(etat)}</b>`:"")+(x.motif&&x.statut!=="prevue"?" — "+esc(x.motif):"")+(neuf?' <span class="text-xs">changé aujourd’hui</span>':"");
-  if(x.id&&!x.ancien&&edtGere())h+=` <details class="inline-block edt-actions"><summary class="linkbtn text-xs">Changer</summary><span class="flex flex-wrap gap-1 items-center mt-1">
-    <select class="field py-0 text-xs" data-t>${x.statut==="annulee"?'<option value="rattrapage">Placer le rattrapage</option>':'<option value="annule">Annuler</option><option value="deplace">Déplacer</option><option value="remplace">Remplacer le professeur</option>'}</select>
+/* edtLigne : voir edtCarte (EDT3) */
+let EDT_CONFLITS=new Map(),EDT_JOUR=null,EDT_EXAMENS=[],EDT_SANS={},EDT_VOL=null,EDT_AVIS=[];
+/* Ce qui n’a pas pu être lu est dit en tête de la grille (jamais avalé sans message). */
+const edtAvis=(quoi,e)=>{const m=e&&(e.message||e.code)||"";EDT_AVIS.push(quoi+(/permission|denied|42501/i.test(m)?" (réservé : droits de lecture à donner dans la base)":/fetch|network|Failed/i.test(m)?" (pas de réseau)":m?" ("+m.slice(0,80)+")":""))};
+/* « P. Raymond TONGAMANA » → « P. TONGAMANA » (le nom entier reste dans le détail du cours) */
+function edtProfCourt(n){n=String(n||"").trim();if(!n)return"";const m=n.split(/\s+/),t=/^(P\.|Père|Fr\.|Frère|Sr\.|Sœur|Mgr|Mme|M\.|Mlle|Dr\.?)$/i.test(m[0])?m[0]:"",maj=m.slice(t?1:0).filter(x=>x===x.toUpperCase()&&/[A-ZÀ-Ý]{2}/.test(x));
+  return maj.length?(t?t+" ":"")+maj.join(" "):n}
+const EDT_STATUT={annulee:["annulé","#b3261e"],deplacee:["déplacé","#b26a00"],remplacee:["remplacé","#1f5fa8"],modifiee:["modifié","#6b4fa1"],rattrapage:["rattrapage","#2e7d32"]};
+/* EDT3 : chaque cours est une carte ; la toucher ouvre son détail et, pour la gestion, les gestes */
+function edtCarte(x){if(x.ev)return`<li class="edt-ev">${esc(x.ev)}</li>`;
+  const barre=x.statut==="annulee"||x.ancien,conf=EDT_CONFLITS.get(x),sansJ=EDT_SANS[x.j]&&!x.exam&&x.statut!=="annulee"&&EDT_SANS[x.j].moments.includes(String(x.h)<"12:00"?"matin":"après-midi"),st=x.ancien?["déplacé au "+edtCourt(x.vers),"#b26a00"]:EDT_STATUT[x.statut],neuf=x.change&&String(x.change).slice(0,10)===TODAY,c=edtCouleur(x.code);
+  const exam=x.exam;
+  let h=`<li class="edt-l edt-carte${exam?" edt-exam":""}" data-id="${x.id||""}" style="--c:${c}"><details class="edt-det"><summary><span style="${barre?"text-decoration:line-through":""}"><b class="edt-nom">${exam?"📝 Examen · ":""}${esc(x.nom)}</b><span class="edt-sous">${[CRENEAUX.includes(x.h)?"":x.h,edtProfCourt(x.prof),x.salle,EDT_VUE.prof?edtAn(x.a):""].filter(Boolean).map(esc).join(" · ")}</span></span>`
+    +(st?`<span class="edt-badge" style="background:${st[1]}">${esc(st[0])}</span>`:"")+(neuf?'<span class="edt-badge" style="background:#8a6d1f">changé aujourd’hui</span>':"")+(conf?(edtGere()?'<span class="edt-badge" style="background:#b3261e">⚠ conflit</span>':'<span class="edt-badge" style="background:#8a3b00">à confirmer</span>'):"")+(sansJ?'<span class="edt-badge" style="background:#8a3b00">à confirmer</span>':"")+`</summary><div class="edt-plus text-sm">`
+    +`<p><b>${esc(x.nom)}</b>${x.a?" · "+esc(edtAn(x.a)):""}</p><p>${esc(edtMaj(edtJourLbl(x.j)))}, ${esc(x.h)}${x.salle?" · "+esc(/^salle/i.test(x.salle)?x.salle:"salle "+x.salle):""}</p>${x.prof?`<p>${esc(x.prof)}</p>`:""}`
+    +(x.statut==="deplacee"&&!x.ancien?`<p>Cours déplacé (prévu d’abord le ${esc(edtCourt(x.pj+"T"+String(x.ph||"").slice(0,5)))})</p>`:"")+(x.motif&&x.statut!=="prevue"?`<p>Motif : ${esc(x.motif)}</p>`:"")+(conf?`<p style="color:#b3261e">⚠ ${edtGere()?"Conflit : "+esc(conf)+".":"Ce cours est en conflit avec un autre ("+esc(conf)+") : à confirmer auprès du secrétariat."}</p>`:"")+(sansJ?`<p style="color:#8a3b00">Ce jour est sans cours au calendrier${EDT_SANS[x.j].motif?" ("+esc(EDT_SANS[x.j].motif)+")":""} : ce cours est à confirmer auprès du secrétariat.</p>`:"");
+  if(x.id&&!x.ancien&&!exam&&edtGere())h+=`<div class="edt-actions mt-2"><p class="font-semibold">Changer ce cours</p><span class="flex flex-wrap gap-1 items-center mt-1">
+    <select class="field py-0 text-xs" data-t>${x.statut==="annulee"?'<option value="rattrapage">Placer le rattrapage</option>':'<option value="annule">Annuler</option><option value="deplace">Déplacer</option><option value="remplace">Remplacer le professeur</option><option value="rattrapage_seul">Prévoir un rattrapage (après annulation)</option>'}</select>
     <input type="date" class="field py-0 text-xs" data-d value="${esc(x.j)}"><select class="field py-0 text-xs" data-k>${edtCreneaux()}</select>
     <select class="field py-0 text-xs" data-p><option value="">Remplaçant…</option>${Object.keys(PROFS).sort((a,b)=>profName(a).localeCompare(profName(b))).map(p=>`<option value="${esc(p)}">${esc(profName(p))}</option>`).join("")}</select>
-    <input class="field py-0 text-xs" data-m placeholder="Motif"><button type="button" class="btn btn-sm" data-ok>Enregistrer</button></span></details>`;
-  return h+"</li>"}
+    <input class="field py-0 text-xs" data-m placeholder="Motif (visible de tous : pas de raison privée)" style="min-width:16rem"><button type="button" class="btn btn-sm" data-ok>Enregistrer</button></span>
+    <p class="mt-1" data-libres-zone><button type="button" class="linkbtn text-xs" data-libres data-cl="${esc(x.a||"")}" data-pid="${esc(x.pid||"")}">Voir les créneaux libres (classe et professeur)</button></p></div>`;
+  return h+"</div></details></li>"}
+const edtLigne=edtCarte;
+/* EDT1 + EDT6 : la grille. Chaque jour : une ligne par créneau, une colonne par classe ; examens et jours sans cours dedans. */
+function edtGrille(lignes){const cls=EDT_VUE.toutes?[1,2,3]:EDT_VUE.classe?[EDT_VUE.classe]:[0];
+  const tout=lignes.concat(EDT_EXAMENS.filter(x=>x.j>=EDT_SEM&&x.j<=edtPlus(EDT_SEM,6)&&(!EDT_VUE.classe||x.a===EDT_VUE.classe)&&!EDT_VUE.prof));
+  EDT_CONFLITS=edtConflitsGrille(tout);
+  const jours=[];for(let i=0;i<7;i++){const j=edtPlus(EDT_SEM,i);if(i<6||tout.some(l=>l.j===j))jours.push(j)}
+  if(!EDT_JOUR||!jours.includes(EDT_JOUR))EDT_JOUR=jours.includes(TODAY)&&new Date(TODAY+"T12:00:00").getDay()!==0?TODAY:jours[0];
+  const court=j=>{try{return fmtDate(j,{weekday:"short",day:"numeric"})}catch{return j.slice(8)}};
+  const crLbl=k=>String(CRENEAUX[k]||"").replace(/:00/g," h").replace(/:30/g," h 30").replace(/(^|–)0/g,"$1").replace("–"," – ");
+  const tri=(a,b)=>String(a.h).localeCompare(String(b.h))||a.a-b.a;
+  const crDe=x=>{if(x.k>=0&&x.k<=2&&!x.exam)return x.k;const t=String(x.h).slice(0,5);const i=CRENEAUX.findIndex(c=>c.startsWith(t));return i<0?(t<"12:00"?(t<"10:00"?0:1):2):i};
+  let h=(EDT_AVIS.length?`<p class="edt-alerte mb-2">⚠ ${EDT_AVIS.map(esc).join(" · ")}. <button type="button" class="linkbtn" data-edt-relire>Réessayer</button></p>`:"")+(EDT_CONFLITS.size?`<p class="edt-alerte mb-2" style="color:#b3261e;background:#fdecea">⚠ ${EDT_CONFLITS.size} cours en conflit cette semaine (examen, salle, classe ou professeur au même moment) : ${edtGere()?"voir les cartes marquées « ⚠ conflit »":"ces cours sont marqués « à confirmer »"}.</p>`:"");
+  h+=`<div class="edt-pastilles" role="tablist" aria-label="Jours">${jours.map(j=>`<button type="button" role="tab" class="edt-pas${j===EDT_JOUR?" actif":""}" data-jour="${j}" aria-selected="${j===EDT_JOUR}">${esc(court(j))}${j===TODAY?" •":""}</button>`).join("")}</div>`;
+  h+=`<div class="edt-grille" style="--n:${cls.length}">`;
+  if(cls[0])h+=`<div class="edt-tete"><span></span>${cls.map(a=>`<span>${esc(edtAn(a))}</span>`).join("")}</div>`;
+  if(!tout.some(l=>!l.ev))h+='<p class="text-muted edt-vide">Aucun cours cette semaine.</p>';
+  jours.forEach(j=>{const L=tout.filter(x=>x.j===j),ev=L.filter(x=>x.ev),cours=L.filter(x=>!x.ev),sans=EDT_SANS[j];
+    h+=`<div class="edt-jour${j===EDT_JOUR?" actif":""}${j===TODAY?" auj":""}" data-j="${j}"><div class="edt-jlbl"><b>${esc(edtMaj(edtJourLbl(j)))}</b>${j===TODAY?' <span class="edt-badge" style="background:var(--accent,#1f3a5f)">aujourd’hui</span>':""}${ev.length?`<ul class="edt-evs">${ev.map(edtCarte).join("")}</ul>`:""}${sans&&cours.some(x=>!x.exam&&x.statut!=="annulee")?`<p class="edt-alerte">⚠ Jour sans cours au calendrier (${esc(sans.moments.join(" et ")||"journée")}${sans.motif?" : "+esc(sans.motif):""}) — des cours y sont pourtant placés : ${edtGere()?"à annuler ou à déplacer":"ils sont à confirmer auprès du secrétariat"}.</p>`:""}</div>`;
+    if(!cours.length){h+=`<div class="edt-rien">${esc((sans&&(sans.motif||"Jour sans cours"))||(new Date(j+"T12:00:00").getDay()===4?"Pas de cours le jeudi.":"Pas de cours ce jour."))}</div></div>`;return}
+    [0,1,2].forEach(k=>{const C=cours.filter(x=>crDe(x)===k);if(!C.length&&!cours.some(x=>crDe(x)>k)&&k>0&&!cours.some(x=>crDe(x)===k))return;
+      h+=`<div class="edt-cr">${esc(crLbl(k))}</div>`;
+      cls.forEach(a=>{const c=C.filter(x=>!a||x.a===a).sort(tri);
+        h+=`<div class="edt-case">${a&&cls.length>1?`<span class="edt-cl">${esc(edtAn(a))}</span>`:""}${c.length?`<ul>${c.map(edtCarte).join("")}</ul>`:'<span class="edt-libre">libre</span>'}</div>`})});
+    h+="</div>"});
+  return h+"</div>"}
+/* EDT2 : « Aujourd’hui » pour l’administration (si la semaine affichée contient aujourd’hui) */
+async function edtAujourdhui(lignes){const L=lignes.filter(x=>x.j===TODAY&&!x.ev&&!x.ancien);if(!L.length)return"";
+  const maintenant=new Date(Date.now()+3*36e5).toISOString().slice(11,16),deb=x=>String(x.h).slice(0,5),fin=x=>String(x.h).slice(-5);
+  let sans=new Set(),appelsLus=!0;try{const r=await sb.from("edt_bilan_seances").select("seance_id,constat").eq("jour",TODAY);if(r.error)throw r.error;(r.data||[]).forEach(b=>{if(b.constat==="sans_appel")sans.add(b.seance_id)})}catch(e){appelsLus=!1}
+  const enCours=L.filter(x=>deb(x)<=maintenant&&maintenant<fin(x)&&x.statut!=="annulee"),avenir=L.filter(x=>deb(x)>maintenant&&x.statut!=="annulee"),annul=L.filter(x=>x.statut==="annulee"),
+    oublis=L.filter(x=>fin(x)<=maintenant&&x.statut!=="annulee"&&sans.has(x.id));
+  const it=x=>`${esc(edtAn(x.a))} · <b>${esc(x.nom)}</b> · ${esc(edtProfCourt(x.prof))}${x.salle?" · "+esc(x.salle):""}`;
+  return`<div class="mb-4 p-3 rounded-lg edt-aujbox"><p class="font-semibold">Aujourd’hui, ${esc(edtJourLbl(TODAY))} · ${esc(maintenant.replace(":"," h "))}</p><ul class="text-sm mt-1">`
+    +(enCours.length?enCours.map(x=>`<li>🟢 <b>En ce moment</b> (${esc(x.h)}) : ${it(x)}</li>`).join(""):'<li>Aucun cours en ce moment.</li>')
+    +avenir.slice(0,4).map(x=>`<li>⏭ ${esc(deb(x).replace(":"," h "))} : ${it(x)}</li>`).join("")
+    +annul.map(x=>`<li>❌ Annulé : ${it(x)}${x.motif?" — "+esc(x.motif):""}</li>`).join("")
+    +(appelsLus?"":`<li class="text-muted">Appels du jour non lus (connexion ?) : vérifiez-les dans le portail.</li>`)+(oublis.length?`<li style="color:var(--bad,#a00)">📋 Appel non fait : ${oublis.map(x=>esc(x.nom)+" ("+esc(edtAn(x.a))+")").join(", ")}</li>`:"")+"</ul></div>"}
+/* EDT5 : heures des cours, faites et placées, et ce qui manque */
+async function edtVolume(){if(EDT_VOL)return EDT_VOL;try{const r=await sb.from("edt_volume_horaire").select("*").order("classe").order("intitule");if(r.error)throw r.error;EDT_VOL=r.data||[]}catch(e){edtAvis("Les heures des cours n’ont pas pu être lues",e);return[]}return EDT_VOL}
+function edtBarres(V){if(!V.length)return"";const cl=EDT_VUE.toutes||EDT_VUE.prof?null:EDT_VUE.classe,L=V.filter(x=>!cl||x.classe===cl);
+  return`<details class="mt-4 p-3 border border-line rounded-lg" id="edtBarres"><summary class="font-semibold">📊 Heures des cours${cl?" · "+esc(edtAn(cl)):""} : faites et prévues</summary><div class="mt-2 text-sm">`
+    +L.map(x=>{const p=Number(x.programme_h)||0,f=Number(x.donnees_h)||0,pl=Number(x.placees_h)||0,w=v=>Math.max(0,Math.min(100,p?v/p*100:0)).toFixed(0);
+      const manque=p-pl>0.5?`<span style="color:var(--bad,#a00)"> · ${esc(+(p-pl).toFixed(1))} h manquent dans l’emploi du temps</span>`:pl-p>0.5?`<span style="color:#b26a00"> · ${esc(+(pl-p).toFixed(1))} h de trop</span>`:"";
+      return`<div class="edt-vol"><div class="flex justify-between gap-2"><span><b>${esc(x.intitule)}</b> · ${esc(edtAn(x.classe))}</span><span class="num">${esc(+f.toFixed(1))} h faites · ${esc(+pl.toFixed(1))} h placées / ${esc(p)} h${manque}</span></div>
+        <div class="edt-barre"><span style="width:${w(pl)}%;background:color-mix(in srgb,${edtCouleur(x.cours_id)} 30%,transparent)"></span><span style="width:${w(f)}%;background:${edtCouleur(x.cours_id)}"></span></div></div>`}).join("")
+    +`<p class="text-xs text-muted mt-2">Foncé : heures faites (comptées sur l’appel). Clair : heures placées dans l’emploi du temps.</p></div></details>`}
+const EDT_SEUIL=1;/* un cours est signalé dès 1 h d’écart entre heures prévues et heures placées */
+function edtEcarts(V){const cl=EDT_VUE&&!EDT_VUE.toutes&&!EDT_VUE.prof?EDT_VUE.classe:null;
+  return V.filter(x=>!cl||x.classe===cl).map(x=>({...x,ecart:+(Number(x.placees_h)-Number(x.programme_h)).toFixed(1)})).filter(x=>Math.abs(x.ecart)>=EDT_SEUIL).sort((a,b)=>a.ecart-b.ecart)}
+function edtManques(V){const E=edtEcarts(V);if(!E.length)return V.length?`<p class="mb-4 text-sm">✅ Heures des cours : tous les cours ont leurs heures placées (écart de moins de ${EDT_SEUIL} h).</p>`:"";
+  const m=E.filter(x=>x.ecart<0),t=E.filter(x=>x.ecart>0),li=x=>`<li><b>${esc(x.intitule)}</b> (${esc(edtAn(x.classe))}) : ${esc(+Number(x.placees_h).toFixed(1))} h placées sur ${esc(x.programme_h)} h — ${x.ecart<0?"il manque "+esc(-x.ecart)+" h":esc(x.ecart)+" h de trop"}</li>`;
+  return`<details class="mb-4 p-3 rounded-lg" style="border:2px solid #b26a00" id="edtEcarts"${m.length?" open":""}><summary class="font-semibold" style="color:#b26a00">⏳ Écarts d’heures : ${E.length} cours (${m.length} en manque, ${t.length} en trop)</summary>
+    <p class="text-xs mt-1">Tous les cours dont les heures placées diffèrent d’au moins ${EDT_SEUIL} h des heures prévues sont listés ; les autres sont justes.</p>
+    ${m.length?`<p class="font-semibold text-sm mt-2">En manque</p><ul class="text-sm">${m.map(li).join("")}</ul>`:""}${t.length?`<p class="font-semibold text-sm mt-2">En trop</p><ul class="text-sm">${t.map(li).join("")}</ul>`:""}
+    <p class="text-xs mt-2">Que faire : ajouter des séances (⚙ Gestion › Préparer, « cours en bloc »), retirer les séances en trop, ou corriger le volume du cours.</p></details>`}
+/* EDT6 : examens de la semaine et raisons des jours sans cours (lecture réservée aux connectés) */
+async function edtCalendrierSemaine(lignes){const EX=[],SA={},fin=edtPlus(EDT_SEM,6);EDT_EXAMENS=EX;EDT_SANS=SA;
+  /* jours sans cours : la base le dit à tout le monde (fonction publique edt_sans_cours), matin et après-midi */
+  const jours=[...new Set((lignes||[]).filter(x=>!x.ev&&x.j).map(x=>x.j))];
+  if(jours.length)try{const R=await Promise.all(jours.flatMap(j=>["08:00","14:30"].map(h=>sb.rpc("edt_sans_cours",{p_jour:j,p_heure:h}).then(r=>{if(r.error)throw r.error;return[j,h,r.data===!0]}))));
+    R.forEach(([j,h,v])=>{if(v)SA[j]=SA[j]||{motif:"",moments:[]},v&&SA[j].moments.push(h<"12:00"?"matin":"après-midi")})}catch(e){edtAvis("Les jours sans cours n’ont pas pu être vérifiés",e)}
+  if(state.profil){try{const r=await sb.from("edt_examens").select("*").gte("jour",EDT_SEM).lte("jour",fin);if(r.error)throw r.error;(r.data||[]).forEach(x=>EX.push({exam:!0,id:null,j:x.jour,a:x.classe,code:"examen-"+(x.cours_id||x.intitule),nom:x.intitule||x.cours_id,h:String(x.debut).slice(11,16)+"–"+String(x.fin).slice(11,16),salle:x.salle||"",prof:""}))}catch(e){edtAvis("Les examens n’ont pas pu être lus",e)}
+    try{const r=await sb.from("edt_jours_sans_cours").select("date,motif,statut,moment").gte("date",EDT_SEM).lte("date",fin);if(r.error)throw r.error;(r.data||[]).forEach(x=>{if(x.statut==="rejete")return;const o=SA[x.date]||(SA[x.date]={motif:"",moments:[]});o.motif=(x.motif||"Pas de cours")+(x.statut==="propose"?" (proposé, pas encore validé)":"");if(x.statut==="valide"&&!o.moments.length)o.moments=/apr|soir/i.test(x.moment||"")?["après-midi"]:/mat/i.test(x.moment||"")?["matin"]:["matin","après-midi"]})}catch(e){if(edtGere())edtAvis("Les raisons des jours sans cours n’ont pas pu être lues",e)}}
+  EDT_EXAMENS=EX;EDT_SANS=SA}
+/* Conflits visibles dans la grille : un examen et un cours de la même classe au même moment, ou une salle prise deux fois. */
+function edtConflitsGrille(L){const C=new Map(),deb=x=>String(x.h).slice(0,5),fin=x=>String(x.h).slice(-5),actif=x=>!x.ev&&!x.ancien&&x.statut!=="annulee";
+  const A=L.filter(actif);for(let i=0;i<A.length;i++)for(let k=i+1;k<A.length;k++){const p=A[i],q=A[k];if(p.j!==q.j||!(deb(p)<fin(q)&&deb(q)<fin(p)))continue;
+    let m="";if(p.a&&p.a===q.a&&(p.exam||q.exam))m="examen et cours de la même classe au même moment";else if(p.salle&&p.salle===q.salle)m="salle "+p.salle+" prise deux fois";else if(p.a&&p.a===q.a)m="deux cours de la même classe au même moment";else if(p.prof&&p.prof===q.prof)m=edtProfCourt(p.prof)+" a deux cours au même moment ("+edtAn(p.a)+" et "+edtAn(q.a)+")";
+    if(m){[p,q].forEach(x=>C.set(x,m))}}
+  return C}
+/* EDT7 : l’écran du couloir. Adresse publique /?ecran=couloir : aucun compte, la journée publique seulement.
+   Ouvert depuis l’onglet par l’administration : un simple aperçu, qui se ferme seul après 3 minutes. */
+const EDT_COULOIR_URL=location.origin+"/?ecran=couloir";
+function edtCouloir(o){o=o||{};const kiosque=!!o.kiosque;let ov=$("#edtCouloir");if(!ov){ov=document.createElement("div");ov.id="edtCouloir";document.body.appendChild(ov)}
+  /* plein écran demandé tout de suite, dans le geste de l’utilisateur (sinon le navigateur le refuse) */
+  const plein=()=>{if(document.fullscreenElement||!ov.requestFullscreen)return;ov.requestFullscreen().catch(e=>{const n=ov.querySelector("[data-plein]");if(n)n.hidden=!1})};
+  if(!kiosque)plein();
+  const fermer=()=>{clearInterval(ov._t);clearTimeout(ov._f);ov.remove();document.removeEventListener("keydown",esc_);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}},esc_=e=>{if(e.key==="Escape"&&!kiosque)fermer()};document.addEventListener("keydown",esc_);
+  const lire=async j=>{const l=edtLundi(j);let L;try{L=await edtSemaineBase(l,{})}catch(e){L=edtSemaineSite(l,{})}return L.filter(x=>x.j===j&&!x.ev&&!x.ancien)};
+  const dessiner=async()=>{const heure=new Date(Date.now()+3*36e5).toISOString().slice(11,16);let jour=jourMg(),L=await lire(jour),suite="";
+    /* le soir, le dimanche ou le jeudi : le prochain jour de cours */
+    if(!L.length||heure>="16:30")for(let i=1;i<=7;i++){const j=edtPlus(jourMg(),i),M=await lire(j);if(M.length){jour=j;L=M;suite=i===1?"Demain · ":"Prochain jour de cours · ";break}}
+    ov.innerHTML=`<div class="edt-co-tete"><span>${esc(suite)}${esc(edtMaj(edtJourLbl(jour)))}</span><span class="num">${esc(heure.replace(":"," h "))}</span>${kiosque?'<button type="button" class="btn btn-sm" data-plein>Plein écran</button>':'<button type="button" class="btn btn-sm" data-fermer>Fermer</button>'}</div>
+      ${kiosque&&state.profil?'<p class="edt-co-alerte">⚠ Ce navigateur est connecté à un compte. Sur l’écran du couloir, déconnectez-le : cet affichage n’en a pas besoin.</p>':""}
+      <div class="edt-co-grille">${[1,2,3].map(a=>`<div><h2>${esc(edtAn(a))}</h2>${L.filter(x=>x.a===a).sort((p,q)=>String(p.h).localeCompare(String(q.h))).map(x=>`<div class="edt-co-c${!suite&&String(x.h).slice(0,5)<=heure&&heure<String(x.h).slice(-5)?" maint":""}" style="--c:${edtCouleur(x.code)}"><b>${esc(x.h)}</b><span style="${x.statut==="annulee"?"text-decoration:line-through":""}">${esc(x.nom)}</span><small>${esc([edtProfCourt(x.prof),x.salle,x.statut==="annulee"?"annulé":""].filter(Boolean).join(" · "))}</small></div>`).join("")||'<p class="text-muted">Pas de cours</p>'}</div>`).join("")}</div>`;
+    const f=ov.querySelector("[data-fermer]");if(f)f.onclick=fermer;const p=ov.querySelector("[data-plein]");if(p){p.hidden=!!document.fullscreenElement;p.onclick=plein}};
+  const premier=dessiner().catch(e=>{ov.innerHTML=`<p style="padding:4vh">L’emploi du temps n’a pas pu être lu (${esc(e&&e.message||"connexion ?")}). Nouvel essai dans 5 minutes.</p>${kiosque?"":'<button type="button" class="btn btn-sm" data-fermer>Fermer</button>'}`;const f=ov.querySelector("[data-fermer]");if(f)f.onclick=fermer});
+  if(kiosque)ov._t=setInterval(()=>dessiner().catch(()=>{}),5*60e3);else ov._f=setTimeout(fermer,3*60e3);
+  return premier}
+/* L’administration : l’adresse à ouvrir sur le téléviseur, et un aperçu ici. */
+function edtCouloirPanneau(btn){let d=$("#edtCouloirInfo");if(d){d.remove();return}d=document.createElement("div");d.id="edtCouloirInfo";d.className="mt-2 mb-3 p-3 border border-line rounded-lg text-sm";
+  d.innerHTML=`<p><b>📺 Écran du couloir</b> : sur l’ordinateur branché au téléviseur, ouvrez cette adresse <b>sans vous connecter</b>. Elle montre la journée, en grand, et se met à jour seule toutes les 5 minutes.</p>
+    <p class="mt-1"><code>${esc(EDT_COULOIR_URL)}</code> <button type="button" class="btn btn-ghost btn-sm" data-copier>Copier l’adresse</button> <button type="button" class="btn btn-ghost btn-sm" data-apercu>Aperçu ici</button></p>
+    <p class="text-xs text-muted mt-1">Ne laissez jamais un compte connecté sur un écran public. L’aperçu se ferme seul après 3 minutes.</p>`;
+  btn.closest("div").after(d);d.querySelector("[data-copier]").onclick=async e=>{try{await navigator.clipboard.writeText(EDT_COULOIR_URL);e.target.textContent="Adresse copiée ✓"}catch(x){e.target.textContent="Copiez l’adresse à la main"}};d.querySelector("[data-apercu]").onclick=()=>edtCouloir({})}
+function edtTrierControles(C){const L=C.lignes||[],avenir=l=>!l.jour||l.jour>=TODAY;
+  return{bloquants:L.filter(l=>l.gravite==="bloquant"&&avenir(l)).sort((a,b)=>String(a.jour).localeCompare(String(b.jour))),
+    avertissements:L.filter(l=>l.gravite!=="bloquant"&&avenir(l)),passes:L.filter(l=>!avenir(l)).length}}
+function edtGrilleBrancher(){const f=$("#edtFeuille");if(!f)return;
+  f.querySelectorAll("[data-edt-relire]").forEach(b=>b.onclick=()=>{EDT_VOL=null;EDT_ETAT=null;renderEdtOnglet()});
+  f.querySelectorAll("[data-libres]").forEach(b=>b.onclick=async()=>{const z=b.closest("[data-libres-zone]"),li=b.closest(".edt-l");z.textContent="Recherche…";
+    const r=await sb.rpc("edt_creneaux_libres",{p_classe:Number(b.dataset.cl)||null,p_enseignant:b.dataset.pid||null,p_du:TODAY,p_au:edtPlus(TODAY,21),p_version:null,p_limite:8});
+    if(r.error||!(r.data||[]).length){z.textContent=r.error?errText(r.error):"Aucun créneau libre dans les trois semaines.";return}
+    z.innerHTML="Créneaux libres : "+r.data.map(c=>`<button type="button" class="btn btn-ghost btn-sm" data-pose="${esc(c.jour)}|${esc(c.creneau)}">${esc(edtMaj(edtJourLbl(c.jour)))}, ${esc(CRENEAUX[c.creneau-1]||"")}</button>`).join(" ");
+    z.querySelectorAll("[data-pose]").forEach(p=>p.onclick=()=>{const[d,k]=p.dataset.pose.split("|"),t=li.querySelector("[data-t]");if(t.value!=="rattrapage")t.value="deplace";t.dispatchEvent(new Event("change"));li.querySelector("[data-d]").value=d;li.querySelector("[data-k]").value=k;li.querySelector("[data-m]").focus()})});
+  const choisir=j=>{EDT_JOUR=j;f.querySelectorAll(".edt-jour").forEach(d=>d.classList.toggle("actif",d.dataset.j===j));f.querySelectorAll(".edt-pas").forEach(b=>{const on=b.dataset.jour===j;b.classList.toggle("actif",on);b.setAttribute("aria-selected",on)})};
+  f.querySelectorAll(".edt-pas").forEach(b=>b.onclick=()=>choisir(b.dataset.jour));
+  let x0=null,y0=null;f.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:!0});
+  f.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs((e.changedTouches[0].clientY||0)-(y0||0))||e.target.closest(".edt-actions"))return;
+    const js=[...f.querySelectorAll(".edt-jour")].map(d=>d.dataset.j),i=js.indexOf(EDT_JOUR)+(dx<0?1:-1);
+    if(i>=0&&i<js.length)choisir(js[i]);else{EDT_SEM=edtPlus(EDT_SEM,dx<0?7:-7);EDT_JOUR=dx<0?EDT_SEM:edtPlus(EDT_SEM,5);renderEdtOnglet()}},{passive:!0})}
 async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
-  EDT_VUE=EDT_VUE||edtVueDefaut();EDT_SEM=EDT_SEM||edtLundi(TODAY);
+  EDT_VUE=EDT_VUE||edtVueDefaut();EDT_SEM=EDT_SEM||edtSemaineDefaut();
   const admin=typeof isAdmin=="function"&&isAdmin(),gere=edtGere(),etat=await edtEtat();
   let lignes=null,source="site",comp=null,chg=[],exs=[];
   const cleSem="gstf-edt-sem-"+EDT_SEM+"-"+JSON.stringify(EDT_VUE);let horsLigne=null;
@@ -91,10 +231,17 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
     if(admin&&etat.etape>=3&&!EDT_CTRL)try{const r=await sb.rpc("edt_etat");EDT_CTRL=r.error?null:r.data}catch{}}
   if(!lignes)try{const c=JSON.parse(localStorage.getItem(cleSem)||"null");if(c&&c.b){lignes=c.b.concat(edtSemaineSite(EDT_SEM,EDT_VUE).filter(l=>l.ev));horsLigne=c.le}}catch{}
   if(!lignes)lignes=edtSemaineSite(EDT_SEM,EDT_VUE);
+  EDT_AVIS=[];await edtCalendrierSemaine(lignes);
+  const VOL=(admin||(state.profil&&state.profil.type==="enseignant"))&&!etat.absente&&etat.etape>=4?await edtVolume():[];
   const jours=[...new Set(lignes.map(l=>l.j))].sort(),lus=edtLu(),nonlus=chg.filter(n=>!lus.has(n.id));
   const prof=state.profil&&state.profil.type==="enseignant"&&COURS.some(c=>c.prof===state.profil.id);
-  const choix=[1,2,3].map(a=>`<option value="c${a}" ${EDT_VUE.classe===a?"selected":""}>${esc(edtAn(a))}</option>`).join("")+(prof?`<option value="p" ${EDT_VUE.prof?"selected":""}>Mes cours</option>`:"");
+  const choix=`<option value="t" ${EDT_VUE.toutes?"selected":""}>Toutes les classes</option>`+[1,2,3].map(a=>`<option value="c${a}" ${EDT_VUE.classe===a?"selected":""}>${esc(edtAn(a))}</option>`).join("")+(prof?`<option value="p" ${EDT_VUE.prof?"selected":""}>Mes cours</option>`:"");
   let html="";
+  const CT=admin&&EDT_CTRL?edtTrierControles(EDT_CTRL):null;
+  if(CT&&CT.bloquants.length)html+=`<div class="mb-4 p-3 rounded-lg" id="edtARegler" style="border:2px solid var(--bad,#a00)"><p class="font-semibold" style="color:var(--bad,#a00)">⚠ À régler (${CT.bloquants.length})</p><ul class="text-sm mt-1">`
+    +CT.bloquants.slice(0,5).map(l=>`<li class="mb-1"><b>${esc(edtMaj(edtJourLbl(l.jour)))}</b> · ${esc(l.message)} <button type="button" class="btn btn-sm" data-voir="${esc(l.jour)}" data-cl="${esc(l.classe||"")}">Régler</button></li>`).join("")+"</ul></div>";
+  if(admin&&lignes.some(x=>x.j===TODAY))html+=await edtAujourdhui(lignes);
+  if(admin)html+=edtManques(VOL);
   if(chg.length)html+=`<details class="mb-4 p-3 border border-line rounded-lg" ${nonlus.length?"open":""}><summary class="font-semibold">Changements${nonlus.length?` <span class="badge" style="background:var(--bad,#a00);color:#fff;border-radius:1em;padding:0 .45em">${nonlus.length}</span>`:""}</summary><ul class="text-sm mt-2">`
     +chg.slice(0,15).map(n=>`<li class="${lus.has(n.id)?"text-muted":""}" style="${n.du_jour?"font-weight:600":""}">${esc(n.titre)} — ${esc(n.message)}${n.classe&&!EDT_VUE.prof&&admin?" · "+esc(edtAn(n.classe)):""}</li>`).join("")
     +`</ul>${nonlus.length?'<button type="button" class="btn btn-ghost btn-sm mt-2" id="edtLus">Marquer comme lu</button>':""}</details>`;
@@ -102,48 +249,51 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
     <b class="text-sm">Semaine du ${esc(edtJourLbl(EDT_SEM))}</b><button type="button" class="btn btn-ghost btn-sm" id="edtSuiv" aria-label="Semaine suivante">▶</button>
     <button type="button" class="btn btn-ghost btn-sm" id="edtAuj">Cette semaine</button>
     <select id="edtVue" class="field py-1 text-sm" style="max-width:14rem" aria-label="Classe">${choix}</select>
-    <button type="button" class="btn btn-ghost btn-sm" id="edtImp">Imprimer</button></div>
+    <button type="button" class="btn btn-ghost btn-sm" id="edtImp">🖨 Imprimer</button>${admin||edtGere()?'<button type="button" class="btn btn-ghost btn-sm" id="edtCouloirBtn">📺 Écran du couloir</button>':""}</div>
     <p id="edtMsg" class="text-sm" role="status">${horsLigne?"Hors connexion : semaine telle qu’enregistrée sur cet appareil le "+esc(new Date(horsLigne).toLocaleString("fr-FR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))+".":""}</p>
-    <div id="edtFeuille"><h3 class="font-display text-xl font-semibold mb-2">${esc(EDT_VUE.prof?"Mes cours":edtAn(EDT_VUE.classe))}</h3>`;
-  if(!jours.length)html+='<p class="text-muted">Aucun cours cette semaine.</p>';
-  jours.forEach(j=>{const l=lignes.filter(x=>x.j===j).sort((a,b)=>(a.ev?-1:0)-(b.ev?-1:0)||String(a.h).localeCompare(String(b.h))||a.a-b.a);
-    html+=`<div class="mb-3 pl-3" style="border-left:3px solid ${j===TODAY?"var(--accent,#000)":"var(--line,#ccc)"}"><p class="font-semibold" style="text-transform:capitalize">${esc(edtJourLbl(j))}${j===TODAY?" · aujourd’hui":""}</p><ul class="text-sm">`+l.map(edtLigne).join("")+"</ul></div>"});
+    <div id="edtFeuille"><h3 class="font-display text-xl font-semibold mb-2">${esc(EDT_VUE.prof?"Mes cours":EDT_VUE.toutes?"Toutes les classes":edtAn(EDT_VUE.classe))}</h3>`;
+  html+=edtGrille(lignes);
   html+='<p class="text-xs text-muted mt-2">Emploi du temps du GSTF, à jour le '+esc(new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))+".</p></div>";
+  html+=edtBarres(VOL);
+  const avantGestion=html.length;
   if(gere&&source==="base"&&etat.etape>=2){
-    html+=`<details class="mt-6 p-3 border border-line rounded-lg"><summary class="font-semibold">Changements de cette semaine (${exs.length})</summary><ul class="text-sm mt-2">`
+    html+=`<details class="mt-3 p-3 border border-line rounded-lg"><summary class="font-semibold">Changements de cette semaine (${exs.length})</summary><ul class="text-sm mt-2">`
       +exs.map(e=>`<li style="${e.retiree?"text-decoration:line-through;opacity:.6":""}">${esc({annule:"Annulé",deplace:"Déplacé",remplace:"Remplacé",rattrapage:"Rattrapage",banalise:"Banalisé",salle:"Salle",duree:"Durée"}[e.type]||e.type)} · ${esc(e.intitule)} (${esc(edtAn(e.classe))}, ${esc(edtCourt(e.prevu_debut))}) — ${esc(e.motif)} · ${esc(e.auteur_nom||"")}${e.retiree?"":` <button type="button" class="linkbtn text-xs" data-retirer="${e.id}">Retirer</button>`}</li>`).join("")+"</ul></details>"
       +`<details class="mt-3 p-3 border border-line rounded-lg"><summary class="font-semibold">Annulation en masse (cyclone, grève, coupure…)</summary><div class="flex flex-wrap gap-2 items-center mt-2 text-sm">
         <label>Du <input type="datetime-local" class="field py-1" id="edtMDu"></label><label>Au <input type="datetime-local" class="field py-1" id="edtMAu"></label>
         ${[1,2,3].map(a=>`<label><input type="checkbox" class="edtMC" value="${a}" checked> ${esc(edtAn(a))}</label>`).join("")}
         <input class="field py-1" id="edtMMotif" placeholder="Motif"><button type="button" class="btn btn-sm" id="edtMOk">Annuler ces cours</button></div></details>`}
-  if(admin&&EDT_CTRL){const L=EDT_CTRL.lignes||[],bl=L.filter(l=>l.gravite==="bloquant"),av=L.filter(l=>l.gravite!=="bloquant"),
-      reg={classe_double:"Classe à deux endroits",professeur_double:"Professeur à deux endroits",salle_double:"Salle prise deux fois",jour_sans_cours:"Jour sans cours",professeur_indisponible:"Professeur indisponible",salle:"Salle",
+  if(CT){const reg={classe_double:"Classe à deux endroits",professeur_double:"Professeur à deux endroits",salle_double:"Salle prise deux fois",jour_sans_cours:"Cours un jour sans cours",professeur_indisponible:"Professeur indisponible",salle:"Salle",
         volume_insuffisant:"Volume horaire non atteint",volume_depasse:"Volume horaire dépassé",hors_semestre:"Hors de son semestre",cours_autre_annee:"Cours d’une autre année",jour_ferie_propose:"Jour férié à valider",
         professeur_trop_charge:"Professeur trop chargé",trop_de_seances:"Trop de séances",sans_professeur:"Sans professeur",vie_communautaire:"Vie communautaire"},
-      li=l=>`<li>${l.jour?`<button type="button" class="linkbtn" data-voir="${esc(l.jour)}" data-cl="${esc(l.classe||"")}">${esc(edtJourLbl(l.jour))}</button> · `:""}${esc(l.message)}</li>`,
-      grp=(t,ouvert)=>{const g={};t.forEach(l=>(g[l.regle]=g[l.regle]||[]).push(l));return Object.keys(g).map(k=>`<details class="mt-1" ${ouvert?"open":""}><summary>${esc(reg[k]||k)} (${g[k].length})</summary><ul class="text-sm ml-4">${g[k].map(li).join("")}</ul></details>`).join("")};
-    html+=`<div class="mt-6 p-3 border border-line rounded-lg" id="edtEtat"><p class="font-semibold">État de l’emploi du temps</p>
-      <p class="text-sm"><b style="color:${bl.length?"var(--bad,#a00)":"inherit"}">${bl.length} bloquant(s)</b> · ${av.length} avertissement(s) · ${esc(EDT_CTRL.rattrapages_a_placer)} rattrapage(s) à placer
-      <button type="button" class="linkbtn text-xs" id="edtEtatMaj">Actualiser</button></p>${bl.length?`<div class="mt-2">${grp(bl,!0)}</div>`:""}
-      ${av.length?`<details class="mt-2"><summary class="text-sm">Avertissements</summary><div class="ml-2">${grp(av)}</div></details>`:""}</div>`}
-  if(etat.etape>=5&&state.profil)html+=`<details class="mt-6 p-3 border border-line rounded-lg" id="edtExam"><summary class="font-semibold">Examens${admin?" : surveillance, plans de salle, procès-verbaux":state.profil.type==="etudiant"?" : ma salle et ma place":" : mes surveillances"}</summary><div id="edtExamCorps" class="text-sm mt-2">Chargement…</div></details>`;
-  if(etat.etape>=8)html+=`<details class="mt-6 p-3 border border-line rounded-lg" id="edtCal"><summary class="font-semibold">Calendrier du téléphone${state.profil&&(prof||state.profil.type==="etudiant")?" et relevé d’heures":""}</summary><div id="edtCalCorps" class="text-sm mt-2">Chargement…</div></details>`;
+      li=l=>`<li>${l.jour?`<b>${esc(edtMaj(edtJourLbl(l.jour)))}</b> · `:""}${esc(l.message)} ${l.jour?`<button type="button" class="linkbtn text-xs" data-voir="${esc(l.jour)}" data-cl="${esc(l.classe||"")}">Corriger →</button>`:/volume/.test(l.regle)?'<button type="button" class="linkbtn text-xs" data-heures>Voir les heures →</button>':""}</li>`,
+      grp=(t,ouvert)=>{const g={};t.forEach(l=>(g[l.regle]=g[l.regle]||[]).push(l));return Object.keys(g).sort((x,y)=>(EDT_ORDRE.indexOf(x)+99)%99-(EDT_ORDRE.indexOf(y)+99)%99).map(k=>`<details class="mt-1" ${ouvert?"open":""}><summary>${esc(reg[k]||k)} (${g[k].length})</summary>${EDT_QUOI[k]?`<p class="text-xs text-muted ml-4">Que faire : ${esc(EDT_QUOI[k])}</p>`:""}<ul class="text-sm ml-4">${g[k].map(li).join("")}</ul></details>`).join("")};
+    html+=`<div class="mt-3 p-3 border border-line rounded-lg" id="edtEtat"><p class="font-semibold">État de l’emploi du temps</p>
+      <p class="text-sm"><b style="color:${CT.bloquants.length?"var(--bad,#a00)":"inherit"}">${CT.bloquants.length} bloquant(s)</b> à venir · ${CT.avertissements.length} avertissement(s) à venir · ${esc(EDT_CTRL.rattrapages_a_placer)} rattrapage(s) à placer${CT.passes?` · <span class="text-muted">${CT.passes} déjà passé(s), ignoré(s)</span>`:""}
+      <button type="button" class="linkbtn text-xs" id="edtEtatMaj">Actualiser</button></p>${CT.bloquants.length?`<div class="mt-2">${grp(CT.bloquants,!0)}</div>`:""}
+      ${CT.avertissements.length?`<details class="mt-2"><summary class="text-sm">Avertissements, du plus important au moins important</summary><div class="ml-2">${grp(CT.avertissements)}</div></details>`:""}</div>`}
+  if(etat.etape>=5&&state.profil)html+=`<details class="mt-3 p-3 border border-line rounded-lg" id="edtExam"><summary class="font-semibold">Examens${admin?" : surveillance, plans de salle, procès-verbaux":state.profil.type==="etudiant"?" : ma salle et ma place":" : mes surveillances"}</summary><div id="edtExamCorps" class="text-sm mt-2">Chargement…</div></details>`;
+  if(etat.etape>=8)html+=`<details class="mt-3 p-3 border border-line rounded-lg" id="edtCal"><summary class="font-semibold">Calendrier du téléphone${state.profil&&(prof||state.profil.type==="etudiant")?" et relevé d’heures":""}</summary><div id="edtCalCorps" class="text-sm mt-2">Chargement…</div></details>`;
   if(etat.etape>=7&&gere)html+=`<details class="mt-3 p-3 border border-line rounded-lg" id="edtPrep"><summary class="font-semibold">Préparer l’emploi du temps (semaine type, brouillon, publication)</summary><div id="edtPrepCorps" class="text-sm mt-2">Chargement…</div></details>`;
   if(etat.etape>=6&&(gere||prof))html+=`<details class="mt-3 p-3 border border-line rounded-lg" id="edtSujets"><summary class="font-semibold">Sujets d’examen</summary><div id="edtSujetsCorps" class="text-sm mt-2">Chargement…</div></details>`;
-  if(etat.etape>=4&&(admin||prof))html+=`<details class="mt-6 p-3 border border-line rounded-lg" id="edtHeures"><summary class="font-semibold">Heures et volume horaire</summary><div id="edtHeuresCorps" class="text-sm mt-2">Chargement…</div></details>`;
-  if(admin){html+='<div class="text-sm text-muted mt-6 pt-4 border-t border-line">';
+  if(etat.etape>=4&&(admin||prof))html+=`<details class="mt-3 p-3 border border-line rounded-lg" id="edtHeures"><summary class="font-semibold">Heures et volume horaire</summary><div id="edtHeuresCorps" class="text-sm mt-2">Chargement…</div></details>`;
+  if(admin){html+='<div class="text-sm text-muted mt-3">';
     if(etat.absente)html+="<p>Base de l’emploi du temps : pas encore installée. Exécutez d’abord le fichier 229 dans Supabase (sur un projet d’essai, puis sur le vrai projet). En attendant, l’onglet montre l’emploi du temps actuel du site.</p>";
-    else{html+=`<p>Base de l’emploi du temps : étape ${esc(etat.etape)} installée · ${esc(etat.seances)} séances publiées · source affichée : ${source==="base"?"la base":"le site"}.</p>`;
+    else{
       if(!etat.seances)html+='<p class="mt-2"><button type="button" class="btn btn-sm" id="edtImport">Importer dans la base l’emploi du temps actuel du site</button> <span id="edtImportMsg"></span></p>';
       if(comp){const ec=comp.filter(c=>!c.identique);html+=`<p class="mt-2">Comparaison base / site de cette semaine (emploi du temps prévu) : ${ec.length?"<b style=\"color:var(--bad)\">"+ec.length+" jour(s) avec écart</b> ("+esc(ec.map(c=>c.jour+" "+edtAn(c.classe)+" : "+c.detail.join(", ")).join(" ; "))+")":"identique"}. Comparaisons des 14 derniers jours : ${esc(etat.jours_compares)} jour(s), ${esc(etat.ecarts_14_jours)} écart(s).</p>`}}
     html+="</div>"}
+  {const reste=html.slice(avantGestion);
+   if(reste.trim())html=html.slice(0,avantGestion)+`<details class="mt-6 p-3 border border-line rounded-lg" id="edtGestion"><summary class="font-semibold">${admin||gere?"⚙ Gestion de l’emploi du temps":"Plus : examens, calendrier, heures"}</summary>${reste}</details>`}
   box.innerHTML=html;
+  edtGrilleBrancher();
   const msg=(t,mal)=>{const m=$("#edtMsg");if(m){m.textContent=t;m.style.color=mal?"var(--bad,#a00)":""}};
-  const apres=async r=>{if(r.error){msg(errText(r.error),!0);return}EDT_CTRL=null;await edtEtat(!0);renderEdtOnglet()};
+  const apres=async r=>{if(r.error){msg(errText(r.error),!0);return}EDT_CTRL=null;EDT_VOL=null;await edtEtat(!0);renderEdtOnglet()};
   $("#edtPrec").onclick=()=>{EDT_SEM=edtPlus(EDT_SEM,-7);renderEdtOnglet()};
   $("#edtSuiv").onclick=()=>{EDT_SEM=edtPlus(EDT_SEM,7);renderEdtOnglet()};
-  $("#edtAuj").onclick=()=>{EDT_SEM=edtLundi(TODAY);renderEdtOnglet()};
-  $("#edtVue").onchange=e=>{const v=e.target.value;EDT_VUE=v==="p"?{prof:state.profil.id}:{classe:Number(v.slice(1))};renderEdtOnglet()};
+  $("#edtAuj").onclick=()=>{EDT_SEM=edtSemaineDefaut();EDT_JOUR=null;renderEdtOnglet()};
+  $("#edtVue").onchange=e=>{const v=e.target.value;EDT_VUE=v==="p"?{prof:state.profil.id}:v==="t"?{toutes:!0}:{classe:Number(v.slice(1))};renderEdtOnglet()};
+  const cb=$("#edtCouloirBtn");if(cb)cb.onclick=()=>edtCouloirPanneau(cb);
   $("#edtImp").onclick=()=>{document.body.classList.add("edt-impression");window.print();setTimeout(()=>document.body.classList.remove("edt-impression"),500)};
   box.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>{EDT_SEM=edtLundi(b.dataset.voir);if(b.dataset.cl)EDT_VUE={classe:Number(b.dataset.cl)};renderEdtOnglet().then(()=>{const f=$("#edtFeuille");f&&f.scrollIntoView({behavior:"smooth"})})});
   const dh=$("#edtHeures");if(dh)dh.addEventListener("toggle",()=>{if(dh.open)edtHeures(admin,prof)},{once:!0});
@@ -151,12 +301,15 @@ async function renderEdtOnglet(){const box=$("#edtApp");if(!box)return;
   const ds=$("#edtSujets");if(ds)ds.addEventListener("toggle",()=>{if(ds.open)edtSujets(gere)},{once:!0});
   const dp=$("#edtPrep");if(dp)dp.addEventListener("toggle",()=>{if(dp.open)edtPreparer()},{once:!0});
   const dc=$("#edtCal");if(dc)dc.addEventListener("toggle",()=>{if(dc.open)edtCalendrier(prof)},{once:!0});
+  box.querySelectorAll("[data-heures]").forEach(b=>b.onclick=()=>{const g=$("#edtGestion"),d=$("#edtHeures");if(g)g.open=!0;if(d){d.open=!0;d.dispatchEvent(new Event("toggle"));d.scrollIntoView({behavior:"smooth"})}});
   const em=$("#edtEtatMaj");if(em)em.onclick=()=>{EDT_CTRL=null;renderEdtOnglet()};
   const lu=$("#edtLus");if(lu)lu.onclick=()=>{try{const s=edtLu();chg.forEach(n=>s.add(n.id));localStorage.setItem("gstf-edt-lus",JSON.stringify([...s].slice(-300)))}catch{}renderEdtOnglet()};
   box.querySelectorAll(".edt-l").forEach(li=>{const ok=li.querySelector("[data-ok]");if(!ok)return;const q=s=>li.querySelector(s);
-    const maj=()=>{const t=q("[data-t]").value;q("[data-d]").hidden=q("[data-k]").hidden=!["deplace","rattrapage"].includes(t);q("[data-p]").hidden=t!=="remplace"};q("[data-t]").onchange=maj;maj();
+    const maj=()=>{const t=q("[data-t]").value;q("[data-d]").hidden=q("[data-k]").hidden=!["deplace","rattrapage","rattrapage_seul"].includes(t);q("[data-p]").hidden=t!=="remplace"};q("[data-t]").onchange=maj;maj();
     ok.onclick=async()=>{const t=q("[data-t]").value,m=q("[data-m]").value.trim(),id=Number(li.dataset.id);if(!m){msg("Indiquez le motif.",!0);return}
       if(t==="rattrapage")return apres(await sb.rpc("edt_placer_rattrapage",{p_origine:id,p_jour:q("[data-d]").value,p_creneau:Number(q("[data-k]").value),p_motif:m}));
+      if(t==="rattrapage_seul"){const a1=await sb.from("edt_exceptions").insert({seance_id:id,type:"annule",motif:m});if(a1.error)return apres(a1);
+        return apres(await sb.rpc("edt_placer_rattrapage",{p_origine:id,p_jour:q("[data-d]").value,p_creneau:Number(q("[data-k]").value),p_motif:m}))}
       const ligne={seance_id:id,type:t,motif:m};
       if(t==="deplace"){const c=CRENEAUX[Number(q("[data-k]").value)-1].split("–"),d=q("[data-d]").value;if(!d){msg("Choisissez la date.",!0);return}ligne.nouveau_debut=d+"T"+c[0];ligne.nouvelle_fin=d+"T"+c[1]}
       if(t==="remplace"){ligne.remplacant_id=q("[data-p]").value;if(!ligne.remplacant_id){msg("Choisissez le remplaçant.",!0);return}}
@@ -201,7 +354,7 @@ async function edtHeures(admin,prof){const z=$("#edtHeuresCorps");if(!z)return;
 async function edtExamens(gere){const z=$("#edtExamCorps");if(!z)return;const p=state.profil||{};
   const ligne=x=>`${esc(edtJourLbl(x.jour))} ${esc(String(x.heure_debut||"").slice(0,5))} · <b>${esc(x.intitule||(C[x.cours_id]&&C[x.cours_id].nom)||x.cours_id||"")}</b> · ${esc(edtAn(x.classe))}${x.salle?" · "+esc(x.salle):""}`;
   const imprimer=(titre,html)=>{const w=window.open("","_blank");if(!w){toast("Impression","Autorisez l’ouverture de fenêtres pour imprimer.","warn");return}
-    w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(titre)}</title><style>body{font:11pt sans-serif;margin:12mm}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3px 5px;text-align:left}@page{size:A4;margin:12mm}</style><h2>${esc(titre)}</h2>${html}<p style="font-size:8pt">Grand Séminaire de Théologie · ${esc(new Date().toLocaleDateString("fr-FR"))}</p>`);w.document.close();w.focus();w.print()};
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(titre)}</title><style>body{font:11pt sans-serif;margin:12mm}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3px 5px;text-align:left}@page{size:A4 landscape;margin:10mm}</style><h2>${esc(titre)}</h2>${html}<p style="font-size:8pt">Grand Séminaire de Théologie · ${esc(new Date().toLocaleDateString("fr-FR"))}</p>`);w.document.close();w.focus();w.print()};
   try{
     if(p.type==="etudiant"){const r=await sb.rpc("edt_mes_places"),l=r.data||[];
       z.innerHTML=l.length?`<ul>${l.map(x=>`<li>${esc(edtJourLbl(x.jour))} · <b>${esc(x.intitule)}</b> · ${esc(x.salle)} · place ${esc(x.place)}</li>`).join("")}</ul>`:'<p class="text-muted">Pas encore de plan de salle pour vos examens.</p>';return}
@@ -295,10 +448,12 @@ async function edtPreparer(){const z=$("#edtPrepCorps");if(!z)return;const prefe
   }catch(e){z.innerHTML=`<p style="color:var(--bad)">${esc(errText(e))}</p>`}}
 
 /* v774 : calendrier du téléphone et relevé d'heures (fichier 238). */
-async function edtCalendrier(prof){const z=$("#edtCalCorps");if(!z)return;const p=state.profil||{},v=EDT_VUE.prof?{p_classe:null,p_enseignant:EDT_VUE.prof}:{p_classe:EDT_VUE.classe,p_enseignant:null};
-  const nom=EDT_VUE.prof?"Mes cours":edtAn(EDT_VUE.classe);let url="";
+async function edtCalendrier(prof){const z=$("#edtCalCorps");if(!z)return;const p=state.profil||{};
+  const V=EDT_VUE&&!EDT_VUE.toutes?EDT_VUE:prof?{prof:p.id}:{classe:[1,2,3].includes(Number(p.annee))?Number(p.annee):1};
+  const v=V.prof?{p_classe:null,p_enseignant:V.prof}:{p_classe:V.classe,p_enseignant:null};
+  const nom=V.prof?"Mes cours":edtAn(V.classe);let url="";
   try{const r=await sb.from("edt_parametres").select("valeur").eq("cle","ics_url");url=r.data&&r.data[0]&&typeof r.data[0].valeur=="string"?r.data[0].valeur:""}catch{}
-  const lien=url?url+(EDT_VUE.prof?"?prof="+encodeURIComponent(EDT_VUE.prof):"?classe="+EDT_VUE.classe):"";
+  const lien=url?url+(V.prof?"?prof="+encodeURIComponent(V.prof):"?classe="+V.classe):"";
   const an=typeof ANNEE=="string"&&/^\d{4}-\d{4}$/.test(ANNEE)?ANNEE.split("-"):["2026","2027"];
   z.innerHTML=`<p>${esc(nom)} : cours, changements et examens dans le calendrier de votre téléphone.</p>
     <div class="flex flex-wrap gap-2 items-center mt-1"><button type="button" class="btn btn-ghost btn-sm" data-ics>Télécharger le calendrier (.ics)</button>
@@ -307,11 +462,11 @@ async function edtCalendrier(prof){const z=$("#edtCalCorps");if(!z)return;const 
     ${p.type==="etudiant"||prof?`<p class="font-semibold mt-3">Relevé d’heures</p><div class="flex flex-wrap gap-1 items-center"><input type="date" class="field py-0 text-xs" data-du value="${an[0]}-09-01"><input type="date" class="field py-0 text-xs" data-au value="${esc(TODAY)}"><button type="button" class="btn btn-ghost btn-sm" data-rel>Imprimer le relevé</button></div><p class="text-xs text-muted mt-1">${prof?"Heures données, comptées sur l’appel (base des indemnités).":"Heures suivies, comptées sur l’appel (présent ou en retard)."} Relevé non officiel : pour une attestation officielle, faites la demande habituelle au secrétariat.</p>`:""}<p class="text-xs" data-m></p>`;
   const m=z.querySelector("[data-m]");
   z.querySelector("[data-ics]").onclick=async()=>{const r=await sb.rpc("edt_ics",v);if(r.error||!r.data){m.textContent=r.error?errText(r.error):"Calendrier vide.";return}
-    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.data],{type:"text/calendar"}));a.download="GSTF-"+(EDT_VUE.prof?"mes-cours":EDT_VUE.classe+"e-annee")+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.data],{type:"text/calendar"}));a.download="GSTF-"+(V.prof?"mes-cours":V.classe+"e-annee")+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
   const rel=z.querySelector("[data-rel]");if(rel)rel.onclick=async()=>{const du=z.querySelector("[data-du]").value,au=z.querySelector("[data-au]").value,r=await sb.rpc("edt_mon_releve_heures",{p_du:du,p_au:au});
     if(r.error){m.textContent=errText(r.error);return}const l=r.data||[],tot=l.reduce((t,x)=>t+Number(x.heures||0),0);
     const w=window.open("","_blank");if(!w){m.textContent="Autorisez l’ouverture de fenêtres pour imprimer.";return}
-    w.document.write(`<!doctype html><meta charset="utf-8"><title>Relevé d’heures</title><style>body{font:11pt sans-serif;margin:12mm}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3px 5px;text-align:left}@page{size:A4;margin:12mm}</style>
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>Relevé d’heures</title><style>body{font:11pt sans-serif;margin:12mm}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3px 5px;text-align:left}@page{size:A4 landscape;margin:10mm}</style>
       <h2>Grand Séminaire de Théologie — relevé d’heures</h2><p>${esc([p.prenoms,p.nom].filter(Boolean).join(" ")||p.email||"")} · du ${esc(edtJourLbl(du))} au ${esc(edtJourLbl(au))}</p>
       <table><tr><th>Jour</th><th>Cours</th><th>Classe</th><th>Heures</th></tr>${l.map(x=>`<tr><td>${esc(edtJourLbl(x.jour))}</td><td>${esc(x.intitule||x.cours_id)}</td><td>${esc(edtAn(x.classe))}</td><td>${esc(x.heures)}</td></tr>`).join("")}
       <tr><th colspan="3">Total</th><th>${esc(Math.round(tot*10)/10)} h</th></tr></table><p style="font-size:8pt">Relevé non officiel, établi le ${esc(new Date().toLocaleDateString("fr-FR"))} d’après l’appel enregistré sur le site.</p>`);w.document.close();w.focus();w.print()}}
@@ -345,5 +500,5 @@ async function edtAnneeSuivante(z,st){if(!z)return;const prefet=state.profil&&st
     zl.querySelector("[data-nok]").onclick=async()=>{const c=zl.querySelector("[data-nc]").value,r=await sb.from("edt_semaine_type_lignes").insert({semaine_type_id:id,jour_semaine:Number(zl.querySelector("[data-nj]").value),creneau:Number(zl.querySelector("[data-nk]").value),classe:C[c].an,cours_id:c,enseignant_id:C[c].prof||null});
       if(r.error){toast("Semaine type",errText(r.error),"bad");return}lignes()}};
   sel.onchange=lignes}
-(function(){try{const s=document.createElement("style");s.textContent="@media print{body.edt-impression *{visibility:hidden}body.edt-impression #edtFeuille,body.edt-impression #edtFeuille *{visibility:visible}body.edt-impression #edtFeuille{position:absolute;left:0;top:0;width:100%}body.edt-impression .edt-actions{display:none!important}@page{size:A4;margin:12mm}}";document.head.appendChild(s)}catch{}})();
+(function(){try{const s=document.createElement("style");s.textContent=".edt-pastilles{display:none;position:sticky;top:0;z-index:2;background:var(--bg,#f4f1f0);padding:.3rem 0;gap:.3rem;overflow-x:auto;margin:.2rem 0 .6rem}.edt-pas{border:1px solid var(--line,#ccc);border-radius:1rem;padding:.2rem .6rem;font-size:.85rem;background:transparent;white-space:nowrap}.edt-pas.actif{background:var(--accent,#1f3a5f);color:#fff;border-color:transparent}.edt-grille{display:grid;grid-template-columns:7.5rem repeat(var(--n),minmax(0,1fr));gap:.35rem .6rem;align-items:start}.edt-tete,.edt-jour{display:contents}.edt-tete span{font-weight:700;font-size:.9rem;padding:.4rem .2rem;border-bottom:2px solid var(--line,#ccc);position:sticky;top:0;background:var(--bg,#f4f1f0);z-index:1}.edt-jlbl{grid-column:1/-1;padding:.7rem 0 .1rem;border-top:1px solid var(--line,#ddd);font-size:1rem}.edt-jour.auj .edt-jlbl b{color:var(--accent,#1f3a5f)}.edt-cr{font-size:.75rem;color:var(--muted,#666);padding-top:.45rem;white-space:nowrap}.edt-case ul,.edt-evs{list-style:none;margin:0;padding:0}.edt-carte{background:color-mix(in srgb,var(--c) 9%,var(--surface,#fff));border-left:4px solid var(--c);border-radius:.4rem;margin:0 0 .3rem;padding:.35rem .5rem;text-align:left!important}.edt-carte summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:.25rem .4rem;align-items:baseline}.edt-carte summary::-webkit-details-marker{display:none}.edt-nom{display:block;width:100%;font-size:.92rem;line-height:1.25}.edt-sous{display:block;font-size:.78rem;color:var(--muted,#555)}.edt-badge{display:inline-block;color:#fff;font-size:.7rem;font-weight:600;border-radius:.6rem;padding:0 .45rem;line-height:1.35rem}.edt-plus{border-top:1px solid var(--line,#ddd);margin-top:.35rem;padding-top:.35rem}.edt-libre{font-size:.75rem;color:var(--muted,#999);opacity:.6;display:block;padding:.45rem 0}.edt-rien{grid-column:2/-1;font-size:.85rem;color:var(--muted,#777);padding:.2rem 0 .4rem}.edt-cl{display:none}.edt-vide{grid-column:1/-1}.edt-ev{font-style:italic;font-size:.85rem}.edt-exam{--c:#7a1fa2!important}.edt-alerte{font-size:.85rem;color:#8a3b00;background:#fff3e0;border-radius:.4rem;padding:.2rem .5rem;margin:.25rem 0 0;font-weight:400}.edt-aujbox{border:2px solid var(--accent,#1f3a5f)}.edt-vol{margin:.35rem 0 .6rem}.edt-barre{position:relative;height:.55rem;border-radius:.3rem;background:var(--line,#e5e5e5);overflow:hidden;margin-top:.15rem}.edt-barre span{position:absolute;left:0;top:0;bottom:0;border-radius:.3rem}#edtCouloir{position:fixed;inset:0;z-index:9999;background:#0f1b2d;color:#fff;padding:2vh 2vw;overflow:auto;font-size:2.2vh}#edtCouloir .edt-co-tete{display:flex;justify-content:space-between;align-items:center;font-size:4.5vh;font-weight:700;margin-bottom:2vh}#edtCouloir .edt-co-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}#edtCouloir h2{font-size:3.5vh;margin:0 0 1vh;border-bottom:2px solid #fff3}#edtCouloir .edt-co-c{border-left:.8vh solid var(--c);background:#ffffff12;border-radius:1vh;padding:1.2vh 1vw;margin-bottom:1.2vh;display:flex;flex-direction:column;gap:.4vh}#edtCouloir .edt-co-c span{font-size:3vh;font-weight:600}#edtCouloir .edt-co-c.maint{outline:.4vh solid #ffd54a}#edtCouloir .edt-co-alerte{background:#b3261e;padding:1vh 1vw;border-radius:1vh;margin-bottom:2vh;font-size:2.4vh}@media (max-width:640px){.edt-pastilles{display:flex}.edt-grille{display:block}.edt-tete{display:none}.edt-jour{display:none}.edt-jour.actif{display:block}.edt-jlbl{border-top:0;font-size:1.05rem}.edt-cr{font-size:.85rem;font-weight:700;color:var(--accent,#1f3a5f);padding:.6rem 0 .2rem;border-bottom:1px solid var(--line,#ddd)}.edt-libre{display:none}.edt-rien{padding:.6rem 0}.edt-cl{display:inline-block;font-weight:700;font-size:.72rem;margin:.3rem 0 .15rem;color:#fff;background:var(--muted,#777);border-radius:.5rem;padding:0 .4rem}.edt-case:has(.edt-libre:only-child){display:none}.edt-case{padding:.1rem 0}}@media print{.edt-pastilles{display:none!important}.edt-grille{display:grid!important;font-size:9pt}.edt-tete,.edt-jour,.edt-jour.actif{display:contents!important}.edt-cl{display:none!important}.edt-plus,.edt-badge{display:none!important}.edt-carte{break-inside:avoid;margin:0 0 2pt;padding:2pt 4pt}.edt-libre{opacity:.4}}@media print{body.edt-impression *{visibility:hidden}body.edt-impression #edtFeuille,body.edt-impression #edtFeuille *{visibility:visible}body.edt-impression #edtFeuille{position:absolute;left:0;top:0;width:100%}body.edt-impression .edt-actions{display:none!important}@page{size:A4 landscape;margin:10mm}}";document.head.appendChild(s)}catch{}})();
 window.__M_edt=1;
