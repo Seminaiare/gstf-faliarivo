@@ -3729,6 +3729,158 @@
     "Préparer mon cours : syllabus, documents et devoirs (professeur)"
    ],
    "interdit": "Conditions pour entrer au Grand Séminaire"
+  },
+  {
+   "role": "a",
+   "q": "Donne-moi la liste des séminaristes qui n’ont pas une note parmi les matières",
+   "attendu": [
+    "Séminaristes qui n’ont pas de note dans une matière (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Qui n’a pas de note en 2e année ?",
+   "attendu": [
+    "Séminaristes qui n’ont pas de note dans une matière (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "notes manquantes de la 3e année au semestre 1",
+   "attendu": [
+    "Séminaristes qui n’ont pas de note dans une matière (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "Quels étudiants n’ont pas encore de note dans mon cours ?",
+   "attendu": [
+    "Séminaristes qui n’ont pas de note dans une matière (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Qui a plus de 3 absences ?",
+   "attendu": [
+    "Qui a plus de N absences ? Les absences d’un séminariste (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Liste des séminaristes avec trop d’absences en 1re année",
+   "attendu": [
+    "Qui a plus de N absences ? Les absences d’un séminariste (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Combien d’absences a RAKOTO ?",
+   "attendu": [
+    "Qui a plus de N absences ? Les absences d’un séminariste (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Combien de séminaristes en 2e année ?",
+   "attendu": [
+    "Effectifs : combien de séminaristes par classe et par origine ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Effectifs par classe cette année",
+   "attendu": [
+    "Effectifs : combien de séminaristes par classe et par origine ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Nombre d’étudiants actifs par origine",
+   "attendu": [
+    "Effectifs : combien de séminaristes par classe et par origine ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Quels séminaristes n’ont pas de photo ?",
+   "attendu": [
+    "Séminaristes sans email personnel, sans photo, sans compte ou sans carte imprimée"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Quels étudiants n’ont pas d’email personnel ?",
+   "attendu": [
+    "Séminaristes sans email personnel, sans photo, sans compte ou sans carte imprimée"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Qui n’a pas encore de compte sur le site ?",
+   "attendu": [
+    "Séminaristes sans email personnel, sans photo, sans compte ou sans carte imprimée"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Quelles demandes sont en attente ?",
+   "attendu": [
+    "Demandes en attente : inscriptions, relevés, attestations, corrections"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Combien de demandes attendent d’être traitées ?",
+   "attendu": [
+    "Demandes en attente : inscriptions, relevés, attestations, corrections"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Liste des demandes en retard",
+   "attendu": [
+    "Demandes en attente : inscriptions, relevés, attestations, corrections"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Quels messages n’ont pas eu de réponse ?",
+   "attendu": [
+    "Messages reçus sans réponse"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Messages reçus en attente de réponse",
+   "attendu": [
+    "Messages reçus sans réponse"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Qui attend une réponse du secrétariat ?",
+   "attendu": [
+    "Messages reçus sans réponse"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [

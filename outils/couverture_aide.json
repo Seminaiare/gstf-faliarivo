@@ -6,7 +6,7 @@
   "État initial relevé automatiquement sur la v783 : faire = une fiche mène à l’écran ; donnees = fiche « live » ou « moi » ; documents = un « ⚙ Générer » ; reparer = une fiche de dépannage (pb). « sans_objet » : décision du Préfet, case par case.",
   "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version."
  ],
- "plancher_ok": 69,
+ "plancher_ok": 75,
  "entrees": {
   "tab-accueil": {
    "nom": "Accueil",
@@ -439,7 +439,7 @@
   "adm-cartes": {
    "nom": "Administration › Cartes (étudiants, personnel)",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "ok",
    "reparer": "a_faire",
    "refs": {
@@ -449,6 +449,9 @@
      "Déclarer perdue la carte d’un étudiant et en imprimer une nouvelle",
      "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel",
      "Le matricule GSTF-2026-014 : comment est-il formé ?"
+    ],
+    "donnees": [
+     "Séminaristes sans email personnel, sans photo, sans compte ou sans carte imprimée"
     ],
     "documents": [
      "gen:carte",
@@ -483,12 +486,16 @@
   "adm-demandes": {
    "nom": "Administration › Demandes d’inscription",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "a_faire",
    "reparer": "a_faire",
    "refs": {
     "faire": [
-     "Traiter une demande d’inscription (accepter, refuser, doublon)"
+     "Traiter une demande d’inscription (accepter, refuser, doublon)",
+     "Demandes en attente : inscriptions, relevés, attestations, corrections"
+    ],
+    "donnees": [
+     "Demandes en attente : inscriptions, relevés, attestations, corrections"
     ]
    }
   },
@@ -550,7 +557,7 @@
   "adm-etudiants": {
    "nom": "Administration › Étudiants",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "ok",
    "reparer": "a_faire",
    "refs": {
@@ -558,7 +565,11 @@
      "Imprimer les fiches de présence d’une classe (Listes de classe)",
      "Imprimer en une fois les fiches de présence de toutes les matières du semestre (plusieurs exemplaires)",
      "Régler la fiche de présence (taille des cases, nombre de pages, colonnes, modèle)",
-     "Recto-verso et nombre de feuilles pour les fiches de présence"
+     "Recto-verso et nombre de feuilles pour les fiches de présence",
+     "Effectifs : combien de séminaristes par classe et par origine ?"
+    ],
+    "donnees": [
+     "Effectifs : combien de séminaristes par classe et par origine ?"
     ],
     "documents": [
      "gen:fp",
@@ -684,13 +695,17 @@
   "adm-messages": {
    "nom": "Administration › Messages reçus",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "a_faire",
    "reparer": "a_faire",
    "refs": {
     "faire": [
      "Lire les messages du formulaire de contact et y répondre",
-     "Messages indésirables par le formulaire de contact"
+     "Messages indésirables par le formulaire de contact",
+     "Messages reçus sans réponse"
+    ],
+    "donnees": [
+     "Messages reçus sans réponse"
     ]
    }
   },
@@ -746,14 +761,18 @@
   "adm-releves": {
    "nom": "Administration › Relevés de notes",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "a_faire",
    "reparer": "a_faire",
    "refs": {
     "faire": [
      "Donner ou corriger le numéro d’un étudiant",
      "Relevés de notes : verrouiller, remettre, archiver (administration)",
-     "Une note est fausse sur un relevé archivé"
+     "Une note est fausse sur un relevé archivé",
+     "Séminaristes qui n’ont pas de note dans une matière (liste nommée)"
+    ],
+    "donnees": [
+     "Séminaristes qui n’ont pas de note dans une matière (liste nommée)"
     ]
    }
   },
@@ -826,12 +845,16 @@
   "adm-suivi": {
    "nom": "Administration › Étudiants à suivre",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "a_faire",
    "reparer": "a_faire",
    "refs": {
     "faire": [
-     "Suivre un étudiant qui a besoin de soutien (Étudiants à suivre)"
+     "Suivre un étudiant qui a besoin de soutien (Étudiants à suivre)",
+     "Qui a plus de N absences ? Les absences d’un séminariste (liste nommée)"
+    ],
+    "donnees": [
+     "Qui a plus de N absences ? Les absences d’un séminariste (liste nommée)"
     ]
    }
   },
