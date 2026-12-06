@@ -101,6 +101,14 @@ m = re.search(r"app\.js\?v=([0-9a-f]{10})", index)
 if m and os.path.exists(os.path.join(RACINE, "app.js")) and emp(os.path.join(RACINE, "app.js")) != m.group(1):
     erreurs.append(f"app.js : empreinte {emp(os.path.join(RACINE, 'app.js'))} au lieu de {m.group(1)} (app.js?v= dans index.html)")
     fausses += 1
+# v778 : toute adresse « fichier?v=empreinte » de la page (site.css compris) : une empreinte fausse empêche le téléphone de garder la page hors connexion
+for nomv, hv in sorted(set(re.findall(r"/([\w.-]+\.(?:js|css))\?v=([0-9a-f]{10})", index))):
+    if nomv == "app.js":
+        continue
+    pv = os.path.join(RACINE, nomv)
+    if os.path.exists(pv) and emp(pv) != hv:
+        erreurs.append(f"{nomv} : empreinte {emp(pv)} au lieu de {hv} ({nomv}?v= dans index.html : le téléphone ne garderait pas la page hors connexion)")
+        fausses += 1
 if table and not fausses:
     bons.append(f"{len(table) + 1} empreintes justes")
 

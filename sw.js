@@ -45,7 +45,11 @@ async function garde(u) { const r = await scriptVersionne(u).catch(() => null); 
 async function scriptVersionne(u) {
   const c = await caches.open(CACHE), cle = u.pathname + u.search, enCache = await c.match(cle);
   if (enCache) return enCache;
-  const r = await fetch(u.href, { credentials: 'same-origin' });
+  /* v777 : sans réseau, la copie gardée d'une autre version du même fichier (l'Aide d'hier répond mieux que pas d'Aide) */
+  const r = await fetch(u.href, { credentials: 'same-origin' }).catch(async err => {
+    for (const k of await c.keys()) if (new URL(k.url).pathname === u.pathname) { const x = await c.match(k); if (x) return x; }
+    throw err;
+  });
   if (r.ok && await empreinteJuste(u, r)) {
     await c.put(cle, r.clone());
     for (const k of await c.keys()) { const x = new URL(k.url); if (x.pathname === u.pathname && x.search !== u.search) await c.delete(k); }
