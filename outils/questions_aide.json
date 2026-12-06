@@ -4273,6 +4273,54 @@
     "@re:Dépannage pas à pas : Un email du site n’arrive pas"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Où en est la secrétaire dans sa formation ?",
+   "attendu": [
+    "Formation de la secrétaire : où en est-elle ? (Père Préfet, Père Recteur)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Suivi de la formation de la secrétaire",
+   "attendu": [
+    "Formation de la secrétaire : où en est-elle ? (Père Préfet, Père Recteur)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Formation de la secrétaire",
+   "attendu": [
+    "Formation de la secrétaire : où en est-elle ? (Père Préfet, Père Recteur)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Imprimer le guide du secrétariat",
+   "attendu": [
+    "Imprimer le guide du secrétariat"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Je veux le guide papier du secrétariat",
+   "attendu": [
+    "Imprimer le guide du secrétariat"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Où est le guide imprimé pour la secrétaire ?",
+   "attendu": [
+    "Imprimer le guide du secrétariat"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [

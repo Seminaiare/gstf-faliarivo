@@ -130,6 +130,12 @@ def essai(largeur, nom):
             pb.append(f"[{nom}] les leçons vues ne sont pas toutes envoyées à la base ({len(appels)} envois)")
         if "controle-pp:reussie" not in appels:
             pb.append(f"[{nom}] le contrôle réussi n'est pas envoyé à la base")
+        # C5 : le guide imprimé contient chaque leçon et la version du site
+        g = pg.evaluate("""() => { let h = ''; const o = window.open; window.open = () => ({ document: { write: x => { h += x; }, close() {} }, focus() {}, print() {} });
+            formerGuide(); window.open = o; const n = AIDE_LECONS.flatMap(m => m.lecons).filter(l => h.includes(l.titre)).length;
+            return [n, AIDE_LECONS.flatMap(m => m.lecons).length, h.includes('version ' + VERSION_SITE), h.includes('secours.gstf-faliarivo.ovh')]; }""")
+        if g[0] != g[1] or not g[2] or not g[3]:
+            pb.append(f"[{nom}] guide imprimé incomplet ({g})")
         # 4. après rechargement : la progression reste
         pg.reload(wait_until="domcontentloaded")
         pg.wait_for_timeout(1500)
@@ -152,7 +158,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## « 🎓 Me former » (C1, Premiers pas)", ""]
-lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
