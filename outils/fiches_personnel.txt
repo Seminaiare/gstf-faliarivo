@@ -1,0 +1,8 @@
+# D4 · fiches réservées de l’Aide rangées dans la base (table aide_personnel), une par ligne : identifiant<TAB>fichier SQL.
+# Le texte des fiches n’est jamais dans ce dépôt public : il est dans le fichier SQL, gardé dans le dépôt privé gstf-sauvegarde.
+# outils/essai_couverture.py vérifie que chaque référence « perso:… » de couverture_aide.json est dans cette liste.
+d4_nouveau_reparer	256_aide_d4_lot1
+d4_nouveau_documents	256_aide_d4_lot1
+d4_nouveau_donnees	256_aide_d4_lot1
+d4_etudiants_reparer	256_aide_d4_lot1
+d4_demandes_documents	256_aide_d4_lot1

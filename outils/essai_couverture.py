@@ -7,7 +7,8 @@ reparer (les pannes courantes). Chaque case vaut « ok », « a_faire » ou « s
 
 Échoue (garde-fou rouge) si :
  1. un onglet (data-tab de index.html) ou une rubrique d’Administration (bouton data-adm) manque au tableau ;
- 2. une case « ok » renvoie à une fiche de l’Aide (son titre q) ou à un générateur qui n’existe plus ;
+ 2. une case « ok » renvoie à une fiche de l’Aide (son titre q) ou à un générateur qui n’existe plus,
+    ou à une fiche réservée « perso:… » absente de outils/fiches_personnel.txt (D4 : fiches rangées dans la base) ;
  3. le nombre de cases « ok » descend sous « plancher_ok » (une case est repassée de « ok » à « a_faire ») ;
  4. (G1) un onglet ou une rubrique n’a pas sa case « faire » à « ok » (aucune fiche de l’Aide n’y mène) ;
  5. (D2) un modèle de document de l’inventaire « modeles » n’a plus son « ⚙ Générer » ;
@@ -36,6 +37,14 @@ def lire(nom):
     return open(os.path.join(RACINE, nom), encoding="utf-8").read()
 
 
+def fiches_personnel():
+    """Identifiants des fiches réservées rangées dans la base (aide_personnel), une par ligne : « id<TAB>fichier SQL »."""
+    f = os.path.join(RACINE, "outils", "fiches_personnel.txt")
+    if not os.path.exists(f):
+        return set()
+    return {l.split("\t")[0].strip() for l in open(f, encoding="utf-8") if l.strip() and not l.startswith("#")}
+
+
 def onglets_du_code():
     tabs = sorted(set(re.findall(r'data-tab="([a-z_0-9-]+)"', lire("index.html"))))
     adm = set()
@@ -51,6 +60,7 @@ def principal():
     D = json.loads(subprocess.run(["node", "-e", LIRE, RACINE], capture_output=True, text=True, check=True).stdout)
     fiches = {a["q"] for a in D["a"]}
     gens = {g[0] for a in D["a"] for g in (a.get("genDoc") or [])}
+    perso = fiches_personnel()
 
     code = onglets_du_code()
     for ident in code:
@@ -81,6 +91,11 @@ def principal():
                             erreurs.append(f"{ident}.{c} : le générateur « {r[4:]} » n’existe plus dans l’Aide")
                     elif r.startswith("fn:"):
                         pass  # fonction de la base (D1) : vérifiée par l’essai des droits, pas ici
+                    elif r.startswith("perso:"):
+                        # D4 : fiche réservée rangée dans la base (aide_personnel), pas dans aide.js.
+                        # Son identifiant doit être à outils/fiches_personnel.txt ; son texte reste hors du dépôt public.
+                        if r[6:] not in perso:
+                            erreurs.append(f"{ident}.{c} : la fiche réservée « {r[6:]} » manque à outils/fiches_personnel.txt")
                     elif r not in fiches:
                         erreurs.append(f"{ident}.{c} : la fiche « {r[:70]} » n’existe plus dans l’Aide")
 

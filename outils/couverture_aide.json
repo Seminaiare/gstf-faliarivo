@@ -7,7 +7,7 @@
   "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version.",
   "D2 (tout document) : « modeles » est l’inventaire des modèles du site ; chacun a son « ⚙ Générer » (gen = clé du bouton dans l’Aide). essai_couverture.py échoue si un modèle n’a plus de générateur."
  ],
- "plancher_ok": 98,
+ "plancher_ok": 103,
  "entrees": {
   "tab-accueil": {
    "nom": "Accueil",
@@ -522,7 +522,7 @@
    "nom": "Administration › Demandes d’inscription",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "ok",
    "reparer": "ok",
    "refs": {
     "faire": [
@@ -534,6 +534,9 @@
     ],
     "reparer": [
      "Demandes d’inscription : « Déjà inscrit » ou documents non envoyés"
+    ],
+    "documents": [
+     "perso:d4_demandes_documents"
     ]
    }
   },
@@ -611,7 +614,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "ok",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Imprimer les fiches de présence d’une classe (Listes de classe)",
@@ -627,6 +630,9 @@
      "gen:fp",
      "gen:lc",
      "gen:fps"
+    ],
+    "reparer": [
+     "perso:d4_etudiants_reparer"
     ]
    }
   },
@@ -784,12 +790,21 @@
   "adm-nouveau": {
    "nom": "Administration › Nouvelle inscription",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "donnees": "ok",
+   "documents": "ok",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Inscrire un nouveau séminariste et créer son compte"
+    ],
+    "reparer": [
+     "perso:d4_nouveau_reparer"
+    ],
+    "documents": [
+     "perso:d4_nouveau_documents"
+    ],
+    "donnees": [
+     "perso:d4_nouveau_donnees"
     ]
    }
   },
