@@ -61,7 +61,7 @@ try{if(sessionStorage.getItem("gstf-exercice")==="1"){CONFIG.SUPABASE_URL="https
 <script>/* Mode « connexion faible » : sans les polices décoratives (on garde celles du téléphone).
    v275 : activé tout seul en 2G ou en « économie de données » ; v407 : aussi en 3G, tant que la personne n'a pas choisi elle-même (bouton 📶). */
 window.__LENT = (function () { try { var c = navigator.connection; return !!c && (c.saveData || /(^|-)[23]g$/.test(c.effectiveType || '')) && localStorage.getItem('gstf-leger') === null; } catch (e) { return false; } })();
-try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document.write('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" media="print" onload="this.media=\'all\'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap">'); else document.documentElement.classList.add('leger'); } catch (e) { document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap">'); }</script>
+try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) (function(){var h=document.head||document.documentElement,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.googleapis.com';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.href='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap';l.addEventListener('load',function(){l.media='all'});h.appendChild(l)})(); else document.documentElement.classList.add('leger'); } catch (e) { document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap">'); }</script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 
 <script>/* v683 : visiteur ou membre, dès l’ouverture (l’ordre des blocs de l’accueil en dépend) */try{var v683=/[?&]visiteur=1\b/.test(location.search)||!Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)});document.documentElement.classList.add(v683?"acc-visiteur":"acc-membre")}catch(e){document.documentElement.classList.add("acc-visiteur")}</script>
@@ -160,14 +160,14 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
       <strong>Le lien reçu par email n'a pas fonctionné.</strong>
       Il a peut-être déjà servi ou expiré. Connectez-vous avec l’identifiant et le mot de passe de votre fiche ; en cas d’oubli, adressez-vous au Préfet ou au secrétariat.
       <div class="lb-detail font-mono text-xs text-muted mt-2"></div>
-      <button type="button" class="linkbtn text-sm mt-2" onclick="this.parentElement.hidden = true">Fermer</button>
+      <button type="button" class="linkbtn text-sm mt-2" data-gstf-act="cacher-parent">Fermer</button>
     </div>
 
     <!-- Choix du mot de passe (invitation ou mot de passe oublié) -->
     <div id="consentBanner" class="mb-6 rounded-lg border p-4 text-sm bg-surface" style="border-color: var(--accent)" hidden role="dialog" aria-label="Accord sur les données personnelles">
       <p class="font-semibold mb-1">Bienvenue sur le portail du Grand Séminaire</p>
       <p>Pour la vie du Séminaire, <span data-ann-pub="oui">votre nom et votre fonction ou année (avec le diocèse pour les étudiants) apparaissent dans l’annuaire public ;</span><span data-ann-pub="non" hidden>le nom et la fonction de l’équipe et des professeurs apparaissent dans l’annuaire public ; la liste des séminaristes est réservée aux membres connectés ;</span> votre photo, l’email et le téléphone que vous indiquez n’y sont visibles que par les membres connectés (pour un étudiant : par l’équipe et les professeurs, et par les autres étudiants seulement s’il l’accepte). Vos notes et documents restent visibles seulement par les personnes autorisées. Vous pouvez masquer vos coordonnées à tout moment dans « Mes coordonnées ».</p>
-      <div class="flex flex-wrap items-center gap-3 mt-3"><button type="button" class="btn btn-sm" id="consentOk">J’ai compris et j’accepte</button><button type="button" class="linkbtn text-sm" onclick="showTab('confidentialite')">Lire la page Confidentialité</button></div>
+      <div class="flex flex-wrap items-center gap-3 mt-3"><button type="button" class="btn btn-sm" id="consentOk">J’ai compris et j’accepte</button><button type="button" class="linkbtn text-sm" data-go-tab="confidentialite">Lire la page Confidentialité</button></div>
     </div>
 
     <section id="pwPanel" class="max-w-md mb-10" hidden>
@@ -213,12 +213,12 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
 
       <div id="accHeroBar" class="acc-hero-bar">
         <div class="min-w-0"><p class="font-display text-2xl font-semibold leading-tight" id="heroTitre">Grand Séminaire de Théologie</p><p class="text-sm text-muted" id="heroSous">Sainte Thérèse de l’Enfant-Jésus · Faliarivo-Ambanidia, Antananarivo</p></div>
-        <div class="flex flex-wrap gap-2"><button type="button" class="btn" onclick="showTab('etudiant'); openInscription()">🎓 Devenir séminariste</button><button type="button" class="btn btn-ghost" onclick="showTab('soutenir')">❤️ Soutenir le Séminaire</button></div>
+        <div class="flex flex-wrap gap-2"><button type="button" class="btn" data-go-tab="etudiant" data-go-inscription="1">🎓 Devenir séminariste</button><button type="button" class="btn btn-ghost" data-go-tab="soutenir">❤️ Soutenir le Séminaire</button></div>
       </div>
 
       <div id="accAujourdhui" class="acc-auj">
         <div id="litJour"></div>
-        <div class="flex flex-wrap gap-2 mt-2"><button type="button" class="btn btn-ghost btn-sm" onclick="allerRaccourci('intention')">🙏 Confier une intention de prière</button></div>
+        <div class="flex flex-wrap gap-2 mt-2"><button type="button" class="btn btn-ghost btn-sm" data-gstf-act="raccourci-intention">🙏 Confier une intention de prière</button></div>
       </div>
 
       <div id="annoncesAccueil" hidden></div>
@@ -239,7 +239,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
       <div class="max-w-4xl" id="accDates">
           <div class="flex items-baseline justify-between gap-3 mb-4 flex-wrap">
             <h2 class="h2">Prochaines dates</h2>
-            <span class="flex gap-4"><button type="button" class="linkbtn text-sm" onclick="showTab('agenda')">Agenda →</button><button type="button" class="linkbtn text-sm" data-goto-doc="calendrier">Calendrier complet →</button></span>
+            <span class="flex gap-4"><button type="button" class="linkbtn text-sm" data-go-tab="agenda">Agenda →</button><button type="button" class="linkbtn text-sm" data-goto-doc="calendrier">Calendrier complet →</button></span>
           </div>
           <details class="acc-replie acc-replie-dates"><summary><span class="font-semibold">📅 Voir les prochaines dates</span><span class="acc-voir">▾</span></summary>
           <ul id="nextDates" class="bg-surface border border-line rounded-lg divide-y divide-line mt-3"></ul></details>
@@ -391,7 +391,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
           <p class="eyebrow mb-1">Soutenir le Séminaire</p>
           <h2 class="h2 mb-2">Aidez à former les prêtres de demain</h2>
           <p class="mb-4" id="accSoutienTxt">Le Séminaire vit grâce à la générosité de ses amis et bienfaiteurs. Un don, même modeste, aide à nourrir, loger et former les futurs prêtres de Madagascar.</p>
-          <button type="button" class="btn" onclick="showTab('soutenir')">Soutenir le Séminaire →</button>
+          <button type="button" class="btn" data-go-tab="soutenir">Soutenir le Séminaire →</button>
         </div>
       </div>
 
@@ -474,14 +474,14 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
       <div id="accContact" class="bg-surface border border-line rounded-lg p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div><h2 class="h2">Une question, une visite, une admission ?</h2>
           <p class="text-muted">Adresse, téléphones, horaires du secrétariat et formulaire pour écrire au Séminaire.</p></div>
-        <button type="button" class="btn" onclick="showTab('contact')">Nous contacter →</button>
+        <button type="button" class="btn" data-go-tab="contact">Nous contacter →</button>
       </div>
 
       <div id="accAppel" class="bg-surface border border-line rounded-lg p-6 sm:p-8 text-center" style="border-top:3px solid var(--gold)">
         <p class="eyebrow mb-1">Rejoindre · Soutenir</p>
         <h2 class="font-display text-2xl sm:text-3xl font-semibold">Former les prêtres de demain</h2>
         <p class="text-muted" style="max-width:36rem;margin:.4rem auto 0;text-align:center;hyphens:none;-webkit-hyphens:none">Vous entendez l’appel du Seigneur&nbsp;? Vous voulez aider la formation des séminaristes&nbsp;? Chaque vocation et chaque soutien comptent.</p>
-        <div class="flex flex-wrap justify-center gap-3 mt-5"><button type="button" class="btn" onclick="showTab('etudiant'); openInscription()">🎓 Devenir séminariste</button><button type="button" class="btn btn-ghost" onclick="showTab('soutenir')">❤️ Soutenir le Séminaire</button></div>
+        <div class="flex flex-wrap justify-center gap-3 mt-5"><button type="button" class="btn" data-go-tab="etudiant" data-go-inscription="1">🎓 Devenir séminariste</button><button type="button" class="btn btn-ghost" data-go-tab="soutenir">❤️ Soutenir le Séminaire</button></div>
       </div>
 
 
@@ -650,7 +650,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
       <div class="mb-6"><p class="eyebrow mb-1">Agenda</p>
       <h2 data-titre-page class="font-display text-3xl sm:text-4xl font-semibold">Agenda de la communauté</h2>
       <p class="text-muted">Récollections, retraites, examens, fêtes, ordinations, visites. Touchez « Ajouter à mon agenda » pour l’avoir dans le calendrier de votre téléphone.</p>
-      <button type="button" class="btn btn-ghost btn-sm mt-3" id="agPersoBtn" hidden onclick="agpOuvrir()">📅 Mon agenda personnel</button></div>
+      <button type="button" class="btn btn-ghost btn-sm mt-3" id="agPersoBtn" hidden data-gstf-act="agp-ouvrir">📅 Mon agenda personnel</button></div>
       <div id="agApp"></div>
     </section>
 
@@ -672,7 +672,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
     <section id="panel-anciens" role="tabpanel" hidden>
       <div class="mb-6"><p class="eyebrow mb-1">Anciens</p>
       <h2 data-titre-page class="font-display text-3xl sm:text-4xl font-semibold">Anciens du Séminaire</h2>
-      <p class="text-muted">Les prêtres formés à Faliarivo depuis 1998 : promotion, diocèse, ordination. <button type="button" class="linkbtn" onclick="showTab('memoire')">📜 Mémoire du Séminaire (archives)</button></p></div>
+      <p class="text-muted">Les prêtres formés à Faliarivo depuis 1998 : promotion, diocèse, ordination. <button type="button" class="linkbtn" data-go-tab="memoire">📜 Mémoire du Séminaire (archives)</button></p></div>
       <div id="anApp"></div>
     </section>
 
@@ -765,7 +765,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
       <div class="mb-8">
         <p class="eyebrow mb-1">Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus · Faliarivo</p>
         <h2 data-titre-page class="font-display text-3xl sm:text-4xl font-semibold">Contact</h2>
-        <button type="button" class="linkbtn text-sm mt-1" id="annAller" onclick="showTab('annuaire')">📒 Annuaire du Séminaire →</button>
+        <button type="button" class="linkbtn text-sm mt-1" id="annAller" data-go-tab="annuaire">📒 Annuaire du Séminaire →</button>
         <button type="button" class="linkbtn text-sm mt-1 ml-4" id="ctEdit" hidden>✏️ Modifier les coordonnées</button>
       </div>
       <div id="ctEditZ"></div>
@@ -798,7 +798,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
               </div>
               <div><label for="cObjet" class="block text-sm font-semibold mb-1">Objet</label><select id="cObjet" class="field" required><option value="" selected disabled>Choisissez…</option><option>Admission</option><option>Visite</option><option>Attestation ou relevé</option><option>Pension ou don</option><option>Études</option><option>Bibliothèque</option><option>Autre</option></select><p class="text-xs text-muted mt-1" id="ctDest"></p></div>
               <div><label for="cMessage" class="block text-sm font-semibold mb-1">Message</label><textarea id="cMessage" class="field" rows="4" maxlength="4000" placeholder="Votre demande"></textarea></div>
-              <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="cAccord" class="mt-1"><span>J’accepte que mon nom, mon email et mon message soient utilisés seulement pour me répondre (<button type="button" class="linkbtn" onclick="showTab('confidentialite')">confidentialité</button>).</span></label>
+              <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="cAccord" class="mt-1"><span>J’accepte que mon nom, mon email et mon message soient utilisés seulement pour me répondre (<button type="button" class="linkbtn" data-go-tab="confidentialite">confidentialité</button>).</span></label>
               <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Site web<input type="text" class="hp" tabindex="-1" autocomplete="off"></label></div>
               <p id="contactError" class="text-sm text-bad" hidden></p>
               <div class="flex flex-wrap items-center gap-3"><button class="btn" type="submit" id="contactBtn">Envoyer le message</button><span class="text-xs text-muted" id="ctDelai"></span></div>
@@ -825,9 +825,9 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
         </div>
         <p class="text-sm mt-2" id="ctAcces"></p>
       </div>
-      <div id="ctAnnCarte" class="mt-10 ct-ann-carte"><div class="min-w-0"><p class="font-semibold">📒 Annuaire du Séminaire</p><p class="text-sm text-muted">L’équipe formatrice, les professeurs, les responsables de foyers et les étudiants. Téléphones et emails : seulement pour les membres connectés, et pour les étudiants seulement s’ils l’acceptent.</p></div><button type="button" class="btn btn-sm" onclick="showTab('annuaire')">Ouvrir l’annuaire →</button></div>
+      <div id="ctAnnCarte" class="mt-10 ct-ann-carte"><div class="min-w-0"><p class="font-semibold">📒 Annuaire du Séminaire</p><p class="text-sm text-muted">L’équipe formatrice, les professeurs, les responsables de foyers et les étudiants. Téléphones et emails : seulement pour les membres connectés, et pour les étudiants seulement s’ils l’acceptent.</p></div><button type="button" class="btn btn-sm" data-go-tab="annuaire">Ouvrir l’annuaire →</button></div>
       <div id="annBloc">
-      <button type="button" class="linkbtn text-sm mb-4" onclick="showTab('contact')">← Contact</button>
+      <button type="button" class="linkbtn text-sm mb-4" data-go-tab="contact">← Contact</button>
       <div class="mb-6">
         <p class="eyebrow mb-1" id="annEyebrow">Annuaire</p>
         <h2 class="font-display text-2xl sm:text-3xl font-semibold">Annuaire du Grand Séminaire</h2>
@@ -870,7 +870,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
           <label class="text-sm"><span class="block font-semibold mb-1">Relevé de notes *</span><input id="insReleve" class="field" type="file" accept="application/pdf,image/*"></label>
           <label class="text-sm sm:col-span-2"><span class="block font-semibold mb-1">Autres pièces <span class="font-normal text-muted">(facultatif, 3 au plus)</span></span><input id="insAutres" class="field" type="file" accept="application/pdf,image/*" multiple></label>
           <label class="text-sm sm:col-span-2"><span class="block font-semibold mb-1">Message <span class="font-normal text-muted">(facultatif)</span></span><textarea id="insMessage" class="field" rows="3" maxlength="3000"></textarea></label>
-          <label class="flex items-start gap-2 text-sm sm:col-span-2"><input type="checkbox" id="insCertif" class="mt-1">Je certifie l’exactitude de ces informations. J’accepte qu’elles soient conservées par le secrétariat pour traiter mon inscription et, si je suis admis, que ma photo et mes coordonnées figurent dans l’annuaire réservé aux membres (<button type="button" class="linkbtn" onclick="showTab('confidentialite')">confidentialité</button>).</label>
+          <label class="flex items-start gap-2 text-sm sm:col-span-2"><input type="checkbox" id="insCertif" class="mt-1">Je certifie l’exactitude de ces informations. J’accepte qu’elles soient conservées par le secrétariat pour traiter mon inscription et, si je suis admis, que ma photo et mes coordonnées figurent dans l’annuaire réservé aux membres (<button type="button" class="linkbtn" data-go-tab="confidentialite">confidentialité</button>).</label>
           <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Site web<input type="text" class="hp" tabindex="-1" autocomplete="off"></label></div>
           <p id="insErr" class="text-sm text-bad sm:col-span-2" hidden></p>
           <div class="sm:col-span-2 flex flex-wrap gap-3"><button class="btn" type="submit" id="insBtn">Envoyer ma demande</button><button class="btn btn-ghost" type="button" id="insCancel">Annuler</button></div>
@@ -1244,27 +1244,27 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
       <div class="flex flex-wrap gap-2 mt-3" data-reseaux></div>
     </div>
     <div class="pied-col"><p class="pied-titre" id="pdT1" role="button" tabindex="0">La vie au Séminaire</p><p class="pied-sous" id="pdS1">Prier, servir, jouer, apprendre ensemble</p><ul id="footGroupes" class="flex flex-col gap-1.5"></ul><ul class="flex flex-col gap-1.5 mt-1.5">
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('prieres')" data-ic="prieres">Prières</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('souvenirs')" data-ic="souvenirs">Événements inoubliables</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="prieres" data-ic="prieres">Prières</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="souvenirs" data-ic="souvenirs">Événements inoubliables</button></li>
       </ul></div>
     <div class="pied-col"><p class="pied-titre" id="pdT2" role="button" tabindex="0">Le Séminaire en un clic</p><p class="pied-sous" id="pdS2">Se former, lire, prier, nous rencontrer</p><ul class="flex flex-col gap-1.5">
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('accueil')" data-ic="accueil">Accueil</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('documents')" data-ic="cours">Études</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('articles')" data-ic="articles">Articles</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('bibliotheque')" data-ic="bibliotheque">Bibliothèque</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('agenda')" data-ic="agenda">Agenda</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="accueil" data-ic="accueil">Accueil</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="documents" data-ic="cours">Études</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="articles" data-ic="articles">Articles</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="bibliotheque" data-ic="bibliotheque">Bibliothèque</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="agenda" data-ic="agenda">Agenda</button></li>
       <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-inscription data-ic="inscription">Inscription en ligne</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('contact')" data-ic="contact">Contact et plan d’accès</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('anciens')" data-ic="anciens">Anciens du Séminaire</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('memoire')" data-ic="archives">Mémoire du Séminaire</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('entretiens')" data-ic="entretiens">Rendez-vous</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('confidentialite')" data-ic="confidentialite">Confidentialité</button></li></ul><ul id="pdLiens" class="flex flex-col gap-1.5 mt-1.5"></ul>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="contact" data-ic="contact">Contact et plan d’accès</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="anciens" data-ic="anciens">Anciens du Séminaire</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="memoire" data-ic="archives">Mémoire du Séminaire</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="entretiens" data-ic="entretiens">Rendez-vous</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="confidentialite" data-ic="confidentialite">Confidentialité</button></li></ul><ul id="pdLiens" class="flex flex-col gap-1.5 mt-1.5"></ul>
       <button type="button" class="hover:underline mt-1.5 text-left inline-flex items-center gap-2" data-abonner data-ic="abonner">Recevoir les articles par email</button></div>
     <div class="pied-col"><p class="pied-titre" id="pdT3" role="button" tabindex="0">Mon espace</p><p class="pied-sous" id="pdS3">Accès réservé, avec votre compte</p><ul class="flex flex-col gap-1.5">
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('etudiant')" data-ic="etudiant">Portail Étudiant</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('professeur')" data-ic="professeur">Portail Professeur</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="showTab('educateur')" data-ic="educateur">Portail Éducateurs</button></li>
-      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" onclick="ouvrirCartePersonnel()" data-ic="cartepers">Carte du personnel</button></li></ul>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="etudiant" data-ic="etudiant">Portail Étudiant</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="professeur" data-ic="professeur">Portail Professeur</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-go-tab="educateur" data-ic="educateur">Portail Éducateurs</button></li>
+      <li><button type="button" class="hover:underline inline-flex items-center gap-2 text-left" data-gstf-act="carte-personnel" data-ic="cartepers">Carte du personnel</button></li></ul>
       <p class="mt-4 devise-pied dv-D" id="pdCit">«&nbsp;Vous êtes tous frères.&nbsp;»&nbsp;<span class="cit-ref">(<i>Mt</i>&nbsp;23,&nbsp;8)</span></p>
       <button type="button" class="btn btn-ghost btn-sm mt-4" id="pdModif" hidden>✏️ Modifier le pied de page</button></div>
   </div>
@@ -1273,7 +1273,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
     <span>© 2026 Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus – Faliarivo · <button type="button" class="notranslate linkbtn" translate="no" id="pdVersion" title="Quoi de neuf ? Les nouveautés du site" data-nouveau="2026-11-15">version 206</button></span><span id="pdDroite">Studium affilié à l’UCM · Licence (diplôme d’État malgache)</span>
   </div>
 </footer>
-<dialog id="groupeDialog" style="max-width:min(640px, calc(100vw - 32px));width:100%;border:1px solid var(--line);border-radius:10px;padding:0;background:var(--surface);color:var(--ink)"><div class="flex justify-end p-2"><button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('dialog').close()">Fermer ✕</button></div><div class="gd-body px-5 pb-6"></div></dialog>
+<dialog id="groupeDialog" style="max-width:min(640px, calc(100vw - 32px));width:100%;border:1px solid var(--line);border-radius:10px;padding:0;background:var(--surface);color:var(--ink)"><div class="flex justify-end p-2"><button type="button" class="btn btn-ghost btn-sm" data-gstf-act="fermer-dialog">Fermer ✕</button></div><div class="gd-body px-5 pb-6"></div></dialog>
 
 <template id="loginTpl">
  <div class="login-duo">
@@ -1288,7 +1288,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
     <p class="text-muted mb-5 lg-help"></p>
     <form class="bg-surface border border-line rounded-lg p-5 flex flex-col gap-4" novalidate>
       <div><label class="block text-sm font-semibold mb-1">Nom, identifiant ou téléphone<input class="field mt-1 lg-email" type="text" autocomplete="username" placeholder="nom de famille, identifiant ou 034 12 345 67" autocapitalize="none" spellcheck="false"></label></div>
-      <div><label class="block text-sm font-semibold mb-1">Mot de passe<span class="pw-wrap"><input class="field mt-1 lg-pass" type="password" autocomplete="current-password"><button type="button" class="pw-oeil" aria-label="Afficher le mot de passe" title="Afficher ou masquer le mot de passe" onclick="const i=this.previousElementSibling;const v=i.type==='password';i.type=v?'text':'password';this.setAttribute('aria-pressed',v)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label></div>
+      <div><label class="block text-sm font-semibold mb-1">Mot de passe<span class="pw-wrap"><input class="field mt-1 lg-pass" type="password" autocomplete="current-password"><button type="button" class="pw-oeil" aria-label="Afficher le mot de passe" title="Afficher ou masquer le mot de passe" data-gstf-act="voir-mdp"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label></div>
       <p class="text-sm text-bad lg-err" hidden></p>
       <p class="text-sm text-ok lg-ok" hidden></p>
       <button class="btn lg-btn" type="submit">Se connecter</button>
@@ -1333,7 +1333,7 @@ try { if (localStorage.getItem('gstf-leger') !== '1' && !window.__LENT) document
 <div id="printArea" hidden></div>
 <div id="toastHost" class="fixed z-30 flex flex-col gap-2" style="right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; align-items: flex-end"></div>
 
-<script>window.GSTF_V=809;window.GSTF_EMP={"fiches.js":"ff8d9cfab1","i18n.js":"1547ed40bd","aide.js":"679521b58d","nouveautes.js":"4a08e1487f","espace.js":"1e4c8c0377","chiffres.json":"97c3cd2f7d","app.js":"1a540ca4eb","site.css":"d36f3b91b8","m-agenda.js":"993e702438","m-articles.js":"cddc60b3fd","m-bibliotheque.js":"85bb6a571d","m-portail.js":"bc8d1c1e31","m-marial.js":"e223999b3d","le-seminaire.html":"1be788c38d","programme-des-etudes.html":"0af56ab7ea","corps-enseignant.html":"b4085d06e5","calendrier-academique.html":"dd2a108faa","contact-acces.html":"9eef65252f","inscription-seminaire.html":"caebc0f58a","bibliotheque-seminaire.html":"e434c59b6d","soutenir-seminaire.html":"ec7076a504","preparer-son-memoire.html":"3603cfebd0","m-master.js":"0b9218a272","m-accueil.js":"4dda9f32e5","m-references.js":"494ce834d5","biblio-normes.js":"dc9e0fd781","restauration.js":"a580ab97f0","m-fetes.js":"f1356639d2","m-edt.js":"1e7eabd611"};window.GSTF_TAILLES={"app.js":378,"espace.js":500,"aide.js":137,"site.css":34}</script><script defer src="/app.js?v=1a540ca4eb"></script>
+<script>window.GSTF_V=810;window.GSTF_EMP={"fiches.js":"ff8d9cfab1","i18n.js":"1547ed40bd","aide.js":"679521b58d","nouveautes.js":"8b11cd05c7","espace.js":"1e4c8c0377","chiffres.json":"97c3cd2f7d","app.js":"6c4497637a","site.css":"d36f3b91b8","m-agenda.js":"993e702438","m-articles.js":"cddc60b3fd","m-bibliotheque.js":"85bb6a571d","m-portail.js":"bc8d1c1e31","m-marial.js":"e223999b3d","le-seminaire.html":"1be788c38d","programme-des-etudes.html":"0af56ab7ea","corps-enseignant.html":"b4085d06e5","calendrier-academique.html":"dd2a108faa","contact-acces.html":"9eef65252f","inscription-seminaire.html":"caebc0f58a","bibliotheque-seminaire.html":"e434c59b6d","soutenir-seminaire.html":"ec7076a504","preparer-son-memoire.html":"3603cfebd0","m-master.js":"0b9218a272","m-accueil.js":"4dda9f32e5","m-references.js":"494ce834d5","biblio-normes.js":"dc9e0fd781","restauration.js":"a580ab97f0","m-fetes.js":"f1356639d2","m-edt.js":"1e7eabd611"};window.GSTF_TAILLES={"app.js":378,"espace.js":500,"aide.js":137,"site.css":34}</script><script defer src="/app.js?v=6c4497637a"></script>
 <script>/* v683 : améliorations de la page d’accueil (m-accueil.js) */addEventListener("DOMContentLoaded",function(){try{chargerMorceau("accueil")}catch(e){}});</script>
 </body>
 </html>
