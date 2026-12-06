@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""GSTF · Garde-fou : « 🎓 Me former » (C1, module Premiers pas) marche-t-il encore ?
+
+Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'est lu ni écrit dans la vraie.
+Vérifie, sur téléphone (380 px) et sur ordinateur :
+  - un compte « secrétariat » voit le bouton dans l'Aide, ouvre le module Premiers pas et chacune de ses leçons ;
+  - chaque leçon a son but, 3 à 6 étapes, son « pourquoi », et sa fiche de l'Aide existe encore ;
+  - chaque leçon vue et le contrôle réussi sont envoyés à la base (aide_progression_noter), et la progression
+    reste affichée après rechargement de la page ;
+  - un contrôle faux n'est pas « réussi » ;
+  - un compte étudiant et un visiteur ne voient pas le bouton ;
+  - aucune erreur JavaScript.
+Usage : python3 outils/essai_former.py [dossier du dépôt]"""
+import functools, http.server, os, sys, threading
+from playwright.sync_api import sync_playwright
+
+RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+FAUSSE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fausse_base_essai.js"), encoding="utf-8").read()
+
+
+class Silence(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Silence, directory=RACINE))
+PORT = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+pb = []
+SECR = "{type:'enseignant',role:'secretariat',id:'s1',email:'essai.secr@gstf-faliarivo.ovh',nom:'ESSAI',prenoms:'Secrétaire'}"
+ETU = "{type:'etudiant',id:7,annee:2,email:'etu@exemple.mg',nom:'ESSAI',prenoms:'Étudiant'}"
+
+
+def connecter(pg, profil):
+    pg.evaluate(f"() => {{ state.profil = {profil}; }}")
+
+
+def ouvrir_aide(pg):
+    pg.evaluate("() => { const p = document.querySelector('#aidePanel'); p.hidden = true; return aideOuvrir(); }")
+    pg.wait_for_timeout(900)
+
+
+def essai(largeur, nom):
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        c = b.new_context(viewport={"width": largeur, "height": 860}, service_workers="block")
+        pg = c.new_page()
+        err = []
+        pg.on("pageerror", lambda e: err.append(str(e)))
+        pg.add_init_script(FAUSSE)
+
+        def route(r):
+            u = r.request.url
+            if "supabase" in u and u.endswith(".js"):
+                return r.fulfill(status=404, body="")
+            if not u.startswith(f"http://127.0.0.1:{PORT}"):
+                return r.fulfill(status=204, body="")
+            return r.continue_()
+        pg.route("**/*", route)
+        pg.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
+        pg.wait_for_timeout(1500)
+
+        # 1. visiteur, puis étudiant : pas de bouton
+        ouvrir_aide(pg)
+        if pg.locator("#aideFormer").count():
+            pb.append(f"[{nom}] un visiteur voit « Me former »")
+        connecter(pg, ETU)
+        ouvrir_aide(pg)
+        if pg.locator("#aideFormer").count():
+            pb.append(f"[{nom}] un étudiant voit « Me former »")
+
+        # 2. secrétariat : le parcours
+        connecter(pg, SECR)
+        ouvrir_aide(pg)
+        if not pg.locator("#aideFormer").count():
+            pb.append(f"[{nom}] le secrétariat ne voit pas « Me former »")
+            b.close()
+            return
+        pg.click("#aideFormer")
+        pg.wait_for_timeout(300)
+        mods = pg.locator("#aideRes [data-mod]").count()
+        if mods < 1:
+            pb.append(f"[{nom}] aucun module ouvert dans « Me former »")
+        pg.click("#aideRes [data-mod='0']")
+        pg.wait_for_timeout(200)
+        n = pg.locator("#aideRes [data-lec]").count()
+        if n != 6:
+            pb.append(f"[{nom}] Premiers pas : {n} leçons au lieu de 6")
+        verif = pg.evaluate("""() => AIDE_LECONS[0].lecons.map(l => [l.id, !!AIDE.find(a => a.q === l.fiche),
+            l.etapes.length, !!l.but, !!l.pourquoi])""")
+        for i, f, e, bu, po in verif:
+            if not f:
+                pb.append(f"[{nom}] leçon {i} : sa fiche de l'Aide n'existe plus")
+            if not (3 <= e <= 6) or not bu or not po:
+                pb.append(f"[{nom}] leçon {i} : but, 3 à 6 étapes et « pourquoi » attendus")
+        for j in range(n):
+            pg.evaluate(f"formerLecon(0,{j})")
+            pg.wait_for_timeout(150)
+            t = pg.inner_text("#aideRes")
+            if "But :" not in t or "Le pourquoi" not in t:
+                pb.append(f"[{nom}] leçon {j + 1} : écran incomplet")
+            w = pg.evaluate("document.querySelector('#aideRes').scrollWidth > document.querySelector('#aideRes').clientWidth + 2")
+            if w:
+                pb.append(f"[{nom}] leçon {j + 1} : déborde en largeur")
+        # « Y aller et me montrer » de la leçon 4 (Affichage, visible sans connexion réelle)
+        pg.evaluate("formerLecon(0,3)")
+        pg.click("#aideRes [data-montrer]")
+        pg.wait_for_timeout(1200)
+        if not pg.locator(".visite-bulle").count():
+            pb.append(f"[{nom}] « Y aller et me montrer » n'ouvre pas la visite")
+        pg.keyboard.press("Escape")
+        # 3. contrôle : faux, puis juste
+        pg.evaluate("document.querySelector('#aidePanel').hidden = false; formerControle(0)")
+        pg.click("#aideRes [data-ctrl-f] button[type=submit]")
+        pg.wait_for_timeout(300)
+        if "maîtrisé" in pg.inner_text("#aideRes [data-res]"):
+            pb.append(f"[{nom}] un contrôle sans réponse est « maîtrisé »")
+        bons = pg.evaluate("AIDE_LECONS[0].controle.map(c => c.r)")
+        for k, r in enumerate(bons):
+            pg.check(f"#aideRes input[name=q{k}][value='{r}']")
+        pg.click("#aideRes [data-ctrl-f] button[type=submit]")
+        pg.wait_for_timeout(400)
+        if "maîtrisé" not in pg.inner_text("#aideRes [data-res]"):
+            pb.append(f"[{nom}] le contrôle juste n'est pas « maîtrisé »")
+        appels = pg.evaluate("window.__appels.filter(a => a.rpc === 'aide_progression_noter').map(a => a.a.p_lecon + ':' + a.a.p_statut)")
+        if len({a.split(':')[0] for a in appels if not a.startswith('controle')}) < 6:
+            pb.append(f"[{nom}] les leçons vues ne sont pas toutes envoyées à la base ({len(appels)} envois)")
+        if "controle-pp:reussie" not in appels:
+            pb.append(f"[{nom}] le contrôle réussi n'est pas envoyé à la base")
+        # 4. après rechargement : la progression reste
+        pg.reload(wait_until="domcontentloaded")
+        pg.wait_for_timeout(1500)
+        connecter(pg, SECR)
+        ouvrir_aide(pg)
+        pg.click("#aideFormer")
+        pg.wait_for_timeout(300)
+        t = pg.inner_text("#aideRes")
+        if "6 / 6 leçons vues" not in t or "maîtrisé" not in t:
+            pb.append(f"[{nom}] la progression n'est pas gardée après rechargement")
+        pg.screenshot(path=os.path.join(RACINE, "captures", f"former-{nom}.png")) if os.path.isdir(os.path.join(RACINE, "captures")) else None
+        for e in err:
+            pb.append(f"[{nom}] erreur JavaScript : {e[:160]}")
+        b.close()
+
+
+try:
+    essai(380, "telephone")
+    essai(1280, "ordinateur")
+finally:
+    srv.shutdown()
+lignes = ["## « 🎓 Me former » (C1, Premiers pas)", ""]
+lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes += [f"  - {x}" for x in pb]
+texte = "\n".join(lignes)
+print(texte)
+if os.environ.get("GITHUB_STEP_SUMMARY"):
+    open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(texte + "\n")
+sys.exit(1 if pb else 0)

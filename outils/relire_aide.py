@@ -49,7 +49,15 @@ const fs=require('fs');global.window={};const s=fs.readFileSync(process.argv[1]+
 const i=s.indexOf('window.AIDE_DONNEES=');let j=i+'window.AIDE_DONNEES='.length,d=0,k=j,q=null;
 for(;k<s.length;k++){const c=s[k];if(q){if(c==='\\'){k++;continue}if(c===q)q=null;continue}
  if(c==='"'||c==="'"||c==='`'){q=c;continue}if(c==='['||c==='{')d++;else if(c===']'||c==='}'){d--;if(d===0){k++;break}}}
-process.stdout.write(JSON.stringify(eval(s.slice(j,k))));
+const A=eval(s.slice(j,k));
+/* C1 : les leçons de « Me former » sont relues comme les réponses */
+const il=s.indexOf('window.AIDE_LECONS=');
+if(il>=0){let a=il+'window.AIDE_LECONS='.length,dd=0,kk=a,qq=null;
+ for(;kk<s.length;kk++){const c=s[kk];if(qq){if(c==='\\'){kk++;continue}if(c===qq)qq=null;continue}
+  if(c==='"'||c==="'"||c==='`'){qq=c;continue}if(c==='['||c==='{')dd++;else if(c===']'||c==='}'){dd--;if(dd===0){kk++;break}}}
+ for(const m of eval(s.slice(a,kk))){for(const l of m.lecons)A.push({q:"Leçon : "+l.titre,e:[l.but,...l.etapes,l.pourquoi,...l.montrer.map(x=>x[2])]});
+  for(const c of m.controle||[])A.push({q:"Contrôle "+m.titre+" : "+c.q,e:c.c})}}
+process.stdout.write(JSON.stringify(A));
 """
 
 
