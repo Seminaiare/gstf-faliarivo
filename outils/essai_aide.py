@@ -51,7 +51,7 @@ def juger(L, att):
     if t.startswith("🧭 J’ai compris : "):
         x = t[len("🧭 J’ai compris : "):].split(" · Ce n’est pas ma question")[0].strip()
         return ("juste" if x in titres else "faux"), x
-    if t.startswith(("Je n’ai pas de réponse exacte", "Je ne suis pas sûr", "Je n’ai pas de réponse sûre")):
+    if t.startswith(("Je n’ai pas de réponse exacte", "Je ne suis pas sûr", "Je n’ai pas de réponse sûre", "Je n’ai pas encore de réponse sûre")):
         if non:
             return "juste", "hésite (attendu)"
         props = L[1:4]
@@ -123,6 +123,9 @@ if __name__ == "__main__":
     reculs, faux = [], []
     for x, L in zip(Q, rq):
         v, why = juger(L, x["attendu"])
+        # v779 : « interdit » = un texte qui ne doit pas apparaître (ex. un « Pour aller plus loin » sans rapport)
+        if x.get("interdit") and any(x["interdit"] in l for l in L):
+            v, why = "faux", f"montre « {x['interdit']} »"
         compte[v] += 1
         if x.get("ref") == "juste" and v != "juste":
             reculs.append(f"[{x['role']}] « {x['q']} » → {why}")

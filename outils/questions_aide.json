@@ -3640,7 +3640,8 @@
    "q": "Il faut préparer mon cours de théologie chrétienne des religions.",
    "attendu": [
     "Préparer mon cours : syllabus, documents et devoirs (professeur)"
-   ]
+   ],
+   "interdit": "Conditions pour entrer au Grand Séminaire"
   },
   {
    "role": "v",
@@ -3704,6 +3705,30 @@
    "attendu": [
     "@re:Méthodologie : "
    ]
+  },
+  {
+   "role": "p",
+   "q": "qui enseigne la théologie chrétienne des religions ?",
+   "attendu": [
+    "@re:Théologie chrétienne des religions : "
+   ],
+   "interdit": "Conditions pour entrer au Grand Séminaire"
+  },
+  {
+   "role": "v",
+   "q": "combien d'heures pour la théologie chrétienne des religions ?",
+   "attendu": [
+    "@re:Théologie chrétienne des religions : "
+   ],
+   "interdit": "Conditions pour entrer au Grand Séminaire"
+  },
+  {
+   "role": "a",
+   "q": "Il faut préparer mon cours de théologie chrétienne des religions.",
+   "attendu": [
+    "Préparer mon cours : syllabus, documents et devoirs (professeur)"
+   ],
+   "interdit": "Conditions pour entrer au Grand Séminaire"
   }
  ],
  "detresse": [
