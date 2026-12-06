@@ -57,3 +57,6 @@ Ne plus recevoir
 Choisir mon nouveau mot de passe
 # — pages créées dans la base (Administration › Communication › Pages du site)
 🍽️ Menus de la semaine
+# — boutons dessinés par l’Aide elle-même (aide.js, E3 : accord du Père Préfet à distance)
+Accordé
+✅ Accordé

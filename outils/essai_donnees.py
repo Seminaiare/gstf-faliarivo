@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · Garde-fou : réponses par les données (D1.1 à D1.6) et « À faire aujourd’hui » (E2).
+"""GSTF · Garde-fou : réponses par les données (D1.1 à D1.6), « À faire aujourd’hui » (E2) et accord du Préfet à distance (E3).
 
 Site servi en local avec la FAUSSE base ; les six lectures aide_donnees_… rendent des lignes inventées.
 Vérifie, sur téléphone (380 px) et sur ordinateur, pour un compte de l'administration :
@@ -22,6 +22,8 @@ window.__D1 = {
  aide_donnees_fiches_incompletes: [{etudiant_id: 3, nom: 'RABE', prenoms: 'Luc', annee: 3, manque: ['photo', 'compte']}],
  aide_donnees_demandes: [{genre: 'relevé', qui: 'RABE Luc', depuis: '2026-12-01', jours: 5}],
  aide_donnees_messages: [{id: 1, nom: 'Famille R', recu: '2026-12-03', jours: 3}],
+ mes_accords: [{id: 7, genre: 'attestation', resume: 'Attestation de scolarité pour RABE Paul', demande_par: 'secr@gstf-faliarivo.ovh', demande_le: '2026-12-06T10:00:00Z', statut: 'en_attente', motif: null, decide_le: null}],
+ demander_accord: 12, decider_accord: 'accorde',
  aide_a_faire: [{genre: 'demandes', titre: 'demande(s) en attente depuis plus de 3 jours', nombre: 2, urgence: 'haute', rubrique: 'demandes'}, {genre: 'livres', titre: 'livre(s) en retard à la bibliothèque', nombre: 1, urgence: 'normale', rubrique: 'bibliotheque'}]
 };
 """
@@ -72,7 +74,7 @@ def essai(largeur, nom):
         pg.wait_for_timeout(1500)
         pg.evaluate("""() => { state.profil = {type: 'enseignant', role: 'secretariat', id: 's1', email: 'secr@gstf-faliarivo.ovh', nom: 'ESSAI', prenoms: 'Secr'};
             const o = sb.rpc.bind(sb); window.__refus = false;
-            sb.rpc = (n, a) => (n.startsWith('aide_donnees') || n === 'aide_a_faire') ? (window.__appels.push({rpc: n, a}),
+            sb.rpc = (n, a) => (n.startsWith('aide_donnees') || ['aide_a_faire', 'mes_accords', 'demander_accord', 'decider_accord'].includes(n)) ? (window.__appels.push({rpc: n, a}),
                 Promise.resolve(window.__refus ? {data: null, error: {message: 'Action non autorisée pour votre compte'}} : {data: window.__D1[n], error: null})) : o(n, a); }""")
         pg.evaluate("aideOuvrir()")
         pg.wait_for_timeout(1200)
@@ -120,6 +122,33 @@ def essai(largeur, nom):
             pg.wait_for_timeout(500)
             if "demande(s) en attente" in pg.inner_text("#aideRes"):
                 pb.append(f"[{nom}] « ✓ Fait » ne retire pas la ligne")
+        # E3 : la secrétaire demande l'accord
+        demander(pg, "Je voudrais demander l’accord du Père Préfet pour une attestation")
+        pg.wait_for_timeout(800)
+        if not pg.locator("#aideRes [data-acc-f] textarea").count():
+            pb.append(f"[{nom}] le formulaire « Demander l’accord » ne s'affiche pas")
+        else:
+            pg.fill("#aideRes [data-acc-f] textarea", "Attestation de scolarité pour RABE Paul")
+            pg.click("#aideRes [data-acc-f] button[type=submit]")
+            pg.wait_for_timeout(400)
+            ap = pg.evaluate("(window.__appels.filter(x => x.rpc === 'demander_accord').pop() || {}).a || null")
+            if not ap or ap.get("p_resume") != "Attestation de scolarité pour RABE Paul":
+                pb.append(f"[{nom}] la demande d'accord n'est pas envoyée à la base ({ap})")
+        # E3 : le Préfet répond ; « Refusé » sans motif est retenu
+        pg.evaluate("() => { state.profil.role = 'prefet'; state.profil.email = 'prefet@gstf-faliarivo.ovh'; }")
+        t = demander(pg, "Mes demandes d’accord en attente")
+        if "1 demande d’accord en attente" not in t:
+            pb.append(f"[{nom}] le Préfet ne voit pas la demande en attente")
+        else:
+            pg.click("#aideRes [data-acc-dec='refuse']")
+            pg.wait_for_timeout(300)
+            if pg.evaluate("window.__appels.some(x => x.rpc === 'decider_accord')"):
+                pb.append(f"[{nom}] « Refusé » sans mot d'explication est parti")
+            pg.click("#aideRes [data-acc-dec='accorde']")
+            pg.wait_for_timeout(500)
+            if "accordé" not in pg.inner_text("#aideRes"):
+                pb.append(f"[{nom}] « Accordé » ne s'affiche pas après la réponse")
+        pg.evaluate("() => { state.profil.role = 'secretariat'; state.profil.email = 'secr@gstf-faliarivo.ovh'; }")
         # refus de la base
         pg.evaluate("window.__refus = true")
         t = demander(pg, "Quelles demandes sont en attente ?")
@@ -136,7 +165,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Réponses par les données (D1.1 à D1.6)", ""]
-lignes.append("- ✅ six questions : nombre, noms, Voir tout, Excel, semestre demandé, refus poli ; « À faire aujourd’hui » et « ✓ Fait » (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ six questions : nombre, noms, Voir tout, Excel, semestre demandé, refus poli ; « À faire aujourd’hui » et « ✓ Fait » ; demande d’accord et réponse du Préfet (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

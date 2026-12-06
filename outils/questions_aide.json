@@ -3905,6 +3905,54 @@
     "À faire aujourd’hui : ce qui attend le secrétariat"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Je voudrais demander l’accord du Père Préfet pour une attestation",
+   "attendu": [
+    "Demander l’accord du Père Préfet (à distance)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Comment faire valider une lettre par le Préfet qui est à Rome ?",
+   "attendu": [
+    "Demander l’accord du Père Préfet (à distance)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Demander une autorisation au Père Préfet",
+   "attendu": [
+    "Demander l’accord du Père Préfet (à distance)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Mes demandes d’accord en attente",
+   "attendu": [
+    "Mes demandes d’accord : en attente et réponses du Père Préfet"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Le Préfet a-t-il répondu à mes demandes d’accord ?",
+   "attendu": [
+    "Mes demandes d’accord : en attente et réponses du Père Préfet"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Répondre aux demandes d’accord",
+   "attendu": [
+    "Mes demandes d’accord : en attente et réponses du Père Préfet"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
