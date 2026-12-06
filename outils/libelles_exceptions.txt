@@ -67,3 +67,4 @@ Mes questions au Père Préfet
 # — fenêtre d’impression du navigateur (D3, panne « impression »)
 Ajuster à la page
 🖨 Imprimer le guide du secrétariat
+✅ Terminer le geste

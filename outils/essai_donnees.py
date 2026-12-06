@@ -33,7 +33,7 @@ window.__D1 = {
  mes_questions_prefet: [], poser_question_prefet: 3,
  regles_lire: [{id: 1, sujet: 'Attestation pour un ancien étudiant', question_type: 'Peut-on donner une attestation à un ancien étudiant ?', mots_cles: 'attestation ancien', reponse: 'oui', explication: 'Oui, d’après le registre des anciens.', source: 'Décision du Préfet du 6 décembre 2026', article: null, valide_le: '2026-12-06T10:00:00Z', actif: true}],
  mes_accords: [{id: 7, genre: 'attestation', resume: 'Attestation de scolarité pour RABE Paul', demande_par: 'secr@gstf-faliarivo.ovh', demande_le: '2026-12-06T10:00:00Z', statut: 'en_attente', motif: null, decide_le: null}],
- demander_accord: 12, decider_accord: 'accorde',
+ demander_accord: 12, decider_accord: 'accorde', accords_delegation: false,
  aide_a_faire: [{genre: 'demandes', titre: 'demande(s) en attente depuis plus de 3 jours', nombre: 2, urgence: 'haute', rubrique: 'demandes'}, {genre: 'livres', titre: 'livre(s) en retard à la bibliothèque', nombre: 1, urgence: 'normale', rubrique: 'bibliotheque'}]
 };
 """
@@ -90,7 +90,7 @@ def essai(largeur, nom):
         pg.wait_for_timeout(1500)
         pg.evaluate("""() => { state.profil = {type: 'enseignant', role: 'secretariat', id: 's1', email: 'secr@gstf-faliarivo.ovh', nom: 'ESSAI', prenoms: 'Secr'};
             const o = sb.rpc.bind(sb); window.__refus = false;
-            sb.rpc = (n, a) => (n.startsWith('aide_donnees') || ['aide_a_faire', 'mes_accords', 'demander_accord', 'decider_accord', 'edt_a_verifier', 'chercher_decisions', 'mes_questions_prefet', 'poser_question_prefet', 'regles_lire'].includes(n)) ? (window.__appels.push({rpc: n, a}),
+            sb.rpc = (n, a) => (n.startsWith('aide_donnees') || ['aide_a_faire', 'mes_accords', 'demander_accord', 'decider_accord', 'accords_delegation', 'edt_a_verifier', 'chercher_decisions', 'mes_questions_prefet', 'poser_question_prefet', 'regles_lire'].includes(n)) ? (window.__appels.push({rpc: n, a}),
                 Promise.resolve(window.__refus ? {data: null, error: {message: 'Action non autorisée pour votre compte'}} : {data: window.__D1[n], error: null})) : o(n, a); }""")
         pg.evaluate("aideOuvrir()")
         pg.wait_for_timeout(1200)
