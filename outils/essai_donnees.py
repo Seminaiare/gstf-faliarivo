@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 FAUSSE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fausse_base_essai.js"), encoding="utf-8").read()
 DONNEES = r"""
-(() => { const J = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10); Object.assign(window.__DB, {
+(() => { const J = d => new Date(Date.now() + 3 * 36e5 + d * 864e5).toISOString().slice(0, 10); /* jour de Madagascar, comme le site */ Object.assign(window.__DB, {
  prets: [{id: 1, emprunteur_nom: 'LECTEUR', emprunteur_prenoms: 'Paul', retour_prevu: J(-5), rendu_le: null, livres: {titre: 'Livre d’essai', cote: 'A1'}}],
  edt_volume_horaire: [{classe: 2, intitule: 'Christologie', programme_h: 30, donnees_h: 12, placees_h: 30, restantes_h: 18}],
  entretien_rdv: [{id: 1, jour: J(0), creneau: 2, etudiant_id: 1, annule_le: null}],
