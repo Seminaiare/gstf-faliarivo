@@ -9,7 +9,9 @@ Vérifie, sur téléphone, avec un professeur :
   3. au retour du réseau, il part tout seul, une seule fois (pas de doublon), et le compteur disparaît ;
   4. une saisie refusée par le site reste visible (« ⚠️ 1 refusé ») avec sa raison ; « Abandonner » la retire ;
   5. la déconnexion avertit s'il reste des saisies, et efface la file et les copies de ce compte ;
-  6. aucune erreur JavaScript.
+  6. avec le fichier 240 (fonction appel_enregistrer, imitée ici) : l'appel part par la fonction avec le numéro
+     unique de la saisie ; un second envoi du même numéro ne crée rien ; « notes verrouillées » revient comme refus ;
+  7. aucune erreur JavaScript.
 Usage : python3 outils/essai_file_hl.py [dossier du dépôt]"""
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
@@ -82,13 +84,30 @@ try:
         pg.evaluate("()=>{window.confirm=()=>true;document.querySelector('#logoutBtn').click()}"); pg.wait_for_timeout(800)
         reste = pg.evaluate("()=>Object.keys(localStorage).filter(k=>/^gstf-(file|hl)-essai\\.prof/.test(k)||k==='gstf-profil-hl')")
         if reste: pb.append(f"5. après la déconnexion, des copies de ce compte restent sur l'appareil : {reste}")
-        if err: pb.append("6. erreurs JavaScript : " + " | ".join(err[:3]))
+        # 6. avec le fichier 240 : une fausse fonction appel_enregistrer qui retient les numéros reçus
+        pg.evaluate("""()=>{window.__panne=null;state.profil={type:'enseignant',role:'enseignant',id:'x',email:'essai.prof2@gstf'};window.__recus=[];const r0=sb.rpc.bind(sb);
+            sb.rpc=(n,a)=>{if(n!=='appel_enregistrer')return r0(n,a);if(window.__panne)return Promise.resolve({data:null,error:{message:window.__panne}});
+              const deja=__recus.includes(a.p_id);deja||__recus.push(a.p_id);
+              return Promise.resolve({data:{ok:true,deja,notes_refusees:a.p_notes.length&&a.p_cours==='VERROU'?'notes verrouillées le 05/12/2026 par P. Préfet':null},error:null})};ROSTER_RPC=null;
+            const e={cid:'1MET',date:'2026-12-01',duree:2,upNotes:[],delNotes:[],upPres:[{etudiant_id:31,cours_id:'1MET',date_seance:'2026-12-01',statut:'A'}],delPres:[]};
+            window.__panne='TypeError: Failed to fetch';window.__it=FILE_HL.mettre('appel',e,'Essai 240')}""")
+        pg.wait_for_timeout(600)
+        pg.evaluate("()=>{window.__panne=null}"); pg.evaluate("async()=>{await FILE_HL.envoyer();await FILE_HL.envoyer()}"); pg.wait_for_timeout(300)
+        r = pg.evaluate("()=>({recus:__recus,id:__it.id,reste:FILE_HL.lire().length})")
+        if r["recus"] != [r["id"]]: pb.append(f"6. l'appel ne part pas par la fonction avec le numéro de la saisie : {r}")
+        if r["reste"]: pb.append("6. la saisie reste dans la file après un envoi accepté")
+        pg.evaluate("async()=>{await rosterEnvoyer({cid:'1MET',date:'2026-12-01',duree:2,upNotes:[],delNotes:[],upPres:[],delPres:[]},__it.id)}")
+        if pg.evaluate("()=>__recus.length") != 1: pb.append("6. un second envoi du même numéro a créé une deuxième saisie")
+        pg.evaluate("()=>FILE_HL.mettre('appel',{cid:'VERROU',date:'2026-12-01',duree:2,upNotes:[{etudiant_id:31,cours_id:'VERROU',note:12}],delNotes:[],upPres:[],delPres:[]},'Essai verrou')"); pg.wait_for_timeout(1500)
+        v = pg.evaluate("()=>FILE_HL.lire().map(x=>x.etat+' : '+(x.raison||''))")
+        if not v or "notes verrouillées" not in v[0]: pb.append(f"6. des notes d'un cours verrouillé ne reviennent pas comme refus avec la raison : {v}")
+        if err: pb.append("7. erreurs JavaScript : " + " | ".join(err[:3]))
         b.close()
 finally:
     srv.shutdown()
 
 texte = "## Hors connexion : le moteur commun\n\n" + ("\n".join(f"- ❌ {x}" for x in pb) if pb else
-        "- ✅ Liste de l'appel gardée et rouverte sans réseau ; appel mis en file, compteur, envoi au retour du réseau sans doublon ; refus visible avec sa raison, « Abandonner » ; déconnexion avertie, file et copies effacées.")
+        "- ✅ Liste de l'appel gardée et rouverte sans réseau ; appel mis en file, compteur, envoi au retour du réseau sans doublon ; refus visible avec sa raison, « Abandonner » ; déconnexion avertie, file et copies effacées ; avec le fichier 240, envoi par la fonction avec le numéro unique, sans doublon, notes verrouillées refusées avec la raison.")
 print(texte)
 if os.environ.get("GITHUB_STEP_SUMMARY"):
     open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(texte + "\n")
