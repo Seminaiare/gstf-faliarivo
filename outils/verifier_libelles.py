@@ -1,4 +1,4 @@
-# GSTF · Contrôle des noms de boutons cités par l'Aide (v753, avertissement seulement dans le garde-fou).
+# GSTF · Contrôle des noms de boutons cités par l'Aide (v753 ; G2, v785 : bloquant au garde-fou, avec --strict).
 # Usage : python3 outils/verifier_libelles.py .
 # Cherche chaque texte entre « » dans les réponses de aide.js et vérifie qu'il existe ailleurs dans le site
 # (app.js, espace.js, m-*.js, index.html). Les exceptions connues (exemples, textes de l'imprimante,

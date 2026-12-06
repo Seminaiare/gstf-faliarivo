@@ -141,9 +141,10 @@ jobs:
         continue-on-error: true
         run: python3 outils/relire_aide.py .
 
-      - name: 7. Noms de boutons cités par l'Aide (v753, avertit seulement)
+      - name: 7. Noms de boutons cités par l'Aide (G2, un bouton renommé ou disparu bloque)
+        id: libelles
         continue-on-error: true
-        run: python3 outils/verifier_libelles.py . | tee -a "$GITHUB_STEP_SUMMARY"
+        run: set -o pipefail; python3 outils/verifier_libelles.py . --strict | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Captures d'écran
         if: always()
@@ -156,7 +157,7 @@ jobs:
       - name: Verdict
         if: always()
         run: |
-          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.secrets.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ] || [ "${{ steps.ospa.outcome }}" != "success" ] || [ "${{ steps.factures.outcome }}" != "success" ] || [ "${{ steps.menu.outcome }}" != "success" ] || [ "${{ steps.hors_ligne.outcome }}" != "success" ] || [ "${{ steps.langue_aide.outcome }}" != "success" ] || [ "${{ steps.file_hl.outcome }}" != "success" ] || [ "${{ steps.edt.outcome }}" != "success" ] || [ "${{ steps.aide.outcome }}" != "success" ] || [ "${{ steps.couverture.outcome }}" != "success" ] || [ "${{ steps.relecture.outcome }}" != "success" ]; then
+          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.secrets.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ] || [ "${{ steps.ospa.outcome }}" != "success" ] || [ "${{ steps.factures.outcome }}" != "success" ] || [ "${{ steps.menu.outcome }}" != "success" ] || [ "${{ steps.hors_ligne.outcome }}" != "success" ] || [ "${{ steps.langue_aide.outcome }}" != "success" ] || [ "${{ steps.file_hl.outcome }}" != "success" ] || [ "${{ steps.edt.outcome }}" != "success" ] || [ "${{ steps.aide.outcome }}" != "success" ] || [ "${{ steps.libelles.outcome }}" != "success" ] || [ "${{ steps.couverture.outcome }}" != "success" ] || [ "${{ steps.relecture.outcome }}" != "success" ]; then
             echo "❌ Le garde-fou a trouvé un problème : voir le résumé du run (en haut de la page)."
             exit 1
           fi
