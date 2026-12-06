@@ -141,3 +141,6 @@ espace.js	if(u.error){toast("Pièce non envoyée",`	f.name	notification (toast) 
 espace.js	(()=>{});toast("Pièce non enregistrée",`	f.name	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
 espace.js	("Pièce jointe",`${FAC_SORTES[sorte]} ·	f.name	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
 espace.js	.id}_${Math.round(Number(o.montant))}Ar_	nom(o.libelle||o.categorie)	nom de fichier dans le ZIP : facNorm() ne garde que a-z, 0-9 et des tirets, jamais inséré dans la page
+app.js	e ? Elle ne sera jamais enregistrée.\n\n	x.resume||x.type	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
+app.js	ie",`Refaites l’appel ou les notes de «	(C[d.cid]||{}).nom||d.cid	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+app.js	filter(x=>x.statut==="A").length;return`	c.nom||"Cours"	résumé d'une saisie hors connexion : gardé comme texte, affiché seulement avec esc() (fenêtre du compteur) ou dans confirm()
