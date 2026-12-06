@@ -3599,6 +3599,111 @@
    "attendu": [
     "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
    ]
+  },
+  {
+   "role": "a",
+   "q": "Comment préparer l'emploi du temps de l'année prochaine ?",
+   "attendu": [
+    "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "préparer l'emploi du temps de l'année suivante",
+   "attendu": [
+    "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "comment faire l emploi du temps de la rentrée prochaine",
+   "attendu": [
+    "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "valider les jours fériés de l'année prochaine",
+   "attendu": [
+    "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "publier l'emploi du temps de l'an prochain",
+   "attendu": [
+    "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
+   ]
+  },
+  {
+   "role": "p",
+   "q": "Il faut préparer mon cours de théologie chrétienne des religions.",
+   "attendu": [
+    "Préparer mon cours : syllabus, documents et devoirs (professeur)"
+   ]
+  },
+  {
+   "role": "v",
+   "q": "Il faut m'envoyer ici la méthodologie du GSTF",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ]
+  },
+  {
+   "role": "e",
+   "q": "envoie-moi la méthodologie du GSTF en pdf",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "Donne-moi les noms des étudiants avec leurs nombres d'absence pour chaque cours",
+   "attendu": [
+    "Absences par étudiant et par cours (tableau, Excel, impression)"
+   ]
+  },
+  {
+   "role": "p",
+   "q": "je veux voir les heures d'absence de mes étudiants dans mon cours",
+   "attendu": [
+    "Absences par étudiant et par cours (tableau, Excel, impression)"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "cherche ce qui n'est pas encore automatique sur les fonctionnalités du site",
+   "attendu": [
+    "Ce qui reste à faire à la main (le site ne le fait pas tout seul)"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "qu'est-ce que le site ne fait pas tout seul ?",
+   "attendu": [
+    "Ce qui reste à faire à la main (le site ne le fait pas tout seul)"
+   ]
+  },
+  {
+   "role": "e",
+   "q": "donne-moi mes absences dans chaque cours",
+   "attendu": [
+    "Mes absences : puis-je passer l’examen ?"
+   ]
+  },
+  {
+   "role": "p",
+   "q": "je veux préparer mon cours",
+   "attendu": [
+    "Préparer mon cours : syllabus, documents et devoirs (professeur)"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "qui enseigne la méthodologie ?",
+   "attendu": [
+    "@re:Méthodologie : "
+   ]
   }
  ],
  "detresse": [

@@ -7,6 +7,7 @@ Imprimer les relevés de tous
 🎟 Mes billets du Sakafom-pitiavana
 # — téléphone, ordinateur, imprimante, GitHub, Google, Supabase
 Copy as CSV
+Deploy a new function
 Ajouter cet agenda ?
 S’abonner au calendrier ?
 Commit changes
