@@ -47,6 +47,7 @@ aide.js
 restauration.js
 exercice.js
 fiches.js
+impression.js
 biblio-normes.js
 i18n.js
 nouveautes.js
