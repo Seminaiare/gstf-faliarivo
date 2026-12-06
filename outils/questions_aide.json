@@ -4433,6 +4433,38 @@
     "Économat : joindre et contrôler les pièces (factures, reçus, devis)"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Rédiger une lettre à un évêque",
+   "attendu": [
+    "Écrire comme le Père Préfet : lettre ou réponse à un message"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Quelles formules de politesse pour écrire à Monseigneur ?",
+   "attendu": [
+    "Écrire comme le Père Préfet : lettre ou réponse à un message"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Proposer une réponse à un message reçu",
+   "attendu": [
+    "Écrire comme le Père Préfet : lettre ou réponse à un message"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Comment finir une lettre au supérieur ?",
+   "attendu": [
+    "Écrire comme le Père Préfet : lettre ou réponse à un message"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
