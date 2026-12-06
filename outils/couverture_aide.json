@@ -7,14 +7,14 @@
   "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version.",
   "D2 (tout document) : « modeles » est l’inventaire des modèles du site ; chacun a son « ⚙ Générer » (gen = clé du bouton dans l’Aide). essai_couverture.py échoue si un modèle n’a plus de générateur."
  ],
- "plancher_ok": 126,
+ "plancher_ok": 147,
  "entrees": {
   "tab-accueil": {
    "nom": "Accueil",
    "faire": "ok",
    "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Qu’est-ce que le Grand Séminaire de Faliarivo ?",
@@ -26,6 +26,9 @@
     "donnees": [
      "Où trouver le saint du jour, les lectures du jour et la Prière du temps présent ?",
      "Qui dirige le Séminaire ? (équipe formatrice)"
+    ],
+    "reparer": [
+     "Accueil : rien de neuf, saint du jour ou lectures absents"
     ]
    }
   },
@@ -34,13 +37,16 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Les rôles du site (Préfet, Recteur, Secrétariat, enseignant…) : les droits de chaque rôle"
     ],
     "donnees": [
      "À faire aujourd’hui : ce qui attend le secrétariat"
+    ],
+    "reparer": [
+     "perso:d4_tab_admin_reparer"
     ]
    }
   },
@@ -69,13 +75,19 @@
   "tab-anciens": {
    "nom": "Anciens",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Chercher un ancien du Séminaire",
      "Voir ou ajouter les anciens du Séminaire"
+    ],
+    "reparer": [
+     "Anciens : un ancien manque à la liste, ou une information est fausse"
+    ],
+    "donnees": [
+     "Anciens du Séminaire : combien, par promotion"
     ]
    }
   },
@@ -94,21 +106,27 @@
   "tab-archives": {
    "nom": "Archives",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Où voir les archives et l’histoire du Séminaire (Mémoire du Séminaire) ?"
+    ],
+    "donnees": [
+     "perso:d4_tab_archives_donnees"
+    ],
+    "reparer": [
+     "perso:d4_tab_archives_reparer"
     ]
    }
   },
   "tab-articles": {
    "nom": "Articles",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Recevoir les nouveaux articles par email (abonnement gratuit)",
@@ -116,6 +134,12 @@
      "Lire ou télécharger un article payant",
      "Lire les articles : le dernier en grand, les autres par mois",
      "Proposer un article (séminaristes, professeurs, groupes)"
+    ],
+    "reparer": [
+     "Articles : un article ne s’ouvre pas, ou l’email des nouveaux articles n’arrive pas"
+    ],
+    "donnees": [
+     "Articles récents : la liste des dernières parutions"
     ]
    }
   },
@@ -124,7 +148,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "La bibliothèque est-elle ouverte au public ?",
@@ -137,6 +161,9 @@
      "La bibliothèque est-elle ouverte au public ?",
      "Quand rendre mes livres ? (mes emprunts et réservations)",
      "Livres en retard à la bibliothèque (liste nommée)"
+    ],
+    "reparer": [
+     "Bibliothèque : « Un mot au moins », livre introuvable ou liste de travail perdue"
     ]
    }
   },
@@ -145,7 +172,7 @@
    "faire": "ok",
    "donnees": "sans_objet",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Horaires du secrétariat",
@@ -153,15 +180,18 @@
      "Téléphone et email du Séminaire",
      "Visiter le Séminaire",
      "Frais de scolarité et pension"
+    ],
+    "reparer": [
+     "Contact : mon message reste en attente, ou je n’ai pas de réponse"
     ]
    }
   },
   "tab-documents": {
    "nom": "Études",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Outil des bibliographies des syllabus (normes, lieu des livres, livres à acquérir, corrections)",
@@ -169,15 +199,21 @@
      "S’entraîner sur les annales d’examens",
      "Voir les cours et les syllabus",
      "Voir l’emploi du temps"
+    ],
+    "donnees": [
+     "Mes cours aujourd’hui"
+    ],
+    "reparer": [
+     "Études : un document ou un syllabus ne s’ouvre pas"
     ]
    }
   },
   "tab-economat": {
    "nom": "Économat",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "ok",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Faire un don au Séminaire",
@@ -192,6 +228,12 @@
      "gen:eco-indemnites",
      "gen:eco-rapport",
      "gen:eco-ospa"
+    ],
+    "reparer": [
+     "perso:d4_tab_economat_reparer"
+    ],
+    "donnees": [
+     "perso:d4_tab_economat_donnees"
     ]
    }
   },
@@ -200,10 +242,13 @@
    "faire": "ok",
    "donnees": "a_faire",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Premiers pas : éducateur"
+    ],
+    "reparer": [
+     "perso:d4_tab_educateur_reparer"
     ]
    }
   },
@@ -253,7 +298,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Conditions pour entrer au Grand Séminaire",
@@ -265,21 +310,30 @@
     "donnees": [
      "Où en est ma demande ? (attestation, relevé de notes)",
      "Mes cours aujourd’hui"
+    ],
+    "reparer": [
+     "Portail étudiant : « Fichier refusé », « Informations manquantes » ou demande non envoyée"
     ]
    }
   },
   "tab-fetes": {
    "nom": "Fêtes",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Voir la carte de Noël du Séminaire (onglet Fêtes)",
      "Partager la carte de Noël ou l’invitation sur WhatsApp",
      "Quand est la fête patronale du Séminaire ?",
      "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+    ],
+    "reparer": [
+     "Fêtes : la carte ou l’invitation ne s’affiche pas ou ne s’imprime pas"
+    ],
+    "donnees": [
+     "Prochaines célébrations et événements publics (90 jours)"
     ]
    }
   },
@@ -308,7 +362,7 @@
    "faire": "ok",
    "donnees": "sans_objet",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Les prières du Séminaire (onglet « Prières »)",
@@ -316,6 +370,9 @@
      "En touchant un office italien (Secondi Vespri, Lodi…), la page générale de la CEI s’affiche au lieu de l’office",
      "La Prière du temps présent en italien (Liturgia delle Ore), lectures et saint du jour en italien",
      "Le rite de conclusion ne s’affiche pas sous la Prière du temps présent"
+    ],
+    "reparer": [
+     "Prières : texte trop petit, écran qui s’éteint ou prières sans Internet"
     ]
    }
   },
@@ -324,7 +381,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "ok",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Imprimer la fiche de présence de mon cours",
@@ -338,6 +395,9 @@
     ],
     "donnees": [
      "Heures des cours : prévues, faites et restantes (volume horaire)"
+    ],
+    "reparer": [
+     "perso:d4_tab_professeur_reparer"
     ]
    }
   },
@@ -346,10 +406,13 @@
    "faire": "ok",
    "donnees": "a_faire",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Événements inoubliables : voir et ajouter"
+    ],
+    "reparer": [
+     "Événements inoubliables : photos ou vidéos qui ne s’affichent pas"
     ]
    }
   },
