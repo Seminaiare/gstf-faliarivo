@@ -3557,6 +3557,48 @@
    "attendu": [
     "Lire ou télécharger un article payant"
    ]
+  },
+  {
+   "role": "e",
+   "q": "comment organiser les onglets sur le menu?",
+   "attendu": [
+    "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "je veux changer l ordre des onglets",
+   "attendu": [
+    "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
+   ]
+  },
+  {
+   "role": "p",
+   "q": "comment cacher un onglet que je n utilise pas",
+   "attendu": [
+    "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
+   ]
+  },
+  {
+   "role": "v",
+   "q": "peut on deplacer les onglets du menu",
+   "attendu": [
+    "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
+   ]
+  },
+  {
+   "role": "e",
+   "q": "un onglet a disparu du menu",
+   "attendu": [
+    "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "l onglet articles n est plus dans le menu",
+   "attendu": [
+    "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
+   ]
   }
  ],
  "detresse": [
