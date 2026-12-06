@@ -7,7 +7,7 @@
   "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version.",
   "D2 (tout document) : « modeles » est l’inventaire des modèles du site ; chacun a son « ⚙ Générer » (gen = clé du bouton dans l’Aide). essai_couverture.py échoue si un modèle n’a plus de générateur."
  ],
- "plancher_ok": 103,
+ "plancher_ok": 126,
  "entrees": {
   "tab-accueil": {
    "nom": "Accueil",
@@ -32,12 +32,15 @@
   "tab-admin": {
    "nom": "Administration",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
      "Les rôles du site (Préfet, Recteur, Secrétariat, enseignant…) : les droits de chaque rôle"
+    ],
+    "donnees": [
+     "À faire aujourd’hui : ce qui attend le secrétariat"
     ]
    }
   },
@@ -46,7 +49,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Horaires des messes au Séminaire",
@@ -57,6 +60,9 @@
     ],
     "donnees": [
      "Sakafom-pitiavana (déjeuner dansant du Séminaire)"
+    ],
+    "reparer": [
+     "Agenda : « Dates incohérentes », événement non ajouté ou calendrier du téléphone vide"
     ]
    }
   },
@@ -206,7 +212,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)",
@@ -214,6 +220,9 @@
     ],
     "donnees": [
      "Heures des cours : prévues, faites et restantes (volume horaire)"
+    ],
+    "reparer": [
+     "Emploi du temps : semaine vide, cours barré ou impression qui ne s’ouvre pas"
     ]
    }
   },
@@ -222,7 +231,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Mon prochain rendez-vous avec le Père Préfet",
@@ -233,6 +242,9 @@
     "donnees": [
      "Mon prochain rendez-vous avec le Père Préfet",
      "Rendez-vous avec le Père Préfet : aujourd’hui et cette semaine"
+    ],
+    "reparer": [
+     "Rendez-vous : « Réservation impossible », plus de créneau libre ou rendez-vous à annuler"
     ]
    }
   },
@@ -310,7 +322,7 @@
   "tab-professeur": {
    "nom": "Portail Professeur",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "ok",
    "reparer": "a_faire",
    "refs": {
@@ -323,6 +335,9 @@
     ],
     "documents": [
      "gen:abs"
+    ],
+    "donnees": [
+     "Heures des cours : prévues, faites et restantes (volume horaire)"
     ]
    }
   },
@@ -398,20 +413,29 @@
   "adm-anciens": {
    "nom": "Administration › Relevés des anciens",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "donnees": "ok",
+   "documents": "ok",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Retrouver le relevé d’un ancien étudiant (depuis 1998)"
+    ],
+    "donnees": [
+     "perso:d4_anciens_donnees"
+    ],
+    "documents": [
+     "perso:d4_anciens_documents"
+    ],
+    "reparer": [
+     "perso:d4_anciens_reparer"
     ]
    }
   },
   "adm-annee": {
    "nom": "Administration › Année académique",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
+   "donnees": "ok",
+   "documents": "ok",
    "reparer": "ok",
    "refs": {
     "faire": [
@@ -420,13 +444,19 @@
     ],
     "reparer": [
      "Année académique : le passage à la nouvelle année est refusé"
+    ],
+    "donnees": [
+     "perso:d4_annee_donnees"
+    ],
+    "documents": [
+     "perso:d4_annee_documents"
     ]
    }
   },
   "adm-annonces": {
    "nom": "Administration › Annonces",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
    "reparer": "ok",
    "refs": {
@@ -435,6 +465,9 @@
     ],
     "reparer": [
      "Annonces : l’annonce ou ses emails ne partent pas"
+    ],
+    "donnees": [
+     "perso:d4_annonces_donnees"
     ]
    }
   },
@@ -561,8 +594,8 @@
    "nom": "Administration › Emploi du temps",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "documents": "ok",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Noter l’absence d’un professeur et suivre les heures faites",
@@ -570,14 +603,20 @@
     ],
     "donnees": [
      "Conflits et points à vérifier dans l’emploi du temps"
+    ],
+    "documents": [
+     "perso:d4_edt_documents"
+    ],
+    "reparer": [
+     "perso:d4_edt_reparer"
     ]
    }
   },
   "adm-enseignants": {
    "nom": "Administration › Enseignants",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
+   "donnees": "ok",
+   "documents": "ok",
    "reparer": "ok",
    "refs": {
     "faire": [
@@ -588,6 +627,12 @@
     ],
     "reparer": [
      "Enseignants : « Adresse invalide » ou « Impossible » sur une fiche"
+    ],
+    "donnees": [
+     "Heures des cours : prévues, faites et restantes (volume horaire)"
+    ],
+    "documents": [
+     "perso:d4_enseignants_documents"
     ]
    }
   },
@@ -685,12 +730,21 @@
   "adm-historique": {
    "nom": "Administration › Historique des notes",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "donnees": "ok",
+   "documents": "ok",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Voir qui a modifié une note (historique des notes)"
+    ],
+    "donnees": [
+     "perso:d4_historique_donnees"
+    ],
+    "documents": [
+     "perso:d4_historique_documents"
+    ],
+    "reparer": [
+     "perso:d4_historique_reparer"
     ]
    }
   },
@@ -709,7 +763,7 @@
   "adm-lettres": {
    "nom": "Administration › Lettres et attestations",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "ok",
    "reparer": "ok",
    "refs": {
@@ -728,6 +782,9 @@
     ],
     "reparer": [
      "Lettres et attestations : « Choisissez l’étudiant » ou Word indisponible"
+    ],
+    "donnees": [
+     "perso:d4_lettres_donnees"
     ]
    }
   },
@@ -735,11 +792,17 @@
    "nom": "Administration › Livret académique",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "documents": "ok",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Fabriquer le livret académique entier (parties, textes, mise en page)"
+    ],
+    "documents": [
+     "perso:d4_livret_documents"
+    ],
+    "reparer": [
+     "perso:d4_livret_reparer"
     ]
    }
   },
@@ -771,7 +834,7 @@
    "nom": "Administration › Messages reçus",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "ok",
    "reparer": "ok",
    "refs": {
     "faire": [
@@ -784,6 +847,9 @@
     ],
     "reparer": [
      "Messages reçus : la réponse ne part pas"
+    ],
+    "documents": [
+     "perso:d4_messages_documents"
     ]
    }
   },
@@ -850,7 +916,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "ok",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Donner ou corriger le numéro d’un étudiant",
@@ -865,6 +931,9 @@
     ],
     "documents": [
      "gen:releve"
+    ],
+    "reparer": [
+     "perso:d4_releves_reparer"
     ]
    }
   },
