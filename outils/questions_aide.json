@@ -3881,6 +3881,30 @@
     "Messages reçus sans réponse"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Qu’est-ce que je dois faire aujourd’hui ?",
+   "attendu": [
+    "À faire aujourd’hui : ce qui attend le secrétariat"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Qu’est-ce qui m’attend ce matin ?",
+   "attendu": [
+    "À faire aujourd’hui : ce qui attend le secrétariat"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Liste des tâches du jour",
+   "attendu": [
+    "À faire aujourd’hui : ce qui attend le secrétariat"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [

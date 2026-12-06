@@ -6,7 +6,7 @@
   "État initial relevé automatiquement sur la v783 : faire = une fiche mène à l’écran ; donnees = fiche « live » ou « moi » ; documents = un « ⚙ Générer » ; reparer = une fiche de dépannage (pb). « sans_objet » : décision du Préfet, case par case.",
   "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version."
  ],
- "plancher_ok": 75,
+ "plancher_ok": 76,
  "entrees": {
   "tab-accueil": {
    "nom": "Accueil",
@@ -861,7 +861,7 @@
   "adm-tableau": {
    "nom": "Administration › Tableau de bord",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "a_faire",
    "reparer": "a_faire",
    "refs": {
@@ -871,6 +871,9 @@
      "Fixer la date limite de saisie des notes",
      "Voir les notes d’un cours ou d’un étudiant (statistiques, an dernier)",
      "Personnaliser le tableau de bord ou mettre un point de côté"
+    ],
+    "donnees": [
+     "À faire aujourd’hui : ce qui attend le secrétariat"
     ]
    }
   }

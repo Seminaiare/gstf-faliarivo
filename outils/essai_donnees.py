@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · Garde-fou : réponses par les données (D1.1 à D1.6).
+"""GSTF · Garde-fou : réponses par les données (D1.1 à D1.6) et « À faire aujourd’hui » (E2).
 
 Site servi en local avec la FAUSSE base ; les six lectures aide_donnees_… rendent des lignes inventées.
 Vérifie, sur téléphone (380 px) et sur ordinateur, pour un compte de l'administration :
@@ -21,7 +21,8 @@ window.__D1 = {
  aide_donnees_effectifs: [{annee: 1, origine: 'Antsirabe', nb: 30}, {annee: 2, origine: 'Trinitaires', nb: 20}],
  aide_donnees_fiches_incompletes: [{etudiant_id: 3, nom: 'RABE', prenoms: 'Luc', annee: 3, manque: ['photo', 'compte']}],
  aide_donnees_demandes: [{genre: 'relevé', qui: 'RABE Luc', depuis: '2026-12-01', jours: 5}],
- aide_donnees_messages: [{id: 1, nom: 'Famille R', recu: '2026-12-03', jours: 3}]
+ aide_donnees_messages: [{id: 1, nom: 'Famille R', recu: '2026-12-03', jours: 3}],
+ aide_a_faire: [{genre: 'demandes', titre: 'demande(s) en attente depuis plus de 3 jours', nombre: 2, urgence: 'haute', rubrique: 'demandes'}, {genre: 'livres', titre: 'livre(s) en retard à la bibliothèque', nombre: 1, urgence: 'normale', rubrique: 'bibliotheque'}]
 };
 """
 QUESTIONS = [
@@ -71,7 +72,7 @@ def essai(largeur, nom):
         pg.wait_for_timeout(1500)
         pg.evaluate("""() => { state.profil = {type: 'enseignant', role: 'secretariat', id: 's1', email: 'secr@gstf-faliarivo.ovh', nom: 'ESSAI', prenoms: 'Secr'};
             const o = sb.rpc.bind(sb); window.__refus = false;
-            sb.rpc = (n, a) => n.startsWith('aide_donnees') ? (window.__appels.push({rpc: n, a}),
+            sb.rpc = (n, a) => (n.startsWith('aide_donnees') || n === 'aide_a_faire') ? (window.__appels.push({rpc: n, a}),
                 Promise.resolve(window.__refus ? {data: null, error: {message: 'Action non autorisée pour votre compte'}} : {data: window.__D1[n], error: null})) : o(n, a); }""")
         pg.evaluate("aideOuvrir()")
         pg.wait_for_timeout(1200)
@@ -108,6 +109,17 @@ def essai(largeur, nom):
             ap = pg.evaluate("window.__appels.filter(x => x.rpc === 'aide_donnees_notes_manquantes').pop().a")
             if ap.get("p_semestre") != 2 or ap.get("p_annee") != 3:
                 pb.append(f"[{nom}] le bouton « Semestre 2 » n'envoie pas semestre 2, 3e année ({ap})")
+        # E2 : « À faire aujourd’hui » dans l'Aide, puis « ✓ Fait »
+        t = demander(pg, "Qu’est-ce que je dois faire aujourd’hui ?")
+        pg.wait_for_timeout(600)
+        t = pg.inner_text("#aideRes")
+        if "À faire aujourd’hui" not in t or "demande(s) en attente" not in t:
+            pb.append(f"[{nom}] « À faire aujourd’hui » ne s'affiche pas dans l'Aide")
+        else:
+            pg.click("#aideRes [data-afaire-fait='demandes']")
+            pg.wait_for_timeout(500)
+            if "demande(s) en attente" in pg.inner_text("#aideRes"):
+                pb.append(f"[{nom}] « ✓ Fait » ne retire pas la ligne")
         # refus de la base
         pg.evaluate("window.__refus = true")
         t = demander(pg, "Quelles demandes sont en attente ?")
@@ -124,7 +136,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Réponses par les données (D1.1 à D1.6)", ""]
-lignes.append("- ✅ six questions : nombre, noms, Voir tout, Excel, semestre demandé, refus poli (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ six questions : nombre, noms, Voir tout, Excel, semestre demandé, refus poli ; « À faire aujourd’hui » et « ✓ Fait » (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
