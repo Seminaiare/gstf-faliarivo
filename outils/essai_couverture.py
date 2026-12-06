@@ -37,12 +37,21 @@ def lire(nom):
     return open(os.path.join(RACINE, nom), encoding="utf-8").read()
 
 
-def fiches_personnel():
-    """Identifiants des fiches réservées rangées dans la base (aide_personnel), une par ligne : « id<TAB>fichier SQL »."""
+def lignes_personnel():
     f = os.path.join(RACINE, "outils", "fiches_personnel.txt")
     if not os.path.exists(f):
-        return set()
-    return {l.split("\t")[0].strip() for l in open(f, encoding="utf-8") if l.strip() and not l.startswith("#")}
+        return []
+    return [l.rstrip("\n").split("\t") for l in open(f, encoding="utf-8") if l.strip() and not l.startswith("#")]
+
+
+def fiches_personnel():
+    """Identifiants des fiches réservées rangées dans la base (aide_personnel), une par ligne : « id<TAB>fichier SQL<TAB>générateurs »."""
+    return {l[0].strip() for l in lignes_personnel()}
+
+
+def gens_personnel():
+    """v826 : les « ⚙ Générer » des fiches réservées (3e colonne), qui ne sont plus dans aide.js."""
+    return {g for l in lignes_personnel() if len(l) > 2 for g in l[2].split(",") if g}
 
 
 def onglets_du_code():
@@ -61,6 +70,7 @@ def principal():
     fiches = {a["q"] for a in D["a"]}
     gens = {g[0] for a in D["a"] for g in (a.get("genDoc") or [])}
     perso = fiches_personnel()
+    gens |= gens_personnel()
 
     code = onglets_du_code()
     for ident in code:

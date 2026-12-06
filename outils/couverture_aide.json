@@ -40,10 +40,10 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Les rôles du site (Préfet, Recteur, Secrétariat, enseignant…) : les droits de chaque rôle"
+     "perso:f_les_roles_du_site_prefet_recteur_secretariat"
     ],
     "donnees": [
-     "À faire aujourd’hui : ce qui attend le secrétariat"
+     "perso:f_a_faire_aujourdhui_ce_qui_attend_le_secretar"
     ],
     "reparer": [
      "perso:d4_tab_admin_reparer"
@@ -163,7 +163,7 @@
     "donnees": [
      "La bibliothèque est-elle ouverte au public ?",
      "Quand rendre mes livres ? (mes emprunts et réservations)",
-     "Livres en retard à la bibliothèque (liste nommée)"
+     "perso:f_livres_en_retard_a_la_bibliotheque_liste_nom"
     ],
     "reparer": [
      "Bibliothèque : « Un mot au moins », livre introuvable ou liste de travail perdue"
@@ -185,7 +185,7 @@
      "Frais de scolarité et pension"
     ],
     "reparer": [
-     "Contact : mon message reste en attente, ou je n’ai pas de réponse"
+     "Contact : mon message reste en attente d’envoi ou il est refusé"
     ]
    }
   },
@@ -197,7 +197,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Outil des bibliographies des syllabus (normes, lieu des livres, livres à acquérir, corrections)",
+     "perso:f_outil_des_bibliographies_des_syllabus_normes",
      "Lieu d’un livre dans le syllabus (GSTF Bibliothèque, Usuel, UCM, en ligne, hors catalogue)",
      "S’entraîner sur les annales d’examens",
      "Voir les cours et les syllabus",
@@ -220,10 +220,10 @@
    "refs": {
     "faire": [
      "Faire un don au Séminaire",
-     "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures",
-     "Économat : saisir une opération de caisse (recette, don, dépense)",
-     "Économat : faire le reçu d’un don (imprimé ou par email)",
-     "Économat : dépenses qui attendent l’accord du Père Préfet ou du Père Recteur"
+     "perso:f_documents_de_leconomat_recus_rapport_de_cais",
+     "perso:f_economat_saisir_une_operation_de_caisse_rece",
+     "perso:f_economat_faire_le_recu_dun_don_imprime_ou_pa",
+     "perso:f_economat_depenses_qui_attendent_laccord_du_p"
     ],
     "documents": [
      "gen:eco-caisse",
@@ -248,7 +248,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Premiers pas : éducateur"
+     "perso:f_premiers_pas_educateur"
     ],
     "reparer": [
      "perso:d4_tab_educateur_reparer"
@@ -263,11 +263,11 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)",
-     "Heures des cours : prévues, faites et restantes (volume horaire)"
+     "perso:f_preparer_lemploi_du_temps_de_lannee_suivante",
+     "perso:f_heures_des_cours_prevues_faites_et_restantes"
     ],
     "donnees": [
-     "Heures des cours : prévues, faites et restantes (volume horaire)"
+     "perso:f_heures_des_cours_prevues_faites_et_restantes"
     ],
     "reparer": [
      "Emploi du temps : semaine vide, cours barré ou impression qui ne s’ouvre pas"
@@ -285,11 +285,11 @@
      "Mon prochain rendez-vous avec le Père Préfet",
      "Prendre rendez-vous avec le Père Préfet",
      "Annuler mon rendez-vous avec le Père Préfet",
-     "Rendez-vous avec le Père Préfet : aujourd’hui et cette semaine"
+     "perso:f_rendez_vous_avec_le_pere_prefet_aujourdhui_e"
     ],
     "donnees": [
      "Mon prochain rendez-vous avec le Père Préfet",
-     "Rendez-vous avec le Père Préfet : aujourd’hui et cette semaine"
+     "perso:f_rendez_vous_avec_le_pere_prefet_aujourdhui_e"
     ],
     "reparer": [
      "Rendez-vous : « Réservation impossible », plus de créneau libre ou rendez-vous à annuler"
@@ -387,17 +387,17 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Imprimer la fiche de présence de mon cours",
-     "Marquer les absents avec les numéros de la fiche de présence",
-     "Saisir, valider et verrouiller mes notes",
-     "Imprimer une fiche de notes vierge (à remplir à la main, puis lue par le site)",
-     "Importer les notes depuis une photo ou un fichier (fiche de notes lue par le site)"
+     "perso:f_imprimer_la_fiche_de_presence_de_mon_cours",
+     "perso:f_marquer_les_absents_avec_les_numeros_de_la_f",
+     "perso:f_saisir_valider_et_verrouiller_mes_notes",
+     "perso:f_imprimer_une_fiche_de_notes_vierge_a_remplir",
+     "perso:f_importer_les_notes_depuis_une_photo_ou_un_fi"
     ],
     "documents": [
      "gen:abs"
     ],
     "donnees": [
-     "Heures des cours : prévues, faites et restantes (volume horaire)"
+     "perso:f_heures_des_cours_prevues_faites_et_restantes"
     ],
     "reparer": [
      "perso:d4_tab_professeur_reparer"
@@ -430,11 +430,11 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Changer le bandeau de photos, la parole de la semaine, le compte à rebours ou le portrait du mois",
-     "Lire les intentions de prière reçues"
+     "perso:f_changer_le_bandeau_de_photos_la_parole_de_la",
+     "perso:f_lire_les_intentions_de_priere_recues"
     ],
     "reparer": [
-     "Page d’accueil : photos refusées ou compte à rebours non enregistré"
+     "perso:f_page_daccueil_photos_refusees_ou_compte_a_re"
     ],
     "donnees": [
      "perso:d4_accueil_donnees"
@@ -449,7 +449,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Préparer les actes du symposium"
+     "perso:f_preparer_les_actes_du_symposium"
     ],
     "donnees": [
      "perso:d4_actes_donnees"
@@ -470,12 +470,12 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Nouvelle actualité avec photos, vidéos ou PDF (Administration › Actualités)",
-     "Programmer la publication d’une actualité (publier plus tard)",
-     "Alléger les anciennes photos (accueil lent sur téléphone)"
+     "perso:f_nouvelle_actualite_avec_photos_videos_ou_pdf",
+     "perso:f_programmer_la_publication_dune_actualite_pub",
+     "perso:f_alleger_les_anciennes_photos_accueil_lent_su"
     ],
     "reparer": [
-     "Actualités : la publication est refusée (titre, date, vidéo)"
+     "perso:f_actualites_la_publication_est_refusee_titre_"
     ],
     "donnees": [
      "perso:d4_actus_donnees"
@@ -490,7 +490,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Être prévenu par mail et WhatsApp de chaque nouvelle demande"
+     "perso:f_etre_prevenu_par_mail_et_whatsapp_de_chaque_"
     ],
     "donnees": [
      "perso:d4_alertes_donnees"
@@ -508,7 +508,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Retrouver le relevé d’un ancien étudiant (depuis 1998)"
+     "perso:f_retrouver_le_releve_dun_ancien_etudiant_depu"
     ],
     "donnees": [
      "perso:d4_anciens_donnees"
@@ -529,11 +529,11 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Changer le semestre, la classe, les heures ou l’enseignant d’un cours",
-     "Passer à l’année suivante (juillet)"
+     "perso:f_changer_le_semestre_la_classe_les_heures_ou_",
+     "perso:f_passer_a_lannee_suivante_juillet"
     ],
     "reparer": [
-     "Année académique : le passage à la nouvelle année est refusé"
+     "perso:f_annee_academique_le_passage_a_la_nouvelle_an"
     ],
     "donnees": [
      "perso:d4_annee_donnees"
@@ -551,10 +551,10 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Envoyer une annonce aux étudiants ou aux professeurs"
+     "perso:f_envoyer_une_annonce_aux_etudiants_ou_aux_pro"
     ],
     "reparer": [
-     "Annonces : l’annonce ou ses emails ne partent pas"
+     "perso:f_annonces_lannonce_ou_ses_emails_ne_partent_p"
     ],
     "donnees": [
      "perso:d4_annonces_donnees"
@@ -569,8 +569,8 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Changer le logo du site et de l’application",
-     "Changer les couleurs et la présentation du site"
+     "perso:f_changer_le_logo_du_site_et_de_lapplication",
+     "perso:f_changer_les_couleurs_et_la_presentation_du_s"
     ],
     "reparer": [
      "perso:d4_apparence_reparer"
@@ -585,12 +585,12 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Mettre en ligne ou modifier un article (Administration › Articles)",
-     "Changer le prix d’un article payant",
-     "Voir et vérifier les paiements MVola des articles"
+     "perso:f_mettre_en_ligne_ou_modifier_un_article_admin",
+     "perso:f_changer_le_prix_dun_article_payant",
+     "perso:f_voir_et_verifier_les_paiements_mvola_des_art"
     ],
     "reparer": [
-     "Articles : l’article ne se publie pas (titre, PDF, lecteurs)"
+     "perso:f_articles_larticle_ne_se_publie_pas_titre_pdf"
     ],
     "donnees": [
      "perso:d4_articles_donnees"
@@ -605,21 +605,21 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Liste des étudiants qui n’ont pas encore de carte d’étudiant",
-     "Imprimer les cartes d’étudiant (toute une classe ou quelques étudiants)",
-     "Déclarer perdue la carte d’un étudiant et en imprimer une nouvelle",
-     "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel",
+     "perso:f_liste_des_etudiants_qui_nont_pas_encore_de_c",
+     "perso:f_imprimer_les_cartes_detudiant_toute_une_clas",
+     "perso:f_declarer_perdue_la_carte_dun_etudiant_et_en_",
+     "perso:f_ajouter_un_employe_sans_compte_cuisine_chauf",
      "Le matricule GSTF-2026-014 : comment est-il formé ?"
     ],
     "donnees": [
-     "Séminaristes sans email personnel, sans photo, sans compte ou sans carte imprimée"
+     "perso:f_seminaristes_sans_email_personnel_sans_photo"
     ],
     "documents": [
      "gen:carte",
      "gen:cartep"
     ],
     "reparer": [
-     "Cartes : rien ne s’imprime, ou « Aucune carte cochée »"
+     "perso:f_cartes_rien_ne_simprime_ou_aucune_carte_coch"
     ]
    }
   },
@@ -631,7 +631,7 @@
    "reparer": "a_faire",
    "refs": {
     "faire": [
-     "Le conseil des formateurs : qui y a accès ?"
+     "perso:f_le_conseil_des_formateurs_qui_y_a_acces"
     ]
    }
   },
@@ -643,10 +643,10 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Traiter une demande de correction de nom, de prénoms ou de diocèse"
+     "perso:f_traiter_une_demande_de_correction_de_nom_de_"
     ],
     "donnees": [
-     "Demandes en attente : inscriptions, relevés, attestations, corrections"
+     "perso:f_demandes_en_attente_inscriptions_releves_att"
     ],
     "reparer": [
      "perso:d4_corrections_reparer"
@@ -661,14 +661,14 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Traiter une demande d’inscription (accepter, refuser, doublon)",
-     "Demandes en attente : inscriptions, relevés, attestations, corrections"
+     "perso:f_traiter_une_demande_dinscription_accepter_re",
+     "perso:f_demandes_en_attente_inscriptions_releves_att"
     ],
     "donnees": [
-     "Demandes en attente : inscriptions, relevés, attestations, corrections"
+     "perso:f_demandes_en_attente_inscriptions_releves_att"
     ],
     "reparer": [
-     "Demandes d’inscription : « Déjà inscrit » ou documents non envoyés"
+     "perso:f_demandes_dinscription_deja_inscrit_ou_docume"
     ],
     "documents": [
      "perso:d4_demandes_documents"
@@ -683,12 +683,12 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Échéances : abonnements et factures à renouveler (domaine OVH, services)",
-     "Le nom de domaine n’est pas payé à temps",
-     "Échéances proches : abonnements et factures à renouveler"
+     "perso:f_echeances_abonnements_et_factures_a_renouvel",
+     "perso:f_le_nom_de_domaine_nest_pas_paye_a_temps",
+     "perso:f_echeances_proches_abonnements_et_factures_a_"
     ],
     "donnees": [
-     "Échéances proches : abonnements et factures à renouveler"
+     "perso:f_echeances_proches_abonnements_et_factures_a_"
     ],
     "reparer": [
      "perso:d4_echeances_reparer"
@@ -703,11 +703,11 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Noter l’absence d’un professeur et suivre les heures faites",
-     "Conflits et points à vérifier dans l’emploi du temps"
+     "perso:f_noter_labsence_dun_professeur_et_suivre_les_",
+     "perso:f_conflits_et_points_a_verifier_dans_lemploi_d"
     ],
     "donnees": [
-     "Conflits et points à vérifier dans l’emploi du temps"
+     "perso:f_conflits_et_points_a_verifier_dans_lemploi_d"
     ],
     "documents": [
      "perso:d4_edt_documents"
@@ -725,16 +725,16 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Changer un administrateur : donner ou retirer un rôle d’administration, ou transmettre la charge de Préfet",
-     "Ajouter un enseignant, un formateur ou une secrétaire (avec un compte sur le site)",
-     "Passer la charge de Préfet des études à un successeur",
-     "Le mot de passe d’un administrateur a peut-être fuité : que faire ?"
+     "perso:f_changer_un_administrateur_donner_ou_retirer_",
+     "perso:f_ajouter_un_enseignant_un_formateur_ou_une_se",
+     "perso:f_passer_la_charge_de_prefet_des_etudes_a_un_s",
+     "perso:f_le_mot_de_passe_dun_administrateur_a_peut_et"
     ],
     "reparer": [
-     "Enseignants : « Adresse invalide » ou « Impossible » sur une fiche"
+     "perso:f_enseignants_adresse_invalide_ou_impossible_s"
     ],
     "donnees": [
-     "Heures des cours : prévues, faites et restantes (volume horaire)"
+     "perso:f_heures_des_cours_prevues_faites_et_restantes"
     ],
     "documents": [
      "perso:d4_enseignants_documents"
@@ -749,13 +749,13 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Ce qui reste à faire à la main (le site ne le fait pas tout seul)",
-     "Vérifier que l’installation du site est en ordre (État du site)",
-     "La base de données peut-elle se mettre en pause ou être pleine ?",
-     "Combien d’espace reste-t-il (base et fichiers) ?"
+     "perso:f_ce_qui_reste_a_faire_a_la_main_le_site_ne_le",
+     "perso:f_verifier_que_linstallation_du_site_est_en_or",
+     "perso:f_la_base_de_donnees_peut_elle_se_mettre_en_pa",
+     "perso:f_combien_despace_reste_t_il_base_et_fichiers"
     ],
     "reparer": [
-     "État du site : « Trois nombres » en notant le Security Advisor"
+     "perso:f_etat_du_site_trois_nombres_en_notant_le_secu"
     ],
     "donnees": [
      "perso:d4_etat_donnees"
@@ -770,14 +770,14 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Imprimer les fiches de présence d’une classe (Listes de classe)",
-     "Imprimer en une fois les fiches de présence de toutes les matières du semestre (plusieurs exemplaires)",
-     "Régler la fiche de présence (taille des cases, nombre de pages, colonnes, modèle)",
-     "Recto-verso et nombre de feuilles pour les fiches de présence",
-     "Effectifs : combien de séminaristes par classe et par origine ?"
+     "perso:f_imprimer_les_fiches_de_presence_dune_classe_",
+     "perso:f_imprimer_en_une_fois_les_fiches_de_presence_",
+     "perso:f_regler_la_fiche_de_presence_taille_des_cases",
+     "perso:f_recto_verso_et_nombre_de_feuilles_pour_les_f",
+     "perso:f_effectifs_combien_de_seminaristes_par_classe"
     ],
     "donnees": [
-     "Effectifs : combien de séminaristes par classe et par origine ?"
+     "perso:f_effectifs_combien_de_seminaristes_par_classe"
     ],
     "documents": [
      "gen:fp",
@@ -797,10 +797,10 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Lire l’évaluation des cours par les étudiants"
+     "perso:f_lire_levaluation_des_cours_par_les_etudiants"
     ],
     "reparer": [
-     "Évaluation des cours : « Aucune question » à l’enregistrement"
+     "perso:f_evaluation_des_cours_aucune_question_a_lenre"
     ],
     "donnees": [
      "perso:d4_evaluation_donnees"
@@ -818,11 +818,11 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Changer le modèle ou les couleurs de la carte de Noël",
-     "Changer les textes, le verset ou l’année de la carte de Noël",
-     "Mettre ma propre image sur la carte de Noël ou l’invitation",
-     "Imprimer les enveloppes C6 de la carte de Noël",
-     "Préparer l’invitation à la fête patronale et la montrer sur le site"
+     "perso:f_changer_le_modele_ou_les_couleurs_de_la_cart",
+     "perso:f_changer_les_textes_le_verset_ou_lannee_de_la",
+     "perso:f_mettre_ma_propre_image_sur_la_carte_de_noel_",
+     "perso:f_imprimer_les_enveloppes_c6_de_la_carte_de_no",
+     "perso:f_preparer_linvitation_a_la_fete_patronale_et_"
     ],
     "donnees": [
      "Prochaines célébrations et événements publics (90 jours)"
@@ -843,10 +843,10 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Gérer les groupes d’activité des séminaristes"
+     "perso:f_gerer_les_groupes_dactivite_des_seminaristes"
     ],
     "reparer": [
-     "Groupes d’activité : le logo est refusé"
+     "perso:f_groupes_dactivite_le_logo_est_refuse"
     ],
     "donnees": [
      "perso:d4_groupes_donnees"
@@ -861,7 +861,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Voir qui a modifié une note (historique des notes)"
+     "perso:f_voir_qui_a_modifie_une_note_historique_des_n"
     ],
     "donnees": [
      "perso:d4_historique_donnees"
@@ -882,7 +882,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Mettre en ligne l’homélie du dimanche (vidéo) ou une homélie écrite"
+     "perso:f_mettre_en_ligne_lhomelie_du_dimanche_video_o"
     ],
     "donnees": [
      "perso:d4_homelies_donnees"
@@ -900,10 +900,10 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Préparer une réunion des professeurs : convocation et ordre du jour",
-     "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
-     "Où est le registre des courriers ?",
-     "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+     "perso:f_preparer_une_reunion_des_professeurs_convoca",
+     "perso:f_preparer_une_lettre_ou_une_attestation_avec_",
+     "perso:f_ou_est_le_registre_des_courriers",
+     "perso:f_fabriquer_un_document_pour_un_seminariste_at"
     ],
     "documents": [
      "gen:att",
@@ -913,7 +913,7 @@
      "gen:lt-convocation"
     ],
     "reparer": [
-     "Lettres et attestations : « Choisissez l’étudiant » ou Word indisponible"
+     "perso:f_lettres_et_attestations_choisissez_letudiant"
     ],
     "donnees": [
      "perso:d4_lettres_donnees"
@@ -928,7 +928,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Fabriquer le livret académique entier (parties, textes, mise en page)"
+     "perso:f_fabriquer_le_livret_academique_entier_partie"
     ],
     "documents": [
      "perso:d4_livret_documents"
@@ -946,7 +946,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Master II : suivre les mémoires, créer les comptes, valider"
+     "perso:f_master_ii_suivre_les_memoires_creer_les_comp"
     ],
     "donnees": [
      "perso:d4_master2_donnees"
@@ -967,7 +967,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Écrire une méditation (Méditation du jour)"
+     "perso:f_ecrire_une_meditation_meditation_du_jour"
     ],
     "donnees": [
      "perso:d4_meditations_donnees"
@@ -985,15 +985,15 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Lire les messages du formulaire de contact et y répondre",
-     "Messages indésirables par le formulaire de contact",
-     "Messages reçus sans réponse"
+     "perso:f_lire_les_messages_du_formulaire_de_contact_e",
+     "perso:f_messages_indesirables_par_le_formulaire_de_c",
+     "perso:f_messages_recus_sans_reponse"
     ],
     "donnees": [
-     "Messages reçus sans réponse"
+     "perso:f_messages_recus_sans_reponse"
     ],
     "reparer": [
-     "Messages reçus : la réponse ne part pas"
+     "perso:f_messages_recus_la_reponse_ne_part_pas"
     ],
     "documents": [
      "perso:d4_messages_documents"
@@ -1008,7 +1008,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Inscrire un nouveau séminariste et créer son compte"
+     "perso:f_inscrire_un_nouveau_seminariste_et_creer_son"
     ],
     "reparer": [
      "perso:d4_nouveau_reparer"
@@ -1029,8 +1029,8 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Créer une page à soi : menus, tours de service, horaires",
-     "Que peut-on ajouter au site sans programmeur ?"
+     "perso:f_creer_une_page_a_soi_menus_tours_de_service_",
+     "perso:f_que_peut_on_ajouter_au_site_sans_programmeur"
     ],
     "donnees": [
      "perso:d4_pages_donnees"
@@ -1048,7 +1048,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Ajouter un album de photos"
+     "perso:f_ajouter_un_album_de_photos"
     ],
     "donnees": [
      "perso:d4_photos_donnees"
@@ -1066,7 +1066,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Plagiat (administration) : vérifier un document et répondre à un recours"
+     "perso:f_plagiat_administration_verifier_un_document_"
     ],
     "donnees": [
      "perso:d4_plagiat_donnees"
@@ -1084,15 +1084,15 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Donner ou corriger le numéro d’un étudiant",
-     "Relevés de notes : verrouiller, remettre, archiver (administration)",
-     "Une note est fausse sur un relevé archivé",
-     "Séminaristes qui n’ont pas de note dans une matière (liste nommée)",
-     "Notes non verrouillées ou non publiées de l’année"
+     "perso:f_donner_ou_corriger_le_numero_dun_etudiant",
+     "perso:f_releves_de_notes_verrouiller_remettre_archiv",
+     "perso:f_une_note_est_fausse_sur_un_releve_archive",
+     "perso:f_seminaristes_qui_nont_pas_de_note_dans_une_m",
+     "perso:f_notes_non_verrouillees_ou_non_publiees_de_la"
     ],
     "donnees": [
-     "Séminaristes qui n’ont pas de note dans une matière (liste nommée)",
-     "Notes non verrouillées ou non publiées de l’année"
+     "perso:f_seminaristes_qui_nont_pas_de_note_dans_une_m",
+     "perso:f_notes_non_verrouillees_ou_non_publiees_de_la"
     ],
     "documents": [
      "gen:releve"
@@ -1110,14 +1110,14 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "La couverture Facebook ou la bannière YouTube n’a pas changé",
-     "Relier de nouveau la chaîne YouTube (bannière automatique)",
-     "Mettre à jour tout de suite la couverture Facebook et la bannière YouTube",
-     "Le lien avec Facebook ou YouTube ne marche plus",
-     "Publier aussi une actualité ou un article sur la Page Facebook"
+     "perso:f_la_couverture_facebook_ou_la_banniere_youtub",
+     "perso:f_relier_de_nouveau_la_chaine_youtube_banniere",
+     "perso:f_mettre_a_jour_tout_de_suite_la_couverture_fa",
+     "perso:f_le_lien_avec_facebook_ou_youtube_ne_marche_p",
+     "perso:f_publier_aussi_une_actualite_ou_un_article_su"
     ],
     "reparer": [
-     "Facebook et YouTube : « Écrivez le texte » avant de publier"
+     "perso:f_facebook_et_youtube_ecrivez_le_texte_avant_d"
     ]
    }
   },
@@ -1129,10 +1129,10 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Sakafom-pitiavana : billets, enveloppes, vendeurs et ventes (administration)"
+     "perso:f_sakafom_pitiavana_billets_enveloppes_vendeur"
     ],
     "reparer": [
-     "Sakafom-pitiavana : impression des billets refusée ou relance impossible"
+     "perso:f_sakafom_pitiavana_impression_des_billets_ref"
     ],
     "donnees": [
      "perso:d4_sakafo_donnees"
@@ -1150,9 +1150,9 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Tester une restauration de la base sans toucher aux vraies données",
-     "Exporter toutes les données du site (sauvegarde complète)",
-     "Recréer les comptes après une perte de la base"
+     "perso:f_tester_une_restauration_de_la_base_sans_touc",
+     "perso:f_exporter_toutes_les_donnees_du_site_sauvegar",
+     "perso:f_recreer_les_comptes_apres_une_perte_de_la_ba"
     ],
     "donnees": [
      "perso:d4_sauvegarde_donnees"
@@ -1173,10 +1173,10 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Ma signature manuscrite sur les relevés, bulletins et lettres"
+     "perso:f_ma_signature_manuscrite_sur_les_releves_bull"
     ],
     "reparer": [
-     "Ma signature : « Signature introuvable » ou « Cachet introuvable »"
+     "perso:f_ma_signature_signature_introuvable_ou_cachet"
     ]
    }
   },
@@ -1188,7 +1188,7 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Combien de visiteurs sur le site ? (statistiques de visites)"
+     "perso:f_combien_de_visiteurs_sur_le_site_statistique"
     ],
     "donnees": [
      "perso:d4_stats_donnees"
@@ -1206,11 +1206,11 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Suivre un étudiant qui a besoin de soutien (Étudiants à suivre)",
-     "Qui a plus de N absences ? Les absences d’un séminariste (liste nommée)"
+     "perso:f_suivre_un_etudiant_qui_a_besoin_de_soutien_e",
+     "perso:f_qui_a_plus_de_n_absences_les_absences_dun_se"
     ],
     "donnees": [
-     "Qui a plus de N absences ? Les absences d’un séminariste (liste nommée)"
+     "perso:f_qui_a_plus_de_n_absences_les_absences_dun_se"
     ],
     "documents": [
      "perso:d4_suivi_documents"
@@ -1228,18 +1228,18 @@
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Tableau de bord : suivre la saisie des notes",
-     "Relancer un professeur en retard pour ses notes",
-     "Fixer la date limite de saisie des notes",
-     "Voir les notes d’un cours ou d’un étudiant (statistiques, an dernier)",
-     "Personnaliser le tableau de bord ou mettre un point de côté"
+     "perso:f_tableau_de_bord_suivre_la_saisie_des_notes",
+     "perso:f_relancer_un_professeur_en_retard_pour_ses_no",
+     "perso:f_fixer_la_date_limite_de_saisie_des_notes",
+     "perso:f_voir_les_notes_dun_cours_ou_dun_etudiant_sta",
+     "perso:f_personnaliser_le_tableau_de_bord_ou_mettre_u"
     ],
     "donnees": [
-     "À faire aujourd’hui : ce qui attend le secrétariat",
-     "Demander l’accord du Père Préfet (à distance)",
-     "Mes demandes d’accord : en attente et réponses du Père Préfet",
-     "Journal des décisions : qu’a-t-on décidé pour… ?",
-     "Poser ma question au Père Préfet"
+     "perso:f_a_faire_aujourdhui_ce_qui_attend_le_secretar",
+     "perso:f_demander_laccord_du_pere_prefet_a_distance",
+     "perso:f_mes_demandes_daccord_en_attente_et_reponses_",
+     "perso:f_journal_des_decisions_qua_t_on_decide_pour",
+     "perso:f_poser_ma_question_au_pere_prefet"
     ],
     "reparer": [
      "perso:d4_tableau_reparer"
