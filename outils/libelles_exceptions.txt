@@ -68,3 +68,4 @@ Mes questions au Père Préfet
 Ajuster à la page
 🖨 Imprimer le guide du secrétariat
 ✅ Terminer le geste
+Legacy API Keys
