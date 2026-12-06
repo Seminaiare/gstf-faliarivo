@@ -7,13 +7,13 @@
   "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version.",
   "D2 (tout document) : « modeles » est l’inventaire des modèles du site ; chacun a son « ⚙ Générer » (gen = clé du bouton dans l’Aide). essai_couverture.py échoue si un modèle n’a plus de générateur."
  ],
- "plancher_ok": 82,
+ "plancher_ok": 97,
  "entrees": {
   "tab-accueil": {
    "nom": "Accueil",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -33,7 +33,7 @@
    "nom": "Administration",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -45,7 +45,7 @@
    "nom": "Agenda",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -64,7 +64,7 @@
    "nom": "Anciens",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -77,7 +77,7 @@
    "nom": "Annuaire",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -89,7 +89,7 @@
    "nom": "Archives",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -101,7 +101,7 @@
    "nom": "Articles",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -117,7 +117,7 @@
    "nom": "Bibliothèque",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -137,8 +137,8 @@
   "tab-contact": {
    "nom": "Contact",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
+   "donnees": "sans_objet",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -154,7 +154,7 @@
    "nom": "Études",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -193,7 +193,7 @@
    "nom": "Portail Éducateurs",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -205,7 +205,7 @@
    "nom": "Emploi du temps",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -221,7 +221,7 @@
    "nom": "Rendez-vous",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -240,7 +240,7 @@
    "nom": "Portail Étudiant",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -260,7 +260,7 @@
    "nom": "Fêtes",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -274,8 +274,8 @@
   "tab-portails": {
    "nom": "Connexion",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
+   "donnees": "sans_objet",
+   "documents": "sans_objet",
    "reparer": "ok",
    "refs": {
     "faire": [
@@ -294,8 +294,8 @@
   "tab-prieres": {
    "nom": "Prières",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
+   "donnees": "sans_objet",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -311,7 +311,7 @@
    "nom": "Portail Professeur",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "ok",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -320,11 +320,6 @@
      "Saisir, valider et verrouiller mes notes",
      "Imprimer une fiche de notes vierge (à remplir à la main, puis lue par le site)",
      "Importer les notes depuis une photo ou un fichier (fiche de notes lue par le site)"
-    ],
-    "documents": [
-     "gen:fp",
-     "gen:lc",
-     "gen:abs"
     ]
    }
   },
@@ -332,7 +327,7 @@
    "nom": "Événements inoubliables",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -344,12 +339,15 @@
    "nom": "Administration › Page d’accueil",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "documents": "sans_objet",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Changer le bandeau de photos, la parole de la semaine, le compte à rebours ou le portrait du mois",
      "Lire les intentions de prière reçues"
+    ],
+    "reparer": [
+     "Page d’accueil : photos refusées ou compte à rebours non enregistré"
     ]
    }
   },
@@ -369,13 +367,16 @@
    "nom": "Administration › Actualités",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "documents": "sans_objet",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Nouvelle actualité avec photos, vidéos ou PDF (Administration › Actualités)",
      "Programmer la publication d’une actualité (publier plus tard)",
      "Alléger les anciennes photos (accueil lent sur téléphone)"
+    ],
+    "reparer": [
+     "Actualités : la publication est refusée (titre, date, vidéo)"
     ]
    }
   },
@@ -383,7 +384,7 @@
    "nom": "Administration › Alertes WhatsApp et mail",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -408,11 +409,14 @@
    "faire": "ok",
    "donnees": "a_faire",
    "documents": "a_faire",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Changer le semestre, la classe, les heures ou l’enseignant d’un cours",
      "Passer à l’année suivante (juillet)"
+    ],
+    "reparer": [
+     "Année académique : le passage à la nouvelle année est refusé"
     ]
    }
   },
@@ -420,19 +424,22 @@
    "nom": "Administration › Annonces",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "documents": "sans_objet",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Envoyer une annonce aux étudiants ou aux professeurs"
+    ],
+    "reparer": [
+     "Annonces : l’annonce ou ses emails ne partent pas"
     ]
    }
   },
   "adm-apparence": {
    "nom": "Administration › Apparence",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
+   "donnees": "sans_objet",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -446,12 +453,15 @@
    "faire": "ok",
    "donnees": "a_faire",
    "documents": "a_faire",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Mettre en ligne ou modifier un article (Administration › Articles)",
      "Changer le prix d’un article payant",
      "Voir et vérifier les paiements MVola des articles"
+    ],
+    "reparer": [
+     "Articles : l’article ne se publie pas (titre, PDF, lecteurs)"
     ]
    }
   },
@@ -460,7 +470,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "ok",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Liste des étudiants qui n’ont pas encore de carte d’étudiant",
@@ -475,6 +485,9 @@
     "documents": [
      "gen:carte",
      "gen:cartep"
+    ],
+    "reparer": [
+     "Cartes : rien ne s’imprime, ou « Aucune carte cochée »"
     ]
    }
   },
@@ -494,7 +507,7 @@
    "nom": "Administration › Corrections demandées",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -507,7 +520,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "a_faire",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Traiter une demande d’inscription (accepter, refuser, doublon)",
@@ -515,6 +528,9 @@
     ],
     "donnees": [
      "Demandes en attente : inscriptions, relevés, attestations, corrections"
+    ],
+    "reparer": [
+     "Demandes d’inscription : « Déjà inscrit » ou documents non envoyés"
     ]
    }
   },
@@ -522,7 +538,7 @@
    "nom": "Administration › Échéances et abonnements",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -556,13 +572,16 @@
    "faire": "ok",
    "donnees": "a_faire",
    "documents": "a_faire",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Changer un administrateur : donner ou retirer un rôle d’administration, ou transmettre la charge de Préfet",
      "Ajouter un enseignant, un formateur ou une secrétaire (avec un compte sur le site)",
      "Passer la charge de Préfet des études à un successeur",
      "Le mot de passe d’un administrateur a peut-être fuité : que faire ?"
+    ],
+    "reparer": [
+     "Enseignants : « Adresse invalide » ou « Impossible » sur une fiche"
     ]
    }
   },
@@ -570,14 +589,17 @@
    "nom": "Administration › État du site",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "documents": "sans_objet",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Ce qui reste à faire à la main (le site ne le fait pas tout seul)",
      "Vérifier que l’installation du site est en ordre (État du site)",
      "La base de données peut-elle se mettre en pause ou être pleine ?",
      "Combien d’espace reste-t-il (base et fichiers) ?"
+    ],
+    "reparer": [
+     "État du site : « Trois nombres » en notant le Security Advisor"
     ]
    }
   },
@@ -610,10 +632,13 @@
    "faire": "ok",
    "donnees": "a_faire",
    "documents": "a_faire",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Lire l’évaluation des cours par les étudiants"
+    ],
+    "reparer": [
+     "Évaluation des cours : « Aucune question » à l’enregistrement"
     ]
    }
   },
@@ -638,10 +663,13 @@
    "faire": "ok",
    "donnees": "a_faire",
    "documents": "a_faire",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Gérer les groupes d’activité des séminaristes"
+    ],
+    "reparer": [
+     "Groupes d’activité : le logo est refusé"
     ]
    }
   },
@@ -661,7 +689,7 @@
    "nom": "Administration › Homélies",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -674,7 +702,7 @@
    "faire": "ok",
    "donnees": "a_faire",
    "documents": "ok",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Préparer une réunion des professeurs : convocation et ordre du jour",
@@ -688,6 +716,9 @@
      "gen:lt-remerciement",
      "gen:lt-recommandation",
      "gen:lt-convocation"
+    ],
+    "reparer": [
+     "Lettres et attestations : « Choisissez l’étudiant » ou Word indisponible"
     ]
    }
   },
@@ -719,7 +750,7 @@
    "nom": "Administration › Méditations",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -732,7 +763,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "a_faire",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Lire les messages du formulaire de contact et y répondre",
@@ -741,6 +772,9 @@
     ],
     "donnees": [
      "Messages reçus sans réponse"
+    ],
+    "reparer": [
+     "Messages reçus : la réponse ne part pas"
     ]
    }
   },
@@ -760,7 +794,7 @@
    "nom": "Administration › Pages du site",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -773,7 +807,7 @@
    "nom": "Administration › Photos",
    "faire": "ok",
    "donnees": "a_faire",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
@@ -819,9 +853,9 @@
   "adm-reseaux": {
    "nom": "Administration › Facebook et YouTube",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "donnees": "sans_objet",
+   "documents": "sans_objet",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "La couverture Facebook ou la bannière YouTube n’a pas changé",
@@ -829,6 +863,9 @@
      "Mettre à jour tout de suite la couverture Facebook et la bannière YouTube",
      "Le lien avec Facebook ou YouTube ne marche plus",
      "Publier aussi une actualité ou un article sur la Page Facebook"
+    ],
+    "reparer": [
+     "Facebook et YouTube : « Écrivez le texte » avant de publier"
     ]
    }
   },
@@ -837,10 +874,13 @@
    "faire": "ok",
    "donnees": "a_faire",
    "documents": "a_faire",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Sakafom-pitiavana : billets, enveloppes, vendeurs et ventes (administration)"
+    ],
+    "reparer": [
+     "Sakafom-pitiavana : impression des billets refusée ou relance impossible"
     ]
    }
   },
@@ -861,12 +901,15 @@
   "adm-signature": {
    "nom": "Administration › Ma signature",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "donnees": "sans_objet",
+   "documents": "sans_objet",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Ma signature manuscrite sur les relevés, bulletins et lettres"
+    ],
+    "reparer": [
+     "Ma signature : « Signature introuvable » ou « Cachet introuvable »"
     ]
    }
   },
@@ -902,7 +945,7 @@
    "nom": "Administration › Tableau de bord",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "sans_objet",
    "reparer": "a_faire",
    "refs": {
     "faire": [
