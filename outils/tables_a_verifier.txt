@@ -57,7 +57,16 @@ economat_parametres
 economat_pension_tarifs
 economat_pieces_journal
 economat_tarifs_profs
+edt_annees
+edt_creneaux
+edt_effectif
+edt_jours_sans_cours
+edt_jours_site
 edt_modifs
+edt_parametres
+edt_periodes
+edt_seances
+edt_versions
 eglise_breves
 emails_articles
 enseignants
