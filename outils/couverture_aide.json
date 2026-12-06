@@ -7,7 +7,7 @@
   "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version.",
   "D2 (tout document) : « modeles » est l’inventaire des modèles du site ; chacun a son « ⚙ Générer » (gen = clé du bouton dans l’Aide). essai_couverture.py échoue si un modèle n’a plus de générateur."
  ],
- "plancher_ok": 147,
+ "plancher_ok": 191,
  "entrees": {
   "tab-accueil": {
    "nom": "Accueil",
@@ -96,10 +96,13 @@
    "faire": "ok",
    "donnees": "a_faire",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Trouver le téléphone ou l’email d’un membre (annuaire)"
+    ],
+    "reparer": [
+     "perso:d4_annuaire_reparer"
     ]
    }
   },
@@ -404,7 +407,7 @@
   "tab-souvenirs": {
    "nom": "Événements inoubliables",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
    "reparer": "ok",
    "refs": {
@@ -413,13 +416,16 @@
     ],
     "reparer": [
      "Événements inoubliables : photos ou vidéos qui ne s’affichent pas"
+    ],
+    "donnees": [
+     "Événements inoubliables : la liste"
     ]
    }
   },
   "adm-accueil": {
    "nom": "Administration › Page d’accueil",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
    "reparer": "ok",
    "refs": {
@@ -429,25 +435,37 @@
     ],
     "reparer": [
      "Page d’accueil : photos refusées ou compte à rebours non enregistré"
+    ],
+    "donnees": [
+     "perso:d4_accueil_donnees"
     ]
    }
   },
   "adm-actes": {
    "nom": "Administration › Actes du symposium",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "donnees": "ok",
+   "documents": "ok",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Préparer les actes du symposium"
+    ],
+    "donnees": [
+     "perso:d4_actes_donnees"
+    ],
+    "documents": [
+     "perso:d4_actes_documents"
+    ],
+    "reparer": [
+     "perso:d4_actes_reparer"
     ]
    }
   },
   "adm-actus": {
    "nom": "Administration › Actualités",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
    "reparer": "ok",
    "refs": {
@@ -458,18 +476,27 @@
     ],
     "reparer": [
      "Actualités : la publication est refusée (titre, date, vidéo)"
+    ],
+    "donnees": [
+     "perso:d4_actus_donnees"
     ]
    }
   },
   "adm-alertes": {
    "nom": "Administration › Alertes WhatsApp et mail",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Être prévenu par mail et WhatsApp de chaque nouvelle demande"
+    ],
+    "donnees": [
+     "perso:d4_alertes_donnees"
+    ],
+    "reparer": [
+     "perso:d4_alertes_reparer"
     ]
    }
   },
@@ -539,18 +566,21 @@
    "faire": "ok",
    "donnees": "sans_objet",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Changer le logo du site et de l’application",
      "Changer les couleurs et la présentation du site"
+    ],
+    "reparer": [
+     "perso:d4_apparence_reparer"
     ]
    }
   },
   "adm-articles": {
    "nom": "Administration › Articles",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "a_faire",
    "reparer": "ok",
    "refs": {
@@ -561,6 +591,9 @@
     ],
     "reparer": [
      "Articles : l’article ne se publie pas (titre, PDF, lecteurs)"
+    ],
+    "donnees": [
+     "perso:d4_articles_donnees"
     ]
    }
   },
@@ -605,12 +638,18 @@
   "adm-corrections": {
    "nom": "Administration › Corrections demandées",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Traiter une demande de correction de nom, de prénoms ou de diocèse"
+    ],
+    "donnees": [
+     "Demandes en attente : inscriptions, relevés, attestations, corrections"
+    ],
+    "reparer": [
+     "perso:d4_corrections_reparer"
     ]
    }
   },
@@ -641,7 +680,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Échéances : abonnements et factures à renouveler (domaine OVH, services)",
@@ -650,6 +689,9 @@
     ],
     "donnees": [
      "Échéances proches : abonnements et factures à renouveler"
+    ],
+    "reparer": [
+     "perso:d4_echeances_reparer"
     ]
    }
   },
@@ -702,7 +744,7 @@
   "adm-etat": {
    "nom": "Administration › État du site",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
    "reparer": "ok",
    "refs": {
@@ -714,6 +756,9 @@
     ],
     "reparer": [
      "État du site : « Trois nombres » en notant le Security Advisor"
+    ],
+    "donnees": [
+     "perso:d4_etat_donnees"
     ]
    }
   },
@@ -747,8 +792,8 @@
   "adm-evaluation": {
    "nom": "Administration › Évaluation des cours",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
+   "donnees": "ok",
+   "documents": "ok",
    "reparer": "ok",
    "refs": {
     "faire": [
@@ -756,15 +801,21 @@
     ],
     "reparer": [
      "Évaluation des cours : « Aucune question » à l’enregistrement"
+    ],
+    "donnees": [
+     "perso:d4_evaluation_donnees"
+    ],
+    "documents": [
+     "perso:d4_evaluation_documents"
     ]
    }
   },
   "adm-fetes": {
    "nom": "Administration › Fêtes",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "donnees": "ok",
+   "documents": "ok",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Changer le modèle ou les couleurs de la carte de Noël",
@@ -772,13 +823,22 @@
      "Mettre ma propre image sur la carte de Noël ou l’invitation",
      "Imprimer les enveloppes C6 de la carte de Noël",
      "Préparer l’invitation à la fête patronale et la montrer sur le site"
+    ],
+    "donnees": [
+     "Prochaines célébrations et événements publics (90 jours)"
+    ],
+    "documents": [
+     "perso:d4_fetes_documents"
+    ],
+    "reparer": [
+     "perso:d4_fetes_reparer"
     ]
    }
   },
   "adm-groupes": {
    "nom": "Administration › Groupes d’activité",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "a_faire",
    "reparer": "ok",
    "refs": {
@@ -787,6 +847,9 @@
     ],
     "reparer": [
      "Groupes d’activité : le logo est refusé"
+    ],
+    "donnees": [
+     "perso:d4_groupes_donnees"
     ]
    }
   },
@@ -814,12 +877,18 @@
   "adm-homelies": {
    "nom": "Administration › Homélies",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Mettre en ligne l’homélie du dimanche (vidéo) ou une homélie écrite"
+    ],
+    "donnees": [
+     "perso:d4_homelies_donnees"
+    ],
+    "reparer": [
+     "perso:d4_homelies_reparer"
     ]
    }
   },
@@ -872,24 +941,39 @@
   "adm-master2": {
    "nom": "Administration › Master II",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "donnees": "ok",
+   "documents": "ok",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Master II : suivre les mémoires, créer les comptes, valider"
+    ],
+    "donnees": [
+     "perso:d4_master2_donnees"
+    ],
+    "documents": [
+     "perso:d4_master2_documents"
+    ],
+    "reparer": [
+     "perso:d4_master2_reparer"
     ]
    }
   },
   "adm-meditations": {
    "nom": "Administration › Méditations",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Écrire une méditation (Méditation du jour)"
+    ],
+    "donnees": [
+     "perso:d4_meditations_donnees"
+    ],
+    "reparer": [
+     "perso:d4_meditations_reparer"
     ]
    }
   },
@@ -940,37 +1024,55 @@
   "adm-pages": {
    "nom": "Administration › Pages du site",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Créer une page à soi : menus, tours de service, horaires",
      "Que peut-on ajouter au site sans programmeur ?"
+    ],
+    "donnees": [
+     "perso:d4_pages_donnees"
+    ],
+    "reparer": [
+     "perso:d4_pages_reparer"
     ]
    }
   },
   "adm-photos": {
    "nom": "Administration › Photos",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Ajouter un album de photos"
+    ],
+    "donnees": [
+     "perso:d4_photos_donnees"
+    ],
+    "reparer": [
+     "perso:d4_photos_reparer"
     ]
    }
   },
   "adm-plagiat": {
    "nom": "Administration › Plagiat",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "a_faire",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Plagiat (administration) : vérifier un document et répondre à un recours"
+    ],
+    "donnees": [
+     "perso:d4_plagiat_donnees"
+    ],
+    "reparer": [
+     "perso:d4_plagiat_reparer"
     ]
    }
   },
@@ -1022,8 +1124,8 @@
   "adm-sakafo": {
    "nom": "Administration › Sakafom-pitiavana",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
+   "donnees": "ok",
+   "documents": "ok",
    "reparer": "ok",
    "refs": {
     "faire": [
@@ -1031,20 +1133,35 @@
     ],
     "reparer": [
      "Sakafom-pitiavana : impression des billets refusée ou relance impossible"
+    ],
+    "donnees": [
+     "perso:d4_sakafo_donnees"
+    ],
+    "documents": [
+     "perso:d4_sakafo_documents"
     ]
    }
   },
   "adm-sauvegarde": {
    "nom": "Administration › Sauvegarde",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "donnees": "ok",
+   "documents": "ok",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Tester une restauration de la base sans toucher aux vraies données",
      "Exporter toutes les données du site (sauvegarde complète)",
      "Recréer les comptes après une perte de la base"
+    ],
+    "donnees": [
+     "perso:d4_sauvegarde_donnees"
+    ],
+    "documents": [
+     "perso:d4_sauvegarde_documents"
+    ],
+    "reparer": [
+     "perso:d4_sauvegarde_reparer"
     ]
    }
   },
@@ -1066,12 +1183,18 @@
   "adm-stats": {
    "nom": "Administration › Statistiques de visites",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "a_faire",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Combien de visiteurs sur le site ? (statistiques de visites)"
+    ],
+    "donnees": [
+     "perso:d4_stats_donnees"
+    ],
+    "reparer": [
+     "perso:d4_stats_reparer"
     ]
    }
   },
@@ -1079,8 +1202,8 @@
    "nom": "Administration › Étudiants à suivre",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
-   "reparer": "a_faire",
+   "documents": "ok",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Suivre un étudiant qui a besoin de soutien (Étudiants à suivre)",
@@ -1088,6 +1211,12 @@
     ],
     "donnees": [
      "Qui a plus de N absences ? Les absences d’un séminariste (liste nommée)"
+    ],
+    "documents": [
+     "perso:d4_suivi_documents"
+    ],
+    "reparer": [
+     "perso:d4_suivi_reparer"
     ]
    }
   },
@@ -1096,7 +1225,7 @@
    "faire": "ok",
    "donnees": "ok",
    "documents": "sans_objet",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "Tableau de bord : suivre la saisie des notes",
@@ -1111,6 +1240,9 @@
      "Mes demandes d’accord : en attente et réponses du Père Préfet",
      "Journal des décisions : qu’a-t-on décidé pour… ?",
      "Poser ma question au Père Préfet"
+    ],
+    "reparer": [
+     "perso:d4_tableau_reparer"
     ]
    }
   }
