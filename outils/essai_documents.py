@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · Garde-fou : D2, « ⚙ Générer » ouvre le bon modèle avec le bon séminariste.
+"""GSTF · Garde-fou : D2, « ⚙ Générer » ouvre le bon modèle avec le bon séminariste ; D3, réparations sans risque seulement.
 
 Site servi en local avec la FAUSSE base (des séminaristes inventés). Pour un compte de l'administration, sur ordinateur et
 sur téléphone : « l’attestation de RAKOTO Jean » prépare l’attestation de cet étudiant ; « le relevé de RABE Paul » affiche
@@ -77,6 +77,28 @@ def essai(largeur, nom):
             m = pg.evaluate("typeof LETTRE !== 'undefined' ? [LETTRE.modele, (document.querySelector('#ltEtu') || {}).value || null] : null")
             if not m or m[0] != "recommandation" or m[1] != "504":
                 pb.append(f"[{nom}] la lettre de recommandation n’est pas préparée pour ESSAI Paul ({m})")
+        # D3 : seules deux réparations sans risque, après confirmation
+        cles = pg.evaluate("Object.keys(AIDE_REPARER).sort()")
+        if cles != ["cache", "recharger"]:
+            pb.append(f"[{nom}] réparations de l'Aide hors de la liste sans risque : {cles}")
+        pg.evaluate("""() => { const p = document.querySelector('#aidePanel'); p.hidden = false;
+            document.querySelector('#aideQ').value = 'La page reste blanche et ne charge pas'; document.querySelector('#aideForm').requestSubmit(); }""")
+        pg.wait_for_timeout(1400)
+        go = pg.locator("#aideRes [data-panne-go]")
+        if go.count():
+            go.first.click()
+            pg.wait_for_timeout(2500)
+            r = pg.locator("#aideRes [data-panne-reparer]")
+            if not r.count():
+                pb.append(f"[{nom}] pas de « 🔧 Le faire pour moi » dans le dépannage")
+            else:
+                pg.evaluate("window.__recharge = 1")
+                r.first.click()   # la confirmation est refusée (dialog.dismiss) : rien ne doit se passer
+                pg.wait_for_timeout(800)
+                if pg.evaluate("window.__recharge") != 1:
+                    pb.append(f"[{nom}] une réparation s'est faite sans le « Oui »")
+        else:
+            pb.append(f"[{nom}] le dépannage « page blanche » ne s'ouvre pas")
         if pg.evaluate("window.__appels.some(x => x.rpc === 'courrier_enregistrer')"):
             pb.append(f"[{nom}] l’Aide a numéroté un courrier toute seule")
         for e in err:
@@ -90,7 +112,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fabriquer tout document (D2)", ""]
-lignes.append("- ✅ attestation, relevé et lettre préparés pour le bon séminariste ; rien de numéroté par l’Aide (ordinateur et téléphone)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ attestation, relevé et lettre préparés pour le bon séminariste ; rien de numéroté par l’Aide ; réparations sans risque seulement, après « Oui » (ordinateur et téléphone)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
