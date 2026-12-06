@@ -50,6 +50,10 @@ def adresse(x):
 
 s = re.sub(r"/([\w.-]+\.(?:js|css))\?v=[0-9a-f]{10}", adresse, s)
 
+# v816 : empreintes des codes écrits dans la page, pour la règle CSP sans « unsafe-inline » (calculées en dernier)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import csp_empreintes
+s = csp_empreintes.appliquer(s)
 with open(chemin, "w", encoding="utf-8") as f:
     f.write(s)
 with open(os.path.join(RACINE, "version.json"), "w", encoding="utf-8") as f:

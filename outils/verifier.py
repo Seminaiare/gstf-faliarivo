@@ -206,6 +206,14 @@ for f, a in sorted(perso):
 if not perso:
     bons.append("aucune adresse email personnelle dans les fichiers publiés")
 
+# 9. règle CSP sans « unsafe-inline » (v816) : chaque code écrit dans index.html a son empreinte
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import csp_empreintes
+_csp = csp_empreintes.ecart(index if "index" in dir() else lire("index.html"))
+erreurs.extend(_csp)
+if not _csp:
+    bons.append(f"règle CSP stricte : {len(csp_empreintes.empreintes(lire('index.html')))} codes de la page autorisés par leur empreinte, « unsafe-inline » absent")
+
 # résumé
 lignes = ["## Garde-fou GSTF", ""]
 lignes += [f"- ✅ {b}" for b in bons]
