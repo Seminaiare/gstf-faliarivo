@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · Garde-fou : D2, « ⚙ Générer » ouvre le bon modèle avec le bon séminariste ; D3, réparations sans risque seulement.
+"""GSTF · Garde-fou : D2, « ⚙ Générer » ouvre le bon modèle avec le bon séminariste ; D3, réparations sans risque seulement ; C3, accompagnement de la secrétaire.
 
 Site servi en local avec la FAUSSE base (des séminaristes inventés). Pour un compte de l'administration, sur ordinateur et
 sur téléphone : « l’attestation de RAKOTO Jean » prépare l’attestation de cet étudiant ; « le relevé de RABE Paul » affiche
@@ -101,6 +101,39 @@ def essai(largeur, nom):
             pb.append(f"[{nom}] le dépannage « page blanche » ne s'ouvre pas")
         if pg.evaluate("window.__appels.some(x => x.rpc === 'courrier_enregistrer')"):
             pb.append(f"[{nom}] l’Aide a numéroté un courrier toute seule")
+        # C3 : compte secrétariat : guide proposé une seule fois par écran ; résumé avant un geste qu'on ne peut pas défaire
+        pg.evaluate("() => { document.querySelector('#aidePanel').hidden = true; state.profil = {type: 'enseignant', role: 'secretariat', id: 2, email: 'secr@exemple.invalid', nom: 'ESSAI', prenoms: 'Secr'}; showTab('admin'); }")
+        pg.wait_for_timeout(800)
+        def ouvre(adm):
+            pg.evaluate("a => { const d = document.querySelector('#c3Dlg'); d && d.remove(); document.querySelector(`[data-adm=\"${a}\"]`).click(); }", adm)
+            pg.wait_for_timeout(1200)
+            return pg.locator("#c3Dlg[open]").count()
+        if not ouvre("cartes"):
+            pb.append(f"[{nom}] « Voulez-vous que je vous guide ? » ne s'affiche pas à la première ouverture de Cartes")
+        else:
+            pg.click("#c3Dlg [data-c3=non]")
+        if ouvre("cartes"):
+            pb.append(f"[{nom}] le guide est proposé deux fois pour le même écran")
+        n = pg.evaluate("""() => { let r = null; const d = document.createElement('button'); d.id = 'rlFigerBtn'; d.addEventListener('click', () => { window.__fige = 1; });
+            document.body.appendChild(d); window.__btn = d; window.__fige = 0; d.click(); return !!document.querySelector('#c3Dlg[open]'); }""")
+        pg.wait_for_timeout(300)
+        if not n:
+            pb.append(f"[{nom}] pas de résumé avant « Figer les bulletins »")
+        else:
+            pg.click("#c3Dlg [data-c3=non]")
+            pg.wait_for_timeout(300)
+            if pg.evaluate("window.__fige") != 0:
+                pb.append(f"[{nom}] « Annuler » n'a pas arrêté le geste")
+            pg.evaluate("window.__btn.click()")
+            pg.wait_for_timeout(300)
+            pg.wait_for_timeout(300)
+            if not pg.locator("#c3Dlg[open]").count():
+                pb.append(f"[{nom}] pas de résumé au deuxième essai du geste")
+            else:
+                pg.click("#c3Dlg [data-c3=oui]")
+            pg.wait_for_timeout(800)
+            if pg.evaluate("window.__fige") != 1:
+                pb.append(f"[{nom}] « Continuer » ne fait pas le geste")
         for e in err:
             pb.append(f"[{nom}] erreur JavaScript : {e[:160]}")
         b.close()
@@ -112,7 +145,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fabriquer tout document (D2)", ""]
-lignes.append("- ✅ attestation, relevé et lettre préparés pour le bon séminariste ; rien de numéroté par l’Aide ; réparations sans risque seulement, après « Oui » (ordinateur et téléphone)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ attestation, relevé et lettre préparés pour le bon séminariste ; rien de numéroté par l’Aide ; réparations sans risque seulement, après « Oui » ; guide proposé une fois, résumé avant un geste qu’on ne peut pas défaire (ordinateur et téléphone)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

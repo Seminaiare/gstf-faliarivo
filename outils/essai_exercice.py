@@ -55,6 +55,8 @@ def essai(largeur, nom):
         for adm in ("tableau", "etudiants", "releves", "annonces"):
             pg.evaluate("a => { showTab('admin'); const b = document.querySelector(`[data-adm=\"${a}\"]`); b && b.click(); }", adm)
             pg.wait_for_timeout(900)
+            if pg.locator("#c3Dlg[open]").count():
+                pg.click("#c3Dlg [data-c3=non]")
         if "EXEMPLE" not in pg.inner_text("body") and "ESSAI" not in pg.inner_text("body"):
             pg.evaluate("() => { const b = document.querySelector('[data-adm=\"etudiants\"]'); b && b.click(); }")
             pg.wait_for_timeout(900)
@@ -75,6 +77,10 @@ def essai(largeur, nom):
         mauvais = [u for u in reseau if "lznusbdqkzcxhskgdyip" in u or "supabase.co" in u or "/functions/v1/" in u]
         if mauvais:
             pb.append(f"[{nom}] {len(mauvais)} requête(s) vers la vraie base : {mauvais[0][:100]}")
+        # C3 : en exercice, l'Aide propose de guider la secrétaire (voulu) : on ferme la proposition
+        if pg.locator("#c3Dlg[open]").count():
+            pg.click("#c3Dlg [data-c3=non]")
+            pg.wait_for_timeout(300)
         pg.click("#exoQuitter")
         pg.wait_for_timeout(2000)
         if pg.locator("#exoBandeau").count():
