@@ -3953,6 +3953,150 @@
     "Mes demandes d’accord : en attente et réponses du Père Préfet"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Quels livres sont en retard ?",
+   "attendu": [
+    "Livres en retard à la bibliothèque (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Qui n’a pas rendu ses livres à temps ?",
+   "attendu": [
+    "Livres en retard à la bibliothèque (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "b",
+   "q": "Liste des prêts en retard",
+   "attendu": [
+    "Livres en retard à la bibliothèque (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Combien d’heures restent pour chaque cours ?",
+   "attendu": [
+    "Heures des cours : prévues, faites et restantes (volume horaire)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "Heures faites et restantes de mes cours",
+   "attendu": [
+    "Heures des cours : prévues, faites et restantes (volume horaire)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Volume horaire restant en 2e année",
+   "attendu": [
+    "Heures des cours : prévues, faites et restantes (volume horaire)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Y a-t-il des conflits dans l’emploi du temps ?",
+   "attendu": [
+    "Conflits et points à vérifier dans l’emploi du temps"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Points à vérifier dans l’emploi du temps",
+   "attendu": [
+    "Conflits et points à vérifier dans l’emploi du temps"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Un professeur est-il à deux endroits ? conflits de l’emploi du temps",
+   "attendu": [
+    "Conflits et points à vérifier dans l’emploi du temps"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Quels sont les rendez-vous du jour ?",
+   "attendu": [
+    "Rendez-vous avec le Père Préfet : aujourd’hui et cette semaine"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Rendez-vous de cette semaine avec le Préfet",
+   "attendu": [
+    "Rendez-vous avec le Père Préfet : aujourd’hui et cette semaine"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Qui vient voir le Père Préfet cette semaine ?",
+   "attendu": [
+    "Rendez-vous avec le Père Préfet : aujourd’hui et cette semaine"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Quelles échéances sont proches ?",
+   "attendu": [
+    "Échéances proches : abonnements et factures à renouveler"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Abonnements à renouveler bientôt",
+   "attendu": [
+    "Échéances proches : abonnements et factures à renouveler"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Factures à payer bientôt",
+   "attendu": [
+    "Échéances proches : abonnements et factures à renouveler"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Quels cours n’ont pas leurs notes verrouillées ?",
+   "attendu": [
+    "Notes non verrouillées ou non publiées de l’année"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Notes non verrouillées de l’année",
+   "attendu": [
+    "Notes non verrouillées ou non publiées de l’année"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Date de publication des notes non publiées",
+   "attendu": [
+    "Notes non verrouillées ou non publiées de l’année"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [

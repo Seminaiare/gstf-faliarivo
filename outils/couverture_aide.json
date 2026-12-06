@@ -6,7 +6,7 @@
   "État initial relevé automatiquement sur la v783 : faire = une fiche mène à l’écran ; donnees = fiche « live » ou « moi » ; documents = un « ⚙ Générer » ; reparer = une fiche de dépannage (pb). « sans_objet » : décision du Préfet, case par case.",
   "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version."
  ],
- "plancher_ok": 76,
+ "plancher_ok": 79,
  "entrees": {
   "tab-accueil": {
    "nom": "Accueil",
@@ -128,7 +128,8 @@
     ],
     "donnees": [
      "La bibliothèque est-elle ouverte au public ?",
-     "Quand rendre mes livres ? (mes emprunts et réservations)"
+     "Quand rendre mes livres ? (mes emprunts et réservations)",
+     "Livres en retard à la bibliothèque (liste nommée)"
     ]
    }
   },
@@ -191,12 +192,16 @@
   "tab-emploi": {
    "nom": "Emploi du temps",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "a_faire",
    "reparer": "a_faire",
    "refs": {
     "faire": [
-     "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
+     "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)",
+     "Heures des cours : prévues, faites et restantes (volume horaire)"
+    ],
+    "donnees": [
+     "Heures des cours : prévues, faites et restantes (volume horaire)"
     ]
    }
   },
@@ -210,10 +215,12 @@
     "faire": [
      "Mon prochain rendez-vous avec le Père Préfet",
      "Prendre rendez-vous avec le Père Préfet",
-     "Annuler mon rendez-vous avec le Père Préfet"
+     "Annuler mon rendez-vous avec le Père Préfet",
+     "Rendez-vous avec le Père Préfet : aujourd’hui et cette semaine"
     ],
     "donnees": [
-     "Mon prochain rendez-vous avec le Père Préfet"
+     "Mon prochain rendez-vous avec le Père Préfet",
+     "Rendez-vous avec le Père Préfet : aujourd’hui et cette semaine"
     ]
    }
   },
@@ -502,25 +509,33 @@
   "adm-echeances": {
    "nom": "Administration › Échéances et abonnements",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "a_faire",
    "reparer": "a_faire",
    "refs": {
     "faire": [
      "Échéances : abonnements et factures à renouveler (domaine OVH, services)",
-     "Le nom de domaine n’est pas payé à temps"
+     "Le nom de domaine n’est pas payé à temps",
+     "Échéances proches : abonnements et factures à renouveler"
+    ],
+    "donnees": [
+     "Échéances proches : abonnements et factures à renouveler"
     ]
    }
   },
   "adm-edt": {
    "nom": "Administration › Emploi du temps",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "a_faire",
    "reparer": "a_faire",
    "refs": {
     "faire": [
-     "Noter l’absence d’un professeur et suivre les heures faites"
+     "Noter l’absence d’un professeur et suivre les heures faites",
+     "Conflits et points à vérifier dans l’emploi du temps"
+    ],
+    "donnees": [
+     "Conflits et points à vérifier dans l’emploi du temps"
     ]
    }
   },
@@ -769,10 +784,12 @@
      "Donner ou corriger le numéro d’un étudiant",
      "Relevés de notes : verrouiller, remettre, archiver (administration)",
      "Une note est fausse sur un relevé archivé",
-     "Séminaristes qui n’ont pas de note dans une matière (liste nommée)"
+     "Séminaristes qui n’ont pas de note dans une matière (liste nommée)",
+     "Notes non verrouillées ou non publiées de l’année"
     ],
     "donnees": [
-     "Séminaristes qui n’ont pas de note dans une matière (liste nommée)"
+     "Séminaristes qui n’ont pas de note dans une matière (liste nommée)",
+     "Notes non verrouillées ou non publiées de l’année"
     ]
    }
   },

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · Garde-fou : réponses par les données (D1.1 à D1.6), « À faire aujourd’hui » (E2) et accord du Préfet à distance (E3).
+"""GSTF · Garde-fou : réponses par les données (D1.1 à D1.12), « À faire aujourd’hui » (E2) et accord du Préfet à distance (E3).
 
 Site servi en local avec la FAUSSE base ; les six lectures aide_donnees_… rendent des lignes inventées.
 Vérifie, sur téléphone (380 px) et sur ordinateur, pour un compte de l'administration :
@@ -15,6 +15,12 @@ from playwright.sync_api import sync_playwright
 RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 FAUSSE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fausse_base_essai.js"), encoding="utf-8").read()
 DONNEES = r"""
+(() => { const J = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10); Object.assign(window.__DB, {
+ prets: [{id: 1, emprunteur_nom: 'LECTEUR', emprunteur_prenoms: 'Paul', retour_prevu: J(-5), rendu_le: null, livres: {titre: 'Livre d’essai', cote: 'A1'}}],
+ edt_volume_horaire: [{classe: 2, intitule: 'Christologie', programme_h: 30, donnees_h: 12, placees_h: 30, restantes_h: 18}],
+ entretien_rdv: [{id: 1, jour: J(0), creneau: 2, etudiant_id: 1, annule_le: null}],
+ echeances: [{id: 1, nom: 'Domaine OVH', prochaine: J(5), statut: 'actif', rappel_jours: 15}],
+ notes_verrous: [], cours: [{id: 'EXA', nom: 'Morale', annee: 3, semestre: 1, actif: true}], notes_publication: [{semestre: 1, publier_le: J(10), annee_academique: '2026-2027'}] }); })();
 window.__D1 = {
  aide_donnees_notes_manquantes: Array.from({length: 12}, (_, i) => ({etudiant_id: i + 1, nom: 'ESSAI' + i, prenoms: 'Jean', annee: 2, nb: 2, matieres: ['Christologie', 'Liturgie']})),
  aide_donnees_absences: [{etudiant_id: 1, nom: 'RAKOTO', prenoms: 'Paul', annee: 1, cours: 'Morale', absences: 4, excusees: 1}],
@@ -22,6 +28,7 @@ window.__D1 = {
  aide_donnees_fiches_incompletes: [{etudiant_id: 3, nom: 'RABE', prenoms: 'Luc', annee: 3, manque: ['photo', 'compte']}],
  aide_donnees_demandes: [{genre: 'relevé', qui: 'RABE Luc', depuis: '2026-12-01', jours: 5}],
  aide_donnees_messages: [{id: 1, nom: 'Famille R', recu: '2026-12-03', jours: 3}],
+ edt_a_verifier: [{jour: '2026-12-16', intitule: 'Écriture sainte', classe: 1, message: 'Professeur à deux endroits'}],
  mes_accords: [{id: 7, genre: 'attestation', resume: 'Attestation de scolarité pour RABE Paul', demande_par: 'secr@gstf-faliarivo.ovh', demande_le: '2026-12-06T10:00:00Z', statut: 'en_attente', motif: null, decide_le: null}],
  demander_accord: 12, decider_accord: 'accorde',
  aide_a_faire: [{genre: 'demandes', titre: 'demande(s) en attente depuis plus de 3 jours', nombre: 2, urgence: 'haute', rubrique: 'demandes'}, {genre: 'livres', titre: 'livre(s) en retard à la bibliothèque', nombre: 1, urgence: 'normale', rubrique: 'bibliotheque'}]
@@ -34,6 +41,12 @@ QUESTIONS = [
     ("Quels séminaristes n’ont pas de photo ?", ["RABE", "photo, compte"], {}),
     ("Quelles demandes sont en attente ?", ["1 demande en attente", "5 jours"], {}),
     ("Quels messages n’ont pas eu de réponse ?", ["Famille R", "3 jours"], {}),
+    ("Quels livres sont en retard ?", ["1 livre en retard", "LECTEUR", "5 jours"], {}),
+    ("Combien d’heures restent pour chaque cours ?", ["Christologie", "18 h"], {}),
+    ("Y a-t-il des conflits dans l’emploi du temps ?", ["1 point à vérifier", "deux endroits"], {}),
+    ("Quels sont les rendez-vous du jour ?", ["1 rendez-vous", "dont 1 aujourd’hui"], {}),
+    ("Quelles échéances sont proches ?", ["Domaine OVH", "5 j"], {}),
+    ("Quels cours n’ont pas leurs notes verrouillées ?", ["1 cours", "Morale"], {}),
 ]
 
 
@@ -74,7 +87,7 @@ def essai(largeur, nom):
         pg.wait_for_timeout(1500)
         pg.evaluate("""() => { state.profil = {type: 'enseignant', role: 'secretariat', id: 's1', email: 'secr@gstf-faliarivo.ovh', nom: 'ESSAI', prenoms: 'Secr'};
             const o = sb.rpc.bind(sb); window.__refus = false;
-            sb.rpc = (n, a) => (n.startsWith('aide_donnees') || ['aide_a_faire', 'mes_accords', 'demander_accord', 'decider_accord'].includes(n)) ? (window.__appels.push({rpc: n, a}),
+            sb.rpc = (n, a) => (n.startsWith('aide_donnees') || ['aide_a_faire', 'mes_accords', 'demander_accord', 'decider_accord', 'edt_a_verifier'].includes(n)) ? (window.__appels.push({rpc: n, a}),
                 Promise.resolve(window.__refus ? {data: null, error: {message: 'Action non autorisée pour votre compte'}} : {data: window.__D1[n], error: null})) : o(n, a); }""")
         pg.evaluate("aideOuvrir()")
         pg.wait_for_timeout(1200)
@@ -164,8 +177,8 @@ try:
     essai(1280, "ordinateur")
 finally:
     srv.shutdown()
-lignes = ["## Réponses par les données (D1.1 à D1.6)", ""]
-lignes.append("- ✅ six questions : nombre, noms, Voir tout, Excel, semestre demandé, refus poli ; « À faire aujourd’hui » et « ✓ Fait » ; demande d’accord et réponse du Préfet (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes = ["## Réponses par les données (D1.1 à D1.12)", ""]
+lignes.append("- ✅ douze questions : nombre, noms, Voir tout, Excel, semestre demandé, refus poli ; « À faire aujourd’hui » et « ✓ Fait » ; demande d’accord et réponse du Préfet (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
