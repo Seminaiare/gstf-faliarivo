@@ -39,6 +39,7 @@ preparer-son-memoire.html
 # --- Pages des articles et des homélies (fabriquées chaque heure par le robot)
 articles/
 homelies/
+actualites/
 
 # --- Programme du site
 app.js

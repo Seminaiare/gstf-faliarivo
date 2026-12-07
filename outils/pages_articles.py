@@ -7,6 +7,7 @@ ne laissent voir que ce qui est public, déjà paru et sans lecteurs choisis). �
   articles/<id>-<titre>.html   une page par article (titre, auteur, résumé, texte gratuit, image)
   articles/index.html          la liste des articles
   homelies/<date>-<video>.html une page par homélie (titre, date, vidéo)
+  actualites/<id>-<titre>.html une page par actualité publique (v828 : sa photo et son titre dans l’aperçu Facebook et WhatsApp)
   sitemap-articles.xml         le plan de ces pages pour Google
 Rien n’est écrit ailleurs. Aucun secret : la clé publique est déjà dans le site.
 Essai sans réseau : ARTICLES_JSON=fichier.json HOMELIES_JSON=fichier.json python3 outils/pages_articles.py
@@ -128,7 +129,7 @@ def deja_la(dossier, motif):
     return {m.group(1) for f in os.listdir(d) for m in [re.match(motif, f)] if m}
 
 
-def garde_fou(A, H):
+def garde_fou(A, H, N=None):
     if os.environ.get('AUTORISER_SUPPRESSIONS') == 'oui':
         print('Déblocage manuel : les suppressions sont autorisées pour cette fois.')
         return
@@ -136,7 +137,7 @@ def garde_fou(A, H):
     for quoi, avant, apres in (
         ('articles', deja_la('articles', r'^(\d+)-.*\.html$'), {str(a['id']) for a in A}),
         ('homélies', deja_la('homelies', r'^(?:\d{4}-\d{2}-\d{2}|sans-date)-([A-Za-z0-9_-]{11})\.html$'), {h['video_id'] for h in H}),
-    ):
+    ) + ((('actualités', deja_la('actualites', r'^(\d+)-.*\.html$'), {str(a['id']) for a in N}),) if N is not None else ()):
         partis = sorted(avant - apres)
         if avant and not apres:
             pb.append(f'{quoi} : Supabase n’en donne AUCUN, alors que {len(avant)} page(s) existent')
@@ -186,7 +187,12 @@ def main():
         h['titre_source'] = h.get('titre') or ''
         h['titre'] = f"Homélie du dimanche {date_fr(h['dimanche'])}"
 
-    garde_fou(A, H)   # v599 : avant toute écriture
+    # v828 : les actualités publiques déjà parues (lues comme un visiteur : la base ne montre que les publiques)
+    N = lire('actualites', 'id,titre,texte,date_evenement,photos,public,publie_le,statut,resumes',
+             '&public=eq.true&order=publie_le.desc&limit=1000')
+    if not isinstance(N, list): raise ValueError('réponse inattendue de Supabase pour les actualités')
+    N = [a for a in N if a.get('public') and paru(a) and (a.get('statut') in (None, '', 'publie', 'publiee', 'publié'))]
+    garde_fou(A, H, N)   # v599 : avant toute écriture
     gardes = set(); plan = []
     for a in A:
         nom = nom_article(a); gardes.add(nom)
@@ -239,11 +245,35 @@ def main():
             if f.endswith('.html') and f not in gardesH:
                 os.remove(os.path.join(dossierH, f)); print('Page retirée : homelies/' + f)   # v599 : journal
 
+    gardesN = set()
+    for a in N:
+        nom = nom_article(a); gardesN.add(nom)
+        titre = a.get('titre') or 'Actualité'
+        photos = [p for p in (a.get('photos') or []) if isinstance(p, str) and p.startswith('https://')]
+        image = photos[0] if photos else ''
+        res = a.get('resumes') or {}
+        resume = (res.get('fr') if isinstance(res, dict) else '') or ''
+        texte = a.get('texte') or ''
+        desc = (resume or re.sub(r'\s+', ' ', texte)[:240]).strip() or 'Actualité du Grand Séminaire de Théologie de Faliarivo.'
+        quand = date_fr(a.get('date_evenement') or a.get('publie_le'))
+        corps = f'''<p class="meta">Actualité · {quand}</p>
+<h1>{E(titre)}</h1>
+{f'<img class="couv" src="{E(image)}" alt="">' if image else ''}
+{''.join(f'<p>{E(l.strip())}</p>' for l in texte.split(chr(10)) if l.strip())}
+<p style="margin-top:26px"><a class="btn" href="/?src=page-actu#actu={a['id']}">Voir sur le site du Séminaire →</a></p>'''
+        ecrire(f'actualites/{nom}', page(f'actualites/{nom}', titre, desc, image, corps, 'article'))
+        plan.append((f'actualites/{nom}', str(a.get('publie_le') or '')[:10], '0.5'))
+    dossierN = os.path.join(RACINE, 'actualites')
+    if os.path.isdir(dossierN):
+        for f in os.listdir(dossierN):
+            if re.match(r'^\d+-.*\.html$', f) and f not in gardesN:
+                os.remove(os.path.join(dossierN, f)); print('Page retirée : actualites/' + f)
+
     date_ok = re.compile(r'^\d{4}-\d{2}-\d{2}$')
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
         '  <url><loc>' + SITE + '/' + c + '</loc>' + ('<lastmod>' + d + '</lastmod>' if date_ok.match(d) else '') + '<priority>' + p + '</priority></url>\n' for c, d, p in plan) + '</urlset>\n'
     ecrire('sitemap-articles.xml', sm)
-    print(f'{len(A)} article(s), {len(H)} homélie(s)')
+    print(f'{len(A)} article(s), {len(H)} homélie(s), {len(N)} actualité(s)')
 
 
 if __name__ == '__main__':

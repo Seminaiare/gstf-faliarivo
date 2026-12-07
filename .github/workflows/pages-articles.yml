@@ -1,6 +1,6 @@
 # Pages publiques des articles et des homélies (pour Google, WhatsApp et Facebook).
 # Chaque heure, GitHub lit les articles PUBLICS comme un visiteur non connecté et met à jour
-# les dossiers articles/ et homelies/ et le fichier sitemap-articles.xml, et la page légère aujourdhui.html
+# les dossiers articles/, homelies/ et actualites/ (v828) et le fichier sitemap-articles.xml, et la page légère aujourdhui.html
 # (liturgie du jour, prochains événements publics, horaires, contact). Rien d’autre n’est touché.
 # Pour le lancer tout de suite : onglet « Actions » › « Pages des articles » › « Run workflow ».
 name: Pages des articles
@@ -45,6 +45,6 @@ jobs:
           git config user.name "Pages des articles"
           git config user.email "actions@users.noreply.github.com"
           # v599 : les pages des articles ne sont enregistrées que si leur fabrication a réussi
-          if [ "$PAGES_OK" = "success" ]; then for f in articles homelies sitemap-articles.xml; do if [ -e "$f" ]; then git add -A "$f"; fi; done; fi
+          if [ "$PAGES_OK" = "success" ]; then for f in articles homelies actualites sitemap-articles.xml; do if [ -e "$f" ]; then git add -A "$f"; fi; done; fi
           if [ -e aujourdhui.html ]; then git add -A aujourdhui.html; fi
           if git diff --cached --quiet; then echo "Rien de nouveau."; else git commit -m "Pages des articles mises à jour" && git push; fi
