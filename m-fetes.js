@@ -1,6 +1,7 @@
 /* GSTF : morceau « fetes » (v738 ; v739 : carte « Sainte Thérèse » pliée une fois, décor de Noël et de Nouvel An ; modèle marial ; v740 : couleurs vives, ciel et soleil ;
    v836 : impression avec marges de sécurité et traits de coupe, sans page du code QR ;
-   v837 : références bibliques sans capitales forcées, légende plus lisible, textes d’origine sans répétition), chargé à la demande.
+   v837 : références bibliques sans capitales forcées, légende plus lisible, textes d’origine sans répétition ;
+   v838 : option « Économie d’encre »), chargé à la demande.
    L'onglet « Fêtes » et Administration › Fêtes : tout est modifiable, comme le Sakafom-pitiavana.
    - Les réglages sont gardés dans reglages (clé « fetes ») ; sans réglage enregistré, les textes d'origine servent.
    - La carte de Noël est dessinée par le site à partir des réglages (A5, imprimable), sans image figée.
@@ -26,6 +27,7 @@
     noel_pied: "Noël 2026 · Krismasy 2026",
     noel_modele: "therese",
     noel_couleurs: "vives",
+    noel_encre: "complete",
     noel_image: "tableau",
     noel_img_nativite: "",
     noel_legende: "Gerard van Honthorst, L’Adoration des bergers (1622)",
@@ -65,6 +67,7 @@
     fp_carte: "non",
     fp_modele: "therese",
     fp_couleurs: "vives",
+    fp_encre: "complete",
     fp_titre_carte: "Fête patronale",
     fp_malgache: "",
     fp_img: "",
@@ -108,6 +111,7 @@
       ["noel_devise_ref", "Référence de la phrase finale", "text"],
       ["noel_pied", "Bas de la carte", "long"],
       ["noel_couleurs", "Couleurs (modèles Sainte Thérèse et carte bancaire)", "select:vives=Marevaka : ciel bleu, soleil, rouge et or,rouge=Rouge royal et or,vert=Vert sapin et or,bleu=Bleu marial et or,douces=Douces : crème et rose"],
+      ["noel_encre", "Encre (impression et aperçu)", "select:complete=Complète : fonds en couleur (pour un imprimeur),economie=Économie d’encre : fonds blancs (imprimante de bureau)"],
       ["noel_image", "Nativité sur la couverture (modèle Sainte Thérèse)", "select:tableau=Un tableau (Honthorst, ou l’image choisie ci-dessous),dessin=Le dessin du Séminaire,aucune=Aucune"],
       ["noel_img_nativite", "Image du tableau (vide = L’Adoration des bergers de Honthorst)", "image"],
       ["noel_legende", "Légende sous le tableau (vide = pas de légende)", "long"],
@@ -154,6 +158,7 @@
       ["fp_carte", "Montrer l’invitation (carte) dans l’onglet Fêtes", "select:non=Non (en préparation),oui=Oui"],
       ["fp_modele", "Modèle de l’invitation", "select:therese=Sainte Thérèse (médaillon, pluie de roses),nuit=Nuit étoilée,vitrail=Vitrail (verres de couleur),icone=Icône dorée (fond d’or),malagasy=Malagasy (lamba et terre rouge),enluminure=Enluminure (manuscrit, vigne et or),mosaique=Mosaïque (tesselles d’or et de bleu),brocart=Brocart (velours rouge et or),banque_v=Carte bancaire debout (105 × 148),banque_h=Carte bancaire couchée (148 × 105, pliée en haut)"],
       ["fp_couleurs", "Couleurs de l’invitation", "select:vives=Marevaka (ciel bleu et soleil),rouge=Rouge royal et or,vert=Vert sapin et or,bleu=Bleu marial et or,douces=Douces (crème et rose)"],
+      ["fp_encre", "Encre (impression et aperçu)", "select:complete=Complète : fonds en couleur (pour un imprimeur),economie=Économie d’encre : fonds blancs (imprimante de bureau)"],
       ["fp_titre_carte", "Couverture : grand titre", "text"],
       ["fp_malgache", "Couverture : ligne en malgache (vide = pas affichée)", "long"],
       ["fp_img", "Couverture : image dans le cadre doré (vide = la maison du Séminaire)", "image"],
@@ -325,17 +330,17 @@ ${ligne("fnc-pied", R.noel_pied)}
   /* éclats de lumière blancs, pour faire briller l'or */
   const eclats = (L) => L.map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k || 1})"><circle r="1.5" fill="#FFFFFF" opacity=".45"/><path d="M0 -3.2 L.32 -.32 L3.2 0 L.32 .32 L0 3.2 L-.32 .32 L-3.2 0 L-.32 -.32Z" fill="#FFFFFF"/></g>`).join("");
   const coinT = (u, orne) => (COINS[orne] || COINS.baroque)(u);
-  function cadreT(u, extra, or, vif, rayons, orne) {
+  function cadreT(u, extra, or, vif, rayons, orne, eco) {
     const W = 148, H = 210;
     return `<svg class="fnt-l" viewBox="0 0 ${W} ${H}" aria-hidden="true">${defsT(u, or || "#A9853F")}
-<rect width="${W}" height="${H}" fill="url(#tFond${u})"/>${vif ? `<linearGradient id="tCiel${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD0FF"/><stop offset=".28" stop-color="#DCEEFF"/><stop offset=".5" stop-color="#FFF8E1"/><stop offset="1" stop-color="#FFFDF5"/></linearGradient><radialGradient id="tSol${u}" cx=".5" cy="0" r=".6"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".3" stop-color="#FFF3B0" stop-opacity=".95"/><stop offset=".7" stop-color="#FFE27A" stop-opacity=".35"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient><rect width="${W}" height="${H}" fill="url(#tCiel${u})"/><rect width="${W}" height="${H * .75}" fill="url(#tSol${u})"/><g stroke="#FFE27A" stroke-width="2.4" opacity="${rayons ? .42 : 0}">${[...Array(13)].map((_, i) => { const a = Math.PI * (0.12 + i * 0.0635); return `<line x1="74" y1="-4" x2="${(74 + Math.cos(a) * 190).toFixed(1)}" y2="${(-4 + Math.sin(a) * 190).toFixed(1)}"/>`; }).join("")}</g>` : ""}
+<rect width="${W}" height="${H}" fill="${eco ? "#FFFFFF" : `url(#tFond${u})`}"/>${vif && !eco ? `<linearGradient id="tCiel${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD0FF"/><stop offset=".28" stop-color="#DCEEFF"/><stop offset=".5" stop-color="#FFF8E1"/><stop offset="1" stop-color="#FFFDF5"/></linearGradient><radialGradient id="tSol${u}" cx=".5" cy="0" r=".6"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".3" stop-color="#FFF3B0" stop-opacity=".95"/><stop offset=".7" stop-color="#FFE27A" stop-opacity=".35"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient><rect width="${W}" height="${H}" fill="url(#tCiel${u})"/><rect width="${W}" height="${H * .75}" fill="url(#tSol${u})"/><g stroke="#FFE27A" stroke-width="2.4" opacity="${rayons ? .42 : 0}">${[...Array(13)].map((_, i) => { const a = Math.PI * (0.12 + i * 0.0635); return `<line x1="74" y1="-4" x2="${(74 + Math.cos(a) * 190).toFixed(1)}" y2="${(-4 + Math.sin(a) * 190).toFixed(1)}"/>`; }).join("")}</g>` : ""}
 <rect x="5" y="5" width="${W - 10}" height="${H - 10}" rx="4" fill="none" stroke="url(#tOr${u})" stroke-width=".7"/>
 <rect x="7" y="7" width="${W - 14}" height="${H - 14}" rx="3" fill="none" stroke="url(#tOr${u})" stroke-width=".18" stroke-dasharray=".3 .7" stroke-linecap="round"/>
 <rect x="8.6" y="8.6" width="${W - 17.2}" height="${H - 17.2}" rx="2.4" fill="none" stroke="url(#tOr${u})" stroke-width=".25"/>
 ${orne === false ? "" : `${coinT(u, orne)}<g transform="translate(${W} 0) scale(-1 1)"><use href="#tCoin${u}"/></g><g transform="translate(0 ${H}) scale(1 -1)"><use href="#tCoin${u}"/></g><g transform="translate(${W} ${H}) scale(-1 -1)"><use href="#tCoin${u}"/></g>
 <g id="tFl${u}" fill="url(#tOr${u})" stroke="#8E6A1E" stroke-width=".15"><path d="M0 -1.6 C3 -1.6 6 -4.6 10 -3.6 C7.2 -2.4 5.2 -.6 0 0 C5.2 .6 7.2 2.4 10 3.6 C6 4.6 3 1.6 0 1.6Z"/><path d="M0 -1.6 C-3 -1.6 -6 -4.6 -10 -3.6 C-7.2 -2.4 -5.2 -.6 0 0 C-5.2 .6 -7.2 2.4 -10 3.6 C-6 4.6 -3 1.6 0 1.6Z"/><circle r="1.5"/><circle r=".7" fill="#E01F3D" stroke="none"/></g>
 <use href="#tFl${u}" transform="translate(${W / 2} ${H - 5.2}) scale(.7)"/><use href="#tFl${u}" transform="translate(5.2 ${H / 2}) rotate(90) scale(.7)"/><use href="#tFl${u}" transform="translate(${W - 5.2} ${H / 2}) rotate(90) scale(.7)"/>`}
-${extra}${vif ? eclats([[W / 2, 5, .9], [5, H / 2, .8], [W - 5, H / 2, .8], [9.5, 9.5, .7], [W - 9.5, H - 9.5, .7]]) : ""}</svg>`;
+${extra}${vif && !eco ? eclats([[W / 2, 5, .9], [5, H / 2, .8], [W - 5, H / 2, .8], [9.5, 9.5, .7], [W - 9.5, H - 9.5, .7]]) : ""}</svg>`;
   }
   /* pétales et petites étoiles, placés à la main pour rester légers et loin du texte */
   const semis = (u, L) => L.map(([g, x, y, a, k], i) => `<use href="#${g === "p" ? (i % 3 === 2 ? "tPv" : "tPt") : "tEt"}${u}" transform="translate(${x} ${y}) rotate(${a}) scale(${k})"/>`).join("");
@@ -421,7 +426,7 @@ ${(R.__fete ? rosesF : bouquetT)(u, 27, 97, 1, .8)}${gloireF(u, 18.5, 17.5, 8)}$
   function mapFete(R) {
     const quand = [dateFr(R.fp_date), R.fp_heure].filter(plein).join(" · ");
     const lieu = [[dateFr(R.fp_date), plein(R.fp_heure) ? "à " + R.fp_heure : ""].filter(plein).join(", "), R.fp_lieu].filter(plein).join(", ");
-    return { ...R, __fete: 1, noel_modele: ["therese", ...MODELES_G].includes(R.fp_modele) ? R.fp_modele : "therese", noel_couleurs: R.fp_couleurs, noel_image: "tableau", noel_img_nativite: R.fp_img, noel_legende: R.fp_legende,
+    return { ...R, __fete: 1, noel_modele: ["therese", ...MODELES_G].includes(R.fp_modele) ? R.fp_modele : "therese", noel_couleurs: R.fp_couleurs, noel_encre: R.fp_encre, noel_image: "tableau", noel_img_nativite: R.fp_img, noel_legende: R.fp_legende,
       noel_img_saint: R.fp_img_saint, noel_ruban: R.fp_saint, noel_titre: R.fp_titre_carte, noel_sous_titre: quand, noel_malgache: R.fp_malgache, noel_annee: R.fp_titre,
       noel_guirlandes: R.fp_guirlandes, noel_anges: R.fp_anges, noel_ornements: R.fp_ornements, noel_coins: R.fp_coins, noel_acclamation: R.fp_acclamation,
       noel_verset: R.fp_verset_carte, noel_verset_ref: R.fp_verset_carte_ref, noel_verset_mg: R.fp_verset_mg, noel_verset_mg_ref: R.fp_verset_mg_ref,
@@ -451,7 +456,8 @@ ${plein(R.fp_reservations) ? `<p style="margin-top:1.5mm;font-size:10.5pt;font-s
     const BQ = R.__fete ? rosesF : bouquetT;
     const th = theme(R), vif = !!th;
     const or = vif && couleur(R.noel_or, DEFAUT.noel_or) === DEFAUT.noel_or ? "#D4A017" : couleur(R.noel_or, DEFAUT.noel_or), t = (x) => esc(x);
-    const face = (u, deco, corps, rayons) => `${CSS_T}<div class="fnt">${cadreT(u, deco, or, vif, rayons, R.noel_ornements === "non" ? false : R.noel_coins || "baroque")}${corps}</div>`;
+    const eco = R.noel_encre === "economie";
+    const face = (u, deco, corps, rayons) => `${CSS_T}<div class="fnt"${eco ? ' style="background:#FFFFFF"' : ""}>${cadreT(u, deco, or, vif, rayons, R.noel_ornements === "non" ? false : R.noel_coins || "baroque", eco)}${corps}</div>`;
     const medaillon = (u, l, tp, w) => `<div style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;height:${(w * 1.32).toFixed(1)}mm"><svg viewBox="0 0 50 66" style="position:absolute;inset:0;width:100%;height:100%;display:block" aria-hidden="true"><ellipse cx="25" cy="33" rx="23.8" ry="31.8" fill="#FFFDF6"/></svg><img src="${esc(image(R.noel_img_saint, "sk-therese-marial.webp"))}" alt="" style="position:absolute;left:8%;top:6%;width:84%;height:88%;object-fit:cover;object-position:50% 20%;border-radius:50%"><svg viewBox="0 0 50 66" style="position:absolute;inset:0;width:100%;height:100%;display:block" aria-hidden="true"><ellipse cx="25" cy="33" rx="23.8" ry="31.8" fill="none" stroke="url(#tOr${u})" stroke-width="1.6"/><ellipse cx="25" cy="33" rx="21.2" ry="29.2" fill="none" stroke="#C9788A" stroke-width=".45"/></svg></div>`;
     const entete = [R.noel_entete_1, R.noel_entete_2].filter(plein).map(t).join(" · ");
     const filet = `<svg viewBox="0 0 60 6" style="width:46mm;height:4.6mm;display:block;margin:2mm auto 1mm" aria-hidden="true"><line x1="2" y1="3" x2="24" y2="3" stroke="${esc(or)}" stroke-width=".4"/><line x1="36" y1="3" x2="58" y2="3" stroke="${esc(or)}" stroke-width=".4"/><path d="M30 .2 L30.9 2.1 L32.8 3 L30.9 3.9 L30 5.8 L29.1 3.9 L27.2 3 L29.1 2.1Z" fill="${esc(or)}"/></svg>`;
@@ -620,12 +626,23 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
 .fnt.fg-brocart{background:#7A0F1E;color:#3B0A0A}.fg-brocart .fnt-ti{color:#F7DC7A;text-shadow:0 .4mm 0 #3B0508,0 0 2mm rgba(247,220,122,.35)}.fg-brocart .fnt-cap{color:#F3D98B}
 .fg-brocart .fg-p{background:#FFF7E8;border:.8mm solid #D4AF37;box-shadow:inset 0 0 0 1.2mm #FFF7E8,inset 0 0 0 1.5mm #7A0F1E,0 1mm 3mm rgba(30,0,0,.45)}
 .fg-brocart .fg-p .fnt-ti,.fg-brocart .fg-in .fnt-ti{color:#8B1A1A;text-shadow:none}.fg-brocart .fg-p .fnt-cap,.fg-brocart .fg-in .fnt-cap{color:#7A0F1E}.fnt.fg-brocart>p{color:#FCEBC4}
-.fnt.fg-malagasy>p,.fnt.fg-nuit>p,.fnt.fg-banque>p{color:#FFF3D6}.fg .fg-p{position:absolute;border-radius:3mm}.fg p.fg-l{text-align:left!important}.fg p.fg-r{text-align:right!important}
+.fnt.fg-malagasy>p,.fnt.fg-nuit>p,.fnt.fg-banque>p{color:#FFF3D6}
+.fnt.fg.fg-eco{background:#FFFFFF;color:#3B2414}.fg-eco *{text-shadow:none!important}.fg-eco .fnt-ti{color:#9E1B32!important}.fg-eco .fnt-cap{color:#8E6A1E!important}
+.fg-eco .fnt-or{background:linear-gradient(180deg,#E6C873 0%,#B8912F 45%,#8E6A1E 60%,#D9B860 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.fg-eco p:not(.fnt-ti):not(.fnt-cap):not([style*="background"]){color:#3B2414!important}.fg-eco p[style*="rgba(255,255,255,.16)"]{background:#0B1E5B!important}
+.fg-eco .fg-p{background:#FFFFFF!important;box-shadow:none!important;border:.35mm solid #C9A656!important}.fg .fg-p{position:absolute;border-radius:3mm}.fg p.fg-l{text-align:left!important}.fg p.fg-r{text-align:right!important}
 </style>`;
   /* le décor de fond, propre à chaque modèle (n = numéro de la face : 0 couverture, 1 et 2 intérieur, 3 dos) */
   function fondG(st, u, W, H, n, R, or) {
     const tr = (i, a) => ((Math.sin(i * 12.9898 + a * 78.233) * 43758.5453) % 1 + 1) % 1;
     let g = "";
+    /* v838 : « Économie d’encre » : fond blanc, cadre de la couleur du modèle, angles dorés, quelques étoiles ou pétales ; les bouquets et les images restent */
+    if (R.noel_encre === "economie") {
+      const ac = { nuit: "#1E3A8A", vitrail: "#1B1B1B", icone: "#7A0E14", malagasy: "#1F6B46", enluminure: "#8B1A1A", mosaique: "#0E7490", brocart: "#7A0F1E", banque: "#0B1E5B" }[st] || "#8E6A1E";
+      g += `<rect width="${W}" height="${H}" fill="#FFFFFF"/><rect x="5" y="5" width="${W - 10}" height="${H - 10}" rx="2.5" fill="none" stroke="${ac}" stroke-width=".6"/><rect x="7" y="7" width="${W - 14}" height="${H - 14}" rx="2" fill="none" stroke="url(#tOr${u})" stroke-width=".35"/>${coinsP(u, 7, 7, W - 7, H - 7)}`;
+      g += [...Array(10)].map((_, i) => `<use href="#${R.__fete && i % 2 ? "tPt" : "tEt"}${u}" transform="translate(${(i % 2 ? W - 13 + tr(i, 8) * 4 : 9 + tr(i, 8) * 4).toFixed(1)} ${(22 + tr(i, 9) * (H - 44)).toFixed(1)}) rotate(${(tr(i, 10) * 90).toFixed(0)}) scale(${(.5 + tr(i, 11) * .4).toFixed(2)})"/>`).join("");
+      return `<svg class="fnt-l" viewBox="0 0 ${W} ${H}" style="width:${W}mm;height:${H}mm" aria-hidden="true">${defsT(u, or)}${g}</svg>`;
+    }
     if (st === "nuit") {
       g += `<radialGradient id="gN${u}" cx=".5" cy=".12" r="1.05"><stop offset="0" stop-color="#3159C4"/><stop offset=".35" stop-color="#18307E"/><stop offset=".7" stop-color="#0C1A4F"/><stop offset="1" stop-color="#060D2E"/></radialGradient><rect width="${W}" height="${H}" fill="url(#gN${u})"/>`;
       g += `<ellipse cx="${W * .55}" cy="${H * .3}" rx="${W * .7}" ry="${H * .09}" transform="rotate(-24 ${W * .55} ${H * .3})" fill="#BFD4FF" opacity=".08"/>`;
@@ -726,7 +743,7 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     const W = H_ ? 210 : 148, H = H_ ? 148.5 : 210, t = (x) => esc(x), dy = st === "malagasy" ? 7 : st === "nuit" ? 6 : 0;
     const or = st === "icone" ? "#7A0E14" : st === "malagasy" ? "#1F6B46" : st === "vitrail" ? "#B8862A" : st === "enluminure" ? "#8B1A1A" : st === "mosaique" ? "#7A0E14" : st === "brocart" ? "#B8862A" : "#D4AF37";
     const orT = st === "banque" ? "#F1E3B5" : st === "nuit" ? "#F2D27A" : or;
-    const face = (n, corps, extra) => { const u = "-g" + (++numero); return `${CSS_T}${CSS_G}<div class="fnt fg fg-${st}" style="width:${W}mm;height:${H}mm">${fondG(st, u, W, H, n, R, or).replace("</svg>", (extra ? extra(u) : "") + "</svg>")}${corps}</div>`; };
+    const face = (n, corps, extra) => { const u = "-g" + (++numero); return `${CSS_T}${CSS_G}<div class="fnt fg fg-${st}${R.noel_encre === "economie" ? " fg-eco" : ""}" style="width:${W}mm;height:${H}mm">${fondG(st, u, W, H, n, R, or).replace("</svg>", (extra ? extra(u) : "") + "</svg>")}${corps}</div>`; };
     const cadreImg = { enluminure: "border:.8mm solid #1E3A8A;border-radius:1mm;box-shadow:0 0 0 .6mm #F7DC7A,0 0 0 1.2mm #8B1A1A,0 1.2mm 3mm rgba(60,30,0,.3)", mosaique: "border:1.2mm solid #0E7490;border-radius:50% 50% 1mm 1mm / 22% 22% 1mm 1mm;box-shadow:0 0 0 .6mm #F7F0DC,0 0 0 1.4mm #B3122E,0 1.5mm 3mm rgba(40,20,0,.4)", brocart: "border:1mm solid #D4AF37;border-radius:2mm;box-shadow:0 0 0 .5mm #4A0710,0 0 0 1.1mm #F3D98B,0 1.5mm 4mm rgba(0,0,0,.5)", nuit: "border:.6mm solid #D4AF37;border-radius:1.5mm;box-shadow:0 0 5mm rgba(247,215,116,.5)", vitrail: "border:1mm solid #1B1B1B;border-radius:50% 50% 1.5mm 1.5mm / 26% 26% 1.5mm 1.5mm;box-shadow:0 0 0 .5mm #D4AF37", icone: "border:1.2mm solid #7A0E14;border-radius:50% 50% 1mm 1mm / 24% 24% 1mm 1mm;box-shadow:0 0 0 .7mm #F3D98B,0 0 0 1.5mm #7A0E14,0 1.5mm 3mm rgba(60,20,0,.35)", malagasy: "border:1mm solid #F4EBD0;border-radius:1mm;box-shadow:0 0 0 .8mm #1F6B46,0 0 0 1.6mm #E9C46A,0 1.5mm 3mm rgba(40,10,0,.4)", banque: "border:.35mm solid rgba(255,255,255,.65);border-radius:3mm;box-shadow:0 1.5mm 4mm rgba(0,0,0,.4)" }[st];
     const maison = !image(R.noel_img_nativite, "") && R.__fete;
     const img = (l, tp, w, h) => R.noel_image === "aucune" ? "" : `<div style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;height:${h}mm;overflow:hidden;${cadreImg}"><img src="${esc(maison ? "marial-maison6-m.webp" : image(R.noel_img_nativite, "fetes-nativite-honthorst.webp"))}" alt="${esc(R.noel_legende || "")}" style="display:block;width:100%;height:100%;object-fit:cover;${maison ? "object-position:50% 88%;transform:scale(1.45);transform-origin:50% 86%" : ""}"></div>`;
@@ -905,6 +922,7 @@ ${logo(146, 14, 16)}
   const versFichier = (c, nom) => new Promise((ok, ko) => c.toBlob((b) => (b ? ok(new File([b], nom, { type: "image/jpeg" })) : ko(new Error("Image impossible sur ce navigateur"))), "image/jpeg", 0.9));
   /* les morceaux : couverture et message (intérieur droit), ou la carte seule */
   async function morceaux(R, lpx) {
+    R = { ...R, noel_encre: "complete", fp_encre: "complete" }; /* v838 : les images gardent les fonds en couleur, même en « Économie d’encre » */
     const F4 = faces(R);
     const [L, Hh] = F4.length > 1 ? dimsFaces(R) : [560, 794];
     const cv = await dessiner(F4[0][1], L, Hh, lpx);
@@ -1130,7 +1148,7 @@ ${logo(146, 14, 16)}
       <li><b>Choisir le décor</b> : anges, guirlandes, ornements dorés et feux d’artifice se montrent ou se cachent un par un.</li>
       <li><b>Les textes</b> : versets en français tirés de la <b>Bible de Jérusalem</b> uniquement ; faites relire le verset et les lignes en malgache par un locuteur, à partir du Baiboly utilisé au Séminaire. <b>⚠️ Le verset malgache (Lk 2, 14) n’a pas encore été relu : ne lancez aucun tirage avant cette relecture.</b> Les références s’écrivent comme dans la Bible de Jérusalem (« Lc 2, 14 », « Mt 1, 23 ») : la carte les garde telles quelles.</li>
       <li><b>Enregistrer</b> : « Enregistrer les réglages ». L’onglet Fêtes du site est aussitôt à jour, sans nouvelle version du site.</li>
-      <li><b>Imprimer la carte</b> : « 🖨 Imprimer (A4, 2 cartes) ». <b>Toujours un essai sur papier ordinaire d’abord</b>, pour vérifier que le recto et le verso coïncident. Puis papier de 250 à 300 g, mat ou satiné. Dans la fenêtre d’impression : <b>Marges : aucune</b>, <b>Échelle : 100 %</b> (ou « Taille réelle », jamais « Ajuster à la page »), <b>recto-verso en retournant sur le bord long</b> (pour la carte couchée, certaines imprimantes demandent « bord court » : l’essai le dira). Couper le long des traits de coupe (aux coins de chaque carte), puis plier au repère pointillé (carte fermée : environ 99 × 141 mm ; couchée : environ 137 × 97 mm).</li>
+      <li><b>Imprimer la carte</b> : « 🖨 Imprimer (A4, 2 cartes) ». <b>Toujours un essai sur papier ordinaire d’abord</b>, pour vérifier que le recto et le verso coïncident. Puis papier de 250 à 300 g, mat ou satiné. Dans la fenêtre d’impression : <b>Marges : aucune</b>, <b>Échelle : 100 %</b> (ou « Taille réelle », jamais « Ajuster à la page »), <b>recto-verso en retournant sur le bord long</b> (pour la carte couchée, certaines imprimantes demandent « bord court » : l’essai le dira). Couper le long des traits de coupe (aux coins de chaque carte), puis plier au repère pointillé (carte fermée : environ 99 × 141 mm ; couchée : environ 137 × 97 mm). Pour une imprimante de bureau, choisissez « Encre : Économie d’encre » (fonds blancs) ; gardez « Complète » pour un imprimeur.</li>
       <li><b>Imprimer les enveloppes</b> : « ✉ Imprimer l’enveloppe (C6) », sur enveloppes C6 (114 × 162 mm), avec « Marges : aucune » et « Échelle : 100 % ». Le dessin garde 5 mm de blanc sur les bords. Faites d’abord un essai sur papier ordinaire.</li>
       <li><b>Envoyer et afficher</b> (cadre « 📤 Envoyer et afficher la carte ») : « 📱 Partager (WhatsApp…) » sur le téléphone ; « Statut WhatsApp » ; « Affiche A4 (ou A3) » pour le panneau ; « Image pour écran » pour la télévision ou le projecteur ; pour l’e-mail, télécharger l’image, « Préparer l’e-mail », puis joindre l’image.</li>
       <li><b>Invitation à la fête patronale</b> (dernier dimanche d’octobre) : même carte que Noël, avec son propre contenu, dans le groupe « Fête patronale · l’invitation ». Remplir la date, l’heure, le lieu et le programme, choisir les couleurs et l’image, puis regarder l’« Aperçu de l’invitation ». Mettre « Montrer l’invitation » sur Oui quand tout est confirmé. Imprimer et envoyer comme la carte de Noël.</li>
