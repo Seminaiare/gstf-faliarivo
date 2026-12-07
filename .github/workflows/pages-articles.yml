@@ -47,4 +47,5 @@ jobs:
           # v599 : les pages des articles ne sont enregistrées que si leur fabrication a réussi
           if [ "$PAGES_OK" = "success" ]; then for f in articles homelies actualites sitemap-articles.xml; do if [ -e "$f" ]; then git add -A "$f"; fi; done; fi
           if [ -e aujourdhui.html ]; then git add -A aujourdhui.html; fi
+          if [ -e aujourdhui.json ]; then git add -A aujourdhui.json; fi   # v840 : liturgie et devise lues dès l’ouverture de l’accueil
           if git diff --cached --quiet; then echo "Rien de nouveau."; else git commit -m "Pages des articles mises à jour" && git push; fi

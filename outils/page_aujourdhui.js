@@ -67,6 +67,28 @@ ${messes ? `<p>Messes : ${E((messes.e || []).join(' '))}</p>` : '<p>Messes : dem
 </body></html>
 `;
   fs.writeFileSync(path.join(RACINE, 'aujourdhui.html'), html);
+
+  /* v840 : aujourdhui.json, moins de 3 Ko, lu par l’accueil dès l’ouverture (avant le programme du site) pour afficher
+     tout de suite la devise et la liturgie du jour en 3G. Sept jours d’avance : si le robot s’arrête, l’accueil reste juste une semaine.
+     Seulement ce qui est public : la liturgie (calcul du site) et la devise de l’année (réglage « apparence », public). */
+  let ap = {};
+  try { const r = await lire('APPARENCE', '/rest/v1/reglages?select=valeur&cle=eq.apparence'); ap = (r[0] && r[0].valeur) || {}; } catch (e) { console.error(e.message); }
+  const jours = [];
+  for (let i = 0; i < 7; i++) {
+    const d = iso(plusJours(parseIso(auj), i)), l = liturgieDuJour(d);
+    jours.push({ d, libelle: l.libelle, temps: l.temps, couleur: l.couleur, fete: l.fete || '', rang: l.rang || '', aelf: l.aelf });
+  }
+  const m = ap.marial || {};
+  const json = JSON.stringify({
+    maj: auj,
+    marial: /^marial/.test(String(ap.theme || '')) && !m.carrousel,
+    photo: m.photo ? `${SB}/storage/v1/object/public/actualites/${m.photo}` : '',
+    devise: String(ap.devise || '').trim().replace(/^«\s*|\s*»$/g, '').replace(/[.\s]+$/, ''),
+    ref: String(ap.devise_ref || '').trim().replace(/^[(\s]+|[)\s.]+$/g, ''),
+    jours
+  });
+  fs.writeFileSync(path.join(RACINE, 'aujourdhui.json'), json + '\n');
+  console.log('aujourdhui.json :', Buffer.byteLength(json), 'octets');
   console.log('aujourdhui.html :', Buffer.byteLength(html), 'octets ·', L.libelle, '·', ag.length, 'événement(s)');
 }
 main().catch(e => { console.error(e); process.exit(1); });

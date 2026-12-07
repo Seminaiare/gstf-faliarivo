@@ -26,6 +26,7 @@ index.html
 offline.html
 restauration.html
 aujourdhui.html
+aujourdhui.json
 le-seminaire.html
 programme-des-etudes.html
 corps-enseignant.html
@@ -124,6 +125,7 @@ lectorat-2026-480.webp
 lectorat-2026-720.webp
 marial-maison6.webp
 marial-maison6-m.webp
+marial-maison6-t.webp
 parolin-1.webp
 parolin-2.webp
 parolin-3.webp

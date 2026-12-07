@@ -225,7 +225,10 @@
     if (vie) doublon(vie, ![...vie.children].some((c) => !c.hidden));
   }
 
-  function tout() { majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); outils(); doublons(); }
+  /* 17. (v840) le premier écran immédiat (#accRapide) s’efface dès que le vrai haut de page est là */
+  function rapide() { const r = $q("#accRapide"), m = $q("#accMarial"); if (r && m && m.children.length) r.remove(); }
+
+  function tout() { rapide(); majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); outils(); doublons(); }
   let t = 0;
   const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(tout, 120); });
   mo.observe(panneau, { childList: true, subtree: true });

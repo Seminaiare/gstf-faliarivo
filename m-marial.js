@@ -549,7 +549,7 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
   }
   function enTete(conf, l) {
     const [c1, c2] = ciel(l, conf), orn = teinteOrnements(l, conf), petit = matchMedia("(max-width: 799px)").matches;
-    let photo = (petit || (typeof LEGER !== "undefined" && LEGER)) ? "marial-maison6-m.webp" : "marial-maison6.webp";
+    let photo = (petit || (typeof LEGER !== "undefined" && LEGER)) ? "marial-maison6-t.webp" : "marial-maison6.webp";   /* v840 : -t, 57 Ko pour le téléphone et la 3G (-m reste pour les cartes de Noël) */
     try { if (conf.photo && typeof photoUrl === "function") photo = photoUrl(conf.photo); } catch (e) {}
     const imm = estImmaculee(l), pat = estPatronne();
     let fete = "";
