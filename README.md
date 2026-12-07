@@ -46,7 +46,7 @@ Les essais du garde-fou tournent avec une **fausse base** (`outils/fausse_base_e
 
 ## 4. Les fichiers SQL (changer la base)
 
-- Ils sont numérotés à la suite. **Prochain numéro libre : 272** (le 271 est celui de la v855). Tenir le registre des numéros dans le dossier de passation, pour ne jamais donner deux fois le même.
+- Ils sont numérotés à la suite. **Prochain numéro libre : 273** (le 271 est celui de la v855, le 272 celui de la v856). Tenir le registre des numéros dans le dossier de passation, pour ne jamais donner deux fois le même.
 - Ils ne vont **jamais** dans ce dépôt public : dans le dépôt privé `gstf-sauvegarde/supabase`.
 - Chacun s’essaie d’abord sur le projet d’essai, puis s’exécute d’un bloc dans Supabase › SQL Editor, et finit par une lecture de contrôle qui ne montre que des nombres.
 - Une nouvelle fonction de la base n’a aucun droit par défaut : accorder `EXECUTE` explicitement, et contrôler les droits dans la fonction.
@@ -78,6 +78,8 @@ L’Aide doit connaître chaque fonction du site. C’est le garde-fou qui le v�
 - au moins **3 questions** au banc, dans `outils/questions_aide.json`, écrites comme les vraies (sans accents, avec des fautes) : `{"role":"a","q":"la question","attendu":["Titre exact de la fiche"]}`. Rôles : `v` visiteur, `e` étudiant, `p` professeur, `a` administration, `s` secrétariat, `d` éducateur, `b` bibliothécaire. Les questions de la secrétaire (banc « Secrétariat », C6) ont le rôle `s` ; celles qui ne trouvent pas encore la bonne réponse sont la liste de travail de l’Aide. Quand la question passe, ajouter `"ref":"juste"` : elle ne pourra plus reculer ;
 - si la fiche couvre un onglet ou une rubrique, mettre à jour `outils/couverture_aide.json` (case `ok` et sa référence) et les deux nombres de `window.AIDE_COUVERTURE` dans `aide.js` ;
 - si la fonction sert à la secrétaire, une leçon ou une étape dans « 🎓 Me former ».
+
+**La mémoire du poste (H3)** : les réponses du Père Préfet sont dans la table `memoire_poste` (fichier SQL 272), fermée sauf par ses fonctions `memoire_*`. Un brouillon n’est lu que par le Père Préfet ; une réponse validée devient une réponse de l’Aide pour l’administration (`memoireFichesMettre` dans `aide.js`). Les questions proposées sont dans `MEMOIRE_QUESTIONS`. Essai : `outils/essai_memoire.py`.
 
 **Une réponse par les données** (« qui… », « combien… ») : une fonction dans `AIDE_LIVE` (voir `d_absences` ou `d_edu_absences` dans `aide.js`) qui lit une fonction de la base préparée (`sb.rpc`) ou une table protégée par la sécurité par ligne. Jamais une requête construite à partir du texte de la question.
 

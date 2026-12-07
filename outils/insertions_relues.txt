@@ -144,3 +144,4 @@ espace.js	.id}_${Math.round(Number(o.montant))}Ar_	nom(o.libelle||o.categorie)	n
 app.js	e ? Elle ne sera jamais enregistrée.\n\n	x.resume||x.type	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
 app.js	ie",`Refaites l’appel ou les notes de «	(C[d.cid]||{}).nom||d.cid	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
 app.js	filter(x=>x.statut==="A").length;return`	c.nom||"Cours"	résumé d'une saisie hors connexion : gardé comme texte, affiché seulement avec esc() (fenêtre du compteur) ou dans confirm()
+aide.js	nses</p><ul class="flex flex-col gap-2">	s.autres.map(r=>memoireCarte({...r,q:r.question})).join("")	HTML fabriqué par memoireCarte (v856, H3), qui protège chaque texte avec esc() : question, réponse, étapes, clé

@@ -92,6 +92,7 @@ m2_memoires
 m2_notes_admin
 m2_reglages
 memoire
+memoire_poste
 memoires
 messages_contact
 notes
