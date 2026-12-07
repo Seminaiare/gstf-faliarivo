@@ -289,3 +289,6 @@ f_economat_joindre_et_controler_les_pieces_fac	263_aide_fiches_reservees
 d5_plagiat_documents	266_aide_d5_lot1	page
 d5_stats_documents	266_aide_d5_lot1	page
 d5_conseil_reparer	266_aide_d5_lot1	
+d5_articles_documents	267_aide_d5_lot2	
+d5_groupes_documents	267_aide_d5_lot2	
+d5_livret_donnees	267_aide_d5_lot2	
