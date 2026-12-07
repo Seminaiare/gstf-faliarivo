@@ -25,6 +25,8 @@ def route(r):
     u = r.request.url
     if u.startswith(f"http://127.0.0.1:{PORT}") or "cdn.jsdelivr.net" in u:
         return r.continue_()
+    if "supabase.co/rest/v1/essai_coupe" in u and r.request.method == "POST":
+        return r.abort("connectionreset")   # v829 : envoi coupé avant d’arriver
     if "supabase.co/rest/v1/essai_table" in u and r.request.method == "POST":
         return r.fulfill(status=403, content_type="application/json", body=json.dumps({"message": "permission denied for table essai_table", "code": "42501"}))
     return r.fulfill(status=204, body="")
@@ -58,10 +60,19 @@ with sync_playwright() as p:
                 pb.append(f"la liste ne dit pas la table et l'opération : {t[:120]}")
             if "VALEUR-SAISIE" in t or "VALEUR-SAISIE" in pg.evaluate("localStorage.getItem('gstf-erreurs')||''"):
                 pb.append("une valeur saisie est gardée dans la liste des erreurs")
+        # v829 : un envoi coupé (réseau) est noté aussi
+        n0 = pg.evaluate("JSON.parse(localStorage.getItem('gstf-erreurs')||'[]').length")
+        pg.evaluate("async()=>{try{await sb.from('essai_coupe').insert({secret:'VALEUR-COUPEE'})}catch(e){}}")
+        pg.wait_for_timeout(800)
+        l = pg.evaluate("JSON.parse(localStorage.getItem('gstf-erreurs')||'[]')")
+        if len(l) <= n0 or l[0].get("quoi") != "essai_coupe" or l[0].get("statut") != 0:
+            pb.append(f"un envoi coupé par le réseau n'est pas noté dans la liste ({l[:1]})")
+        if "VALEUR-COUPEE" in pg.evaluate("localStorage.getItem('gstf-erreurs')||''"):
+            pb.append("une valeur saisie est gardée dans la liste des erreurs (envoi coupé)")
     b.close()
-print("## Erreurs d'enregistrement visibles (v809)\n")
+print("## Erreurs d'enregistrement visibles (v809, v829)\n")
 if pb:
     for x in pb:
         print("- ❌ " + x)
     sys.exit(1)
-print("- ✅ un envoi refusé est rendu au code, signalé par « ⚠️ 1 » et listé sans les valeurs saisies.")
+print("- ✅ un envoi refusé est rendu au code, signalé par « ⚠️ 1 » et listé sans les valeurs saisies ; un envoi coupé par le réseau est noté aussi (v829).")
