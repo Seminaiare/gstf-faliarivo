@@ -1,0 +1,537 @@
+# G3 · fiches de l’Aide qui existaient à la v854, avant la règle « fini ». Une par ligne : q<TAB>titre (aide.js) ou perso<TAB>identifiant (aide_personnel).
+# Toute fiche ABSENTE de cette liste est nouvelle : outils/essai_fini.py exige au moins 3 questions du banc (outils/questions_aide.json) qui l’attendent.
+# Ne pas y ajouter une fiche nouvelle pour échapper à la règle : écrire ses 3 questions.
+q	Accueil : rien de neuf, saint du jour ou lectures absents
+q	Administration ou Paramètres : où sont les réglages ?
+q	Adresse de secours du site (bandeau jaune) : qu’est-ce que c’est ?
+q	Adresse du Séminaire et comment venir
+q	Agenda : « Dates incohérentes », événement non ajouté ou calendrier du téléphone vide
+q	Agrandir le texte du site
+q	Ajouter ou changer ma photo
+q	Anciens : un ancien manque à la liste, ou une information est fausse
+q	Anciens du Séminaire : combien, par promotion
+q	Annuler mon rendez-vous avec le Père Préfet
+q	Annuler ou retirer ma demande d’inscription
+q	Après la mise à jour, le site affiche encore l’ancienne version
+q	Arrêter les notifications sur mon téléphone
+q	Articles : un article ne s’ouvre pas, ou l’email des nouveaux articles n’arrive pas
+q	Articles récents : la liste des dernières parutions
+q	Bibliothèque : « Un mot au moins », livre introuvable ou liste de travail perdue
+q	Calendrier, mode sombre ou clair, défilement automatique (menu « Affichage »)
+q	Ce que je peux faire moi-même en ligne
+q	Ce que « Aide » ne fait pas (honnêteté de l’aide)
+q	Changer le fond d’écran ou la couleur du cadre « Bonjour »
+q	Changer ma photo de profil
+q	Changer mon mot de passe
+q	Changer mon numéro de téléphone (annuaire et connexion)
+q	Chercher un ancien du Séminaire
+q	Chercher un article, une homélie, un livre ou un événement avec « Aide »
+q	Chercher un livre par thème (morale, christologie, ecclésiologie, patrologie…)
+q	Choisir ce que les autres voient de mes coordonnées
+q	Citer un livre dans un devoir ou un mémoire
+q	Comment est organisée la page d’accueil ?
+q	Comment me connecter au site ?
+q	Comment poser ma question à « Aide » ?
+q	Conditions pour entrer au Grand Séminaire
+q	Confidentialité : qui voit mes données ?
+q	Confier une intention de prière
+q	Contact : mon message reste en attente d’envoi ou il est refusé
+q	Contacter le Séminaire
+q	Contester une décision de plagiat
+q	Corriger ma bibliographie ou mes notes de bas de page
+q	Corriger mon nom, mes prénoms ou mon diocèse
+q	Date limite d’inscription : jusqu’à quand ?
+q	Demander une attestation de scolarité
+q	Délai de réponse du secrétariat
+q	Emploi du temps : semaine vide, cours barré ou impression qui ne s’ouvre pas
+q	Emprunter ou réserver un livre
+q	En cas de détresse : vers qui se tourner ?
+q	En quelles langues est le site, et qui traduit les nouveaux textes ?
+q	En touchant un office italien (Secondi Vespri, Lodi…), la page générale de la CEI s’affiche au lieu de l’office
+q	Enregistrer mon adresse email personnelle
+q	Exporter une référence vers Zotero (article du site ou livre)
+q	Faire le diagnostic de mon appareil
+q	Faire un compte rendu de lecture : la méthode et les étapes
+q	Faire un don au Séminaire
+q	Fichier trop lourd ou refusé : quelle taille et quel format ?
+q	Frais de scolarité et pension
+q	Fêtes : la carte ou l’invitation ne s’affiche pas ou ne s’imprime pas
+q	Honnêteté intellectuelle : l’engagement de l’étudiant et la formation
+q	Horaires des bureaux pendant les vacances
+q	Horaires des messes au Séminaire
+q	Horaires du secrétariat
+q	Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)
+q	Imprimer le livret des cours de l’année
+q	Installer l’application GSTF sur mon téléphone
+q	Je ne reçois pas les notifications
+q	Je ne suis ni étudiant ni professeur : que puis-je faire sur le site ?
+q	Je ne vois pas encore mes notes du semestre
+q	Je n’arrive pas à me connecter avec mon nom (professeur, éducateur, administration)
+q	Je n’arrive pas à me connecter à mon compte
+q	J’ai oublié mon mot de passe
+q	J’ai perdu ma carte d’étudiant
+q	J’ai reçu un message suspect au nom du Séminaire : que faire ?
+q	J’ai été absent à un cours
+q	La Prière du temps présent en italien (Liturgia delle Ore), lectures et saint du jour en italien
+q	La bibliothèque est-elle ouverte au public ?
+q	La bibliothèque numérique (ressources gratuites)
+q	La page d’accueil paraît vide ou inachevée
+q	Le badge « Nouveau » à côté d’une option
+q	Le bouton « Télécharger » ou « PDF » ne propose que « Imprimer »
+q	Le code QR du site sur les documents
+q	Le code QR d’un relevé : que montre-t-il ?
+q	Le code à 4 chiffres de ma carte du personnel : qui le donne ?
+q	Le deuxième code (double vérification) : qui peut l’activer ?
+q	Le matricule GSTF-2026-014 : comment est-il formé ?
+q	Le menu « Affichage » en haut de la page (taille du texte, mode sombre, connexion faible…)
+q	Le menu Études : Programme, Calendrier, Outils de l’étudiant
+q	Le mode chapelle : à quoi sert-il, comment en sortir ?
+q	Le plan d’études (par année, par semestre ou par discipline)
+q	Le point rouge sur un onglet
+q	Le raccourci « Intention » de l’application ouvre l’accueil au lieu du formulaire
+q	Le rite de conclusion ne s’affiche pas sous la Prière du temps présent
+q	Le saint du jour (application et Facebook)
+q	Le site est lent sur mon téléphone (3G, 2G) : que faire ?
+q	Le site ne s’ouvre pas, ou « hors connexion »
+q	Le site n’est pas à jour sur mon téléphone
+q	Le site ou l’application est lent : que faire ?
+q	Le site ou l’application peut-il mettre un virus sur mon téléphone ou mon ordinateur ?
+q	Le site sur téléphone : application, et ce qui marche sans Internet
+q	Les Primi Vespri du samedi soir (ou de la veille d’une solennité) : où les trouver ?
+q	Les TP comptent-ils dans la moyenne du relevé ?
+q	Les cours du jour : en ce moment et ensuite
+q	Les lectures de la messe du jour
+q	Les lectures ou la vie du saint sont en italien
+q	Les noms des onglets : où est « Inscription », « Admin », « Cours » ?
+q	Les notes sont personnelles (voir les notes d’un autre)
+q	Les prières du Séminaire (onglet « Prières »)
+q	Les raccourcis clavier
+q	Lexique : diocèse et congrégation, quelle différence ?
+q	Lexique : que veut dire « ECTS » ?
+q	Lexique : que veut dire « archive » ?
+q	Lexique : que veut dire « mention » ?
+q	Lexique : que veut dire « rectificatif » ?
+q	Lieu d’un livre dans le syllabus (GSTF Bibliothèque, Usuel, UCM, en ligne, hors catalogue)
+q	Lire le calendrier académique de l’année
+q	Lire le règlement des études
+q	Lire le site en anglais ou en italien
+q	Lire le volume horaire (matières, heures, ECTS)
+q	Lire les articles : le dernier en grand, les autres par mois
+q	Lire l’agenda : aujourd’hui, cette semaine, les 30 prochains jours
+q	Lire ou télécharger un article payant
+q	Lire un document ou une vidéo de cours
+q	L’homélie dominicale de Mgr Jean de Dieu
+q	L’écran du couloir : la journée en grand sur un téléviseur
+q	Ma carte du personnel est restée sur un téléphone qui n’est pas le mien
+q	Ma photo sur le site et sur Facebook (droit à l’image)
+q	Mes absences : puis-je passer l’examen ?
+q	Mes billets du Sakafom-pitiavana (combien j’en vends)
+q	Mes cours aujourd’hui
+q	Mes raccourcis (selon mon compte)
+q	Mon agenda personnel : noter mes rendez-vous
+q	Mon compte est resté ouvert sur un autre appareil : le fermer à distance
+q	Mon fils (ou un proche) est séminariste : prendre des nouvelles, visiter, écrire
+q	Mon prochain rendez-vous avec le Père Préfet
+q	Mon téléphone affiche encore l’ancienne version du site
+q	Montrer ma carte du personnel sur mon téléphone (cuisine, chauffeur, jardin, entretien, bibliothèque)
+q	Ne plus recevoir (ou recevoir de nouveau) les emails du Séminaire
+q	Normes du GSTF : citer un Père de l’Église ou saint Thomas d’Aquin
+q	Normes du GSTF : citer un article dans un ouvrage collectif
+q	Normes du GSTF : citer un document pontifical (encyclique, exhortation, motu proprio…)
+q	Normes du GSTF : citer un site internet (webographie)
+q	Normes du GSTF : comment citer un article de revue ?
+q	Normes du GSTF : comment citer un livre ?
+q	Normes du GSTF : deuxième citation, Ibid., Id. (note brève)
+q	Obtenir mon relevé de notes
+q	Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu
+q	Où en est ma demande ? (attestation, relevé de notes)
+q	Où est la carte de Madagascar (origine des étudiants) ?
+q	Où est la méditation du jour (homélie écrite) ?
+q	Où est le bouton « Aide »
+q	Où est mon matricule ?
+q	Où sont le livret, la méthodologie et les guides du site ?
+q	Où trouver le saint du jour, les lectures du jour et la Prière du temps présent ?
+q	Où voir les archives et l’histoire du Séminaire (Mémoire du Séminaire) ?
+q	Partager la carte de Noël ou l’invitation sur WhatsApp
+q	Partager un événement, un article ou un livre sur WhatsApp
+q	Personnaliser mon cadre « Bonjour » (cartes, ordre, noms, ma note)
+q	Pièces à fournir pour l’inscription
+q	Plagiat : les citations de l’Écriture, du Magistère et des Pères comptent-elles ?
+q	Plagiat : mes données et mes droits
+q	Plagiat : vérifier les références d’une bibliographie
+q	Portail étudiant : « Fichier refusé », « Informations manquantes » ou demande non envoyée
+q	Poser une question sur un article (questions des lecteurs)
+q	Pourquoi un relevé archivé ne change-t-il plus ?
+q	Pourquoi une moyenne de 13,995 s’imprime 13,99 (et n’a pas la mention de 14) ?
+q	Premiers pas : visiteur
+q	Premiers pas : étudiant
+q	Prendre rendez-vous avec le Père Préfet
+q	Prier la Liturgie des Heures (Prière du temps présent) : laudes, vêpres, complies
+q	Prières : texte trop petit, écran qui s’éteint ou prières sans Internet
+q	Prochaines célébrations et événements publics (90 jours)
+q	Prolonger (renouveler) un livre emprunté
+q	Proposer un article (séminaristes, professeurs, groupes)
+q	Proposer à la bibliothèque l’achat d’un livre (et suivre ma proposition)
+q	Préparer la bibliographie de mon mémoire (assistant de mémoire)
+q	Quand est la fête patronale du Séminaire ?
+q	Quand et où sont mes examens ?
+q	Quand rendre mes livres ? (mes emprunts et réservations)
+q	Que peut faire ce site ? (tout ce qu’il sait faire)
+q	Que veulent dire « Pas de fiche », « Incomplète » et « Complète » ?
+q	Que veut dire ce message d’erreur (500, « Failed to fetch »…) ?
+q	Quel pourcentage de plagiat est inacceptable ?
+q	Quelle version du site est en ligne ? Où lire les nouveautés ?
+q	Quels mémoires de Master II ont déjà été soutenus au Séminaire ?
+q	Qui dirige le Séminaire ? (équipe formatrice)
+q	Qui gère le site ?
+q	Quoi de neuf ? Les nouveautés du site
+q	Qu’est-ce que la version légère du site, et pour qui ?
+q	Qu’est-ce que le Grand Séminaire de Faliarivo ?
+q	Recevoir les notifications sur mon téléphone
+q	Recevoir les nouveaux articles par email (abonnement gratuit)
+q	Rechercher dans tout le site
+q	Regarder une messe ou une célébration en direct, ou revoir un direct
+q	Remettre un devoir ou mon mémoire
+q	Rencontrer le Père Recteur
+q	Rendez-vous : « Réservation impossible », plus de créneau libre ou rendez-vous à annuler
+q	Ressources en ligne (bibliothèque numérique) et proposer une ressource
+q	Revenir à la page d’avant (l’application se ferme quand je fais retour)
+q	Revoir la visite guidée du site
+q	Règles des travaux pratiques (TP) : combien, quelles matières, qui dirige ?
+q	Réserver un livre et prolonger mon prêt
+q	Réviser un cours avant les examens (cartes et quiz)
+q	Sakafom-pitiavana (déjeuner dansant du Séminaire)
+q	Se déconnecter du site
+q	Signaler un abus ou un harcèlement
+q	Signaler un problème ou envoyer le diagnostic
+q	Sur téléphone, la page ou une fenêtre n’est pas centrée, décalée ou coupée (Saint du jour, article…)
+q	Sécurité : ne jamais donner un code ou un mot de passe
+q	S’abonner à l’agenda dans mon téléphone
+q	S’entraîner sur les annales d’examens
+q	S’inscrire comme nouvel étudiant
+q	Tester mon travail avant de le déposer (plagiat)
+q	Tous les livres de mes cours
+q	Travaux pratiques : le nombre de TP de chaque classe
+q	Trouver ailleurs un livre ou un article que la bibliothèque n’a pas
+q	Trouver le téléphone ou l’email d’un membre (annuaire)
+q	Trouver mes cours et télécharger le livret de l’année
+q	Trouver un livre à la bibliothèque
+q	Téléphone et email du Séminaire
+q	Une page reste blanche ou affiche une erreur
+q	Utiliser le site depuis l’étranger
+q	Vie de l’Église : proposer une brève d’après Vatican News (audience générale, voyages, diplomatie)
+q	Visiter le Séminaire
+q	Voir la carte de Noël du Séminaire (onglet Fêtes)
+q	Voir le corps enseignant et ses matières
+q	Voir le résumé, la couverture et la 4e de couverture d’un livre
+q	Voir les cours et les syllabus
+q	Voir l’agenda de la communauté
+q	Voir l’emploi du temps
+q	Voir ma carte d’étudiant
+q	Voir ma semaine
+q	Voir mes notes et mon bulletin
+q	Voir ou ajouter les anciens du Séminaire
+q	Voir ou modifier les menus de la semaine
+q	Voir si un livre de la bibliographie est à la bibliothèque
+q	Voir tous les livres du GSTF (le catalogue entier)
+q	Vérifier qu’une attestation ou une lettre du Séminaire est authentique (code QR)
+q	Vérifier une carte d’étudiant
+q	Écouter un article ou un texte (lecture à voix haute)
+q	Écrire « Séminaire » : majuscule ou minuscule ?
+q	Études : un document ou un syllabus ne s’ouvre pas
+q	Étudiant en Master II : déposer mon mémoire sur le site
+q	Évaluer un cours
+q	Événements inoubliables : la liste
+q	Événements inoubliables : photos ou vidéos qui ne s’affichent pas
+q	Événements inoubliables : voir et ajouter
+q	Être prévenu quand un livre sur mon sujet entre au catalogue
+perso	adm_absences_par_etudiant_et_par_cours_table
+perso	adm_administration_ou_parametres_ou_sont_les
+perso	adm_adresse_de_secours_du_site_bandeau_jaune
+perso	adm_apres_la_mise_a_jour_le_site_affiche_enc
+perso	adm_changer_le_fond_decran_ou_la_couleur_du_
+perso	adm_chercher_un_article_une_homelie_un_livre
+perso	adm_en_quelles_langues_est_le_site_et_qui_tr
+perso	adm_evenements_inoubliables_voir_et_ajouter
+perso	adm_fiche_de_presence_le_semestre_les_noms_l
+perso	adm_fichier_trop_lourd_ou_refuse_quelle_tail
+perso	adm_honnetete_intellectuelle_lengagement_de_
+perso	adm_imprimer_une_fiche_de_notes_vierge_a_rem
+perso	adm_la_bibliotheque_numerique_ressources_gra
+perso	adm_la_priere_du_temps_present_en_italien_li
+perso	adm_le_code_qr_du_site_sur_les_documents
+perso	adm_le_deuxieme_code_double_verification_qui
+perso	adm_le_saint_du_jour_application_et_facebook
+perso	adm_lecran_du_couloir_la_journee_en_grand_su
+perso	adm_lire_le_calendrier_academique_de_lannee
+perso	adm_lire_le_volume_horaire_matieres_heures_e
+perso	adm_ma_photo_sur_le_site_et_sur_facebook_dro
+perso	adm_mes_raccourcis_selon_mon_compte
+perso	adm_organiser_les_onglets_du_menu_changer_le
+perso	adm_ou_est_le_bouton_aide
+perso	adm_prier_la_liturgie_des_heures_priere_du_t
+perso	adm_quand_est_la_fete_patronale_du_seminaire
+perso	adm_que_peut_faire_ce_site_tout_ce_quil_sait
+perso	adm_quelle_version_du_site_est_en_ligne_ou_l
+perso	adm_regles_des_travaux_pratiques_tp_combien_
+perso	adm_ressources_en_ligne_bibliotheque_numeriq
+perso	adm_travaux_pratiques_le_nombre_de_tp_de_cha
+perso	adm_voir_la_carte_de_noel_du_seminaire_ongle
+perso	adm_voir_le_corps_enseignant_et_ses_matieres
+perso	adm_voir_ou_ajouter_les_anciens_du_seminaire
+perso	d4_accueil_donnees
+perso	d4_actes_documents
+perso	d4_actes_donnees
+perso	d4_actes_reparer
+perso	d4_actus_donnees
+perso	d4_alertes_donnees
+perso	d4_alertes_reparer
+perso	d4_anciens_documents
+perso	d4_anciens_donnees
+perso	d4_anciens_reparer
+perso	d4_annee_documents
+perso	d4_annee_donnees
+perso	d4_annonces_donnees
+perso	d4_annuaire_reparer
+perso	d4_apparence_reparer
+perso	d4_articles_donnees
+perso	d4_corrections_reparer
+perso	d4_demandes_documents
+perso	d4_echeances_reparer
+perso	d4_edt_documents
+perso	d4_edt_reparer
+perso	d4_enseignants_documents
+perso	d4_etat_donnees
+perso	d4_etudiants_reparer
+perso	d4_evaluation_documents
+perso	d4_evaluation_donnees
+perso	d4_fetes_documents
+perso	d4_fetes_reparer
+perso	d4_groupes_donnees
+perso	d4_historique_documents
+perso	d4_historique_donnees
+perso	d4_historique_reparer
+perso	d4_homelies_donnees
+perso	d4_homelies_reparer
+perso	d4_lettres_donnees
+perso	d4_livret_documents
+perso	d4_livret_reparer
+perso	d4_master2_documents
+perso	d4_master2_donnees
+perso	d4_master2_reparer
+perso	d4_meditations_donnees
+perso	d4_meditations_reparer
+perso	d4_messages_documents
+perso	d4_nouveau_documents
+perso	d4_nouveau_donnees
+perso	d4_nouveau_reparer
+perso	d4_pages_donnees
+perso	d4_pages_reparer
+perso	d4_photos_donnees
+perso	d4_photos_reparer
+perso	d4_plagiat_donnees
+perso	d4_plagiat_reparer
+perso	d4_releves_reparer
+perso	d4_sakafo_documents
+perso	d4_sakafo_donnees
+perso	d4_sauvegarde_documents
+perso	d4_sauvegarde_donnees
+perso	d4_sauvegarde_reparer
+perso	d4_stats_donnees
+perso	d4_stats_reparer
+perso	d4_suivi_documents
+perso	d4_suivi_reparer
+perso	d4_tab_admin_reparer
+perso	d4_tab_archives_donnees
+perso	d4_tab_archives_reparer
+perso	d4_tab_economat_donnees
+perso	d4_tab_economat_reparer
+perso	d4_tab_educateur_reparer
+perso	d4_tab_professeur_reparer
+perso	d4_tableau_reparer
+perso	d5_articles_documents
+perso	d5_conseil_reparer
+perso	d5_groupes_documents
+perso	d5_livret_donnees
+perso	d5_plagiat_documents
+perso	d5_stats_documents
+perso	f_a_faire_aujourdhui_ce_qui_attend_le_secretar
+perso	f_absences_par_etudiant_et_par_cours_tableau_e
+perso	f_actualites_la_publication_est_refusee_titre_
+perso	f_ajouter_un_album_de_photos
+perso	f_ajouter_un_employe_sans_compte_cuisine_chauf
+perso	f_ajouter_un_enseignant_un_formateur_ou_une_se
+perso	f_alleger_les_anciennes_photos_accueil_lent_su
+perso	f_annee_academique_le_passage_a_la_nouvelle_an
+perso	f_annoncer_un_direct_ordination_fete_rentree
+perso	f_annonces_lannonce_ou_ses_emails_ne_partent_p
+perso	f_articles_larticle_ne_se_publie_pas_titre_pdf
+perso	f_cartes_rien_ne_simprime_ou_aucune_carte_coch
+perso	f_ce_qui_reste_a_faire_a_la_main_le_site_ne_le
+perso	f_changer_la_duree_du_pret_et_le_nombre_de_liv
+perso	f_changer_ladresse_du_site_nom_de_domaine
+perso	f_changer_le_bandeau_de_photos_la_parole_de_la
+perso	f_changer_le_logo_du_site_et_de_lapplication
+perso	f_changer_le_modele_ou_les_couleurs_de_la_cart
+perso	f_changer_le_prix_dun_article_payant
+perso	f_changer_le_semestre_la_classe_les_heures_ou_
+perso	f_changer_les_couleurs_et_la_presentation_du_s
+perso	f_changer_les_textes_le_verset_ou_lannee_de_la
+perso	f_changer_un_administrateur_donner_ou_retirer_
+perso	f_codes_de_secours_des_comptes_double_verifica
+perso	f_combien_de_visiteurs_sur_le_site_statistique
+perso	f_combien_despace_reste_t_il_base_et_fichiers
+perso	f_completer_ou_modifier_le_syllabus_de_mon_cou
+perso	f_conflits_et_points_a_verifier_dans_lemploi_d
+perso	f_corriger_un_travail_rendu_et_faire_un_retour
+perso	f_creer_une_page_a_soi_menus_tours_de_service_
+perso	f_declarer_perdue_la_carte_dun_etudiant_et_en_
+perso	f_demander_laccord_du_pere_prefet_a_distance
+perso	f_demandes_dinscription_deja_inscrit_ou_docume
+perso	f_demandes_en_attente_inscriptions_releves_att
+perso	f_deposer_ma_contribution_aux_actes_du_symposi
+perso	f_deux_fiches_ou_deux_comptes_pour_une_meme_pe
+perso	f_documents_de_leconomat_recus_rapport_de_cais
+perso	f_donner_ou_corriger_le_numero_dun_etudiant
+perso	f_donner_un_devoir_a_mes_etudiants
+perso	f_echeances_abonnements_et_factures_a_renouvel
+perso	f_echeances_proches_abonnements_et_factures_a_
+perso	f_economat_depenses_qui_attendent_laccord_du_p
+perso	f_economat_faire_le_recu_dun_don_imprime_ou_pa
+perso	f_economat_joindre_et_controler_les_pieces_fac
+perso	f_economat_saisir_une_operation_de_caisse_rece
+perso	f_ecrire_comme_le_pere_prefet_lettre_ou_repons
+perso	f_ecrire_ou_corriger_une_regle_du_seminaire_pe
+perso	f_ecrire_une_meditation_meditation_du_jour
+perso	f_effacer_ou_garder_les_donnees_dun_ancien_etu
+perso	f_effectifs_combien_de_seminaristes_par_classe
+perso	f_enregistrer_le_retour_dun_livre
+perso	f_enseignants_adresse_invalide_ou_impossible_s
+perso	f_envoyer_un_document_de_cours_a_mes_etudiants
+perso	f_envoyer_une_annonce_aux_etudiants_ou_aux_pro
+perso	f_est_ce_que_je_peux_les_regles_du_seminaire
+perso	f_etat_du_site_trois_nombres_en_notant_le_secu
+perso	f_etre_prevenu_par_mail_et_whatsapp_de_chaque_
+perso	f_evaluation_des_cours_aucune_question_a_lenre
+perso	f_exporter_toutes_les_donnees_du_site_sauvegar
+perso	f_fabriquer_le_livret_academique_entier_partie
+perso	f_fabriquer_un_document_pour_un_seminariste_at
+perso	f_facebook_et_youtube_ecrivez_le_texte_avant_d
+perso	f_faire_laffiche_limage_pour_ecran_limage_pour
+perso	f_faire_lappel_avec_le_code_qr_de_la_fiche_de_
+perso	f_fiche_de_presence_le_semestre_les_noms_longs
+perso	f_fixer_la_date_limite_de_saisie_des_notes
+perso	f_formation_de_la_secretaire_ou_en_est_elle_pe
+perso	f_generer_un_document_administration_lesquels_
+perso	f_gerer_les_groupes_dactivite_des_seminaristes
+perso	f_groupes_dactivite_le_logo_est_refuse
+perso	f_heures_des_cours_prevues_faites_et_restantes
+perso	f_importer_les_notes_depuis_une_photo_ou_un_fi
+perso	f_imprimer_en_une_fois_les_fiches_de_presence_
+perso	f_imprimer_la_fiche_de_presence_de_mon_cours
+perso	f_imprimer_le_guide_du_secretariat
+perso	f_imprimer_les_cartes_detudiant_toute_une_clas
+perso	f_imprimer_les_enveloppes_c6_de_la_carte_de_no
+perso	f_imprimer_les_fiches_de_presence_dune_classe_
+perso	f_imprimer_une_fiche_de_notes_vierge_a_remplir
+perso	f_inscrire_un_nouveau_seminariste_et_creer_son
+perso	f_journal_des_decisions_qua_t_on_decide_pour
+perso	f_la_base_de_donnees_peut_elle_se_mettre_en_pa
+perso	f_la_couverture_facebook_ou_la_banniere_youtub
+perso	f_le_conseil_des_formateurs_qui_y_a_acces
+perso	f_le_garde_fou_que_verifie_t_il_avant_de_publi
+perso	f_le_lien_avec_facebook_ou_youtube_ne_marche_p
+perso	f_le_mot_de_passe_dun_administrateur_a_peut_et
+perso	f_le_nom_de_domaine_nest_pas_paye_a_temps
+perso	f_les_deux_depots_le_public_le_site_et_le_priv
+perso	f_les_roles_du_site_prefet_recteur_secretariat
+perso	f_les_trois_pieces_du_site_github_supabase_ovh
+perso	f_lettres_et_attestations_choisissez_letudiant
+perso	f_lexique_que_veut_dire_cas_limites
+perso	f_lexique_que_veut_dire_compensation
+perso	f_lexique_que_veut_dire_fond_perdu
+perso	f_lexique_que_veut_dire_modele
+perso	f_lexique_que_veut_dire_ponderation
+perso	f_lire_les_intentions_de_priere_recues
+perso	f_lire_les_messages_du_formulaire_de_contact_e
+perso	f_lire_levaluation_des_cours_par_les_etudiants
+perso	f_liste_des_etudiants_qui_nont_pas_encore_de_c
+perso	f_livres_en_retard_a_la_bibliotheque_liste_nom
+perso	f_ma_signature_manuscrite_sur_les_releves_bull
+perso	f_ma_signature_signature_introuvable_ou_cachet
+perso	f_marquer_des_livres_sur_place_seulement
+perso	f_marquer_les_absents_avec_les_numeros_de_la_f
+perso	f_master_ii_suivre_les_memoires_creer_les_comp
+perso	f_mes_demandes_daccord_en_attente_et_reponses_
+perso	f_mes_questions_au_pere_prefet_et_ses_reponses
+perso	f_messages_indesirables_par_le_formulaire_de_c
+perso	f_messages_recus_la_reponse_ne_part_pas
+perso	f_messages_recus_sans_reponse
+perso	f_mettre_a_jour_tout_de_suite_la_couverture_fa
+perso	f_mettre_en_ligne_lhomelie_du_dimanche_video_o
+perso	f_mettre_en_ligne_ou_modifier_un_article_admin
+perso	f_mettre_ma_propre_image_sur_la_carte_de_noel_
+perso	f_noter_labsence_dun_professeur_et_suivre_les_
+perso	f_notes_non_verrouillees_ou_non_publiees_de_la
+perso	f_nouvelle_actualite_avec_photos_videos_ou_pdf
+perso	f_ou_est_le_registre_des_courriers
+perso	f_oublier_mes_appareils_connus_a_quoi_sert_ce_
+perso	f_outil_des_bibliographies_des_syllabus_normes
+perso	f_page_daccueil_photos_refusees_ou_compte_a_re
+perso	f_pages_publiques_pages_des_membres_pages_de_l
+perso	f_passer_a_lannee_suivante_juillet
+perso	f_passer_la_charge_de_prefet_des_etudes_a_un_s
+perso	f_personnaliser_le_tableau_de_bord_ou_mettre_u
+perso	f_plagiat_administration_verifier_un_document_
+perso	f_poser_ma_question_au_pere_prefet
+perso	f_pourquoi_cacher_un_bouton_ne_protege_rien_ou
+perso	f_premiers_pas_bibliothecaire
+perso	f_premiers_pas_educateur
+perso	f_premiers_pas_professeur
+perso	f_preparer_lemploi_du_temps_de_lannee_suivante
+perso	f_preparer_les_actes_du_symposium
+perso	f_preparer_linvitation_a_la_fete_patronale_et_
+perso	f_preparer_mon_cours_syllabus_documents_et_dev
+perso	f_preparer_une_lettre_ou_une_attestation_avec_
+perso	f_preparer_une_reunion_des_professeurs_convoca
+perso	f_preter_un_livre_a_un_etudiant_ou_a_un_lecteu
+perso	f_programmer_la_publication_dune_actualite_pub
+perso	f_publier_aussi_une_actualite_ou_un_article_su
+perso	f_que_peut_on_ajouter_au_site_sans_programmeur
+perso	f_questions_restees_sans_reponse_dans_laide_le
+perso	f_qui_a_plus_de_n_absences_les_absences_dun_se
+perso	f_qui_a_vu_ou_modifie_une_donnee
+perso	f_recreer_les_comptes_apres_une_perte_de_la_ba
+perso	f_recto_verso_et_nombre_de_feuilles_pour_les_f
+perso	f_regler_la_fiche_de_presence_taille_des_cases
+perso	f_relancer_les_lecteurs_en_retard_livres_non_r
+perso	f_relancer_un_professeur_en_retard_pour_ses_no
+perso	f_releves_de_notes_verrouiller_remettre_archiv
+perso	f_relier_de_nouveau_la_chaine_youtube_banniere
+perso	f_relire_et_recommander_larticle_dun_etudiant
+perso	f_rendez_vous_avec_le_pere_prefet_aujourdhui_e
+perso	f_restaurer_la_base_depuis_une_sauvegarde_du_d
+perso	f_retrouver_le_releve_dun_ancien_etudiant_depu
+perso	f_reunir_les_livres_en_double_dans_le_catalogu
+perso	f_revenir_a_la_version_precedente_du_site
+perso	f_saisir_valider_et_verrouiller_mes_notes
+perso	f_sakafom_pitiavana_billets_enveloppes_vendeur
+perso	f_sakafom_pitiavana_impression_des_billets_ref
+perso	f_seminaristes_qui_nont_pas_de_note_dans_une_m
+perso	f_seminaristes_sans_email_personnel_sans_photo
+perso	f_signaler_mon_absence_a_lun_de_mes_cours
+perso	f_suivre_un_etudiant_qui_a_besoin_de_soutien_e
+perso	f_tableau_de_bord_suivre_la_saisie_des_notes
+perso	f_telecharger_le_catalogue_de_la_bibliotheque_
+perso	f_tester_une_restauration_de_la_base_sans_touc
+perso	f_traiter_une_demande_de_correction_de_nom_de_
+perso	f_traiter_une_demande_dinscription_accepter_re
+perso	f_un_administrateur_a_perdu_lacces_deuxieme_co
+perso	f_un_faux_site_ou_un_faux_compte_au_nom_du_sem
+perso	f_une_note_est_fausse_sur_un_releve_archive
+perso	f_verifier_que_linstallation_du_site_est_en_or
+perso	f_verifier_un_document_et_lire_un_rapport_de_p
+perso	f_voir_et_verifier_les_paiements_mvola_des_art
+perso	f_voir_le_site_comme_un_visiteur
+perso	f_voir_les_notes_dun_cours_ou_dun_etudiant_sta
+perso	f_voir_qui_a_modifie_une_note_historique_des_n

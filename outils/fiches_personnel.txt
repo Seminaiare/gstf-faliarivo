@@ -292,3 +292,5 @@ d5_conseil_reparer	266_aide_d5_lot1
 d5_articles_documents	267_aide_d5_lot2	
 d5_groupes_documents	267_aide_d5_lot2	
 d5_livret_donnees	267_aide_d5_lot2	
+d_educ_absences_seminaristes	271_aide_couverture_fin	
+g15_mettre_aide_a_jour	271_aide_couverture_fin	

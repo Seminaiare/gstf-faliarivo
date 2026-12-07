@@ -4465,6 +4465,930 @@
     "Écrire comme le Père Préfet : lettre ou réponse à un message"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "d",
+   "q": "Qui a plus de 3 absences parmi mes séminaristes ?",
+   "attendu": [
+    "Les absences de mes séminaristes (Portail Éducateurs) : qui, combien"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "d",
+   "q": "absences de mes seminaristes",
+   "attendu": [
+    "Les absences de mes séminaristes (Portail Éducateurs) : qui, combien"
+   ]
+  },
+  {
+   "role": "d",
+   "q": "Combien d'absences en 2e année ?",
+   "attendu": [
+    "Les absences de mes séminaristes (Portail Éducateurs) : qui, combien"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Comment ajouter une fiche à l'Aide ?",
+   "attendu": [
+    "Comment mettre l’Aide à jour (pour un informaticien qui découvre le site)"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "mode d'emploi pour un nouveau developpeur du site",
+   "attendu": [
+    "Comment mettre l’Aide à jour (pour un informaticien qui découvre le site)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Un informaticien doit reprendre le site : comment mettre l'aide a jour ?",
+   "attendu": [
+    "Comment mettre l’Aide à jour (pour un informaticien qui découvre le site)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Où voir d’un coup d’œil tout ce qui m’attend aujourd’hui (demandes, messages, notes à saisir, livres en retard) ?",
+   "attendu": [
+    "À faire aujourd’hui : ce qui attend le secrétariat"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Que veut dire le chiffre rouge à côté de « Administration » ?",
+   "attendu": [
+    "@NON"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment être prévenue par WhatsApp ou par mail dès qu’une nouvelle demande arrive ?",
+   "attendu": [
+    "Être prévenu par mail et WhatsApp de chaque nouvelle demande"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "J’ai reçu un message par le formulaire de contact : comment y répondre et le marquer comme traité ?",
+   "attendu": [
+    "Lire les messages du formulaire de contact et y répondre"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment savoir quels professeurs n’ont pas encore saisi leurs notes ?",
+   "attendu": [
+    "Tableau de bord : suivre la saisie des notes"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment voir combien de personnes ont visité le site cette semaine, et de quels pays ?",
+   "attendu": [
+    "Combien de visiteurs sur le site ? (statistiques de visites)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Où trouver les questions que les visiteurs ont tapées dans l’Aide sans obtenir de réponse ?",
+   "attendu": [
+    "Questions restées sans réponse dans l’Aide : les voir et ajouter la réponse"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment savoir si le site fonctionne bien et si rien n’est en panne ?",
+   "attendu": [
+    "Vérifier que l’installation du site est en ordre (État du site)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Où trouver les demandes d’inscription envoyées par le site ?",
+   "attendu": [
+    "@re:Administration › Étudiants › Demandes d’inscription"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Une demande est arrivée sans le relevé de notes : comment demander la pièce qui manque ?",
+   "attendu": [
+    "Traiter une demande d’inscription (accepter, refuser, doublon)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment accepter une demande et créer le compte du nouveau séminariste ?",
+   "attendu": [
+    "Inscrire un nouveau séminariste et créer son compte"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment inscrire au bureau un séminariste qui n’a pas fait de demande en ligne ?",
+   "attendu": [
+    "@re:Administration › Étudiants › Nouvelle inscription"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Un séminariste n’a pas reçu son mot de passe : comment le lui renvoyer ?",
+   "attendu": [
+    "@re:Dépannage pas à pas : L’email « mot de passe oublié »"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment corriger le nom ou le diocèse d’un étudiant qui a signalé une erreur ?",
+   "attendu": [
+    "Traiter une demande de correction de nom, de prénoms ou de diocèse"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment ajouter le numéro matricule d’un étudiant qui n’en a pas ?",
+   "attendu": [
+    "Donner ou corriger le numéro d’un étudiant"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment refuser poliment une demande d’inscription incomplète ?",
+   "attendu": [
+    "Traiter une demande d’inscription (accepter, refuser, doublon)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment retrouver la fiche d’un séminariste par son nom ou son diocèse ?",
+   "attendu": [
+    "@re:Administration › Étudiants › Étudiants"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment changer l’adresse mail d’un étudiant qui a perdu l’accès à la sienne ?",
+   "attendu": [
+    "@re:Administration › Étudiants › Étudiants"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment supprimer le compte d’un séminariste qui a quitté le Séminaire ?",
+   "attendu": [
+    "les séminaristes qui ont quitté le Séminaire cette année"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment imprimer la fiche de présence du cours de christologie de la L2 ?",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)",
+    "Imprimer en une fois les fiches de présence de toutes les matières du semestre (plusieurs exemplaires)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment faire une fiche de présence pour une conférence, une retraite ou une réunion ?",
+   "attendu": [
+    "@re:Administration › Étudiants › Étudiants",
+    "Régler la fiche de présence (taille des cases, nombre de pages, colonnes, modèle)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment mettre le QR code d’appel sur la fiche de présence ?",
+   "attendu": [
+    "@re:Administration › Étudiants › Étudiants",
+    "Régler la fiche de présence (taille des cases, nombre de pages, colonnes, modèle)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment imprimer l’emploi du temps de la semaine pour l’afficher au tableau ?",
+   "attendu": [
+    "@re:🗓",
+    "Voir l’emploi du temps"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Un professeur ne peut pas venir jeudi : où le noter et qui est prévenu ?",
+   "attendu": [
+    "Noter l’absence d’un professeur et suivre les heures faites"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment programmer un cours de rattrapage et prévenir la classe ?",
+   "attendu": [
+    "Noter l’absence d’un professeur et suivre les heures faites"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment changer la salle d’un cours pour toute la période ?",
+   "attendu": [
+    "Changer le semestre, la classe, les heures ou l’enseignant d’un cours"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Où voir le nombre d’heures faites par chaque professeur ce semestre ?",
+   "attendu": [
+    "@re:Volume horaire",
+    "Noter l’absence d’un professeur et suivre les heures faites"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment enregistrer l’absence d’un séminariste à un cours ?",
+   "attendu": [
+    "Absences par étudiant et par cours (tableau, Excel, impression)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment ajouter un nouveau cours à l’emploi du temps en cours de semestre ?",
+   "attendu": [
+    "Changer le semestre, la classe, les heures ou l’enseignant d’un cours"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment imprimer la fiche de présence avec la liste par ordre alphabétique et des lignes vides pour les retardataires ?",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)",
+    "Régler la fiche de présence (taille des cases, nombre de pages, colonnes, modèle)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment voir la liste des absences d’un séminariste sur tout le semestre ?",
+   "attendu": [
+    "Qui a plus de N absences ? Les absences d’un séminariste (liste nommée)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment noter qu’un cours a été annulé pour une fête ou un jour férié ?",
+   "attendu": [
+    "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment imprimer la fiche de présence à l’examen de mardi ?",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Où voir les notes saisies par un professeur avant de les valider ?",
+   "attendu": [
+    "Tableau de bord : suivre la saisie des notes",
+    "Voir les notes d’un cours ou d’un étudiant (statistiques, an dernier)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Un professeur s’est trompé de note : qui peut la corriger, et où voir l’historique ?",
+   "attendu": [
+    "Voir qui a modifié une note (historique des notes)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment imprimer les relevés de notes de toute la classe de L1 ?",
+   "attendu": [
+    "@re:Administration › Notes et documents › Relevés de notes"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment figer les notes après la proclamation ?",
+   "attendu": [
+    "Relevés de notes : verrouiller, remettre, archiver (administration)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Un étudiant demande son relevé dans son portail : comment l’autoriser ?",
+   "attendu": [
+    "Demandes en attente : inscriptions, relevés, attestations, corrections"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Un ancien étudiant de 2004 demande son relevé : où le retrouver dans les archives ?",
+   "attendu": [
+    "Retrouver le relevé d’un ancien étudiant (depuis 1998)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment importer un fichier Excel d’anciens résultats ?",
+   "attendu": [
+    "Retrouver le relevé d’un ancien étudiant (depuis 1998)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment préparer la liste des étudiants admis au rattrapage ?",
+   "attendu": [
+    "@re:Règlement des études"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment préparer le calendrier des examens et l’afficher aux étudiants ?",
+   "attendu": [
+    "@re:📅"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment imprimer les bulletins avec ma signature ?",
+   "attendu": [
+    "@re:Administration › Notes et documents › Relevés de notes"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment calculer la moyenne d’un étudiant qui a un cours en dispense ?",
+   "attendu": [
+    "@NON"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Un relevé porte une faute dans le nom du cours : comment la corriger avant d’imprimer ?",
+   "attendu": [
+    "Changer le semestre, la classe, les heures ou l’enseignant d’un cours"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment préparer une attestation de scolarité demandée par un étudiant en ligne ?",
+   "attendu": [
+    "@re:Administration › Communication › Lettres et attestations"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment faire une attestation pour un ancien étudiant venu au bureau, sans demande en ligne ?",
+   "attendu": [
+    "@re:Administration › Communication › Lettres et attestations"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment écrire une convocation au conseil avec l’en-tête du Séminaire ?",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Préparer une réunion des professeurs : convocation et ordre du jour"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment ajouter ma signature et le cachet sur une lettre ?",
+   "attendu": [
+    "Ma signature manuscrite sur les relevés, bulletins et lettres",
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment enregistrer ma signature manuscrite une fois pour toutes ?",
+   "attendu": [
+    "Ma signature manuscrite sur les relevés, bulletins et lettres"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Une lettre est prête : comment l’enregistrer en PDF pour l’envoyer par mail ?",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment faire une attestation de stage pastoral ou d’inscription pour un visa ?",
+   "attendu": [
+    "@re:Administration › Communication › Lettres et attestations"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment retrouver une lettre déjà faite pour la réimprimer ?",
+   "attendu": [
+    "Où est le registre des courriers ?"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment mettre le cachet du Séminaire sans ma signature, quand le Recteur signe à la main ?",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Ma signature manuscrite sur les relevés, bulletins et lettres"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment imprimer les cartes d’étudiant de la nouvelle promotion ?",
+   "attendu": [
+    "Imprimer les cartes d’étudiant (toute une classe ou quelques étudiants)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "La carte d’un étudiant est marquée « incomplète » : qu’est-ce qui manque ?",
+   "attendu": [
+    "Séminaristes sans email personnel, sans photo, sans compte ou sans carte imprimée"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment changer la photo d’un séminariste sur sa carte ?",
+   "attendu": [
+    "@re:Administration › Étudiants › Étudiants"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment vérifier qu’une carte présentée est authentique avec le QR code ?",
+   "attendu": [
+    "Vérifier une carte d’étudiant"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment faire la carte d’un professeur ou d’un membre du personnel ?",
+   "attendu": [
+    "@re:Administration › Étudiants › Cartes"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment changer la date de validité imprimée sur toutes les cartes ?",
+   "attendu": [
+    "Imprimer les cartes d’étudiant (toute une classe ou quelques étudiants)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment envoyer une annonce seulement aux étudiants de L3 ?",
+   "attendu": [
+    "Envoyer une annonce aux étudiants ou aux professeurs"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment envoyer une annonce aux professeurs sans que les étudiants la voient ?",
+   "attendu": [
+    "Envoyer une annonce aux étudiants ou aux professeurs"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment ajouter une date au calendrier « Prochaines dates » de l’accueil ?",
+   "attendu": [
+    "Voir l’agenda de la communauté"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment publier une actualité avec des photos ?",
+   "attendu": [
+    "Nouvelle actualité avec photos, vidéos ou PDF (Administration › Actualités)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment publier en même temps sur la Page Facebook ?",
+   "attendu": [
+    "Publier aussi une actualité ou un article sur la Page Facebook"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment mettre en ligne l’homélie du dimanche à partir de la vidéo YouTube ?",
+   "attendu": [
+    "Mettre en ligne l’homélie du dimanche (vidéo) ou une homélie écrite"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment changer la parole de la semaine en haut de l’accueil ?",
+   "attendu": [
+    "Changer le bandeau de photos, la parole de la semaine, le compte à rebours ou le portrait du mois"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment voir et transmettre les intentions de prière confiées par les visiteurs ?",
+   "attendu": [
+    "Lire les intentions de prière reçues"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment corriger ou retirer une annonce déjà envoyée ?",
+   "attendu": [
+    "Envoyer une annonce aux étudiants ou aux professeurs"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment créer un album de photos d’une fête et le montrer sur l’accueil ?",
+   "attendu": [
+    "Ajouter un album de photos"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment publier une méditation écrite par un Père ?",
+   "attendu": [
+    "@re:Administration › Communication › Méditations"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment publier un article et choisir sa photo de couverture ?",
+   "attendu": [
+    "Mettre en ligne ou modifier un article (Administration › Articles)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment changer les photos du bandeau en haut de l’accueil ?",
+   "attendu": [
+    "Changer le bandeau de photos, la parole de la semaine, le compte à rebours ou le portrait du mois"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment mettre en place le compte à rebours avant la fête patronale ?",
+   "attendu": [
+    "Changer le bandeau de photos, la parole de la semaine, le compte à rebours ou le portrait du mois"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment choisir le portrait du mois sur l’accueil ?",
+   "attendu": [
+    "Changer le bandeau de photos, la parole de la semaine, le compte à rebours ou le portrait du mois"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment créer une page à moi, par exemple le tour de service de la cuisine ou les horaires de la messe ?",
+   "attendu": [
+    "Créer une page à soi : menus, tours de service, horaires"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment changer la bannière de la Page Facebook et de la chaîne YouTube ?",
+   "attendu": [
+    "La couverture Facebook ou la bannière YouTube n’a pas changé",
+    "Mettre à jour tout de suite la couverture Facebook et la bannière YouTube"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment enregistrer le prêt d’un livre à un séminariste ?",
+   "attendu": [
+    "Prêter un livre (à un étudiant ou à un lecteur extérieur)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Où voir les livres dont la date de retour est passée, et comment relancer l’emprunteur ?",
+   "attendu": [
+    "Livres en retard à la bibliothèque (liste nommée)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment ajouter au catalogue un livre reçu en don ?",
+   "attendu": [
+    "Voir tous les livres du GSTF (le catalogue entier)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment prolonger la date de retour d’un livre ?",
+   "attendu": [
+    "Prolonger (renouveler) un livre emprunté"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment retrouver un livre dans le catalogue par son auteur ou sa cote ?",
+   "attendu": [
+    "Trouver un livre à la bibliothèque"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment imprimer la liste des livres prêtés en ce moment ?",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Un étudiant de Master II demande un compte : comment l’accepter ?",
+   "attendu": [
+    "Master II : suivre les mémoires, créer les comptes, valider"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Où voir les mémoires déposés et l’étape où chacun se trouve ?",
+   "attendu": [
+    "Master II : suivre les mémoires, créer les comptes, valider"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment lancer la vérification anti-plagiat d’un mémoire ?",
+   "attendu": [
+    "Plagiat (administration) : vérifier un document et répondre à un recours"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment fixer la date de soutenance et prévenir le jury ?",
+   "attendu": [
+    "Master II : suivre les mémoires, créer les comptes, valider"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment ajouter des commentaires sur le dépôt d’un mémoire ?",
+   "attendu": [
+    "Master II : suivre les mémoires, créer les comptes, valider"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment traiter le recours d’un étudiant contre un résultat anti-plagiat ?",
+   "attendu": [
+    "Plagiat (administration) : vérifier un document et répondre à un recours"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment publier la liste des mémoires soutenus sur le site ?",
+   "attendu": [
+    "Master II : suivre les mémoires, créer les comptes, valider"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment passer tous les étudiants à l’année suivante sans perdre les notes ?",
+   "attendu": [
+    "Passer à l’année suivante (juillet)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment préparer le livret académique de l’année prochaine ?",
+   "attendu": [
+    "Fabriquer le livret académique entier (parties, textes, mise en page)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment préparer les billets numérotés du déjeuner dansant et suivre les ventes par diocèse ?",
+   "attendu": [
+    "Sakafom-pitiavana : billets, enveloppes, vendeurs et ventes (administration)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment préparer le livret des actes du symposium à imprimer ?",
+   "attendu": [
+    "Préparer les actes du symposium"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment répartir les séminaristes dans les groupes d’activité de l’année ?",
+   "attendu": [
+    "Gérer les groupes d’activité des séminaristes"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment voir les factures et abonnements du site à payer ou à renouveler (nom de domaine OVH) ?",
+   "attendu": [
+    "Échéances : abonnements et factures à renouveler (domaine OVH, services)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "J’ai oublié mon mot de passe : comment le récupérer sans déranger le Père Préfet ?",
+   "attendu": [
+    "J’ai oublié mon mot de passe",
+    "@re:Dépannage pas à pas : L’email « mot de passe oublié »"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment faire une sauvegarde des données du Séminaire avant les vacances ?",
+   "attendu": [
+    "Exporter toutes les données du site (sauvegarde complète)"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+  },
+  {
+   "role": "s",
+   "q": "Comment utiliser le site quand Internet est coupé ou très lent ?",
+   "attendu": [
+    "Le site sur téléphone : application, et ce qui marche sans Internet",
+    "@re:Dépannage pas à pas : Le site est très lent"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Comment changer la langue du site en anglais ou en italien pour un visiteur étranger ?",
+   "attendu": [
+    "Lire le site en anglais ou en italien"
+   ],
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
   }
  ],
  "detresse": [

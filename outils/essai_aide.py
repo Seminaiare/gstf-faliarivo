@@ -4,7 +4,8 @@
 Rejoue dans un vrai navigateur, sur une copie locale du site et une FAUSSE base (rien n'est lu ni
 écrit dans Supabase), les questions de outils/questions_aide.json, écrites comme les vraies :
 « Donne-moi… », « je voudrais… », sans accents, avec des fautes, pour chaque rôle
-(v = visiteur, e = étudiant, p = professeur, a = administration, d = éducateur, b = bibliothécaire).
+(v = visiteur, e = étudiant, p = professeur, a = administration, d = éducateur, b = bibliothécaire,
+s = secrétariat : le banc « Secrétariat » de C6, les questions de la secrétaire dites avec ses mots).
 Chaque question a sa réponse attendue (titre exact, ou « @NON » : l'Aide ne doit pas répondre
 à côté avec assurance, ou « @re:… » : réponse d'un module, emploi du temps par exemple).
 
@@ -23,12 +24,14 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 B = json.load(open(os.path.join(ICI, "questions_aide.json"), encoding="utf-8"))
 FAUSSE = open(os.path.join(ICI, "fausse_base_essai.js"), encoding="utf-8").read()
 ROLES = {"v": ["tous", "visiteur"], "e": ["tous", "etudiant"], "p": ["tous", "prof"], "a": ["tous", "admin", "prof"],
-         "d": ["tous", "educ"], "b": ["tous", "biblio"]}  # d = éducateur, b = bibliothécaire (lot 2)
+         "d": ["tous", "educ"], "b": ["tous", "biblio"],
+         "s": ["tous", "admin", "prof"]}  # d = éducateur, b = bibliothécaire (lot 2), s = secrétariat (C6, v856)
 PROFILS = {"v": None, "e": {"type": "etudiant", "id": 3, "annee": 1, "prenoms": "Essai", "nom": "ETUDIANT", "numero": 1},
            "p": {"type": "enseignant", "role": "enseignant", "id": 2, "prenoms": "Essai", "nom": "PROF"},
            "a": {"type": "enseignant", "role": "prefet", "id": 1, "prenoms": "Essai", "nom": "PREFET"},
            "d": {"type": "enseignant", "role": "educateur", "id": 4, "prenoms": "Essai", "nom": "EDUC"},
-           "b": {"type": "enseignant", "role": "bibliothecaire", "id": 5, "prenoms": "Essai", "nom": "BIBLIO"}}
+           "b": {"type": "enseignant", "role": "bibliothecaire", "id": 5, "prenoms": "Essai", "nom": "BIBLIO"},
+           "s": {"type": "enseignant", "role": "secretariat", "id": 6, "prenoms": "Essai", "nom": "SECRETAIRE"}}
 
 
 class Silence(http.server.SimpleHTTPRequestHandler):

@@ -38,7 +38,7 @@ concurrency:
 jobs:
   verifier:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -181,6 +181,11 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_couverture.py .
 
+      - name: 5 ter. Définition de « fini » (G3, nouveautés et 3 questions au banc par fiche nouvelle)
+        id: fini
+        continue-on-error: true
+        run: python3 outils/essai_fini.py .
+
       - name: 6. Relecture des réponses de l'Aide (Grammalecte, F1 zéro faute, bloque)
         id: relecture
         continue-on-error: true
@@ -202,7 +207,7 @@ jobs:
       - name: Verdict
         if: always()
         run: |
-          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.secrets.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ] || [ "${{ steps.ospa.outcome }}" != "success" ] || [ "${{ steps.factures.outcome }}" != "success" ] || [ "${{ steps.menu.outcome }}" != "success" ] || [ "${{ steps.hors_ligne.outcome }}" != "success" ] || [ "${{ steps.langue_aide.outcome }}" != "success" ] || [ "${{ steps.file_hl.outcome }}" != "success" ] || [ "${{ steps.edt.outcome }}" != "success" ] || [ "${{ steps.aide.outcome }}" != "success" ] || [ "${{ steps.documents.outcome }}" != "success" ] || [ "${{ steps.ecrire.outcome }}" != "success" ] || [ "${{ steps.erreurs.outcome }}" != "success" ] || [ "${{ steps.valider.outcome }}" != "success" ] || [ "${{ steps.impression.outcome }}" != "success" ] || [ "${{ steps.csp.outcome }}" != "success" ] || [ "${{ steps.exercice.outcome }}" != "success" ] || [ "${{ steps.donnees.outcome }}" != "success" ] || [ "${{ steps.former.outcome }}" != "success" ] || [ "${{ steps.libelles.outcome }}" != "success" ] || [ "${{ steps.couverture.outcome }}" != "success" ] || [ "${{ steps.relecture.outcome }}" != "success" ]; then
+          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.secrets.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ] || [ "${{ steps.ospa.outcome }}" != "success" ] || [ "${{ steps.factures.outcome }}" != "success" ] || [ "${{ steps.menu.outcome }}" != "success" ] || [ "${{ steps.hors_ligne.outcome }}" != "success" ] || [ "${{ steps.langue_aide.outcome }}" != "success" ] || [ "${{ steps.file_hl.outcome }}" != "success" ] || [ "${{ steps.edt.outcome }}" != "success" ] || [ "${{ steps.aide.outcome }}" != "success" ] || [ "${{ steps.documents.outcome }}" != "success" ] || [ "${{ steps.ecrire.outcome }}" != "success" ] || [ "${{ steps.erreurs.outcome }}" != "success" ] || [ "${{ steps.valider.outcome }}" != "success" ] || [ "${{ steps.impression.outcome }}" != "success" ] || [ "${{ steps.csp.outcome }}" != "success" ] || [ "${{ steps.exercice.outcome }}" != "success" ] || [ "${{ steps.donnees.outcome }}" != "success" ] || [ "${{ steps.former.outcome }}" != "success" ] || [ "${{ steps.libelles.outcome }}" != "success" ] || [ "${{ steps.couverture.outcome }}" != "success" ] || [ "${{ steps.relecture.outcome }}" != "success" ] || [ "${{ steps.fini.outcome }}" != "success" ]; then
             echo "❌ Le garde-fou a trouvé un problème : voir le résumé du run (en haut de la page)."
             exit 1
           fi

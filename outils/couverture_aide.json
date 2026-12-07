@@ -7,7 +7,7 @@
   "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version.",
   "D2 (tout document) : « modeles » est l’inventaire des modèles du site ; chacun a son « ⚙ Générer » (gen = clé du bouton dans l’Aide). essai_couverture.py échoue si un modèle n’a plus de générateur."
  ],
- "plancher_ok": 197,
+ "plancher_ok": 199,
  "entrees": {
   "tab-accueil": {
    "nom": "Accueil",
@@ -94,7 +94,7 @@
   "tab-annuaire": {
    "nom": "Annuaire",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
    "reparer": "ok",
    "refs": {
@@ -103,6 +103,9 @@
     ],
     "reparer": [
      "perso:d4_annuaire_reparer"
+    ],
+    "donnees": [
+     "Téléphone et email du Séminaire"
     ]
    }
   },
@@ -243,7 +246,7 @@
   "tab-educateur": {
    "nom": "Portail Éducateurs",
    "faire": "ok",
-   "donnees": "a_faire",
+   "donnees": "ok",
    "documents": "sans_objet",
    "reparer": "ok",
    "refs": {
@@ -252,6 +255,9 @@
     ],
     "reparer": [
      "perso:d4_tab_educateur_reparer"
+    ],
+    "donnees": [
+     "perso:d_educ_absences_seminaristes"
     ]
    }
   },
@@ -629,8 +635,8 @@
   "adm-conseil": {
    "nom": "Administration › Conseil des formateurs",
    "faire": "ok",
-   "donnees": "a_faire",
-   "documents": "a_faire",
+   "donnees": "sans_objet",
+   "documents": "sans_objet",
    "reparer": "ok",
    "refs": {
     "faire": [
