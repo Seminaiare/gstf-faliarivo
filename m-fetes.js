@@ -1,5 +1,6 @@
 /* GSTF : morceau « fetes » (v738 ; v739 : carte « Sainte Thérèse » pliée une fois, décor de Noël et de Nouvel An ; modèle marial ; v740 : couleurs vives, ciel et soleil ;
-   v836 : impression avec marges de sécurité et traits de coupe, sans page du code QR), chargé à la demande.
+   v836 : impression avec marges de sécurité et traits de coupe, sans page du code QR ;
+   v837 : références bibliques sans capitales forcées, légende plus lisible, textes d’origine sans répétition), chargé à la demande.
    L'onglet « Fêtes » et Administration › Fêtes : tout est modifiable, comme le Sakafom-pitiavana.
    - Les réglages sont gardés dans reglages (clé « fetes ») ; sans réglage enregistré, les textes d'origine servent.
    - La carte de Noël est dessinée par le site à partir des réglages (A5, imprimable), sans image figée.
@@ -40,9 +41,9 @@
     noel_bleu: "#1B4C82",
     noel_or: "#A9853F",
     noel_fond: "#FBF7EE",
-    noel_titre_page: "Joyeux Noël et sainte année 2027 !",
+    noel_titre_page: "Joyeux Noël !",
     noel_voeux: "Les Pères et les Frères du Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus de Faliarivo-Ambanidia vous souhaitent un joyeux et saint Noël.\n\nQue l’Emmanuel, Dieu avec nous, apporte sa paix à vos familles et à vos communautés. Merci à tous ceux qui soutiennent la formation des futurs prêtres par leur prière et leur générosité.",
-    noel_voeux_mg: "Arahaba tratry ny Krismasy sy ny Taona Vaovao 2027 !",
+    noel_voeux_mg: "",
     noel_signature: "Les Pères et les Frères du Grand Séminaire",
     noel_nouvel_an: "2027",
     noel_bonne_annee: "Bonne et sainte année",
@@ -126,7 +127,7 @@
     ["Noël · le texte à côté de la carte", [
       ["noel_titre_page", "Titre", "long"],
       ["noel_voeux", "Texte des vœux (une ligne vide = un nouveau paragraphe)", "area"],
-      ["noel_voeux_mg", "Dernière ligne, en gras", "long"]
+      ["noel_voeux_mg", "Dernière ligne, en gras (vide = pas affichée ; la phrase en malgache est déjà sur la couverture)", "long"]
     ]],
     ["Noël · carte pliée (modèle Sainte Thérèse) : intérieur et dos", [
       ["noel_signature", "Signature, à l’intérieur", "long"],
@@ -260,6 +261,7 @@ ${ligne("fnc-pied", R.noel_pied)}
 .fnt .fnt-l{position:absolute;left:0;top:0;width:148mm;height:210mm}
 .fnt .fnt-c{position:absolute;left:0;right:0;text-align:center}
 .fnt .fnt-cap{font-family:Cinzel,serif;font-weight:600;letter-spacing:.45mm;text-transform:uppercase}
+.fnt .fnt-ref{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;letter-spacing:.15mm;text-transform:none}
 .fnt .fnt-ti{font-family:'Great Vibes',cursive;line-height:1;color:#9E3A54;text-shadow:0 .3mm 0 rgba(184,134,11,.55),0 0 1.8mm rgba(255,226,122,.65)}
 .fnt .fnt-or{background:linear-gradient(180deg,#E6C873 0%,#B8912F 45%,#8E6A1E 60%,#D9B860 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>`;
@@ -470,8 +472,8 @@ ${plein(R.noel_titre) ? `<p class="fnt-ti" style="font-size:46pt">${t(R.noel_tit
 ${plein(R.noel_sous_titre) ? `<p class="fnt-cap" style="margin-top:2mm;font-size:9pt;color:${esc(or)}">${t(R.noel_sous_titre)}</p>` : ""}
 ${plein(R.noel_malgache) ? `<p style="margin-top:1.5mm;font-size:12pt;font-style:italic;font-weight:600">${t(R.noel_malgache)}</p>` : ""}
 </div>
-${R.noel_image === "tableau" || !["dessin", "aucune"].includes(R.noel_image) ? `<div style="position:absolute;left:32mm;top:113.5mm;width:84mm;height:58mm;padding:1.1mm;border-radius:2.4mm;background:linear-gradient(135deg,#F2D98A,#B8912F 40%,#FCEBB0 55%,#9C7524 80%,#E3C36A);box-shadow:0 1.4mm 3.5mm rgba(60,40,10,.35)"><div style="width:100%;height:100%;padding:1.6mm;border-radius:1.6mm;background:#FFFBEF;box-shadow:inset 0 0 0 .25mm #C9A656">${R.__fete && !image(R.noel_img_nativite, "") ? `<div style="width:100%;height:100%;overflow:hidden;border-radius:.8mm;box-shadow:0 0 0 .3mm #B8912F"><img src="marial-maison6-m.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover;object-position:50% 88%;transform:scale(1.45);transform-origin:50% 86%"></div>` : `<img src="${esc(image(R.noel_img_nativite, R.__fete ? "marial-maison6-m.webp" : "fetes-nativite-honthorst.webp"))}" alt="${esc(R.noel_legende || "Nativité")}" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:.8mm;box-shadow:0 0 0 .3mm #B8912F">`}</div>${[["left:-1.6mm;top:-1.6mm", ""], ["right:-1.6mm;top:-1.6mm", "scaleX(-1)"], ["left:-1.6mm;bottom:-1.6mm", "scaleY(-1)"], ["right:-1.6mm;bottom:-1.6mm", "scale(-1,-1)"]].map(([pos, tr]) => `<svg viewBox="0 0 12 12" style="position:absolute;${pos};width:7mm;height:7mm;transform:${tr || "none"}" aria-hidden="true"><path d="M1 11 V3 Q1 1 3 1 H11" fill="none" stroke="#8E6A1E" stroke-width=".7"/><circle cx="3.2" cy="3.2" r="1.5" fill="#D4A017" stroke="#8E6A1E" stroke-width=".3"/><path d="M6 1 q1.5 -.9 2.6 0 q-1.2 1 -2.6 0z M1 6 q-.9 1.5 0 2.6 q1 -1.2 0 -2.6z" fill="#D4A017"/></svg>`).join("")}</div>${plein(R.noel_legende) ? `<div class="fnt-c" style="top:172.5mm"><p style="font-size:6.5pt;font-style:italic;color:#6E4A35">${t(R.noel_legende)}</p></div>` : ""}` : ""}
-${R.noel_image === "tableau" || !["dessin", "aucune"].includes(R.noel_image) ? `<svg viewBox="0 0 148 210" style="position:absolute;left:0;top:0;width:148mm;height:210mm;pointer-events:none" aria-hidden="true">${BQ(u1, 33, 170, 1, R.__fete ? .62 : .5)}${BQ(u1, 115, 170, -1, R.__fete ? .62 : .5)}<use href="#tNv${u1}" transform="translate(74 113.6) scale(1.15)"/></svg>` : ""}${plein(R.noel_annee) ? `<div class="fnt-c" style="bottom:14mm"><p class="fnt-cap" style="font-size:9pt;color:#7A4E2D">${t(R.noel_annee)}</p></div>` : ""}`, true);
+${R.noel_image === "tableau" || !["dessin", "aucune"].includes(R.noel_image) ? `<div style="position:absolute;left:32mm;top:113.5mm;width:84mm;height:58mm;padding:1.1mm;border-radius:2.4mm;background:linear-gradient(135deg,#F2D98A,#B8912F 40%,#FCEBB0 55%,#9C7524 80%,#E3C36A);box-shadow:0 1.4mm 3.5mm rgba(60,40,10,.35)"><div style="width:100%;height:100%;padding:1.6mm;border-radius:1.6mm;background:#FFFBEF;box-shadow:inset 0 0 0 .25mm #C9A656">${R.__fete && !image(R.noel_img_nativite, "") ? `<div style="width:100%;height:100%;overflow:hidden;border-radius:.8mm;box-shadow:0 0 0 .3mm #B8912F"><img src="marial-maison6-m.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover;object-position:50% 88%;transform:scale(1.45);transform-origin:50% 86%"></div>` : `<img src="${esc(image(R.noel_img_nativite, R.__fete ? "marial-maison6-m.webp" : "fetes-nativite-honthorst.webp"))}" alt="${esc(R.noel_legende || "Nativité")}" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:.8mm;box-shadow:0 0 0 .3mm #B8912F">`}</div>${[["left:-1.6mm;top:-1.6mm", ""], ["right:-1.6mm;top:-1.6mm", "scaleX(-1)"], ["left:-1.6mm;bottom:-1.6mm", "scaleY(-1)"], ["right:-1.6mm;bottom:-1.6mm", "scale(-1,-1)"]].map(([pos, tr]) => `<svg viewBox="0 0 12 12" style="position:absolute;${pos};width:7mm;height:7mm;transform:${tr || "none"}" aria-hidden="true"><path d="M1 11 V3 Q1 1 3 1 H11" fill="none" stroke="#8E6A1E" stroke-width=".7"/><circle cx="3.2" cy="3.2" r="1.5" fill="#D4A017" stroke="#8E6A1E" stroke-width=".3"/><path d="M6 1 q1.5 -.9 2.6 0 q-1.2 1 -2.6 0z M1 6 q-.9 1.5 0 2.6 q1 -1.2 0 -2.6z" fill="#D4A017"/></svg>`).join("")}</div>${plein(R.noel_legende) ? `<div class="fnt-c" style="top:172.6mm;padding:0 31mm"><p style="font-size:9pt;line-height:1.15;font-style:italic;color:#6E4A35">${t(R.noel_legende)}</p></div>` : ""}` : ""}
+${R.noel_image === "tableau" || !["dessin", "aucune"].includes(R.noel_image) ? `<svg viewBox="0 0 148 210" style="position:absolute;left:0;top:0;width:148mm;height:210mm;pointer-events:none" aria-hidden="true">${BQ(u1, 33, 170, 1, (R.__fete ? .62 : .5) * (plein(R.noel_legende) ? .8 : 1))}${BQ(u1, 115, 170, -1, (R.__fete ? .62 : .5) * (plein(R.noel_legende) ? .8 : 1))}<use href="#tNv${u1}" transform="translate(74 113.6) scale(1.15)"/></svg>` : ""}${plein(R.noel_annee) ? `<div class="fnt-c" style="bottom:14mm"><p class="fnt-cap" style="font-size:9pt;color:#7A4E2D">${t(R.noel_annee)}</p></div>` : ""}`, true);
 
     /* 2. intérieur gauche (verso de la couverture) : la Parole, solennelle et éclatante */
     const u2 = "-t" + (++numero);
@@ -486,11 +488,11 @@ ${R.noel_image === "tableau" || !["dessin", "aucune"].includes(R.noel_image) ? `
       BQ(u2, 18, 109, 1, R.__fete ? .55 : .45) + BQ(u2, 130, 109, -1, R.__fete ? .55 : .45) + BQ(u2, 74, 194, 1, .85) + (R.__fete ? pluieF(u2, 160, 186, 8) + `<use href="#tEt${u2}" transform="translate(54 190) scale(1.3)"/><use href="#tEt${u2}" transform="translate(94 190) scale(1.3)"/>` + semis(u2, [["p",40,176,30,1.1],["p",108,178,-30,1.1],["p",24,184,60,1],["p",124,186,-50,1]]) : `<use href="#tBo${u2}" transform="translate(54 192) scale(1)"/><use href="#tBo${u2}" transform="translate(94 192) scale(1)"/>`),
       `${plein(R.noel_acclamation) ? `<div class="fnt-c" style="top:51.6mm;padding:0 22mm"><p class="fnt-cap" style="font-size:10.5pt;letter-spacing:.9mm;line-height:1.2;color:#FFF1B8;text-shadow:0 .2mm .4mm rgba(90,10,20,.6)">${t(R.noel_acclamation)}</p></div>` : ""}
 <div class="fnt-c" style="top:68mm;height:82mm;padding:0 21mm;display:flex;flex-direction:column;justify-content:center">
-${plein(R.noel_verset) ? `<p style="font-size:16pt;font-style:italic;font-weight:700;line-height:1.35"><span style="color:${esc(or)};font-size:24pt;line-height:0;position:relative;top:1.5mm">“</span> ${nb(R.noel_verset)} <span style="color:${esc(or)};font-size:24pt;line-height:0;position:relative;top:1.5mm">”</span></p>${plein(R.noel_verset_ref) ? `<p class="fnt-cap" style="font-size:9pt;margin-top:1.5mm;color:${esc(or)}">${t(R.noel_verset_ref)}</p>` : ""}` : ""}
+${plein(R.noel_verset) ? `<p style="font-size:16pt;font-style:italic;font-weight:700;line-height:1.35"><span style="color:${esc(or)};font-size:24pt;line-height:0;position:relative;top:1.5mm">“</span> ${nb(R.noel_verset)} <span style="color:${esc(or)};font-size:24pt;line-height:0;position:relative;top:1.5mm">”</span></p>${plein(R.noel_verset_ref) ? `<p class="fnt-cap fnt-ref" style="font-size:10.5pt;margin-top:1.5mm;color:${esc(or)}">${t(R.noel_verset_ref)}</p>` : ""}` : ""}
 ${filet}
-${plein(R.noel_verset_mg) ? `<p style="margin-top:.5mm;font-size:13pt;font-style:italic;line-height:1.35;color:#6E4A35">«&nbsp;${nb(R.noel_verset_mg)}&nbsp;»</p>${plein(R.noel_verset_mg_ref) ? `<p class="fnt-cap" style="font-size:9pt;margin-top:1.5mm;color:${esc(or)}">${t(R.noel_verset_mg_ref)}</p>` : ""}` : ""}
+${plein(R.noel_verset_mg) ? `<p style="margin-top:.5mm;font-size:13pt;font-style:italic;line-height:1.35;color:#6E4A35">«&nbsp;${nb(R.noel_verset_mg)}&nbsp;»</p>${plein(R.noel_verset_mg_ref) ? `<p class="fnt-cap fnt-ref" style="font-size:10.5pt;margin-top:1.5mm;color:${esc(or)}">${t(R.noel_verset_mg_ref)}</p>` : ""}` : ""}
 </div>
-${plein(R.noel_devise) ? `<div class="fnt-c" style="top:156mm;padding:0 12mm"><p class="fnt-ti" style="font-size:21pt;white-space:nowrap">${t(R.noel_devise)}</p>${plein(R.noel_devise_ref) ? `<p class="fnt-cap" style="font-size:8.5pt;margin-top:.5mm;color:${esc(or)}">${t(R.noel_devise_ref)}</p>` : ""}</div>` : ""}`);
+${plein(R.noel_devise) ? `<div class="fnt-c" style="top:156mm;padding:0 12mm"><p class="fnt-ti" style="font-size:21pt;white-space:nowrap">${t(R.noel_devise)}</p>${plein(R.noel_devise_ref) ? `<p class="fnt-cap fnt-ref" style="font-size:10pt;margin-top:.5mm;color:${esc(or)}">${t(R.noel_devise_ref)}</p>` : ""}</div>` : ""}`);
 
     /* 3. intérieur droit : les vœux dans un cadre doré, puis la nouvelle année */
     const u3 = "-t" + (++numero);
@@ -728,13 +730,13 @@ ${plein(R.noel_pied) ? `<div class="fnm-c" style="bottom:11mm"><span class="fnm-
     const cadreImg = { enluminure: "border:.8mm solid #1E3A8A;border-radius:1mm;box-shadow:0 0 0 .6mm #F7DC7A,0 0 0 1.2mm #8B1A1A,0 1.2mm 3mm rgba(60,30,0,.3)", mosaique: "border:1.2mm solid #0E7490;border-radius:50% 50% 1mm 1mm / 22% 22% 1mm 1mm;box-shadow:0 0 0 .6mm #F7F0DC,0 0 0 1.4mm #B3122E,0 1.5mm 3mm rgba(40,20,0,.4)", brocart: "border:1mm solid #D4AF37;border-radius:2mm;box-shadow:0 0 0 .5mm #4A0710,0 0 0 1.1mm #F3D98B,0 1.5mm 4mm rgba(0,0,0,.5)", nuit: "border:.6mm solid #D4AF37;border-radius:1.5mm;box-shadow:0 0 5mm rgba(247,215,116,.5)", vitrail: "border:1mm solid #1B1B1B;border-radius:50% 50% 1.5mm 1.5mm / 26% 26% 1.5mm 1.5mm;box-shadow:0 0 0 .5mm #D4AF37", icone: "border:1.2mm solid #7A0E14;border-radius:50% 50% 1mm 1mm / 24% 24% 1mm 1mm;box-shadow:0 0 0 .7mm #F3D98B,0 0 0 1.5mm #7A0E14,0 1.5mm 3mm rgba(60,20,0,.35)", malagasy: "border:1mm solid #F4EBD0;border-radius:1mm;box-shadow:0 0 0 .8mm #1F6B46,0 0 0 1.6mm #E9C46A,0 1.5mm 3mm rgba(40,10,0,.4)", banque: "border:.35mm solid rgba(255,255,255,.65);border-radius:3mm;box-shadow:0 1.5mm 4mm rgba(0,0,0,.4)" }[st];
     const maison = !image(R.noel_img_nativite, "") && R.__fete;
     const img = (l, tp, w, h) => R.noel_image === "aucune" ? "" : `<div style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;height:${h}mm;overflow:hidden;${cadreImg}"><img src="${esc(maison ? "marial-maison6-m.webp" : image(R.noel_img_nativite, "fetes-nativite-honthorst.webp"))}" alt="${esc(R.noel_legende || "")}" style="display:block;width:100%;height:100%;object-fit:cover;${maison ? "object-position:50% 88%;transform:scale(1.45);transform-origin:50% 86%" : ""}"></div>`;
-    const legende = (tp, l, w, al) => plein(R.noel_legende) && R.noel_image !== "aucune" ? `<p style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;font-size:6pt;font-style:italic;opacity:.85;${al ? "text-align:" + al + "!important" : ""}">${t(R.noel_legende)}</p>` : "";
+    const legende = (tp, l, w, al) => plein(R.noel_legende) && R.noel_image !== "aucune" ? `<p style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;font-size:9pt;line-height:1.15;font-style:italic;opacity:.9;${al ? "text-align:" + al + "!important" : ""}">${t(R.noel_legende)}</p>` : "";
     const ring = { enluminure: "#1E3A8A", mosaique: "#0E7490", brocart: "#D4AF37", nuit: "#D4AF37", vitrail: "#1B1B1B", icone: "#7A0E14", malagasy: "#F4EBD0", banque: "rgba(255,255,255,.85)" }[st];
     const med = (l, tp, w) => `<div style="position:absolute;left:${l}mm;top:${tp}mm;width:${w}mm;height:${(w * 1.3).toFixed(1)}mm;border-radius:50%;overflow:hidden;border:${(w / 28).toFixed(2)}mm solid ${ring};box-shadow:0 0 0 ${(w / 50).toFixed(2)}mm #F7DC7A,0 1mm 3mm rgba(0,0,0,.35);background:#FFFDF6"><img src="${esc(image(R.noel_img_saint, "sk-therese-marial.webp"))}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%"></div>`;
     const ruban = (tp, l, w, al) => plein(R.noel_ruban) ? `<div class="fnt-c" style="top:${tp}mm;${l != null ? `left:${l}mm;right:auto;width:${w}mm;text-align:${al || "center"}` : ""}"><p style="display:inline-block;padding:.5mm 4mm;border-radius:3mm;background:${st === "malagasy" ? "#1F6B46" : st === "banque" ? "rgba(255,255,255,.16)" : "#9E1B32"};color:#FFF8F0;font-size:8.5pt;font-style:italic;font-weight:600;border:.25mm solid ${st === "banque" ? "rgba(255,255,255,.5)" : "#D4AF37"}">${t(R.noel_ruban)}</p></div>` : "";
     const nb = (x) => esc(x).replace(/ ([!?:;»])/g, "&nbsp;$1").replace(/« /g, "«&nbsp;");
-    const verset = (fs) => `${plein(R.noel_verset) ? `<p style="font-size:${fs}pt;font-style:italic;font-weight:600;line-height:1.35">“&nbsp;${nb(R.noel_verset)}&nbsp;”</p>${plein(R.noel_verset_ref) ? `<p class="fnt-cap" style="font-size:8.5pt;margin-top:1.2mm;color:${orT}">${t(R.noel_verset_ref)}</p>` : ""}` : ""}
-${plein(R.noel_verset_mg) ? `<p style="margin-top:3mm;font-size:${fs - 3}pt;font-style:italic;line-height:1.35;opacity:.9">«&nbsp;${nb(R.noel_verset_mg)}&nbsp;»</p>${plein(R.noel_verset_mg_ref) ? `<p class="fnt-cap" style="font-size:8pt;margin-top:1mm;color:${orT}">${t(R.noel_verset_mg_ref)}</p>` : ""}` : ""}`;
+    const verset = (fs) => `${plein(R.noel_verset) ? `<p style="font-size:${fs}pt;font-style:italic;font-weight:600;line-height:1.35">“&nbsp;${nb(R.noel_verset)}&nbsp;”</p>${plein(R.noel_verset_ref) ? `<p class="fnt-cap fnt-ref" style="font-size:10pt;margin-top:1.2mm;color:${orT}">${t(R.noel_verset_ref)}</p>` : ""}` : ""}
+${plein(R.noel_verset_mg) ? `<p style="margin-top:3mm;font-size:${fs - 3}pt;font-style:italic;line-height:1.35;opacity:.9">«&nbsp;${nb(R.noel_verset_mg)}&nbsp;»</p>${plein(R.noel_verset_mg_ref) ? `<p class="fnt-cap fnt-ref" style="font-size:9.5pt;margin-top:1mm;color:${orT}">${t(R.noel_verset_mg_ref)}</p>` : ""}` : ""}`;
     const voeux = (fs) => `${String(R.noel_voeux || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((x, i) => `<p style="font-size:${fs}pt;line-height:1.42;${i ? "margin-top:2.2mm" : ""}">${t(x)}</p>`).join("")}
 ${plein(R.noel_voeux_mg) ? `<p style="margin-top:3mm;font-size:${fs}pt;font-weight:700">${t(R.noel_voeux_mg)}</p>` : ""}
 ${plein(R.noel_signature) ? `<p class="fnt-cap" style="margin-top:3.5mm;font-size:8pt;color:${orT}">${t(R.noel_signature)}</p>` : ""}`;
@@ -762,7 +764,7 @@ ${plein(R.noel_annee) ? `<div class="fnt-c" style="bottom:${st === "malagasy" ? 
       const intg = face(1, `${plein(R.noel_acclamation) ? `<div class="fnt-c" style="top:${st === "malagasy" ? 25 : 20}mm;padding:0 16mm"><p class="fnt-cap" style="font-size:10.5pt;letter-spacing:.9mm">${t(R.noel_acclamation)}</p></div>` : ""}
 <div class="fg-p" style="left:17mm;right:17mm;top:34mm;height:112mm"></div>
 <div class="fnt-c fg-in" style="top:34mm;height:112mm;padding:0 23mm;display:flex;flex-direction:column;justify-content:center">${verset(14.5)}</div>
-${plein(R.noel_devise) ? `<div class="fnt-c" style="top:153mm;padding:0 12mm"><p class="fnt-ti" style="font-size:${st === "malagasy" ? 15 : 19}pt">${t(R.noel_devise)}</p>${plein(R.noel_devise_ref) ? `<p class="fnt-cap" style="font-size:8pt;margin-top:.6mm">${t(R.noel_devise_ref)}</p>` : ""}</div>` : ""}`, (u) => (banque ? plaqueG(u, W / 2 - 7, 9, 14, 10.5) + coinsP(u, 17, 34, W - 17, 146) : "") + (st !== "banque" && st !== "nuit" ? fleurs(u, [[W / 2, st === "malagasy" ? 182 : 188, 1]], .7) : "") + (st === "nuit" ? (R.__fete ? fleurs(u, [[W / 2, 186, 1]], .8) : crecheT(u, 55, 168, .38)) + coinsP(u, 17, 34, W - 17, 146) : ""));
+${plein(R.noel_devise) ? `<div class="fnt-c" style="top:153mm;padding:0 12mm"><p class="fnt-ti" style="font-size:${st === "malagasy" ? 15 : 19}pt">${t(R.noel_devise)}</p>${plein(R.noel_devise_ref) ? `<p class="fnt-cap fnt-ref" style="font-size:9.5pt;margin-top:.6mm">${t(R.noel_devise_ref)}</p>` : ""}</div>` : ""}`, (u) => (banque ? plaqueG(u, W / 2 - 7, 9, 14, 10.5) + coinsP(u, 17, 34, W - 17, 146) : "") + (st !== "banque" && st !== "nuit" ? fleurs(u, [[W / 2, st === "malagasy" ? 182 : 188, 1]], .7) : "") + (st === "nuit" ? (R.__fete ? fleurs(u, [[W / 2, 186, 1]], .8) : crecheT(u, 55, 168, .38)) + coinsP(u, 17, 34, W - 17, 146) : ""));
       const intd = face(2, `${plein(R.noel_titre_page) ? `<div class="fnt-c" style="top:${st === "malagasy" ? 22 : 16}mm;padding:0 12mm"><p class="fnt-ti" style="font-size:${st === "malagasy" ? 18 : 22}pt">${t(R.noel_titre_page)}</p></div>` : ""}
 <div class="fg-p" style="left:15mm;right:15mm;top:${st === "malagasy" ? 36 : 32}mm;height:${R.__fete ? 92 : 98}mm"></div>
 <div class="fnt-c fg-in" style="top:${st === "malagasy" ? 36 : 32}mm;height:${R.__fete ? 92 : 98}mm;padding:0 21mm;display:flex;flex-direction:column;justify-content:center">${voeux(11.5)}</div>
@@ -784,7 +786,7 @@ ${med(174, 112, 20)}`, (u) => plaqueG(u, 15, 33, 18, 13.5) + holoG(u, 38, 32.5, 
     const intg = face(1, `${plein(R.noel_acclamation) ? `<div class="fnt-c" style="top:13mm;padding:0 20mm"><p class="fnt-cap" style="font-size:10.5pt;letter-spacing:.9mm">${t(R.noel_acclamation)}</p></div>` : ""}
 <div class="fg-p" style="left:22mm;right:22mm;top:24mm;height:88mm"></div>
 <div class="fnt-c" style="top:24mm;height:88mm;padding:0 30mm;display:flex;flex-direction:column;justify-content:center">${verset(16.5)}</div>
-${plein(R.noel_devise) ? `<div class="fnt-c" style="top:117mm;padding:0 14mm"><p class="fnt-ti" style="font-size:21pt">${t(R.noel_devise)}</p>${plein(R.noel_devise_ref) ? `<p class="fnt-cap" style="font-size:8pt;margin-top:.4mm">${t(R.noel_devise_ref)}</p>` : ""}</div>` : ""}`, (u) => plaqueG(u, 14, 12, 13, 10) + coinsP(u, 22, 24, W - 22, 112));
+${plein(R.noel_devise) ? `<div class="fnt-c" style="top:117mm;padding:0 14mm"><p class="fnt-ti" style="font-size:21pt">${t(R.noel_devise)}</p>${plein(R.noel_devise_ref) ? `<p class="fnt-cap fnt-ref" style="font-size:9.5pt;margin-top:.4mm">${t(R.noel_devise_ref)}</p>` : ""}</div>` : ""}`, (u) => plaqueG(u, 14, 12, 13, 10) + coinsP(u, 22, 24, W - 22, 112));
     const intd = face(2, `${plein(R.noel_titre_page) ? `<div class="fnt-c" style="top:9mm;padding:0 14mm"><p class="fnt-ti" style="font-size:24pt">${t(R.noel_titre_page)}</p></div>` : ""}
 <div class="fg-p" style="left:14mm;width:${R.__fete || an ? 118 : 182}mm;top:26mm;height:${R.__fete || an ? 108 : 108}mm"></div>
 <div class="fnt-c" style="top:26mm;height:108mm;left:14mm;right:auto;width:${R.__fete || an ? 118 : 182}mm;padding:0 7mm;display:flex;flex-direction:column;justify-content:center">${voeux(12.5)}</div>
@@ -1106,6 +1108,13 @@ ${logo(146, 14, 16)}
     return `<label class="text-sm"><span class="block font-semibold mb-1">${esc(libelle)}</span><input class="field" type="${esc(genre)}" data-fn="${esc(k)}" value="${esc(v)}"></label>`;
   }
 
+  /* v837 : textes de la carte de Noël qui répètent la couverture (anciens textes d’origine encore enregistrés dans la base) */
+  function repetitions(R) {
+    const L = [], sansPoint = (x) => String(x || "").replace(/\s*!\s*$/, "").trim();
+    if (/sainte année/i.test(R.noel_titre_page || "") && plein(R.noel_nouvel_an) && plein(R.noel_bonne_annee)) L.push(["noel_titre_page", `Titre de l’intérieur : « ${R.noel_titre_page} » répète le vœu de nouvel an (couverture et bloc « ${R.noel_nouvel_an} · ${R.noel_bonne_annee} »). Nouveau texte : « ${DEFAUT.noel_titre_page} ».`]);
+    if (plein(R.noel_voeux_mg) && sansPoint(R.noel_voeux_mg) === sansPoint(R.noel_malgache)) L.push(["noel_voeux_mg", `La phrase en malgache « ${sansPoint(R.noel_voeux_mg)} » est déjà sur la couverture. Nouveau texte de l’intérieur : vide (ou une autre phrase, écrite par un locuteur).`]);
+    return L;
+  }
   async function adminRender() {
     const e = $("#adm-fetes");
     if (!e) return;
@@ -1119,7 +1128,7 @@ ${logo(146, 14, 16)}
       <li><b>Choisir le modèle</b> : « Modèle de la carte » (Sainte Thérèse, Nuit de Bethléem, Vitrail, Icône dorée, Malagasy, Enluminure, Mosaïque, Brocart, Carte bancaire debout ou couchée, marial, Roses et houx), puis « Couleurs » (Marevaka, Rouge royal, Vert sapin, Bleu marial ou Douces). L’aperçu change aussitôt.</li>
       <li><b>Choisir les images</b> : le tableau de la Nativité, la photo du médaillon et la photo du dos peuvent être remplacés par une image de l’ordinateur ou du téléphone (« 📷 Choisir une image… »). N’utilisez que des images libres de droits (œuvres anciennes du domaine public, photos du Séminaire). Indiquez le peintre et l’œuvre dans « Légende sous le tableau ».</li>
       <li><b>Choisir le décor</b> : anges, guirlandes, ornements dorés et feux d’artifice se montrent ou se cachent un par un.</li>
-      <li><b>Les textes</b> : versets en français tirés de la <b>Bible de Jérusalem</b> uniquement ; faites relire le verset et les lignes en malgache par un locuteur, à partir du Baiboly utilisé au Séminaire.</li>
+      <li><b>Les textes</b> : versets en français tirés de la <b>Bible de Jérusalem</b> uniquement ; faites relire le verset et les lignes en malgache par un locuteur, à partir du Baiboly utilisé au Séminaire. <b>⚠️ Le verset malgache (Lk 2, 14) n’a pas encore été relu : ne lancez aucun tirage avant cette relecture.</b> Les références s’écrivent comme dans la Bible de Jérusalem (« Lc 2, 14 », « Mt 1, 23 ») : la carte les garde telles quelles.</li>
       <li><b>Enregistrer</b> : « Enregistrer les réglages ». L’onglet Fêtes du site est aussitôt à jour, sans nouvelle version du site.</li>
       <li><b>Imprimer la carte</b> : « 🖨 Imprimer (A4, 2 cartes) ». <b>Toujours un essai sur papier ordinaire d’abord</b>, pour vérifier que le recto et le verso coïncident. Puis papier de 250 à 300 g, mat ou satiné. Dans la fenêtre d’impression : <b>Marges : aucune</b>, <b>Échelle : 100 %</b> (ou « Taille réelle », jamais « Ajuster à la page »), <b>recto-verso en retournant sur le bord long</b> (pour la carte couchée, certaines imprimantes demandent « bord court » : l’essai le dira). Couper le long des traits de coupe (aux coins de chaque carte), puis plier au repère pointillé (carte fermée : environ 99 × 141 mm ; couchée : environ 137 × 97 mm).</li>
       <li><b>Imprimer les enveloppes</b> : « ✉ Imprimer l’enveloppe (C6) », sur enveloppes C6 (114 × 162 mm), avec « Marges : aucune » et « Échelle : 100 % ». Le dessin garde 5 mm de blanc sur les bords. Faites d’abord un essai sur papier ordinaire.</li>
@@ -1128,6 +1137,7 @@ ${logo(146, 14, 16)}
       <li><b>Après Noël</b> : mettez « Montrer Noël dans l’onglet Fêtes » sur Non, et préparez la fête patronale (dernier dimanche d’octobre) dans la partie « Fête patronale ».</li>
     </ol>
   </details>
+  ${repetitions(F).length ? `<div class="cadre-info text-sm" id="fnRepet"><p><b>Carte de Noël : des textes se répètent.</b> Les textes d’origine ont changé (version 837), mais les réglages enregistrés gardent les anciens :</p><ul style="list-style:disc;padding-left:1.2rem;margin:.4rem 0">${repetitions(F).map(([, m]) => `<li>${esc(m)}</li>`).join("")}</ul><p>Rien n’est changé sans vous : <button type="button" class="btn btn-ghost btn-sm" id="fnRepetOk">Mettre les nouveaux textes dans le formulaire</button>, relisez l’aperçu, puis « Enregistrer les réglages ».</p></div>` : ""}
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
     <details class="bg-surface border border-line rounded-lg p-4" open><summary class="font-semibold cursor-pointer">⚙️ Réglages (tout est modifiable)</summary>
       ${CHAMPS.map(([titre, liste]) => `<p class="eyebrow mt-4 mb-2">${esc(titre)}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${liste.map((c) => champ(c, F)).join("")}</div>`).join("")}
@@ -1187,6 +1197,13 @@ ${logo(146, 14, 16)}
       });
       apercu();
       $("#fnMsg").textContent = n ? `${n} année(s) avancée(s) d’un an : relisez les textes, puis « Enregistrer les réglages ».` : "Aucune année trouvée dans les textes de Noël.";
+    };
+    const bRep = $("#fnRepetOk");
+    if (bRep) bRep.onclick = () => {
+      repetitions(lireForm()).forEach(([k]) => { const x = e.querySelector(`[data-fn="${k}"]`); if (x) x.value = DEFAUT[k]; });
+      apercu();
+      $("#fnRepet").innerHTML = "<p>Nouveaux textes mis dans le formulaire : relisez l’aperçu, puis cliquez sur « Enregistrer les réglages ».</p>";
+      $("#fnMsg").textContent = "Modifications non enregistrées.";
     };
     $("#fnOrigine").onclick = () => {
       e.querySelectorAll("[data-fn]").forEach((x) => { x.value = DEFAUT[x.dataset.fn] == null ? "" : DEFAUT[x.dataset.fn]; });
