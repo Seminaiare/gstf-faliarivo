@@ -7,7 +7,7 @@
   "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version.",
   "D2 (tout document) : « modeles » est l’inventaire des modèles du site ; chacun a son « ⚙ Générer » (gen = clé du bouton dans l’Aide). essai_couverture.py échoue si un modèle n’a plus de générateur."
  ],
- "plancher_ok": 191,
+ "plancher_ok": 194,
  "entrees": {
   "tab-accueil": {
    "nom": "Accueil",
@@ -628,10 +628,13 @@
    "faire": "ok",
    "donnees": "a_faire",
    "documents": "a_faire",
-   "reparer": "a_faire",
+   "reparer": "ok",
    "refs": {
     "faire": [
      "perso:f_le_conseil_des_formateurs_qui_y_a_acces"
+    ],
+    "reparer": [
+     "perso:d5_conseil_reparer"
     ]
    }
   },
@@ -1062,7 +1065,7 @@
    "nom": "Administration › Plagiat",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "ok",
    "reparer": "ok",
    "refs": {
     "faire": [
@@ -1073,6 +1076,9 @@
     ],
     "reparer": [
      "perso:d4_plagiat_reparer"
+    ],
+    "documents": [
+     "perso:d5_plagiat_documents"
     ]
    }
   },
@@ -1184,7 +1190,7 @@
    "nom": "Administration › Statistiques de visites",
    "faire": "ok",
    "donnees": "ok",
-   "documents": "a_faire",
+   "documents": "ok",
    "reparer": "ok",
    "refs": {
     "faire": [
@@ -1195,6 +1201,9 @@
     ],
     "reparer": [
      "perso:d4_stats_reparer"
+    ],
+    "documents": [
+     "perso:d5_stats_documents"
     ]
    }
   },
