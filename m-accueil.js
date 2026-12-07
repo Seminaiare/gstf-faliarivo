@@ -118,7 +118,7 @@
     });
     /* le bouton du haut (« Confier une intention de prière ») ouvre aussi le formulaire */
     const haut = $q("#accAujourdhui");
-    uneFois(haut, (h) => h.addEventListener("click", () => { c && c.classList.remove("acc-int-ferme"); const b = c && $q("[data-acc-int]", c); b && b.parentElement.remove(); }, true));
+    uneFois(haut, (h) => h.addEventListener("click", (e) => { if (!e.target.closest || !e.target.closest("[data-gstf-act='raccourci-intention']")) return; c && c.classList.remove("acc-int-ferme"); const b = c && $q("[data-acc-int]", c); b && b.parentElement.remove(); }, true));
   }
 
   /* 14. Nous contacter : de quoi venir au Séminaire, sans changer de page */
@@ -140,7 +140,92 @@
     const h = $q("#accContact h2"); if (h) h.textContent = "Venir au Séminaire, poser une question";
   }
 
-  function tout() { majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); }
+  /* 15. (v836) Outils d'administration : hors de la page publique, derrière un seul bouton « Modifier la page ».
+     Les boutons restent fabriqués par le site ; ils sont seulement masqués tant que la modification n'est pas ouverte.
+     Le bouton n'apparaît que s'il y a au moins un outil sur la page (donc jamais pour un visiteur). */
+  const OUTILS = "[data-dir-gerer], #homMaj, #homAj, #homListe, [data-hom-masq], [data-une-art], [data-perso='visiteur'], #equipeModif, [data-pub-reseaux]";
+  const marquer = (el, a) => { if (el && !el.hasAttribute(a)) el.setAttribute(a, ""); };
+  function edition(on) {
+    html.classList.toggle("acc-edition", !!on);
+    const b = $q("[data-acc-edit]");
+    if (b) { b.textContent = on ? "✓ Terminer les modifications" : "✏️ Modifier la page"; b.setAttribute("aria-pressed", on ? "true" : "false"); }
+    const bande = $q("#accEditBande");
+    if (bande) bande.hidden = !on;
+  }
+  function outils() {
+    const t = [...panneau.querySelectorAll(OUTILS)];
+    t.forEach((el) => marquer(el, "data-acc-outil"));
+    /* les conteneurs qui ne portent que des outils disparaissent avec eux (pas de trou dans la page) */
+    const d = $q("#directAcc");
+    if (d && d.querySelector("[data-dir-gerer]") && d.textContent.replace(/\s+/g, " ").trim() === d.querySelector("[data-dir-gerer]").textContent.trim()) marquer(d, "data-acc-outil");
+    else if (d) d.removeAttribute("data-acc-outil");
+    const hs = $q("#homMaj"); if (hs && hs.parentElement && hs.parentElement.tagName === "SPAN") marquer(hs.parentElement, "data-acc-outil");
+    panneau.querySelectorAll("p.une-art").forEach((p) => { if (![...p.children].some((c) => !c.hasAttribute("data-acc-outil"))) marquer(p, "data-acc-outil"); });
+    if (!t.length) return;
+    if (!$q("#accEditBande")) {
+      panneau.insertAdjacentHTML("afterbegin", '<div id="accEditBande" class="acc-edit-bande" role="status" hidden><span>✏️ <b>Modification de la page</b> : les boutons d’administration sont visibles. Les visiteurs ne les voient jamais.</span><button type="button" class="btn btn-sm" data-acc-edit-fin>✓ Terminer</button></div>');
+      $q("[data-acc-edit-fin]").addEventListener("click", () => edition(false));
+    }
+    const rang = $q("#accPerso:not([hidden]) > div.flex.flex-wrap:last-of-type"), deja = $q("[data-acc-edit]");
+    if (deja && rang && !rang.contains(deja)) {   /* la carte « Bonjour » est arrivée après : le bouton y prend sa place */
+      const seul = deja.closest(".acc-edit-seul");
+      deja.className = "btn-voile acc-edit-btn"; rang.appendChild(deja); seul && seul.remove();
+    }
+    if (!deja) {
+      const btn = '<button type="button" class="btn-voile acc-edit-btn" data-acc-edit aria-pressed="false" title="Montrer les boutons d’administration de cette page (direct, homélie, « À la une »…)">✏️ Modifier la page</button>';
+      if (rang) rang.insertAdjacentHTML("beforeend", btn);
+      else $q("#accEditBande").insertAdjacentHTML("afterend", '<div class="acc-edit-seul">' + btn.replace("btn-voile", "btn btn-ghost btn-sm") + "</div>");
+      $q("[data-acc-edit]").addEventListener("click", () => edition(!html.classList.contains("acc-edition")));
+      edition(html.classList.contains("acc-edition"));
+    }
+  }
+  /* l'Aide conduit vers un outil (ex. « Annoncer un direct ») : la modification s'ouvre d'elle-même */
+  if (typeof window.aideCible === "function" && !window.aideCible.__accEdit) {
+    const orig = window.aideCible;
+    const f = function (e) {
+      try {
+        if (e && e.el && !html.classList.contains("acc-edition")) {
+          const vise = String(e.el).split("|").some((s) => { try { return [...document.querySelectorAll(s.trim())].some((x) => panneau.contains(x) && (x.matches("[data-acc-outil]") || x.querySelector("[data-acc-outil]"))); } catch (er) { return false; } });
+          if (vise && $q("[data-acc-edit]")) edition(true);
+        }
+      } catch (er) {}
+      return orig.apply(this, arguments);
+    };
+    f.__accEdit = 1;
+    window.aideCible = f;
+  }
+
+  /* 16. (v836) Doublons : chaque chose une seule fois sur la page */
+  const doublon = (el, oui) => { if (el) el.classList.toggle("acc-doublon", !!oui); };
+  function doublons() {
+    /* « Devenir séminariste » : seulement dans le bloc du bas (Rejoindre · Soutenir) ; en haut restent « Soutenir » (et « Découvrir » pour un visiteur) */
+    doublon($q("#accHeroBar [data-go-inscription]"), !!$q("#accAppel [data-go-inscription]"));
+    /* « Soutenir » : la carte « Aidez à former les prêtres de demain » redit le bloc du bas */
+    const lien = $q("#accLiens");
+    if (lien && $q("#accAppel [data-go-tab='soutenir']")) { doublon($q(".acc-soutien", lien), true); lien.classList.add("acc-liens-seul"); }
+    /* tuiles « Prier et vivre » : pas de tuile vers un bloc déjà présent sur la page */
+    const vu = (s) => { const e = $q(s); return !!e && !e.hidden && !e.closest("[hidden]"); };
+    panneau.querySelectorAll("#accMarialTuiles .mar-tu").forEach((t) => {
+      const g = t.dataset.marGo;
+      doublon(t, (g === "#homelieAcc" && vu("#homelieAcc")) || (g === "agenda" && vu("#accDates")) || g === "intention" ||
+        (g === "soutenir" && vu("#accAppel")) || (g === "contact" && vu("#accContact")));
+    });
+    /* « Confier une intention » : une seule fois, juste sous la carte de la liturgie (« Aujourd’hui ») */
+    const auj = $q("#accAujourdhui"), int = $q("#accIntentions"), lit = $q("#panel-accueil > #accMarial") || auj;
+    if (int && lit && int.previousElementSibling !== lit) {
+      const r = auj && $q("[data-gstf-act='raccourci-intention']", auj);
+      if (r) doublon(r.parentElement, true);
+      lit.after(int);
+      int.dataset.revele = "1"; int.classList.remove("revele");   /* il fait partie du haut de page : pas d’apparition au défilement */
+      int.classList.add("acc-int-auj");
+      const b = $q("[data-acc-int]", int);
+      if (b) { b.className = "btn btn-ghost btn-sm"; b.textContent = "🙏 Confier une intention de prière"; }
+    }
+    const vie = $q("#accVie");
+    if (vie) doublon(vie, ![...vie.children].some((c) => !c.hidden));
+  }
+
+  function tout() { majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); outils(); doublons(); }
   let t = 0;
   const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(tout, 120); });
   mo.observe(panneau, { childList: true, subtree: true });

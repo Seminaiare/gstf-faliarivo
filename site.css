@@ -78,3 +78,18 @@ html.acc-visiteur #accHeroBar .acc-nom{display:block}
 /* v735 : sur téléphone, l’Aide occupe tout l’écran (une position glissée sur ordinateur ne compte pas ici) */@media (max-width: 767px){.aide-panel{top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:100%;max-height:none!important;border:0;border-radius:0;box-shadow:none;z-index:60;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.aide-panel .aide-tete{cursor:default;touch-action:auto}.aide-panel .aide-tete:before{display:none}.aide-panel .aide-tete .text-xs{display:none}}
 .tab.menu-cache:not(.a-nouveau){display:none!important}
 /* v781 : compteur des saisies gardées hors connexion (en attente d’envoi, refusées) */.hl-pastille{position:fixed;left:12px;bottom:calc(124px + env(safe-area-inset-bottom,0px));z-index:45;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink,inherit);font-size:.85rem;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.15)}.hl-pastille.hl-refus{border-color:var(--bad);color:var(--bad)}@media (min-width:768px){.hl-pastille{bottom:16px}}@media print{.hl-pastille{display:none!important}}
+
+/* v836 : outils d’administration derrière « Modifier la page » ; doublons retirés de l’accueil (m-accueil.js) */
+html:not(.acc-edition) #panel-accueil [data-acc-outil]{display:none!important}
+html.acc-edition #panel-accueil [data-acc-outil]:not(#directAcc):not(span):not(p){outline:2px dashed var(--gold);outline-offset:2px}
+#panel-accueil .acc-doublon{display:none!important}
+#panel-accueil>.acc-edit-bande{order:-2;position:sticky;top:8px;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;padding:.7rem 1rem;border:2px dashed var(--gold);border-radius:12px;background:var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:.95rem}
+#panel-accueil>.acc-edit-bande[hidden]{display:none}
+#panel-accueil>.acc-edit-seul{order:-1;display:flex;justify-content:flex-end}
+#accLiens.acc-liens-seul{grid-template-columns:minmax(0,1fr)!important}
+html.acc-visiteur #panel-accueil>#accIntentions.acc-int-auj{order:1}
+#panel-accueil>#accIntentions.acc-int-auj{margin-top:-2.2rem;padding:0;border:0;background:none;box-shadow:none}
+#panel-accueil>#accIntentions.acc-int-auj>.eyebrow,#panel-accueil>#accIntentions.acc-int-auj>h2{display:none}
+#panel-accueil>#accIntentions.acc-int-auj.acc-int-ferme>p.text-muted{display:none}
+#panel-accueil>#accIntentions.acc-int-auj:not(.acc-int-ferme){margin-top:-1.8rem;padding:1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media print{#panel-accueil>.acc-edit-bande,#panel-accueil>.acc-edit-seul{display:none!important}}
