@@ -161,7 +161,10 @@
     else if (d) d.removeAttribute("data-acc-outil");
     const hs = $q("#homMaj"); if (hs && hs.parentElement && hs.parentElement.tagName === "SPAN") marquer(hs.parentElement, "data-acc-outil");
     panneau.querySelectorAll("p.une-art").forEach((p) => { if (![...p.children].some((c) => !c.hasAttribute("data-acc-outil"))) marquer(p, "data-acc-outil"); });
-    if (!t.length) return;
+    /* v841 : le bouton n’apparaît que pour un compte connecté qui a de vrais outils (pas pour un visiteur :
+       « Sur nos réseaux » est dans le menu de partage de tout le monde) */
+    const vrais = t.filter((el) => !el.matches("[data-pub-reseaux]"));
+    if (!vrais.length || html.classList.contains("acc-visiteur") || document.body.classList.contains("sans-compte")) { const b = $q("[data-acc-edit]"); b && (b.closest(".acc-edit-seul") || b).remove(); edition(false); return; }
     if (!$q("#accEditBande")) {
       panneau.insertAdjacentHTML("afterbegin", '<div id="accEditBande" class="acc-edit-bande" role="status" hidden><span>✏️ <b>Modification de la page</b> : les boutons d’administration sont visibles. Les visiteurs ne les voient jamais.</span><button type="button" class="btn btn-sm" data-acc-edit-fin>✓ Terminer</button></div>');
       $q("[data-acc-edit-fin]").addEventListener("click", () => edition(false));
