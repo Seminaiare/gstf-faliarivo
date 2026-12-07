@@ -336,6 +336,32 @@
   if (!window.__accMajT) window.__accMajT = setInterval(seMettreAJour, MAJ_MIN * 60e3);
   window.__accSeMettreAJour = seMettreAJour;   /* pour les essais */
 
+  /* 21. (v846) Mesure : quelle porte d’entrée les visiteurs choisissent. Chaque choix est compté une fois par visite,
+     comme une « page » nommée « porte · … », dans les visites du site (Administration › Visites). Rien de personnel :
+     le même identifiant anonyme que pour les pages. Envoi « keepalive » : il part même si la page change aussitôt. */
+  const PORTES_VUES = new Set();
+  function noterPorte(nom) {
+    try {
+      const page = ("porte · " + nom).slice(0, 40);
+      if (PORTES_VUES.has(page)) return; PORTES_VUES.add(page);
+      if (/^(localhost|127\.)/.test(location.hostname) && !window.__accPorteEssai) return;
+      const c = typeof CONFIG !== "undefined" && CONFIG; if (!c || !c.SUPABASE_URL || !c.SUPABASE_KEY) return;
+      const v = localStorage.getItem("gstf-v"); if (!v || !/^[a-z0-9]{8,40}$/.test(v)) return;
+      const src = sessionStorage.getItem("gstf-src") || "";
+      const ua = navigator.userAgent, l = Math.min(screen.width, screen.height);
+      const app = /iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) ? "tablette" : /Mobi|iPhone|Android/i.test(ua) || l < 500 ? "téléphone" : "ordinateur";
+      fetch(c.SUPABASE_URL + "/rest/v1/rpc/noter_visite", {
+        method: "POST", keepalive: true,
+        headers: { apikey: c.SUPABASE_KEY, Authorization: "Bearer " + c.SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_visiteur: v, p_page: page, p_pays: "", p_source: src, p_appareil: app })
+      }).catch(() => {});
+    } catch (e) {}
+  }
+  panneau.addEventListener("click", (ev) => {
+    const p = ev.target && ev.target.closest ? ev.target.closest("#accPortes [data-porte]") : null;
+    if (p) noterPorte(p.dataset.porte);
+  }, true);
+
   function tout() { rapide(); majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); outils(); doublons(); miseEnPage(); avertir(); }
   let t = 0;
   const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(tout, 120); });
