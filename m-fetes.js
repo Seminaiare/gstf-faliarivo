@@ -1,4 +1,5 @@
-/* GSTF : morceau « fetes » (v738 ; v739 : carte « Sainte Thérèse » pliée une fois, décor de Noël et de Nouvel An ; modèle marial ; v740 : couleurs vives, ciel et soleil), chargé à la demande.
+/* GSTF : morceau « fetes » (v738 ; v739 : carte « Sainte Thérèse » pliée une fois, décor de Noël et de Nouvel An ; modèle marial ; v740 : couleurs vives, ciel et soleil ;
+   v836 : impression avec marges de sécurité et traits de coupe, sans page du code QR), chargé à la demande.
    L'onglet « Fêtes » et Administration › Fêtes : tout est modifiable, comme le Sakafom-pitiavana.
    - Les réglages sont gardés dans reglages (clé « fetes ») ; sans réglage enregistré, les textes d'origine servent.
    - La carte de Noël est dessinée par le site à partir des réglages (A5, imprimable), sans image figée.
@@ -359,7 +360,7 @@ ${extra}${vif ? eclats([[W / 2, 5, .9], [5, H / 2, .8], [W - 5, H / 2, .8], [9.5
 <path d="M8 75 l3 -3 M18 76 l2 -3 M80 76 l2 -3 M96 75 l-3 -3" stroke="#C9A33F" stroke-width=".6"/>
 </g>`;
 
-  /* Enveloppe C6 (162 × 114 mm) au nom du Séminaire, pour la carte fermée de 105 × 148 mm */
+  /* Enveloppe C6 (162 × 114 mm) au nom du Séminaire, pour la carte fermée (environ 99 × 141 mm depuis la v836) */
   function enveloppeT(R) {
     const th = theme(R), vif = !!th, u = "-e" + (++numero), W = 162, H = 114;
     const or = vif && couleur(R.noel_or, DEFAUT.noel_or) === DEFAUT.noel_or ? "#D4A017" : couleur(R.noel_or, DEFAUT.noel_or);
@@ -805,30 +806,63 @@ ${logo(146, 14, 16)}
     try { if (boite._ro) boite._ro.disconnect(); boite._ro = new ResizeObserver(ajuster); boite._ro.observe(boite); } catch (e) {}
   }
 
-  /* Carte pliée une fois, format fermé A6 (105 × 148 mm) : une feuille A4 donne 2 cartes.
+  /* v836 : planches d’impression avec une marge de sécurité (au moins 5 mm partout : les imprimantes de bureau
+     n’impriment pas les 3 à 5 mm du bord) et des traits de coupe aux coins de chaque carte, comme les cartes d’étudiant
+     (.ce-cut) et les couvertures (.lvc-coupe). Chaque feuille porte la classe « fn-p » : printPages (app.js) n’y ajoute
+     donc plus la page du code QR du site, qui décalait tout le recto-verso.
+     cartes : [{ x, y, w, h, html, pli }] en mm ; pli « v » = plier au milieu de la largeur, « h » = au milieu de la hauteur. */
+  const TC = { e: 1, l: 3.5 };
+  function feuilleFn(pw, ph, cartes, traits) {
+    const f2 = (x) => (+x).toFixed(2);
+    const dans = (x, y) => cartes.some((r) => x >= r.x - .01 && x <= r.x + r.w + .01 && y >= r.y - .01 && y <= r.y + r.h + .01);
+    const hors = ([x1, y1, x2, y2]) => !dans((x1 + x2) / 2, (y1 + y2) / 2) && Math.min(x1, x2) >= 0 && Math.min(y1, y2) >= 0 && Math.max(x1, x2) <= pw && Math.max(y1, y2) <= ph;
+    const vus = new Set(), coupe = [], plis = [];
+    const garder = (L, seg) => { const k = seg.map(f2).join(" "); if (!vus.has(k) && hors(seg)) { vus.add(k); L.push(seg); } };
+    if (traits !== false) cartes.forEach((r) => {
+      [[r.x, r.y, -1, -1], [r.x + r.w, r.y, 1, -1], [r.x, r.y + r.h, -1, 1], [r.x + r.w, r.y + r.h, 1, 1]].forEach(([x, y, sx, sy]) => {
+        garder(coupe, [x + sx * TC.e, y, x + sx * (TC.e + TC.l), y]);
+        garder(coupe, [x, y + sy * TC.e, x, y + sy * (TC.e + TC.l)]);
+      });
+      if (r.pli === "v") { const x = r.x + r.w / 2; garder(plis, [x, r.y - TC.e, x, r.y - TC.e - TC.l]); garder(plis, [x, r.y + r.h + TC.e, x, r.y + r.h + TC.e + TC.l]); }
+      if (r.pli === "h") { const y = r.y + r.h / 2; garder(plis, [r.x - TC.e, y, r.x - TC.e - TC.l, y]); garder(plis, [r.x + r.w + TC.e, y, r.x + r.w + TC.e + TC.l, y]); }
+    });
+    const ligne = ([x1, y1, x2, y2]) => `<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}"/>`;
+    const svg = coupe.length || plis.length ? `<svg viewBox="0 0 ${pw} ${ph}" style="position:absolute;left:0;top:0;width:${pw}mm;height:${ph}mm;pointer-events:none" aria-hidden="true"><g stroke="#333" stroke-width=".2" fill="none">${coupe.map(ligne).join("")}</g><g stroke="#777" stroke-width=".2" stroke-dasharray="1 .8" fill="none">${plis.map(ligne).join("")}</g></svg>` : "";
+    return `<div class="fn-p" style="width:${pw}mm;height:${ph}mm;overflow:hidden;position:relative;break-after:page;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact">${cartes.map((r) => `<div style="position:absolute;left:${f2(r.x)}mm;top:${f2(r.y)}mm;width:${f2(r.w)}mm;height:${f2(r.h)}mm;overflow:hidden">${r.html}</div>`).join("")}${svg}</div>`;
+  }
+  /* une face (dessinée en L × H mm) réduite à k, éventuellement tournée d’un demi-tour */
+  const reduite = (h, L, H, k, rot) => `<div style="width:${(L * k).toFixed(2)}mm;height:${(H * k).toFixed(2)}mm;overflow:hidden;position:relative;flex:none"><div style="width:${L}mm;height:${H}mm;zoom:${k}${rot ? ";transform:rotate(180deg)" : ""}">${h}</div></div>`;
+
+  /* Carte pliée une fois, format fermé environ 99 × 141 mm : une feuille A4 donne 2 cartes, centrées, avec traits de coupe.
      Recto : dos | couverture (deux fois) ; verso : intérieur gauche | intérieur droit (deux fois).
-     Imprimer recto-verso en retournant sur le bord long, couper au milieu de la feuille, plier chaque carte en deux. */
+     Imprimer recto-verso en retournant sur le bord long, couper le long des traits, plier chaque carte en deux.
+     Les marges sont les mêmes à gauche et à droite, en haut et en bas : le recto et le verso coïncident. */
   function imprimer(R) {
     try { skPolices(); } catch (e) {}
     const F4 = faces(R);
-    if (F4.length < 4) { printPages(`<style>@page{size:148mm 210mm;margin:0}</style>${F4[0][1]}`); return; }
+    if (F4.length < 4) {
+      const k = .93, w = 148 * k, h = 210 * k;
+      printPages(`<style>@page{size:148mm 210mm;margin:0}</style>${feuilleFn(148, 210, [{ x: (148 - w) / 2, y: (210 - h) / 2, w, h, html: reduite(F4[0][1], 148, 210, k) }])}`);
+      return;
+    }
     if (couchee(R)) {
-      const kh = 0.7071;
-      const a6h = (h, rot) => `<div style="width:148.5mm;height:105mm;overflow:hidden;position:relative;flex:none"><div style="position:absolute;left:0;top:0;width:210mm;height:148.5mm;transform:${rot ? "translate(148.5mm,105mm) rotate(180deg) " : ""}scale(${kh});transform-origin:0 0">${h}</div></div>`;
-      const col = (hh, bb, rot, der) => `<div style="width:148.5mm;height:210mm;display:flex;flex-direction:column;position:relative;flex:none${der ? "" : ";border-right:.2mm dashed #b9b9b9"}">${a6h(hh, rot)}${a6h(bb)}<div style="position:absolute;left:0;right:0;top:104.9mm;border-top:.15mm dotted #d0d0d0"></div></div>`;
-      const feuilleH = (hh, bb, rot) => `<div style="width:297mm;height:210mm;overflow:hidden;display:flex;break-after:page">${col(hh, bb, rot)}${col(hh, bb, rot, true)}</div>`;
+      /* carte bancaire couchée : feuille A4 à l’italienne, deux colonnes ; dans chaque colonne, le dos (tourné) en haut, la couverture en bas */
+      const k = .654, fw = 210 * k, fh = 148.5 * k, x0 = (297 - 2 * fw) / 2, y0 = (210 - 2 * fh) / 2;
+      const col = (hh, bb, rot) => `${reduite(hh, 210, 148.5, k, rot)}${reduite(bb, 210, 148.5, k)}`;
+      const feuilleH = (hh, bb, rot) => feuilleFn(297, 210, [0, 1].map((i) => ({ x: x0 + i * fw, y: y0, w: fw, h: 2 * fh, pli: "h", html: col(hh, bb, rot) })));
       printPages(`<style>@page{size:297mm 210mm;margin:0}</style>${feuilleH(F4[3][1], F4[0][1], true)}${feuilleH(F4[1][1], F4[2][1])}`);
       return;
     }
-    const k = 0.7095;
-    const a6 = (h) => `<div style="width:105mm;height:148.5mm;overflow:hidden;position:relative;flex:none"><div style="position:absolute;left:0;top:0;width:148mm;height:210mm;transform:scale(${k});transform-origin:0 0">${h}</div></div>`;
-    const carteOuverte = (g, d, bas) => `<div style="width:210mm;height:148.5mm;display:flex;position:relative${bas ? "" : ";border-bottom:.2mm dashed #b9b9b9"}">${a6(g)}${a6(d)}<div style="position:absolute;left:104.9mm;top:0;bottom:0;border-left:.15mm dotted #d0d0d0"></div></div>`;
-    const feuille = (g, d) => `<div style="width:210mm;height:297mm;overflow:hidden;break-after:page">${carteOuverte(g, d)}${carteOuverte(g, d, true)}</div>`;
+    const k = .67, fw = 148 * k, fh = 210 * k, x0 = (210 - 2 * fw) / 2, y0 = (297 - 2 * fh) / 2;
+    const ouverte = (g, d) => `<div style="display:flex">${reduite(g, 148, 210, k)}${reduite(d, 148, 210, k)}</div>`;
+    const feuille = (g, d) => feuilleFn(210, 297, [0, 1].map((i) => ({ x: x0, y: y0 + i * fh, w: 2 * fw, h: fh, pli: "v", html: ouverte(g, d) })));
     printPages(`<style>@page{size:210mm 297mm;margin:0}</style>${feuille(F4[3][1], F4[0][1])}${feuille(F4[1][1], F4[2][1])}`);
   }
+  /* l’enveloppe s’imprime sur l’enveloppe C6 elle-même : pas de traits de coupe, seulement une marge de sécurité */
   function imprimerEnveloppe(R) {
     try { skPolices(); } catch (e) {}
-    printPages(`<style>@page{size:162mm 114mm;margin:0}</style>${enveloppeT(R)}`);
+    const k = .91, w = 162 * k, h = 114 * k;
+    printPages(`<style>@page{size:162mm 114mm;margin:0}</style>${feuilleFn(162, 114, [{ x: (162 - w) / 2, y: (114 - h) / 2, w, h, html: reduite(enveloppeT(R), 162, 114, k) }], false)}`);
   }
   /* ---------- Diffuser la carte : téléphone, WhatsApp, écran, affiche, e-mail ----------
      La carte (HTML + SVG) est dessinée dans une image : SVG <foreignObject> → canvas → JPEG.
@@ -954,14 +988,14 @@ ${logo(146, 14, 16)}
   /* affiche : couverture puis message, chacun sur une page A4 (choisir A3 dans l'imprimante pour agrandir) */
   function imprimerAffiche(R) {
     try { skPolices(); } catch (e) {}
-    const F4 = faces(R), k = 1.414;
+    const F4 = faces(R);
+    /* v836 : agrandie autant que possible, avec 5 mm de marge au moins (rien n’est mangé au bord de la feuille) */
+    const page = (h, pw, ph, L, H) => { const k = Math.min((pw - 10) / L, (ph - 10) / H), w = L * k, hh = H * k; return feuilleFn(pw, ph, [{ x: (pw - w) / 2, y: (ph - hh) / 2, w, h: hh, html: reduite(h, L, H, +k.toFixed(4)) }], false); };
     if (couchee(R)) {
-      const pageH = (h) => `<div style="width:297mm;height:210mm;overflow:hidden;position:relative;break-after:page;background:#fff"><div style="position:absolute;left:0;top:0;width:210mm;height:148.5mm;transform:scale(${k});transform-origin:0 0">${h}</div></div>`;
-      printPages(`<style>@page{size:297mm 210mm;margin:0}</style>${pageH(F4[0][1])}${pageH(F4[2][1])}`);
+      printPages(`<style>@page{size:297mm 210mm;margin:0}</style>${page(F4[0][1], 297, 210, 210, 148.5)}${page(F4[2][1], 297, 210, 210, 148.5)}`);
       return;
     }
-    const page = (h) => `<div style="width:210mm;height:297mm;overflow:hidden;position:relative;break-after:page;background:#fff"><div style="position:absolute;left:.4mm;top:0;width:148mm;height:210mm;transform:scale(${k});transform-origin:0 0">${h}</div></div>`;
-    printPages(`<style>@page{size:210mm 297mm;margin:0}</style>${page(F4[0][1])}${F4.length > 3 ? page(F4[2][1]) : ""}`);
+    printPages(`<style>@page{size:210mm 297mm;margin:0}</style>${page(F4[0][1], 210, 297, 148, 210)}${F4.length > 3 ? page(F4[2][1], 210, 297, 148, 210) : ""}`);
   }
   function brancherDiffuser(racine, lireR) {
     racine.querySelectorAll("[data-fn-diff]").forEach((bt) => {
@@ -999,7 +1033,7 @@ ${logo(146, 14, 16)}
     const F4 = faces(R);
     if (F4.length < 4) return `<div ${BOITE} data-fn-face="0" style="max-width:420px"></div>`;
     return `<div style="max-width:420px"><div ${BOITE} data-fn-face="0" role="img" aria-label="${esc(nom)}"></div>
-<p class="text-xs text-muted mt-2">${couchee(R) ? "Carte couchée, pliée en haut, 148 × 105 mm fermée : couverture, intérieur (en haut et en bas) et dos. Impression : une feuille A4 à l’italienne recto-verso (retourner sur le bord long) donne 2 cartes ; couper au milieu, puis plier en haut." : "Carte pliée une fois, 105 × 148 mm fermée : couverture, intérieur (gauche et droite) et dos. Impression : une feuille A4 recto-verso (retourner sur le bord long) donne 2 cartes ; couper au milieu, puis plier."}</p>
+<p class="text-xs text-muted mt-2">${couchee(R) ? "Carte couchée, pliée en haut, environ 137 × 97 mm fermée : couverture, intérieur (en haut et en bas) et dos. Impression : une feuille A4 à l’italienne recto-verso (retourner sur le bord long) donne 2 cartes ; couper le long des traits de coupe, puis plier en haut." : "Carte pliée une fois, environ 99 × 141 mm fermée : couverture, intérieur (gauche et droite) et dos. Impression : une feuille A4 recto-verso (retourner sur le bord long) donne 2 cartes ; couper le long des traits de coupe, puis plier."}</p>
 <div class="grid grid-cols-3 gap-2 mt-2">${[1, 2, 3].map((i) => `<figure style="margin:0"><div ${BOITE} data-fn-face="${i}"></div><figcaption class="text-xs text-muted mt-1" style="text-align:center">${esc(F4[i][0])}</figcaption></figure>`).join("")}</div>
 <figure style="margin:.75rem 0 0"><div ${BOITE} data-fn-env></div><figcaption class="text-xs text-muted mt-1" style="text-align:center">Enveloppe C6 (162 × 114 mm)</figcaption></figure></div>`;
   }
@@ -1010,6 +1044,8 @@ ${logo(146, 14, 16)}
     racine.querySelectorAll("[data-fn-env]").forEach((b) => placerCarte(b, enveloppeT(pour(b)[1]), 612, 431));
   }
 
+  /* v836 : rappel des réglages de la fenêtre d’impression, sous chaque bouton « Imprimer » */
+  const CONSEIL_IMPR = '<p class="text-xs text-muted mt-1">Dans la fenêtre d’impression : <b>Marges : aucune</b>, <b>Échelle : 100 %</b>, recto-verso sur le bord long. Faites d’abord un essai sur papier ordinaire.</p>';
   const paragraphes = (t) => String(t || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
     .map((p) => `<p class="mb-3">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
 
@@ -1022,7 +1058,7 @@ ${logo(146, 14, 16)}
     if (R.noel_afficher !== "non") {
       morceaux.push(`<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start max-w-4xl">
   <div>${vitrine(R, "Carte de vœux : " + [R.noel_titre, R.noel_sous_titre].filter(plein).join(" "))}
-  <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-print>🖨 Imprimer (A4, 2 cartes)</button>${faces(R).length > 1 ? ' <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-env-print>✉ Imprimer l’enveloppe (C6)</button>' : ""}${boutonsDiffuser(false)}</div>
+  <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-print>🖨 Imprimer (A4, 2 cartes)</button>${faces(R).length > 1 ? ' <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-env-print>✉ Imprimer l’enveloppe (C6)</button>' : ""}${CONSEIL_IMPR}${boutonsDiffuser(false)}</div>
   <div>${plein(R.noel_annee) ? `<p class="eyebrow mb-1">${esc(R.noel_annee)}</p>` : ""}
   ${plein(R.noel_titre_page) ? `<h3 class="font-display text-2xl font-semibold mb-2">${esc(R.noel_titre_page)}</h3>` : ""}
   ${paragraphes(R.noel_voeux)}
@@ -1043,7 +1079,7 @@ ${logo(146, 14, 16)}
   ${plein(R.fp_reservations) ? `<p class="mt-2">Réservations : <b>${esc(R.fp_reservations)}</b></p>` : ""}
   ${plein(R.fp_note) ? `<p class="text-sm text-muted mt-2">${esc(R.fp_note)}</p>` : ""}
   ${R.fp_carte === "oui" ? `<div class="mt-4" data-fn-quoi="fete">${vitrine(mapFete(R), "Invitation : " + [R.fp_titre_carte, R.fp_saint].filter(plein).join(", "))}
-  <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-print-f>🖨 Imprimer (A4, 2 cartes)</button> <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-env-print-f>✉ Imprimer l’enveloppe (C6)</button>${boutonsDiffuser(false, true)}</div>` : ""}
+  <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-print-f>🖨 Imprimer (A4, 2 cartes)</button> <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-env-print-f>✉ Imprimer l’enveloppe (C6)</button>${CONSEIL_IMPR}${boutonsDiffuser(false, true)}</div>` : ""}
 </div>`);
     }
     app.innerHTML = morceaux.join("") || '<p class="text-muted">Aucune fête n’est annoncée pour le moment.</p>';
@@ -1085,8 +1121,8 @@ ${logo(146, 14, 16)}
       <li><b>Choisir le décor</b> : anges, guirlandes, ornements dorés et feux d’artifice se montrent ou se cachent un par un.</li>
       <li><b>Les textes</b> : versets en français tirés de la <b>Bible de Jérusalem</b> uniquement ; faites relire le verset et les lignes en malgache par un locuteur, à partir du Baiboly utilisé au Séminaire.</li>
       <li><b>Enregistrer</b> : « Enregistrer les réglages ». L’onglet Fêtes du site est aussitôt à jour, sans nouvelle version du site.</li>
-      <li><b>Imprimer la carte</b> : « 🖨 Imprimer (A4, 2 cartes) », papier épais (250 à 300 g), <b>recto-verso en retournant sur le bord long</b>, à 100 % (sans « ajuster à la page »). Couper la feuille au milieu, puis plier chaque carte en deux (carte fermée : 105 × 148 mm).</li>
-      <li><b>Imprimer les enveloppes</b> : « ✉ Imprimer l’enveloppe (C6) », sur enveloppes C6 (114 × 162 mm). Faites d’abord un essai sur papier ordinaire.</li>
+      <li><b>Imprimer la carte</b> : « 🖨 Imprimer (A4, 2 cartes) ». <b>Toujours un essai sur papier ordinaire d’abord</b>, pour vérifier que le recto et le verso coïncident. Puis papier de 250 à 300 g, mat ou satiné. Dans la fenêtre d’impression : <b>Marges : aucune</b>, <b>Échelle : 100 %</b> (ou « Taille réelle », jamais « Ajuster à la page »), <b>recto-verso en retournant sur le bord long</b> (pour la carte couchée, certaines imprimantes demandent « bord court » : l’essai le dira). Couper le long des traits de coupe (aux coins de chaque carte), puis plier au repère pointillé (carte fermée : environ 99 × 141 mm ; couchée : environ 137 × 97 mm).</li>
+      <li><b>Imprimer les enveloppes</b> : « ✉ Imprimer l’enveloppe (C6) », sur enveloppes C6 (114 × 162 mm), avec « Marges : aucune » et « Échelle : 100 % ». Le dessin garde 5 mm de blanc sur les bords. Faites d’abord un essai sur papier ordinaire.</li>
       <li><b>Envoyer et afficher</b> (cadre « 📤 Envoyer et afficher la carte ») : « 📱 Partager (WhatsApp…) » sur le téléphone ; « Statut WhatsApp » ; « Affiche A4 (ou A3) » pour le panneau ; « Image pour écran » pour la télévision ou le projecteur ; pour l’e-mail, télécharger l’image, « Préparer l’e-mail », puis joindre l’image.</li>
       <li><b>Invitation à la fête patronale</b> (dernier dimanche d’octobre) : même carte que Noël, avec son propre contenu, dans le groupe « Fête patronale · l’invitation ». Remplir la date, l’heure, le lieu et le programme, choisir les couleurs et l’image, puis regarder l’« Aperçu de l’invitation ». Mettre « Montrer l’invitation » sur Oui quand tout est confirmé. Imprimer et envoyer comme la carte de Noël.</li>
       <li><b>Après Noël</b> : mettez « Montrer Noël dans l’onglet Fêtes » sur Non, et préparez la fête patronale (dernier dimanche d’octobre) dans la partie « Fête patronale ».</li>
@@ -1099,9 +1135,9 @@ ${logo(146, 14, 16)}
       <p class="text-sm mt-2" id="fnMsg" role="status"></p>
     </details>
     <div><p class="eyebrow mb-2">Aperçu de la carte (mis à jour pendant la saisie)</p><div id="fnApercu"></div>
-      <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost btn-sm" id="fnPrint">🖨 Imprimer (A4, 2 cartes)</button><button type="button" class="btn btn-ghost btn-sm" id="fnEnv">✉ Imprimer l’enveloppe (C6)</button><button type="button" class="btn btn-ghost btn-sm" id="fnVoir">Voir l’onglet Fêtes →</button></div>${boutonsDiffuser(true)}
+      <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost btn-sm" id="fnPrint">🖨 Imprimer (A4, 2 cartes)</button><button type="button" class="btn btn-ghost btn-sm" id="fnEnv">✉ Imprimer l’enveloppe (C6)</button><button type="button" class="btn btn-ghost btn-sm" id="fnVoir">Voir l’onglet Fêtes →</button></div>${CONSEIL_IMPR}${boutonsDiffuser(true)}
       <p class="eyebrow mt-8 mb-2">Aperçu de l’invitation à la fête patronale</p><div id="fnApercuF" data-fn-quoi="fete"></div>
-      <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost btn-sm" id="fnPrintF">🖨 Imprimer l’invitation (A4, 2 cartes)</button><button type="button" class="btn btn-ghost btn-sm" id="fnEnvF">✉ Imprimer l’enveloppe (C6)</button></div>${boutonsDiffuser(true, true)}</div>
+      <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost btn-sm" id="fnPrintF">🖨 Imprimer l’invitation (A4, 2 cartes)</button><button type="button" class="btn btn-ghost btn-sm" id="fnEnvF">✉ Imprimer l’enveloppe (C6)</button></div>${CONSEIL_IMPR}${boutonsDiffuser(true, true)}</div>
   </div>
 </div>`;
     const lireForm = () => { const R = { ...F }; e.querySelectorAll("[data-fn]").forEach((x) => { R[x.dataset.fn] = x.value; }); return R; };
