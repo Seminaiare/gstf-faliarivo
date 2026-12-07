@@ -294,6 +294,12 @@ def main():
         raise SystemExit("Secret BANNIERES_SECRET absent dans GitHub.")
     code, rep = envoyer(fb, yt, emp, os.environ.get("FORCER") == "1")
     log(f"Réponse de Supabase ({code}) : " + json.dumps(rep, ensure_ascii=False))
+    # Depuis la fonction « inviter » v76 (6 décembre 2026), Supabase répond simplement {"ok": true, "inchange": true}
+    # quand l'en-tête n'a pas changé : les deux bannières sont déjà à jour, rien à poser. Ce n'est pas un échec.
+    if code == 200 and rep.get("ok") and rep.get("inchange") and not rep.get("erreur"):
+        log("facebook : déjà à jour (en-tête inchangé).")
+        log("youtube : déjà à jour (en-tête inchangé).")
+        return
     for nom in ("facebook", "youtube"):
         x = rep.get(nom) or {}
         if x.get("deja"):
