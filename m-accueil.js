@@ -231,7 +231,22 @@
   /* 17. (v840) le premier écran immédiat (#accRapide) s’efface dès que le vrai haut de page est là */
   function rapide() { const r = $q("#accRapide"), m = $q("#accMarial"); if (r && m && m.children.length) r.remove(); }
 
-  function tout() { rapide(); majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); outils(); doublons(); }
+  /* 18. (v844) mise en page : quand il ne reste que des tuiles de lecture (articles, bibliothèque…),
+     le titre « Prier et vivre aujourd’hui » ne dit plus vrai : il devient « À découvrir aussi », placé en fin de page (visiteur) */
+  function miseEnPage() {
+    const z = $q("#accMarialTuiles"); if (!z) return;
+    const h = $q(".mar-sec", z); if (!h) return;
+    const PRIERE = ["#homelieAcc", "agenda", "intention", "prieres", "liturgie", "meditation"];
+    const restent = [...z.querySelectorAll(".mar-tu")].filter((t) => !t.hidden && !t.classList.contains("acc-doublon"));
+    const priere = restent.some((t) => PRIERE.some((g) => (t.dataset.marGo || "").includes(g)));
+    const fin = restent.length > 0 && !priere;
+    if (!h.dataset.orig) h.dataset.orig = h.textContent;
+    const txt = fin ? "À découvrir aussi" : h.dataset.orig;
+    if (h.textContent !== txt) h.textContent = txt;
+    z.classList.toggle("acc-tu-fin", fin);
+  }
+
+  function tout() { rapide(); majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); outils(); doublons(); miseEnPage(); }
   let t = 0;
   const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(tout, 120); });
   mo.observe(panneau, { childList: true, subtree: true });
