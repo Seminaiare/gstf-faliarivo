@@ -6,33 +6,33 @@
    1. Visiteurs : ordre fixe (qui nous sommes d’abord). Membres : l’ordre de Administration › Apparence ne change pas. */
 html.acc-visiteur #panel-accueil>*{order:60}
 html.acc-visiteur #panel-accueil>#accPerso{order:0}
-html.acc-visiteur #panel-accueil>#accMarial{order:1}
-html.acc-visiteur #panel-accueil>#accBandeau{order:2}
-html.acc-visiteur #panel-accueil>#heroBanner{order:3}
-html.acc-visiteur #panel-accueil>#accHeroBar{order:4}
-html.acc-visiteur #panel-accueil>#annoncesAccueil{order:5}
-html.acc-visiteur #panel-accueil>#directAcc{order:6}
-html.acc-visiteur #panel-accueil>#accStudium{order:10}
-html.acc-visiteur #panel-accueil>#accChiffres{order:11}
-html.acc-visiteur #panel-accueil>#accUne{order:12}
-html.acc-visiteur #panel-accueil>#actusAccueil{order:13}
-html.acc-visiteur #panel-accueil>#accDates{order:14}
-html.acc-visiteur #panel-accueil>#homelieAcc{order:15}
-html.acc-visiteur #panel-accueil>#accMarialTuiles{order:16}
-html.acc-visiteur #panel-accueil>#meditationAcc{order:17}
-html.acc-visiteur #panel-accueil>#egliseAcc{order:18}
-html.acc-visiteur #panel-accueil>#videosAcc{order:19}
-html.acc-visiteur #panel-accueil>#accParoleCompte{order:20}
-html.acc-visiteur #panel-accueil>#accRecteur{order:21}
-html.acc-visiteur #panel-accueil>#accPiliers{order:22}
-html.acc-visiteur #panel-accueil>#deviseBloc{order:23}
-html.acc-visiteur #panel-accueil>#accVie{order:24}
-html.acc-visiteur #panel-accueil>#accLiens{order:25}
-html.acc-visiteur #panel-accueil>#galerieAccueil{order:26}
-html.acc-visiteur #panel-accueil>#videosAccueil{order:27}
-html.acc-visiteur #panel-accueil>#accPlus{order:28}
-html.acc-visiteur #panel-accueil>#accContact{order:29}
-html.acc-visiteur #panel-accueil>#accAppel{order:30}
+html.acc-visiteur #panel-accueil>#accMarial{order:4}
+html.acc-visiteur #panel-accueil>#accBandeau{order:8}
+html.acc-visiteur #panel-accueil>#heroBanner{order:12}
+html.acc-visiteur #panel-accueil>#accHeroBar{order:16}
+html.acc-visiteur #panel-accueil>#annoncesAccueil{order:24}
+html.acc-visiteur #panel-accueil>#directAcc{order:28}
+html.acc-visiteur #panel-accueil>#accStudium{order:80}
+html.acc-visiteur #panel-accueil>#accChiffres{order:84}
+html.acc-visiteur #panel-accueil>#accUne{order:48}
+html.acc-visiteur #panel-accueil>#actusAccueil{order:32}
+html.acc-visiteur #panel-accueil>#accDates{order:36}
+html.acc-visiteur #panel-accueil>#homelieAcc{order:40}
+html.acc-visiteur #panel-accueil>#accMarialTuiles{order:44}
+html.acc-visiteur #panel-accueil>#meditationAcc{order:52}
+html.acc-visiteur #panel-accueil>#egliseAcc{order:56}
+html.acc-visiteur #panel-accueil>#videosAcc{order:60}
+html.acc-visiteur #panel-accueil>#accParoleCompte{order:64}
+html.acc-visiteur #panel-accueil>#accRecteur{order:68}
+html.acc-visiteur #panel-accueil>#accPiliers{order:72}
+html.acc-visiteur #panel-accueil>#deviseBloc{order:76}
+html.acc-visiteur #panel-accueil>#accVie{order:88}
+html.acc-visiteur #panel-accueil>#accLiens{order:92}
+html.acc-visiteur #panel-accueil>#galerieAccueil{order:96}
+html.acc-visiteur #panel-accueil>#videosAccueil{order:100}
+html.acc-visiteur #panel-accueil>#accPlus{order:104}
+html.acc-visiteur #panel-accueil>#accContact{order:108}
+html.acc-visiteur #panel-accueil>#accAppel{order:112}
 html.acc-visiteur #panel-accueil>#accAujourdhui{display:none}   /* « Confier une intention » : déjà dans le bloc des intentions */
 /* 5. Visiteurs : le nom du Séminaire en tête du bandeau d’appel */
 #accHeroBar .acc-nom{display:none;text-align:center;order:-2}
@@ -87,7 +87,7 @@ html.acc-edition #panel-accueil [data-acc-outil]:not(#directAcc):not(span):not(p
 #panel-accueil>.acc-edit-bande[hidden]{display:none}
 #panel-accueil>.acc-edit-seul{order:-1;display:flex;justify-content:flex-end}
 #accLiens.acc-liens-seul{grid-template-columns:minmax(0,1fr)!important}
-html.acc-visiteur #panel-accueil>#accIntentions.acc-int-auj{order:1}
+html.acc-visiteur #panel-accueil>#accIntentions.acc-int-auj{order:5}
 #panel-accueil>#accIntentions.acc-int-auj{margin-top:-2.2rem;padding:0;border:0;background:none;box-shadow:none}
 #panel-accueil>#accIntentions.acc-int-auj>.eyebrow,#panel-accueil>#accIntentions.acc-int-auj>h2{display:none}
 #panel-accueil>#accIntentions.acc-int-auj.acc-int-ferme>p.text-muted{display:none}
@@ -97,7 +97,7 @@ html.acc-visiteur #panel-accueil>#accIntentions.acc-int-auj{order:1}
 /* v840 : premier écran immédiat (devise + liturgie du jour) pour un visiteur en 3G, remplacé par le vrai haut de page (#accMarial) */
 .acc-rapide{display:flex;flex-direction:column;gap:12px}
 .acc-rapide[hidden],#accMarial~#accRapide,html:not(.acc-visiteur) #accRapide{display:none!important}
-html.acc-visiteur #panel-accueil>#accRapide{order:1}
+html.acc-visiteur #panel-accueil>#accRapide{order:4}
 .acc-rapide .ar-tete{position:relative;border:2px solid #e9c46a;border-radius:16px;overflow:hidden;aspect-ratio:16/10;max-height:440px;background:linear-gradient(180deg,#cfe3f7 0%,#fff6e6 45%,#f6faff 100%)}
 .acc-rapide .ar-tete img{position:absolute;left:0;right:0;bottom:0;width:100%;height:72%;object-fit:cover;object-position:center 60%}
 .acc-rapide .ar-dv{position:relative;margin:7% 1rem 0;text-align:center!important;text-align-last:center;font-family:var(--font-display,Georgia,serif);font-size:clamp(1.5rem,5.5vw,3rem);line-height:1.15;color:#1d4fd8}
@@ -111,3 +111,18 @@ html.acc-visiteur #panel-accueil>#accRapide{order:1}
 .acc-rapide .ar-rang{margin:.25rem 0 .6rem;font-size:.95rem;color:#5b5b5b}
 .acc-rapide .ar-lect{display:inline-block;padding:.35rem .9rem;border:2px solid #e9c46a;border-radius:999px;font-weight:600;font-size:.9rem;color:#1d4fd8;text-decoration:none;background:#fff}
 @media (min-width:800px){.acc-rapide .ar-tete img{height:66%}.acc-rapide .ar-dv{margin-top:3.5%}}
+
+/* v843 : accueil, 3e étape — cinq portes d’entrée (visiteurs), nouvel ordre des blocs */
+html.acc-visiteur #panel-accueil>#accPortes{order:20}
+.acc-portes{display:none}
+html.acc-visiteur .acc-portes{display:block}
+.acc-portes-t{font-family:var(--font-display,Georgia,serif);font-size:1.35rem;font-weight:600;margin:0 0 .6rem}
+.acc-portes ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.acc-portes a,.acc-portes button{display:flex;flex-direction:column;gap:2px;height:100%;width:100%;text-align:left;padding:14px 16px;border:1px solid #e3d6ad;border-radius:14px;background:#fffaf0;color:inherit;text-decoration:none;font:inherit;cursor:pointer;min-height:44px}
+.acc-portes a:hover,.acc-portes button:hover,.acc-portes a:focus-visible,.acc-portes button:focus-visible{border-color:#b8962e;background:#fdf3d3}
+.acc-portes .ap-ic{font-size:1.4rem;line-height:1}
+.acc-portes b{font-size:1rem;margin-top:4px}
+.acc-portes small{font-size:.85rem;color:var(--muted,#5b6472)}
+@media (max-width:640px){.acc-portes ul{grid-template-columns:1fr}.acc-portes a,.acc-portes button{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px;padding:12px 14px}.acc-portes b{margin:0}.acc-portes small{flex-basis:100%;padding-left:calc(1.4rem + 10px)}}
+/* les boutons de la barre du titre font doublon avec les portes, pour un visiteur */
+html.acc-visiteur #accHeroBar>.flex{display:none}
