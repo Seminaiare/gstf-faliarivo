@@ -5389,6 +5389,39 @@
    ],
    "source": "C6 · questions de la secrétaire, 7 décembre 2026",
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Le site ne marche plus : comment prévenir l'informaticien ?",
+   "attendu": [
+    "Signaler une panne du site : le message tout prêt (version, écran, erreurs)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "signaler un bug du site",
+   "attendu": [
+    "Signaler une panne du site : le message tout prêt (version, écran, erreurs)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "j'ai une page blanche, je veux envoyer un message au responsable du site",
+   "attendu": [
+    "Signaler une panne du site : le message tout prêt (version, écran, erreurs)",
+    "@re:Dépannage pas à pas : La page reste blanche"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "Quel message envoyer à l'informaticien quand le site est en panne ?",
+   "attendu": [
+    "Signaler une panne du site : le message tout prêt (version, écran, erreurs)"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [

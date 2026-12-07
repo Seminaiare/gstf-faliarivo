@@ -108,7 +108,7 @@ Le **banc privé de détresse** (100 phrases et 25 fausses alertes) est dans le 
 
 ## 7. En cas de panne
 
-Le guide « Si le site est en panne » (dossier de passation, et dans l’Aide pour l’administration) donne les adresses de secours, le message à envoyer et qui prévenir. La base perdue se restaure par `restauration.html` avec une sauvegarde du Drive. Les codes de secours des comptes sont sur papier, jamais dans le site, un email ou le Drive.
+Dans l’Aide, « Signaler une panne du site » prépare le message pour l’informaticien (version, écran, appareil, envois refusés, sans aucune saisie). Le guide « Si le site est en panne » (dossier de passation, et dans l’Aide pour l’administration) donne les adresses de secours, le message à envoyer et qui prévenir. La base perdue se restaure par `restauration.html` avec une sauvegarde du Drive. Les codes de secours des comptes sont sur papier, jamais dans le site, un email ou le Drive.
 
 ## 8. Licences
 
