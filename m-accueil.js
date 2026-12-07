@@ -246,7 +246,97 @@
     z.classList.toggle("acc-tu-fin", fin);
   }
 
-  function tout() { rapide(); majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); outils(); doublons(); miseEnPage(); }
+  /* 19. (v845) Avertissements pour l’administration : ce qui a vieilli sur la page publique.
+     Visibles seulement pour un compte qui a le bouton « Modifier la page » ; jamais pour un visiteur.
+     « Masquer pour aujourd’hui » les cache jusqu’au lendemain (sur cet appareil). */
+  const JOUR_MG = () => new Intl.DateTimeFormat("fr-CA", { timeZone: "Indian/Antananarivo" }).format(new Date());
+  const jours = (d, auj) => Math.round((Date.parse(auj) - Date.parse(String(d).slice(0, 10))) / 864e5);
+  const dateFr = (d) => { try { return new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { return String(d).slice(0, 10); } };
+  function avertissements(d) {
+    const auj = d.auj, l = [];
+    if (Array.isArray(d.homelies)) {
+      const h = d.homelies.map((x) => x && (x.dimanche || x.publie_le)).filter(Boolean).sort().pop();
+      if (!h) l.push(["homelie", "Aucune homélie n’est en ligne."]);
+      else if (jours(h, auj) > 8) l.push(["homelie", `La dernière homélie en ligne est celle du ${dateFr(h)} (il y a ${jours(h, auj)} jours).`]);
+    }
+    if (Array.isArray(d.meditations) && d.meditations.length) {
+      const m = d.meditations.map((x) => x && x.publie_le).filter(Boolean).sort().pop();
+      if (m && jours(m, auj) > 1) l.push(["meditation", `La méditation du jour n’est pas publiée : la dernière date du ${dateFr(m)}.`]);
+    }
+    if (Array.isArray(d.actus)) {
+      const pub = d.actus.filter((x) => x && x.statut !== "en_attente");
+      const a = pub.map((x) => String(x.publie_le || x.date_evenement || "").slice(0, 10)).filter(Boolean).sort().pop();
+      if (!a) l.push(["actus", "Aucune actualité publiée."]);
+      else if (jours(a, auj) > 30) l.push(["actus", `Aucune actualité publiée depuis le ${dateFr(a)} (${jours(a, auj)} jours).`]);
+      const att = d.actus.filter((x) => x && x.statut === "en_attente").length;
+      if (att) l.push(["actus-att", att === 1 ? "1 actualité attend d’être validée." : `${att} actualités attendent d’être validées.`]);
+    }
+    if (Array.isArray(d.directs)) {
+      const t = Date.parse(auj + "T23:59:59+03:00");
+      d.directs.forEach((x) => {
+        const fin = x && x.fin_ms;
+        if (x && !x.lien && fin && fin < d.maintenant && t - fin < 7 * 864e5) l.push(["direct", "Le direct « " + String(x.titre || "sans titre") + " » est terminé : ajoutez le lien de la rediffusion."]);   /* texte brut : échappé à l’affichage (avertir) */
+      });
+    }
+    return l;
+  }
+  window.__accAvertissements = avertissements;   /* pour les essais */
+  function avertir() {
+    const z = $q("#accAvert");
+    const admin = !!$q("[data-acc-edit]") && !html.classList.contains("acc-visiteur");
+    if (!admin) { z && z.remove(); return; }
+    const auj = JOUR_MG();
+    let cache = ""; try { cache = localStorage.getItem("gstf-acc-avert") || ""; } catch (e) {}
+    const d = { auj, maintenant: Date.now() };
+    try { d.homelies = typeof HOMELIES !== "undefined" && HOMELIES; } catch (e) {}
+    try { d.actus = typeof ACTUS !== "undefined" && ACTUS; } catch (e) {}
+    try { d.meditations = typeof homEcrites === "function" && typeof ARTICLES !== "undefined" && ARTICLES ? homEcrites() : null; } catch (e) {}
+    try { d.directs = typeof DIRECTS !== "undefined" && Array.isArray(DIRECTS) ? DIRECTS.map((x) => ({ titre: x.titre, lien: x.lien, fin_ms: typeof directFin === "function" ? +directFin(x) : 0 })) : null; } catch (e) {}
+    const l = cache === auj ? [] : avertissements(d);
+    const cle = l.map((x) => x[1]).join("|");
+    if (!l.length) { z && z.remove(); return; }
+    if (z && z.dataset.cle === cle) return;
+    const html_ = '<div id="accAvert" class="acc-avert" role="status"><p class="acc-avert-t">⚠️ À mettre à jour sur la page d’accueil</p><ul>' +
+      l.map((x) => "<li>" + x[1].replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c])) + "</li>").join("") +
+      '</ul><p class="acc-avert-b"><button type="button" class="btn btn-sm" data-acc-avert-mod>✏️ Modifier la page</button> <button type="button" class="linkbtn text-sm" data-acc-avert-cacher>Masquer pour aujourd’hui</button></p></div>';
+    if (z) z.outerHTML = html_; else { const perso = $q("#accPerso"); perso ? perso.insertAdjacentHTML("afterend", html_) : panneau.insertAdjacentHTML("afterbegin", html_); }
+    const n = $q("#accAvert"); n.dataset.cle = cle;
+    $q("[data-acc-avert-mod]", n).addEventListener("click", () => { edition(true); const b = $q("#accEditBande"); b && b.scrollIntoView({ block: "nearest" }); });
+    $q("[data-acc-avert-cacher]", n).addEventListener("click", () => { try { localStorage.setItem("gstf-acc-avert", auj); } catch (e) {} n.remove(); });
+  }
+
+  /* 20. (v845) La page d’accueil se met à jour seule : toutes les 15 minutes tant qu’elle est affichée
+     (actualités, direct annoncé, homélie), jamais pendant une saisie, une fenêtre ouverte, la modification de la page
+     ou la lecture d’une vidéo. Le changement de jour (minuit à Madagascar) recharge déjà la page (app.js). */
+  const MAJ_MIN = 15;
+  function libre() {
+    if (document.hidden || navigator.onLine === false) return false;
+    try { if (typeof currentTab !== "undefined" && currentTab !== "accueil") return false; } catch (e) {}
+    if (html.classList.contains("acc-edition") || document.querySelector("dialog[open]")) return false;
+    if (window.scrollY > 400) return false;   /* on lit plus bas : on ne bouge pas la page sous ses yeux */
+    const a = document.activeElement;
+    if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return false;
+    if (document.querySelector("#panel-accueil iframe") || [...document.querySelectorAll("#panel-accueil video")].some((v) => !v.paused)) return false;
+    return true;
+  }
+  function seMettreAJour() {
+    if (!libre()) return;
+    try {
+      if (typeof viderCaches === "function") viderCaches();
+      try { DIRECTS = null; } catch (e) {}
+      try { HOMELIES = null; } catch (e) {}
+      if (typeof rafraichirVueCourante === "function") rafraichirVueCourante();
+      if (typeof chargerDirect === "function") Promise.resolve(chargerDirect()).catch(() => {});
+      if (typeof chargerHomelie === "function") Promise.resolve(chargerHomelie()).catch(() => {});
+      const y = window.scrollY;
+      [300, 1500].forEach((ms) => setTimeout(() => { if (window.scrollY < y - 30) window.scrollTo(0, y); }, ms));   /* la page ne remonte pas toute seule */
+      panneau.dataset.majA = String(Date.now());
+    } catch (e) {}
+  }
+  if (!window.__accMajT) window.__accMajT = setInterval(seMettreAJour, MAJ_MIN * 60e3);
+  window.__accSeMettreAJour = seMettreAJour;   /* pour les essais */
+
+  function tout() { rapide(); majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); outils(); doublons(); miseEnPage(); avertir(); }
   let t = 0;
   const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(tout, 120); });
   mo.observe(panneau, { childList: true, subtree: true });

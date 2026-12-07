@@ -133,3 +133,11 @@ html.acc-visiteur #panel-accueil{row-gap:3.5rem}
 html.acc-visiteur #panel-accueil>#accIntentions.acc-int-auj{margin-top:-2.75rem}
 html.acc-visiteur #panel-accueil>#accMarialTuiles.acc-tu-fin{order:105}
 @media (max-width:640px){html.acc-visiteur #panel-accueil{row-gap:2.5rem}html.acc-visiteur #panel-accueil>#accIntentions.acc-int-auj{margin-top:-1.75rem}}
+/* v845 : accueil, 5e étape — avertissements pour l’administration */
+#panel-accueil>#accAvert{order:-1}
+.acc-avert{padding:.9rem 1.1rem;border:1px solid #e9c46a;border-left:4px solid #b8862e;border-radius:12px;background:#fff8e6}
+.acc-avert-t{font-weight:600;margin:0 0 .4rem}
+.acc-avert ul{margin:0 0 .6rem;padding-left:1.2rem;list-style:disc}
+.acc-avert li{margin:.15rem 0}
+.acc-avert-b{margin:0;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+html.acc-visiteur .acc-avert{display:none!important}
