@@ -88,6 +88,11 @@ _pe = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__fi
 print(_pe.stdout.strip())
 if _pe.returncode:
     problemes.append("premier écran rempli d’avance : voir le détail ci-dessus")
+# v885 : app.js coupé en deux (la partie des membres dans m-membre.js), même étape du garde-fou
+_mo = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai_morceaux.py"), RACINE], capture_output=True, text=True)
+print(_mo.stdout.strip())
+if _mo.returncode:
+    problemes.append("app.js coupé en deux : voir le détail ci-dessus")
 
 texte = "## Essai dans un navigateur\n\n" + ("\n".join(f"- ❌ {x}" for x in problemes) if problemes else "- ✅ Accueil et Master II s'ouvrent sans erreur (ordinateur et téléphone). Captures dans l'artefact « captures ».")
 print(texte)

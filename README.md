@@ -18,7 +18,7 @@ La protection des données est **dans la base** (sécurité par ligne et fonctio
 ## 2. Où est quoi
 
 - `index.html` : la page unique du site (tous les onglets). Elle ne contient aucun code JavaScript en dehors des quelques codes de démarrage autorisés par leur empreinte (règle CSP stricte, sans `unsafe-inline`).
-- `app.js` : le cœur du site (connexion, onglets publics, état partagé). `espace.js` : l’Espace du Séminaire et l’Administration. `m-*.js` : les modules chargés à la demande (accueil, agenda, emploi du temps, fêtes…).
+- `app.js` : le cœur du site (connexion, onglets publics, état partagé). `espace.js` : l’Espace du Séminaire et l’Administration. `m-*.js` : les modules chargés à la demande (accueil, agenda, emploi du temps, fêtes…). Depuis la v885, `m-membre.js` reçoit tout ce qu’un visiteur n’utilise pas : il arrive juste après la connexion d’un membre, ou à la demande par un relais du même nom dans `app.js`. Un essai du garde-fou (`outils/essai_morceaux.py`) vérifie qu’un visiteur ne le télécharge jamais et que chaque relais est bien remplacé. Ne pas remettre dans `app.js` une fonction rangée dans `m-membre.js`.
 - `aide.js` : l’Aide. Les **fiches publiques** sont dans `window.AIDE_DONNEES`. Les lectures en direct (réponses par les données) sont dans `AIDE_LIVE`.
 - `nouveautes.js` : une ligne par version, en mots simples, pour ceux qui utilisent le site.
 - `i18n.js` : les textes de l’interface en français, italien et anglais. **Jamais de malgache sur le site** (décision du Père Préfet, 7 décembre 2026).

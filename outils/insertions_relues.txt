@@ -5,9 +5,9 @@
 # jamais directement dans la page. Un endroit dont le code autour change redevient « nouveau » et doit être relu.
 app.js	|1)-1),r){toast("Travail non déposé",`«	s.nom	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
 app.js	[a.ancien]),toast("✓ Travail déposé",`«	s.nom	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
-app.js	|p.numero!=null&&String(p.numero)===s||`	p.prenoms	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
-app.js	ll&&String(p.numero)===s||`${p.prenoms}	p.nom	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
-app.js	g(p.numero)===s||`${p.prenoms} ${p.nom}	p.origine	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
+m-membre.js	|p.numero!=null&&String(p.numero)===s||`	p.prenoms	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
+m-membre.js	ll&&String(p.numero)===s||`${p.prenoms}	p.nom	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
+m-membre.js	g(p.numero)===s||`${p.prenoms} ${p.nom}	p.origine	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
 app.js	(`Valider et verrouiller les notes de «	e.nom	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
 app.js	!t||(n!=null?Number(a.numero)===n:sans(`	a.nom	texte de recherche (sans) : sert à comparer, n'est jamais affiché
 app.js	ull?Number(a.numero)===n:sans(`${a.nom}	a.prenoms	texte de recherche (sans) : sert à comparer, n'est jamais affiché
@@ -16,8 +16,8 @@ app.js	ans(`${a.nom} ${a.prenoms} ${a.prenoms}	a.nom	texte de recherche (sans) :
 app.js	nom} ${a.prenoms} ${a.prenoms} ${a.nom}	a.origine	texte de recherche (sans) : sert à comparer, n'est jamais affiché
 app.js	oms} ${a.prenoms} ${a.nom} ${a.origine}	a.email||""	texte de recherche (sans) : sert à comparer, n'est jamais affiché
 app.js	sDangereux=e=>toast("Fichier refusé",`«	e[0].name	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
-app.js	!1,horsAnnuaire:!0})})}const r=d=>sans(`	d.prenoms||""	texte de recherche (sans) : sert à comparer, n'est jamais affiché
-app.js	0})})}const r=d=>sans(`${d.prenoms||""}	d.nom||""	texte de recherche (sans) : sert à comparer, n'est jamais affiché
+m-membre.js	!1,horsAnnuaire:!0})})}const r=d=>sans(`	d.prenoms||""	texte de recherche (sans) : sert à comparer, n'est jamais affiché
+m-membre.js	0})})}const r=d=>sans(`${d.prenoms||""}	d.nom||""	texte de recherche (sans) : sert à comparer, n'est jamais affiché
 app.js	ers"].includes(annCategorie(p)))&&(!r||`	p.nom	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
 app.js	ludes(annCategorie(p)))&&(!r||`${p.nom}	p.prenoms	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
 app.js	gorie(p)))&&(!r||`${p.nom} ${p.prenoms}	p.origine||""	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
@@ -28,18 +28,18 @@ app.js	personne(s)`;const l=p=>sans(`${p.nom}	p.prenoms||""	texte de recherche (
 app.js	ademique===e)&&(!t||a.annee===t)&&(!s||`	a.nom	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
 app.js	==e)&&(!t||a.annee===t)&&(!s||`${a.nom}	a.prenoms	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
 app.js	annee===t)&&(!s||`${a.nom} ${a.prenoms}	a.origine	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
-app.js	nt"}),toast("Enseignant ajouté",`${s} ·	d.email	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
-app.js	bad");return}a[d]=c,toast("Enregistré",`	a.titre	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
-app.js	;if(!confirm(`Réunir les deux fiches de	m.nom	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
-app.js	irm(`Réunir les deux fiches de ${m.nom}	m.prenoms	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
-app.js	.error));return}toast("Fiches réunies",`	m.nom	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
-app.js	return}toast("Fiches réunies",`${m.nom}	m.prenoms	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+m-membre.js	nt"}),toast("Enseignant ajouté",`${s} ·	d.email	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+m-membre.js	bad");return}a[d]=c,toast("Enregistré",`	a.titre	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+m-membre.js	;if(!confirm(`Réunir les deux fiches de	m.nom	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
+m-membre.js	irm(`Réunir les deux fiches de ${m.nom}	m.prenoms	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
+m-membre.js	.error));return}toast("Fiches réunies",`	m.nom	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+m-membre.js	return}toast("Fiches réunies",`${m.nom}	m.prenoms	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
 app.js	==="administration"))&&r.every(b=>sans(`	f.titre	texte de recherche (sans) : sert à comparer, n'est jamais affiché
 app.js	tration"))&&r.every(b=>sans(`${f.titre}	f.description	texte de recherche (sans) : sert à comparer, n'est jamais affiché
 app.js	click",async()=>{if(!confirm(`Retirer «	b.titre	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
-app.js	r=ANCIENS.filter(l=>mots.every(m=>sans(`	l.nom	texte de recherche (sans) : sert à comparer, n'est jamais affiché
-app.js	.filter(l=>mots.every(m=>sans(`${l.nom}	l.prenoms	texte de recherche (sans) : sert à comparer, n'est jamais affiché
-app.js	ts.every(m=>sans(`${l.nom} ${l.prenoms}	l.diocese||""	texte de recherche (sans) : sert à comparer, n'est jamais affiché
+m-membre.js	r=ANCIENS.filter(l=>mots.every(m=>sans(`	l.nom	texte de recherche (sans) : sert à comparer, n'est jamais affiché
+m-membre.js	.filter(l=>mots.every(m=>sans(`${l.nom}	l.prenoms	texte de recherche (sans) : sert à comparer, n'est jamais affiché
+m-membre.js	ts.every(m=>sans(`${l.nom} ${l.prenoms}	l.diocese||""	texte de recherche (sans) : sert à comparer, n'est jamais affiché
 app.js	c),"bad");return}toast("Ancien ajouté",`	o.prenoms	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
 app.js	urn}toast("Ancien ajouté",`${o.prenoms}	o.nom	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
 espace.js	nfirm(`Retirer la contribution ${f+1} «	t.contributions[f].titre||"sans titre"	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML

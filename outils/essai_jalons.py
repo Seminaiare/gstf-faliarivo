@@ -33,6 +33,8 @@ pb = []
 
 # Les réponses citées par les jalons existent-elles ? (aide.js, ou fiches réservées par leur gabarit)
 code = open(os.path.join(RACINE, "app.js"), encoding="utf-8").read()
+if os.path.exists(os.path.join(RACINE, "m-membre.js")):  # v885 : app.js coupé en deux, la partie des membres à part
+    code += "\n" + open(os.path.join(RACINE, "m-membre.js"), encoding="utf-8").read()
 m = re.search(r"const JALONS_PREP=(\[.*?\]\]\]);", code, re.S)
 titres_cites = set(re.findall(r'"([^"]{12,})"', m.group(1))) if m else set()
 if not m:

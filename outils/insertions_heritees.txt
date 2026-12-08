@@ -10,22 +10,22 @@ app.js	oast("Notes et présences enregistrées",`	C[e.cid].nom
 app.js	re||a.texte).forEach((a,r)=>{const i=`«	a.titre||"Contribution "+(r+1)
 app.js	m adm-pw" ${e.actif===!1?"disabled":""}>	e.email?"Nouveau mot de passe":"Créer le compte"
 app.js	registrée",`${s} ${t} · ${anLabel(c)} ·	p.email
-app.js	(){const e=PIED,t=(e.liens||[]).map(s=>`	s.texte
+m-membre.js	(){const e=PIED,t=(e.liens||[]).map(s=>`	s.texte
 app.js	Regarder sur ${siteVideo(d)} ↗</a>`:""}	d.public?boutonsPartage(msgPartage("📰",d.titre,["🗓 "+actuDate(d)],d.texte),"actu="+d.id):""
-app.js	:""})()} ${t.texte?`<p class="mb-2">	boutonEcouter(t.titre+". "+t.texte,"text-sm")
-app.js	line mb-4">${esc(t.texte)}</p>`:""}	mediaVideos(t).map(r=>lecteurVideo(r,t.titre)).join("")
-app.js	n>`:""}</figure>`}).join("")}</div>	t.public?`<div class="mt-5 pt-4 border-t border-line flex flex-wrap items-center gap-3 text-sm"><span class="font-semibold">Partager :</span>${boutonsPartage(msgPartage("📰",t.titre,["🗓 "+actuDate(t)],t.texte),"actu="+t.id)}</div>`:""
-app.js	class="font-semibold">Partager :</span>	boutonsPartage(msgPartage("📰",t.titre,["🗓 "+actuDate(t)],t.texte),"actu="+t.id)
-app.js	:""}>⬇️ Télécharger le PDF</a>`:""}	t.texte&&!t.admin&&garderArticleLu({id:"p-"+t.titre,titre:t.titre,payant:!0,publie_le:new Date().toISOString()},t.texte),""
-app.js	,t.texte),""}${t.texte?`<p class="mb-2">	boutonEcouter(t.titre+". "+t.texte,"text-sm")
-app.js	-[75ch]">${esc(t.texte)}</div>`:""}	t.pdf&&!t.texte?'<div class="art-pdf-pages" aria-label="Pages de l’article"><p class="text-sm text-muted">Chargement des pages…</p></div>':""
+m-membre.js	:""})()} ${t.texte?`<p class="mb-2">	boutonEcouter(t.titre+". "+t.texte,"text-sm")
+m-membre.js	line mb-4">${esc(t.texte)}</p>`:""}	mediaVideos(t).map(r=>lecteurVideo(r,t.titre)).join("")
+m-membre.js	n>`:""}</figure>`}).join("")}</div>	t.public?`<div class="mt-5 pt-4 border-t border-line flex flex-wrap items-center gap-3 text-sm"><span class="font-semibold">Partager :</span>${boutonsPartage(msgPartage("📰",t.titre,["🗓 "+actuDate(t)],t.texte),"actu="+t.id)}</div>`:""
+m-membre.js	class="font-semibold">Partager :</span>	boutonsPartage(msgPartage("📰",t.titre,["🗓 "+actuDate(t)],t.texte),"actu="+t.id)
+m-membre.js	:""}>⬇️ Télécharger le PDF</a>`:""}	t.texte&&!t.admin&&garderArticleLu({id:"p-"+t.titre,titre:t.titre,payant:!0,publie_le:new Date().toISOString()},t.texte),""
+m-membre.js	,t.texte),""}${t.texte?`<p class="mb-2">	boutonEcouter(t.titre+". "+t.texte,"text-sm")
+m-membre.js	-[75ch]">${esc(t.texte)}</div>`:""}	t.pdf&&!t.texte?'<div class="art-pdf-pages" aria-label="Pages de l’article"><p class="text-sm text-muted">Chargement des pages…</p></div>':""
 app.js	[e.photo]);const t=e.type==="etudiant"?`	e.prenoms
 app.js	nst t=e.type==="etudiant"?`${e.prenoms}	e.nom
-app.js	n||r.annee===SCR.an)&&(!s||aideIciNorm(`	r.nom
-app.js	e===SCR.an)&&(!s||aideIciNorm(`${r.nom}	r.prenoms
-app.js	(!s||aideIciNorm(`${r.nom} ${r.prenoms}	r.origine
-app.js	" rows="3" ${SCR.recteur?"":"disabled"}>	(s.ajoutes||[]).map(n=>n.email).join(` `)
-app.js	p(n=>n.email).join(` `)}</textarea>	(s.ajoutes||[]).some(n=>!n.nom)?'<p class="text-xs text-bad mt-1">Une adresse ne correspond à aucun compte de professeur actif : elle n’a pas accès.</p>':""
+m-membre.js	n||r.annee===SCR.an)&&(!s||aideIciNorm(`	r.nom
+m-membre.js	e===SCR.an)&&(!s||aideIciNorm(`${r.nom}	r.prenoms
+m-membre.js	(!s||aideIciNorm(`${r.nom} ${r.prenoms}	r.origine
+m-membre.js	" rows="3" ${SCR.recteur?"":"disabled"}>	(s.ajoutes||[]).map(n=>n.email).join(` `)
+m-membre.js	p(n=>n.email).join(` `)}</textarea>	(s.ajoutes||[]).some(n=>!n.nom)?'<p class="text-xs text-bad mt-1">Une adresse ne correspond à aucun compte de professeur actif : elle n’a pas accès.</p>':""
 app.js	"etudiant")return`${anLabel(e.annee)} ·	e.origine||""
 app.js	{i.map(p=>{const m=p.type==="etudiant"?`	p.prenoms
 app.js	nst m=p.type==="etudiant"?`${p.prenoms}	p.nom
@@ -34,12 +34,12 @@ app.js	e, Zotero)">➕ Ma liste</button>	boutonsPartage(msgPartage("📚",v.titr
 app.js	td> <td class="whitespace-nowrap">	/^\s*livres?\s+(acquis|achet|re[çc]us?)\b/i.test(v.titre||"")?'<span class="text-xs text-muted">Fiche en cours de vérification<br>par la bibliothèque</span>':u(v)
 app.js	n.coll?s?esc(n.coll):n.coll:(t==="nom"?`	petCap(n.nom,s)
 app.js	}`:`${n.pre?(s?esc(n.pre):n.pre)+" ":""}	petCap(n.nom,s)
-app.js	Note de bas de page (1re citation)",l=>`	auteursCitation(e.auteur,"pre",l)
-app.js	l=>`${auteursCitation(e.auteur,"pre",l)}	e.auteur?", ":""
-app.js	e de bas de page (référence brève)",l=>`	auteursCitation(e.auteur,"pre",l)
-app.js	l=>`${auteursCitation(e.auteur,"pre",l)}	e.auteur?", ":""
-app.js	liographie (à la fin du travail)",l=>`–	auteursCitation(e.auteur,"nom",l)
-app.js	>`– ${auteursCitation(e.auteur,"nom",l)}	e.auteur?", ":""
+m-membre.js	Note de bas de page (1re citation)",l=>`	auteursCitation(e.auteur,"pre",l)
+m-membre.js	l=>`${auteursCitation(e.auteur,"pre",l)}	e.auteur?", ":""
+m-membre.js	e de bas de page (référence brève)",l=>`	auteursCitation(e.auteur,"pre",l)
+m-membre.js	l=>`${auteursCitation(e.auteur,"pre",l)}	e.auteur?", ":""
+m-membre.js	liographie (à la fin du travail)",l=>`–	auteursCitation(e.auteur,"nom",l)
+m-membre.js	>`– ${auteursCitation(e.auteur,"nom",l)}	e.auteur?", ":""
 app.js	>r.coll?s?esc(r.coll):r.coll:t==="nom"?`	petCap(r.nom,s)
 app.js	}`:`${r.pre?(s?esc(r.pre):r.pre)+" ":""}	petCap(r.nom,s)
 app.js	a(u):"");if(e.type==="web"){let z=[o,`«	a(e.titre||"[titre ?]")
@@ -51,17 +51,17 @@ app.js	nst t=liturgieDuJour(e.dimanche);return`	t.fete||t.libelle
 app.js	sti e video":"textes et vidéos")}	v('data-lit="demain"',s?"Domani":"Demain",(p.fete||p.libelle).split(/[,(]/)[0].slice(0,40),f)
 app.js	<div class="flex flex-wrap gap-2 mt-1">	boutonsPartage(msgPartage("🎙️","Homélie de "+HOM_REG.auteur,[a.dimanche?homDimanche(a):a.titre,a.lien||"https://www.youtube.com/watch?v="+a.video_id]),"",!0)
 app.js	e(e))}${e.modifie_le?" · mis à jour":""}	n?` · ⏱ ${n} min de lecture`:e.fichier||e.pdf_payant?" · 📄 PDF":""
-app.js	-digit",year:"numeric"});return`${r}, «	e.titre
-app.js	2 mt-3 text-sm items-center">	boutonEcouter([e.titre,e.auteur&&"par "+e.auteur,e.resume,e.payant?"":e.texte].filter(Boolean).join(". "))
-app.js	.filter(Boolean).join(". "))}	e.public?boutonsPartage(msgPartage("📖",e.titre,[e.auteur?"✍️ "+e.auteur:"",e.payant?"💰 À lire sur le site : "+ar(e.prix_lecture):"📗 Lecture gratuite"],e.resume),"article="+e.id,!0):""
-app.js	art-pdf-pages" hidden></div>`:""}	!e.payant&&e.texte?`<div class="art-corps">${artTexteHtml(e.texte)}</div>`:""
-app.js	payant&&e.texte?`<div class="art-corps">	artTexteHtml(e.texte)
-app.js	}<div class="art-corps art-corps-petit">	artTexteHtml(a.texte)
-app.js	il).map(s=>({e:s.email.toLowerCase(),n:`	s.nom
-app.js	=>({e:s.email.toLowerCase(),n:`${s.nom}	s.prenoms||""
+m-membre.js	-digit",year:"numeric"});return`${r}, «	e.titre
+m-membre.js	2 mt-3 text-sm items-center">	boutonEcouter([e.titre,e.auteur&&"par "+e.auteur,e.resume,e.payant?"":e.texte].filter(Boolean).join(". "))
+m-membre.js	.filter(Boolean).join(". "))}	e.public?boutonsPartage(msgPartage("📖",e.titre,[e.auteur?"✍️ "+e.auteur:"",e.payant?"💰 À lire sur le site : "+ar(e.prix_lecture):"📗 Lecture gratuite"],e.resume),"article="+e.id,!0):""
+m-membre.js	art-pdf-pages" hidden></div>`:""}	!e.payant&&e.texte?`<div class="art-corps">${artTexteHtml(e.texte)}</div>`:""
+m-membre.js	payant&&e.texte?`<div class="art-corps">	artTexteHtml(e.texte)
+m-membre.js	}<div class="art-corps art-corps-petit">	artTexteHtml(a.texte)
+m-membre.js	il).map(s=>({e:s.email.toLowerCase(),n:`	s.nom
+m-membre.js	=>({e:s.email.toLowerCase(),n:`${s.nom}	s.prenoms||""
 app.js	te&&!String(e).includes(t.texte)?`${e}	t.texte
-app.js	ccord==null).length}}const nomCourt=e=>`	e.prenoms||""
-app.js	th}}const nomCourt=e=>`${e.prenoms||""}	(e.nom||"").toUpperCase()
+app.js	urn refusImage(...a)}const nomCourt=e=>`	e.prenoms||""
+app.js	.a)}const nomCourt=e=>`${e.prenoms||""}	(e.nom||"").toUpperCase()
 app.js	class="text-center text-sm text-muted">	/sûr/.test(u&&u.message||"")?"Pour ne pas vous montrer la vie d’un autre saint, le site n’affiche rien quand il n’est pas sûr de l’article.":"La vie du saint n’a pas pu être chargée (connexion ?)."
 app.js	&&!/^[IVXLC]+a/.test(u)?" ":", ";let m=`	refCap(e.auteur)
 app.js	):refPages(s||e.pp)||"";return f?m+=` ;	[f,t==="biblio"&&(e.lieu||e.ed||e.an)?[e.lieu,e.ed,e.an].filter(Boolean).join(", "):"",b].filter(Boolean).join(", ")
@@ -69,14 +69,14 @@ app.js	_source||"la source")} ↗</a>`:""}</p><p>	boutonEcouter(e.titre+". "+e.r
 app.js	ce jour ? Les ${l.length} rendez-vous (	l.map(c=>c.nom).join(", ")
 app.js	{hCr(i.creneau)} (heure de Madagascar).	ENT.regles.lieu
 app.js	dez-vous avec le Père Préfet",`LOCATION:	ENT.regles.lieu
-app.js	lettre}${r.type==="lettre"&&r.objet?` ·	t.objet
-app.js	{r.beneficiaire?`<dt class="text-muted">	t.nom
+m-membre.js	lettre}${r.type==="lettre"&&r.objet?` ·	t.objet
+m-membre.js	{r.beneficiaire?`<dt class="text-muted">	t.nom
 app.js	rEach(i=>n(i.nom,`La vie au Séminaire ›	s(i.nom)
-app.js	eChemin)];aideAller(a.go,{q:a.nom,e:[`«	a.nom
-app.js	urs</p>';if(n)r+=`<p class="text-muted">	/aide_traces/.test(n.message||"")?"Le journal des questions n’est pas encore installé (SQL 123).":"Bilan indisponible (connexion ?)."
+m-membre.js	eChemin)];aideAller(a.go,{q:a.nom,e:[`«	a.nom
+m-membre.js	urs</p>';if(n)r+=`<p class="text-muted">	/aide_traces/.test(n.message||"")?"Le journal des questions n’est pas encore installé (SQL 123).":"Bilan indisponible (connexion ?)."
 app.js	e=>`${location.origin}/articles/${e.id}-	artSlug(e.titre)
 app.js	ass="flex flex-wrap gap-3 mt-1 text-sm">	f.fichier?'<button type="button" class="linkbtn mem-ouvrir">Ouvrir</button>':""
-app.js	pie légère (PDF ou photo, 20 Mo au plus)	e&&e.fichier?" : une copie est déjà là ; un nouveau fichier la remplace":""
+m-membre.js	pie légère (PDF ou photo, 20 Mo au plus)	e&&e.fichier?" : une copie est déjà là ; un nouveau fichier la remplace":""
 app.js	u Grand Séminaire, les notes du cours «	e.nom
 espace.js	=!0),!!t){if($("#profSub").textContent=`	e.nom
 espace.js	f($("#profSub").textContent=`${e.nom} ·	roleLbl(e.role,e.nom,e.id)

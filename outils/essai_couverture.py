@@ -57,7 +57,7 @@ def gens_personnel():
 def onglets_du_code():
     tabs = sorted(set(re.findall(r'data-tab="([a-z_0-9-]+)"', lire("index.html"))))
     adm = set()
-    for f in ("index.html", "espace.js", "app.js"):
+    for f in ("index.html", "espace.js", "app.js", "m-membre.js"):  # v885 : m-membre.js, la partie des membres d’app.js
         adm |= set(re.findall(r'data-adm="([a-z_0-9-]+)" aria-pressed=', lire(f)))
     return ["tab-" + t for t in tabs] + ["adm-" + a for a in sorted(adm)]
 

@@ -10,7 +10,10 @@ for n in N["normes"]:
     for fic, attendu in n["ou"].items():
         f = fic.split("#")[0]; p = os.path.join(RACINE, f); vus += 1
         if not os.path.exists(p): ecarts.append(f"{n['norme']} — {f} : fichier absent"); continue
-        if attendu not in open(p, encoding="utf-8").read(): ecarts.append(f"{n['norme']} — {f} ne dit plus : {attendu}")
+        texte_f = open(p, encoding="utf-8").read()
+        if f == "app.js" and os.path.exists(os.path.join(RACINE, "m-membre.js")):  # v885 : app.js coupé en deux
+            texte_f += open(os.path.join(RACINE, "m-membre.js"), encoding="utf-8").read()
+        if attendu not in texte_f: ecarts.append(f"{n['norme']} — {f} ne dit plus : {attendu}")
 texte = "## Normes de la Méthodologie\n\n" + ("\n".join(f"- ❌ {e}" for e in ecarts) if ecarts else f"- ✅ {len(N['normes'])} normes, {vus} endroits : tout le site dit la même chose.")
 print(texte)
 if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(texte + "\n")

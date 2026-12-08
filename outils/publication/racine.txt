@@ -66,6 +66,7 @@ m-marial.js
 m-master.js
 m-portail.js
 m-references.js
+m-membre.js
 
 # --- Mise en forme et application installable
 site.css
