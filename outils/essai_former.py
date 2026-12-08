@@ -292,6 +292,30 @@ def essai(largeur, nom):
             const c = document.createElement('div'); try { docSaisonLigneAFaire(c); } finally { window.Date = D; } return c.innerText; }""")
         if "Carte de vœux de Noël" not in sa:
             pb.append(f"[{nom}] document de la saison : rien en novembre ({sa[:60]})")
+        # Partie K (v880) : le Père Préfet voit les certificats de chaque personne (fichier 277) ; personne d'autre
+        if pg.locator("#aideRes [data-fc-equipe]").count() or pg.evaluate("formerAccueil().then(() => !!document.querySelector('#aideRes [data-fc-equipe]'))"):
+            pb.append(f"[{nom}] le secrétariat voit « Certificats de l’équipe »")
+        pg.evaluate("""() => { window.__PROFIL_AVANT = state.profil; state.profil = {type:'enseignant',role:'prefet',id:'p1',email:'prefet@gstf-faliarivo.ovh',nom:'ESSAI',prenoms:'Préfet'};
+            window.__FORM_SUIVI = [{email:'essai.secr@gstf-faliarivo.ovh'}];
+            window.__FORM_DETAIL = [{lecon_id:'controle-pp',statut:'reussie',score:5,le:'2026-11-01T10:00:00Z'},{lecon_id:'pp1',statut:'vue'}]; }""")
+        pg.evaluate("document.querySelector('#aidePanel').hidden = false; formerAccueil()")
+        pg.wait_for_timeout(400)
+        if not pg.locator("#aideRes [data-fc-equipe]").count():
+            pb.append(f"[{nom}] le Père Préfet ne voit pas « Certificats de l’équipe »")
+        else:
+            pg.evaluate("document.querySelector('#aideRes [data-fc-equipe]').click()")
+            pg.wait_for_timeout(600)
+            te = pg.inner_text("#aideRes")
+            if "essai.secr@gstf-faliarivo.ovh" not in te or "nov. 2026" not in te or "Niveaux certifiés" not in te:
+                pb.append(f"[{nom}] certificats de l'équipe : tableau incomplet ({te[:80]})")
+            ap = pg.evaluate("window.__appels.filter(a => a.rpc === 'formation_detail').map(a => a.a.p_email)")
+            if "essai.secr@gstf-faliarivo.ovh" not in ap:
+                pb.append(f"[{nom}] certificats de l'équipe : formation_detail non appelée")
+            pg.evaluate("window.__FORM_ERR = 'function formation_detail does not exist'; fcEquipeVoir('essai.secr@gstf-faliarivo.ovh')")
+            pg.wait_for_timeout(400)
+            if "fichier 277" not in pg.inner_text("#aideRes"):
+                pb.append(f"[{nom}] certificats de l'équipe : pas de message sans le fichier 277")
+        pg.evaluate("() => { state.profil = window.__PROFIL_AVANT; window.__FORM_ERR = null; }")
         # 4. après rechargement : la progression reste
         pg.reload(wait_until="domcontentloaded")
         pg.wait_for_timeout(1500)
@@ -317,7 +341,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## « 🎓 Me former » (C1, Premiers pas)", ""]
-lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour), maîtrise du site (leçon par écran, épreuve), bilan de départ et parcours, révision espacée, certificats et indicateurs, documents à refaire et de la saison ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour), maîtrise du site (leçon par écran, épreuve), bilan de départ et parcours, révision espacée, certificats et indicateurs, documents à refaire et de la saison, certificats de l’équipe pour le Père Préfet ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
