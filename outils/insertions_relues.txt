@@ -150,3 +150,5 @@ espace.js	:"",`${String(t.nom||"").toUpperCase()}	t.prenoms||""	v886 : texte d�
 espace.js	it cmDocx();if(!D)return"";const nm=x=>`	String(x.t.nom||"").toUpperCase()	v886 : texte d’un fichier Word (docx TextRun), jamais du HTML : rien à protéger
 espace.js	=>`${String(x.t.nom||"").toUpperCase()}	x.t.prenoms||""	v886 : texte d’un fichier Word (docx TextRun), jamais du HTML : rien à protéger
 espace.js	o):String(i+1), tete=[{t:`Matière :	c.nom	v886 : texte d’un fichier Word (docx TextRun), jamais du HTML : rien à protéger
+m-fetes.js	in(" "); const destCle = (d) => sans(`	d.nom || ""	v889 : clé de comparaison des doublons (sans()), jamais affichée : rien à protéger
+m-fetes.js	t destCle = (d) => sans(`${d.nom || ""}	d.prenoms || ""	v889 : clé de comparaison des doublons (sans()), jamais affichée : rien à protéger

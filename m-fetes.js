@@ -368,7 +368,7 @@ ${extra}${vif && !eco ? eclats([[W / 2, 5, .9], [5, H / 2, .8], [W - 5, H / 2, .
 </g>`;
 
   /* Enveloppe C6 (162 × 114 mm) au nom du Séminaire, pour la carte fermée (105 × 148,5 mm, format A6, depuis la v870) */
-  function enveloppeT(R) {
+  function enveloppeT(R, D) {
     const th = theme(R), vif = !!th, u = "-e" + (++numero), W = 162, H = 114;
     const or = vif && couleur(R.noel_or, DEFAUT.noel_or) === DEFAUT.noel_or ? "#D4A017" : couleur(R.noel_or, DEFAUT.noel_or);
     const exp = String(R.noel_env_exp || "").split("\n").map((x) => x.trim()).filter(Boolean);
@@ -378,7 +378,7 @@ ${vif ? `<linearGradient id="eCiel${u}" x1="0" y1="0" x2="1" y2="1"><stop offset
 <rect x="5.8" y="5.8" width="${W - 11.6}" height="${H - 11.6}" rx="2.4" fill="none" stroke="#C9788A" stroke-width=".22" stroke-dasharray=".6 .9" stroke-linecap="round"/>
 ${semis(u, [["e", 128, 18, 0, 1.1], ["p", 140, 30, 30, 1.1], ["e", 146, 14, 0, .7], ["e", 112, 16, 0, .8], ["p", 116, 30, 30, 1], ["e", 60, 46, 0, .6], ["p", 100, 44, -20, .9], ["e", 16, 64, 0, .6], ["p", 150, 104, 40, .8]])}
 ${(R.__fete ? rosesF : bouquetT)(u, 27, 97, 1, .8)}${gloireF(u, 18.5, 17.5, 8)}${(R.__fete ? guirlandeR : guirlande)(u, 108, R.__fete ? 15 : 21, 131, R.__fete ? 33 : 37, 152, R.__fete ? 15 : 21)}
-<g stroke="${esc(or)}" stroke-width=".4" stroke-dasharray=".4 1.1" stroke-linecap="round">${[60, 72, 84, 96].map((y) => `<line x1="68" y1="${y}" x2="148" y2="${y}"/>`).join("")}</g>
+<g stroke="${esc(or)}" stroke-width=".4" stroke-dasharray=".4 1.1" stroke-linecap="round">${[60, 72, 84, 96].map((y) => `<line x1="68" y1="${y}" x2="148" y2="${y}"/>`).join("")}</g>${D ? destSvg(D) : ""}
 </svg>`;
     const h = `${CSS_T}<div class="fnt" style="width:${W}mm;height:${H}mm">${svg}
 <img src="logo-144.webp" alt="" style="position:absolute;left:11mm;top:10mm;width:15mm;height:15mm;object-fit:contain;mix-blend-mode:multiply">
@@ -1172,6 +1172,7 @@ ${logo(146, 14, 16)}
       <p class="eyebrow mt-8 mb-2">Aperçu de l’invitation à la fête patronale</p><div id="fnApercuF" data-fn-quoi="fete"></div>
       <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost btn-sm" id="fnPrintF">🖨 Imprimer l’invitation (A4, 2 cartes)</button><button type="button" class="btn btn-ghost btn-sm" id="fnEnvF">✉ Imprimer l’enveloppe (C6)</button></div>${CONSEIL_IMPR}${boutonsDiffuser(true, true)}</div>
   </div>
+  ${destAcces() ? destBloc() : ""}
 </div>`;
     const lireForm = () => { const R = { ...F }; e.querySelectorAll("[data-fn]").forEach((x) => { R[x.dataset.fn] = x.value; }); return R; };
     let t = null;
@@ -1240,6 +1241,7 @@ ${logo(146, 14, 16)}
     $("#fnEnvF").onclick = () => imprimerEnveloppe(mapFete(lireForm()));
     $("#fnVoir").onclick = () => showTab("fetes");
     brancherDiffuser(e, lireForm);
+    destBrancher(e, lireForm);
     $("#fnSauver").onclick = async () => {
       const R = lireForm();
       ["noel_or", "noel_fond"].forEach((k) => { R[k] = couleur(R[k], DEFAUT[k]); });
@@ -1254,6 +1256,183 @@ ${logo(146, 14, 16)}
     };
   }
 
-  window.FETES = { public: publicRender, admin: adminRender, DEFAUT, invitation: (R) => faces(mapFete({ ...DEFAUT, ...(R || {}) })).concat([["Enveloppe", enveloppeT(mapFete({ ...DEFAUT, ...(R || {}) }))]]), faces: (R) => faces({ ...DEFAUT, ...(R || {}) }), enveloppe: (R) => enveloppeT({ ...DEFAUT, ...(R || {}) }), images: (R, f) => fichiers({ ...DEFAUT, ...(R || {}) }, f || "telephone") };
+
+  /* ---------- v889 : destinataires des fêtes et enveloppes au nom (partie A, SQL 278) ----------
+     Données personnelles : la table fetes_destinataires n’est lue que par le Père Préfet et le secrétariat (règles de la base).
+     L’identifiant (N-2026-0001, F-2027-0001) est donné par la base, dans l’ordre de la liste, et jamais réutilisé. */
+  const DEST_FORMULES = ["Son Excellence Monseigneur", "Révérend Père", "Révérende Sœur", "Révérende Mère", "Frère", "Monsieur", "Madame", "Monsieur et Madame"];
+  const DEST_GROUPES = [["eveques", "Évêques et diocèses"], ["congregations", "Congrégations"], ["bienfaiteurs", "Bienfaiteurs"], ["professeurs", "Professeurs"], ["familles", "Familles"], ["paroisses", "Paroisses"], ["autres", "Autres"]];
+  const DEST = { fete: "noel", annee: 0, liste: [], ok: true, apercu: null };
+  const destGroupe = (g) => (DEST_GROUPES.find((x) => x[0] === g) || DEST_GROUPES[6])[1];
+  const destNom = (d) => [d.formule, d.prenoms, String(d.nom || "").toUpperCase()].filter((x) => String(x || "").trim()).join(" ");
+  const destCle = (d) => sans(`${d.nom || ""} ${d.prenoms || ""}`).replace(/[^a-z0-9]+/g, " ").trim();
+  function destAcces() { const p = state.profil || {}, r = (x) => p.role === x || (typeof aRole == "function" && aRole(x)); return !!(p.type === "enseignant" && (r("prefet") || r("secretariat"))); }
+  /* le nom sur la ligne « À » (y = 60), réduit s’il est trop long ; fonction ou adresse sur les lignes suivantes ; identifiant en bas à droite */
+  function destSvg(D) {
+    /* largeur estimée d’un texte (mm), un peu large exprès : capitales plus larges que les minuscules, police de secours */
+    const L = 79, larg = (t, fs) => [...t].reduce((a, c) => a + (/[A-ZÀ-Ý0-9MW]/.test(c) ? .74 : /[ .,’\-ilj]/.test(c) ? .3 : .52), 0) * fs, place = (t, fs) => Math.min(fs, fs * L / Math.max(1, larg(t, fs)));
+    const nom = destNom(D), deb = [D.formule, D.prenoms].filter((x) => String(x || "").trim()).join(" "), NOM = String(D.nom || "").toUpperCase();
+    /* le nom tient sur la ligne « À » ; sinon formule et prénoms sur la première ligne, NOM sur la deuxième */
+    let L1 = place(nom, 5) >= 3.8 ? [nom] : [deb, NOM];
+    const lignes = L1.concat([D.ligne1, D.ligne2].map((x) => String(x || "").trim()).filter(Boolean)).slice(0, 4);
+    const ligne = (t, y, fs) => {
+      const f = Math.max(3, place(t, fs)), trop = larg(t, f) > L;
+      return `<text x="69" y="${y - 1.4}" font-family="Cormorant Garamond, Georgia, serif" font-size="${f.toFixed(2)}" fill="#2B2B2B"${trop ? ` textLength="${L}" lengthAdjust="spacingAndGlyphs"` : ""}>${esc(t)}</text>`;
+    };
+    return `<g data-dest="${esc(D.identifiant || "")}">${lignes.map((t, i) => ligne(t, [60, 72, 84, 96][i], i < L1.length ? 5 : 4.4)).join("")}${D.identifiant ? `<text x="148" y="107.5" text-anchor="end" font-family="Arial, sans-serif" font-size="2.3" fill="#777">${esc(D.identifiant)}</text>` : ""}</g>`;
+  }
+  function imprimerEnveloppes(R, liste) {
+    if (!liste.length) { toast("Aucune enveloppe", "La liste choisie est vide.", "warn"); return; }
+    try { skPolices(); } catch (e) {}
+    const k = .91, w = 162 * k, h = 114 * k;
+    printPages(`<style>@page{size:162mm 114mm;margin:0}#printArea>.fn-p:last-child{break-after:auto!important}</style>${liste.map((D) => feuilleFn(162, 114, [{ x: (162 - w) / 2, y: (114 - h) / 2, w, h, html: reduite(enveloppeT(R, D), 162, 114, k) }], false)).join("")}`);
+  }
+  function destAnneeDefaut(R, fete) {
+    const m = String(fete === "noel" ? R.noel_annee || "" : R.fp_date || R.fp_titre || "").match(/20\d\d/);
+    return m ? Number(m[0]) : new Date().getFullYear();
+  }
+  async function destCharger() {
+    const { data, error } = await sb.from("fetes_destinataires").select("*").eq("fete", DEST.fete).eq("annee", DEST.annee).order("numero");
+    DEST.ok = !error;
+    DEST.erreur = error;
+    DEST.liste = error ? [] : data || [];
+  }
+  /* collage depuis Excel : une ligne par personne, colonnes séparées par des tabulations (ou des points-virgules) :
+     formule, nom, prénoms, ligne 1, ligne 2, groupe */
+  const DEST_ABREV = { "mgr": "Son Excellence Monseigneur", "monseigneur": "Son Excellence Monseigneur", "s e": "Son Excellence Monseigneur", "son excellence": "Son Excellence Monseigneur",
+    "p": "Révérend Père", "pere": "Révérend Père", "r p": "Révérend Père", "rp": "Révérend Père", "reverend pere": "Révérend Père",
+    "sr": "Révérende Sœur", "soeur": "Révérende Sœur", "reverende soeur": "Révérende Sœur", "mere": "Révérende Mère", "reverende mere": "Révérende Mère",
+    "fr": "Frère", "frere": "Frère", "m": "Monsieur", "mr": "Monsieur", "monsieur": "Monsieur", "mme": "Madame", "madame": "Madame",
+    "m et mme": "Monsieur et Madame", "monsieur et madame": "Monsieur et Madame", "m mme": "Monsieur et Madame" };
+  const destNorm = (x) => sans(String(x || "")).replace(/[^a-z0-9]+/g, " ").trim();
+  function destFormule(x) { const n = destNorm(x); return DEST_FORMULES.find((f) => destNorm(f) === n) || DEST_ABREV[n] || null; }
+  function destGroupeDe(x) { const n = destNorm(x); if (!n) return "autres"; const g = DEST_GROUPES.find(([k, l]) => k === n || destNorm(l) === n || destNorm(l).startsWith(n)); return g ? g[0] : null; }
+  function destLireCollage(t) {
+    const bons = [], refus = [];
+    String(t || "").split(/\r?\n/).forEach((l, i) => {
+      if (!l.trim()) return;
+      const c = (l.includes("\t") ? l.split("\t") : l.split(";")).map((x) => x.trim());
+      const f = destFormule(c[0]), g = destGroupeDe(c[5]);
+      if (!f) return refus.push(`ligne ${i + 1} : formule « ${c[0] || "vide"} » inconnue`);
+      if (!c[1]) return refus.push(`ligne ${i + 1} : nom vide`);
+      if (g == null) return refus.push(`ligne ${i + 1} : groupe « ${c[5]} » inconnu`);
+      bons.push({ formule: f, nom: c[1].slice(0, 120), prenoms: (c[2] || "").slice(0, 120), ligne1: (c[3] || "").slice(0, 120), ligne2: (c[4] || "").slice(0, 120), groupe: g });
+    });
+    return { bons, refus };
+  }
+  async function destAjouter(rangs, msg) {
+    const deja = new Set(DEST.liste.map(destCle)), vus = new Set(), doubles = [];
+    rangs.forEach((d) => { const k = destCle(d); if (deja.has(k) || vus.has(k)) doubles.push(destNom(d)); vus.add(k); });
+    let garder = rangs;
+    if (doubles.length) {
+      const oui = confirm(`Doublon possible (${doubles.length}) : ${doubles.slice(0, 8).join(" ; ")}${doubles.length > 8 ? "…" : ""}\n\nOK : les ajouter quand même. Annuler : les laisser de côté.`);
+      if (!oui) { const d2 = new Set(DEST.liste.map(destCle)); garder = rangs.filter((d) => { const k = destCle(d); if (d2.has(k)) return false; d2.add(k); return true; }); }
+    }
+    if (!garder.length) { msg("Rien à ajouter."); return 0; }
+    const { error } = await sb.from("fetes_destinataires").insert(garder.map((d) => ({ ...d, fete: DEST.fete, annee: DEST.annee })));
+    if (error) { msg(""); toast("Non ajouté", /fetes_destinataires|schema cache|relation/i.test(error.message || "") ? "Exécutez d’abord 278_fetes_destinataires.sql dans Supabase." : errText(error), "bad"); return 0; }
+    await destCharger();
+    msg(`${garder.length} destinataire(s) ajouté(s), avec leur numéro.`);
+    return garder.length;
+  }
+  function destOptions(liste, v) { return liste.map((x) => { const [k, l] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(k)}"${k === v ? " selected" : ""}>${esc(l)}</option>`; }).join(""); }
+  function destHtml(R) {
+    if (!DEST.ok) return `<p class="text-sm" style="color:var(--bad)">${/fetes_destinataires|schema cache|relation|42P01/i.test(String(DEST.erreur && (DEST.erreur.message || DEST.erreur.code) || "")) ? "Exécutez d’abord 278_fetes_destinataires.sql dans Supabase, puis rechargez la page." : "Liste indisponible : " + esc(errText(DEST.erreur))}</p>`;
+    const L = DEST.liste, gr = [...new Set(L.map((d) => d.groupe))];
+    return `<p class="text-sm mb-2"><b>${L.length}</b> destinataire(s) · ${L.filter((d) => d.remis_le).length} remis ou envoyé(s).</p>
+      <div class="flex flex-wrap gap-2 mb-3"><button type="button" class="btn btn-sm" data-dest-tout>✉ Imprimer toutes les enveloppes (${L.length})</button>
+        ${gr.length > 1 ? `<label class="text-sm flex items-center gap-1">Un groupe : <select class="field py-1" data-dest-gsel>${gr.map((g) => `<option value="${esc(g)}">${esc(destGroupe(g))} (${L.filter((d) => d.groupe === g).length})</option>`).join("")}</select></label><button type="button" class="btn btn-ghost btn-sm" data-dest-groupe>✉ Imprimer ce groupe</button>` : ""}
+        <button type="button" class="btn btn-ghost btn-sm" data-dest-vierge>✉ Enveloppe vierge</button></div>
+      <div class="overflow-x-auto"><table class="text-sm"><thead><tr><th>N°</th><th>Destinataire</th><th>Groupe</th><th>Remise</th><th><span class="vh-in">Actions</span></th></tr></thead><tbody>
+      ${L.map((d) => `<tr data-dest-id="${d.id}"><td class="font-mono text-xs whitespace-nowrap">${esc(d.identifiant)}</td><td><b>${esc(destNom(d))}</b>${d.ligne1 || d.ligne2 ? `<span class="block text-xs text-muted">${esc([d.ligne1, d.ligne2].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="text-xs">${esc(destGroupe(d.groupe))}</td>
+        <td><label class="text-xs flex items-center gap-1"><input type="checkbox" data-dest-remis${d.remis_le ? " checked" : ""}> ${d.remis_le ? esc(new Date(d.remis_le).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })) : "non"}</label></td>
+        <td class="whitespace-nowrap"><button type="button" class="linkbtn text-xs" data-dest-voir>👁 Aperçu</button> · <button type="button" class="linkbtn text-xs" data-dest-un>✉ Imprimer</button> · <button type="button" class="linkbtn text-xs" data-dest-retirer style="color:var(--bad)">Retirer</button></td></tr>`).join("") || '<tr><td colspan="5" class="text-muted text-center py-4">Aucun destinataire pour cette fête.</td></tr>'}
+      </tbody></table></div>`;
+  }
+  async function destRender(R) {
+    const z = $("#fnDestCorps");
+    if (!z) return;
+    if (!DEST.annee) DEST.annee = destAnneeDefaut(R, DEST.fete);
+    z.innerHTML = '<p class="text-muted text-sm">Chargement…</p>';
+    await destCharger();
+    z.innerHTML = destHtml(R);
+    const ap = $("#fnDestApercu"), voir = (D) => { DEST.apercu = D; if (ap) ap.innerHTML = `<p class="eyebrow mb-1">Aperçu de l’enveloppe ${esc(D.identifiant || "")}</p>${reduite(enveloppeT(R, D), 162, 114, .6)}`; };
+    if (DEST.liste.length) voir(DEST.liste.find((d) => DEST.apercu && d.id === DEST.apercu.id) || DEST.liste[0]); else if (ap) ap.innerHTML = "";
+    const ligne = (b) => DEST.liste.find((d) => String(d.id) === b.closest("[data-dest-id]").dataset.destId);
+    z.querySelectorAll("[data-dest-voir]").forEach((b) => b.onclick = () => voir(ligne(b)));
+    z.querySelectorAll("[data-dest-un]").forEach((b) => b.onclick = () => imprimerEnveloppes(R, [ligne(b)]));
+    const t = z.querySelector("[data-dest-tout]"); if (t) t.onclick = () => imprimerEnveloppes(R, DEST.liste);
+    const g = z.querySelector("[data-dest-groupe]"); if (g) g.onclick = () => imprimerEnveloppes(R, DEST.liste.filter((d) => d.groupe === z.querySelector("[data-dest-gsel]").value));
+    const v = z.querySelector("[data-dest-vierge]"); if (v) v.onclick = () => imprimerEnveloppe(R);
+    z.querySelectorAll("[data-dest-retirer]").forEach((b) => b.onclick = async () => {
+      const d = ligne(b);
+      if (!confirm(`Retirer ${destNom(d)} (${d.identifiant}) de la liste ? Ses données sont effacées ; le numéro ${d.identifiant} ne sera pas redonné.`)) return;
+      const { error } = await sb.from("fetes_destinataires").delete().eq("id", d.id);
+      if (error) { toast("Non retiré", errText(error), "bad"); return; }
+      toast("Retiré", `${d.identifiant} : données effacées.`);
+      destRender(R);
+    });
+    z.querySelectorAll("[data-dest-remis]").forEach((c) => c.onchange = async () => {
+      const d = ligne(c), { error } = await sb.from("fetes_destinataires").update({ remis_le: c.checked ? new Date().toISOString() : null }).eq("id", d.id);
+      if (error) { toast("Non enregistré", errText(error), "bad"); c.checked = !c.checked; return; }
+      destRender(R);
+    });
+  }
+  function destBloc() {
+    return `<details class="bg-surface border border-line rounded-lg p-4" id="fnDest"><summary class="font-semibold cursor-pointer">✉ Destinataires et enveloppes au nom (Préfet et secrétariat)</summary>
+      <p class="text-sm text-muted mt-2">Une liste par fête. Chaque destinataire reçoit un numéro (N-2026-0001 pour Noël, F-2027-0001 pour la fête patronale), dans l’ordre de la liste ; un numéro n’est jamais redonné, même si la ligne est retirée. L’enveloppe porte le nom sur la ligne « À », la fonction ou l’adresse dessous si elles sont saisies, et le numéro en petit en bas à droite. Ces données personnelles ne sont vues que par le Père Préfet et le secrétariat.</p>
+      <div class="flex flex-wrap gap-3 items-end mt-3"><label class="text-sm"><span class="block text-muted">Fête</span><select class="field py-1" id="fnDestFete"><option value="noel">Noël</option><option value="patronale">Fête patronale</option></select></label>
+        <label class="text-sm"><span class="block text-muted">Année</span><input type="number" class="field py-1" id="fnDestAnnee" style="max-width:7rem" min="2020" max="2100"></label>
+        <button type="button" class="btn btn-ghost btn-sm" id="fnDestReprendre">↺ Reprendre la liste de l’année précédente</button></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4 items-start"><div id="fnDestCorps"></div><div id="fnDestApercu"></div></div>
+      <details class="mt-4 border border-line rounded-lg p-3"><summary class="font-semibold cursor-pointer text-sm">➕ Ajouter un destinataire</summary>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+          <label class="text-sm"><span class="block text-muted">Formule</span><select class="field" id="fnDestFormule">${destOptions(DEST_FORMULES, "Révérend Père")}</select></label>
+          <label class="text-sm"><span class="block text-muted">Groupe</span><select class="field" id="fnDestGroupe">${destOptions(DEST_GROUPES, "autres")}</select></label>
+          <label class="text-sm"><span class="block text-muted">Nom</span><input class="field" id="fnDestNom" maxlength="120"></label>
+          <label class="text-sm"><span class="block text-muted">Prénoms</span><input class="field" id="fnDestPrenoms" maxlength="120"></label>
+          <label class="text-sm"><span class="block text-muted">Fonction ou adresse, ligne 1 (facultatif)</span><input class="field" id="fnDestL1" maxlength="120"></label>
+          <label class="text-sm"><span class="block text-muted">Ligne 2 (facultatif)</span><input class="field" id="fnDestL2" maxlength="120"></label></div>
+        <button type="button" class="btn btn-sm mt-2" id="fnDestAjouter">Ajouter</button></details>
+      <details class="mt-3 border border-line rounded-lg p-3"><summary class="font-semibold cursor-pointer text-sm">📋 Coller une liste depuis Excel</summary>
+        <p class="text-xs text-muted mt-2">Une ligne par personne, dans cet ordre : formule, nom, prénoms, fonction ou adresse (ligne 1), ligne 2, groupe. Formules comprises : celles de la liste, et Mgr, P., R.P., Sr, Fr, M., Mme, M. et Mme. Groupe : évêques, congrégations, bienfaiteurs, professeurs, familles, paroisses ou autres (vide : autres).</p>
+        <textarea class="field mt-2" id="fnDestColle" rows="5" style="width:100%;font-family:monospace;font-size:12px"></textarea>
+        <button type="button" class="btn btn-sm mt-2" id="fnDestColler">Ajouter la liste collée</button></details>
+      <p class="text-sm mt-2" id="fnDestMsg" role="status"></p></details>`;
+  }
+  function destBrancher(e, lireForm) {
+    const b = e.querySelector("#fnDest");
+    if (!b) return;
+    const msg = (t) => { const m = $("#fnDestMsg"); if (m) m.textContent = t; };
+    const R = () => lireForm(), fete = $("#fnDestFete"), an = $("#fnDestAnnee");
+    const regler = () => { DEST.fete = fete.value; DEST.annee = Number(an.value) || destAnneeDefaut(R(), DEST.fete); an.value = DEST.annee; };
+    fete.value = DEST.fete;
+    an.value = DEST.annee || destAnneeDefaut(R(), DEST.fete);
+    b.addEventListener("toggle", () => { if (b.open) { regler(); destRender(R()); } });
+    fete.onchange = () => { DEST.annee = 0; an.value = destAnneeDefaut(R(), fete.value); regler(); destRender(R()); };
+    an.onchange = () => { regler(); destRender(R()); };
+    $("#fnDestAjouter").onclick = async () => {
+      const d = { formule: $("#fnDestFormule").value, nom: $("#fnDestNom").value.trim(), prenoms: $("#fnDestPrenoms").value.trim(), ligne1: $("#fnDestL1").value.trim(), ligne2: $("#fnDestL2").value.trim(), groupe: $("#fnDestGroupe").value };
+      if (!d.nom) { toast("Nom manquant", "Écrivez au moins le nom.", "warn"); return; }
+      regler();
+      if (await destAjouter([d], msg)) { ["#fnDestNom", "#fnDestPrenoms", "#fnDestL1", "#fnDestL2"].forEach((s) => { $(s).value = ""; }); destRender(R()); }
+    };
+    $("#fnDestColler").onclick = async () => {
+      regler();
+      const { bons, refus } = destLireCollage($("#fnDestColle").value);
+      if (refus.length) toast(`${refus.length} ligne(s) non comprise(s)`, refus.slice(0, 4).join(" · "), "warn");
+      if (!bons.length) { msg(refus.length ? "Aucune ligne comprise : corrigez la liste et recollez-la." : "Rien à ajouter."); return; }
+      if (await destAjouter(bons, msg)) { $("#fnDestColle").value = ""; destRender(R()); }
+    };
+    $("#fnDestReprendre").onclick = async () => {
+      regler();
+      const { data, error } = await sb.from("fetes_destinataires").select("formule, nom, prenoms, ligne1, ligne2, groupe, numero").eq("fete", DEST.fete).eq("annee", DEST.annee - 1).order("numero");
+      if (error) { toast("Liste indisponible", errText(error), "bad"); return; }
+      if (!(data || []).length) { msg(`Aucune liste pour ${DEST.fete === "noel" ? "Noël" : "la fête patronale"} ${DEST.annee - 1}.`); return; }
+      if (await destAjouter(data.map(({ numero, ...d }) => d), msg)) destRender(R());
+    };
+  }
+
+  window.FETES = { public: publicRender, admin: adminRender, DEFAUT, invitation: (R) => faces(mapFete({ ...DEFAUT, ...(R || {}) })).concat([["Enveloppe", enveloppeT(mapFete({ ...DEFAUT, ...(R || {}) }))]]), faces: (R) => faces({ ...DEFAUT, ...(R || {}) }), enveloppe: (R, D) => enveloppeT({ ...DEFAUT, ...(R || {}) }, D), images: (R, f) => fichiers({ ...DEFAUT, ...(R || {}) }, f || "telephone") };
   window.__M_fetes = 1;
 })();

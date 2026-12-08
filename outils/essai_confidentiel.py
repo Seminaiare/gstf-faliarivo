@@ -121,6 +121,11 @@ _cm = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__fi
 print(_cm.stdout.strip() or _cm.stderr.strip()[-600:])
 if _cm.returncode:
     pb.append("« Ce qui manque » à la carte : voir le détail ci-dessus")
+# v889 : la liste des destinataires des fêtes (données personnelles) n’est vue que par le Préfet et le secrétariat
+_ev = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai_enveloppes.py"), RACINE], capture_output=True, text=True)
+print(_ev.stdout.strip() or _ev.stderr.strip()[-600:])
+if _ev.returncode:
+    pb.append("enveloppes au nom du destinataire : voir le détail ci-dessus")
 lignes = ["## Discrétion (I5)", ""]
 lignes.append("- ✅ bandeau « Information confidentielle » sur les 7 écrans de notes, de suivi et d’évaluation, un seul, rien pour un visiteur ; raison demandée et notée avant un export (pas pour une fiche de présence vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
