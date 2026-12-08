@@ -18,13 +18,13 @@ app.js	oms} ${a.prenoms} ${a.nom} ${a.origine}	a.email||""	texte de recherche (s
 app.js	sDangereux=e=>toast("Fichier refusé",`«	e[0].name	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
 m-membre.js	!1,horsAnnuaire:!0})})}const r=d=>sans(`	d.prenoms||""	texte de recherche (sans) : sert à comparer, n'est jamais affiché
 m-membre.js	0})})}const r=d=>sans(`${d.prenoms||""}	d.nom||""	texte de recherche (sans) : sert à comparer, n'est jamais affiché
-app.js	ers"].includes(annCategorie(p)))&&(!r||`	p.nom	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
-app.js	ludes(annCategorie(p)))&&(!r||`${p.nom}	p.prenoms	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
-app.js	gorie(p)))&&(!r||`${p.nom} ${p.prenoms}	p.origine||""	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
-app.js	renoms} ${p.origine||""} ${p.foyer||""}	p.email||""	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
-app.js	gine||""} ${p.foyer||""} ${p.email||""}	p.telephone||""	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
-app.js	i.length} personne(s)`;const l=p=>sans(`	p.nom	texte de recherche (sans) : sert à comparer, n'est jamais affiché
-app.js	personne(s)`;const l=p=>sans(`${p.nom}	p.prenoms||""	texte de recherche (sans) : sert à comparer, n'est jamais affiché
+m-visiteur.js	ers"].includes(annCategorie(p)))&&(!r||`	p.nom	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
+m-visiteur.js	ludes(annCategorie(p)))&&(!r||`${p.nom}	p.prenoms	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
+m-visiteur.js	gorie(p)))&&(!r||`${p.nom} ${p.prenoms}	p.origine||""	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
+m-visiteur.js	renoms} ${p.origine||""} ${p.foyer||""}	p.email||""	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
+m-visiteur.js	gine||""} ${p.foyer||""} ${p.email||""}	p.telephone||""	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
+m-visiteur.js	i.length} personne(s)`;const l=p=>sans(`	p.nom	texte de recherche (sans) : sert à comparer, n'est jamais affiché
+m-visiteur.js	personne(s)`;const l=p=>sans(`${p.nom}	p.prenoms||""	texte de recherche (sans) : sert à comparer, n'est jamais affiché
 app.js	ademique===e)&&(!t||a.annee===t)&&(!s||`	a.nom	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
 app.js	==e)&&(!t||a.annee===t)&&(!s||`${a.nom}	a.prenoms	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
 app.js	annee===t)&&(!s||`${a.nom} ${a.prenoms}	a.origine	texte de recherche (.toLowerCase().includes) : sert à comparer, n'est jamais affiché
@@ -34,14 +34,14 @@ m-membre.js	;if(!confirm(`Réunir les deux fiches de	m.nom	texte d'une question 
 m-membre.js	irm(`Réunir les deux fiches de ${m.nom}	m.prenoms	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
 m-membre.js	.error));return}toast("Fiches réunies",`	m.nom	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
 m-membre.js	return}toast("Fiches réunies",`${m.nom}	m.prenoms	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
-app.js	==="administration"))&&r.every(b=>sans(`	f.titre	texte de recherche (sans) : sert à comparer, n'est jamais affiché
-app.js	tration"))&&r.every(b=>sans(`${f.titre}	f.description	texte de recherche (sans) : sert à comparer, n'est jamais affiché
-app.js	click",async()=>{if(!confirm(`Retirer «	b.titre	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
+m-visiteur.js	==="administration"))&&r.every(b=>sans(`	f.titre	texte de recherche (sans) : sert à comparer, n'est jamais affiché
+m-visiteur.js	tration"))&&r.every(b=>sans(`${f.titre}	f.description	texte de recherche (sans) : sert à comparer, n'est jamais affiché
+m-visiteur.js	click",async()=>{if(!confirm(`Retirer «	b.titre	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
 m-membre.js	r=ANCIENS.filter(l=>mots.every(m=>sans(`	l.nom	texte de recherche (sans) : sert à comparer, n'est jamais affiché
 m-membre.js	.filter(l=>mots.every(m=>sans(`${l.nom}	l.prenoms	texte de recherche (sans) : sert à comparer, n'est jamais affiché
 m-membre.js	ts.every(m=>sans(`${l.nom} ${l.prenoms}	l.diocese||""	texte de recherche (sans) : sert à comparer, n'est jamais affiché
-app.js	c),"bad");return}toast("Ancien ajouté",`	o.prenoms	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
-app.js	urn}toast("Ancien ajouté",`${o.prenoms}	o.nom	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+m-visiteur.js	c),"bad");return}toast("Ancien ajouté",`	o.prenoms	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
+m-visiteur.js	urn}toast("Ancien ajouté",`${o.prenoms}	o.nom	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
 espace.js	nfirm(`Retirer la contribution ${f+1} «	t.contributions[f].titre||"sans titre"	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
 espace.js	t} » : je ne reconnais pas l’intervenant	s.titre?` (titre : « ${String(s.titre).slice(0,80)} »)`:""	texte d'une question (prompt) : affiché comme texte brut, jamais comme HTML
 espace.js	)&&S.texte.trim()!==y.trim()&&!confirm(`	autTxt(S)||S.titre	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML

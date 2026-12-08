@@ -26,12 +26,12 @@ m-membre.js	e===SCR.an)&&(!s||aideIciNorm(`${r.nom}	r.prenoms
 m-membre.js	(!s||aideIciNorm(`${r.nom} ${r.prenoms}	r.origine
 m-membre.js	" rows="3" ${SCR.recteur?"":"disabled"}>	(s.ajoutes||[]).map(n=>n.email).join(` `)
 m-membre.js	p(n=>n.email).join(` `)}</textarea>	(s.ajoutes||[]).some(n=>!n.nom)?'<p class="text-xs text-bad mt-1">Une adresse ne correspond à aucun compte de professeur actif : elle n’a pas accès.</p>':""
-app.js	"etudiant")return`${anLabel(e.annee)} ·	e.origine||""
-app.js	{i.map(p=>{const m=p.type==="etudiant"?`	p.prenoms
-app.js	nst m=p.type==="etudiant"?`${p.prenoms}	p.nom
-app.js	opener">WhatsApp</a></div>`:""}	t&&!p.email&&!p.telephone?'<div class="text-xs text-muted">Coordonnées non renseignées</div>':""
-app.js	e, Zotero)">➕ Ma liste</button>	boutonsPartage(msgPartage("📚",v.titre,[v.auteur?"✍️ "+v.auteur:"",(bqBib(v)==="ucm"?"🏫 À la bibliothèque de l’UCM":"🏛 À la bibliothèque du Grand Séminaire de Faliarivo")+(v.cote?" (cote "+v.cote+")":"")],v.resume),"livre="+v.id,!0)
-app.js	td> <td class="whitespace-nowrap">	/^\s*livres?\s+(acquis|achet|re[çc]us?)\b/i.test(v.titre||"")?'<span class="text-xs text-muted">Fiche en cours de vérification<br>par la bibliothèque</span>':u(v)
+m-visiteur.js	"etudiant")return`${anLabel(e.annee)} ·	e.origine||""
+m-visiteur.js	{i.map(p=>{const m=p.type==="etudiant"?`	p.prenoms
+m-visiteur.js	nst m=p.type==="etudiant"?`${p.prenoms}	p.nom
+m-visiteur.js	opener">WhatsApp</a></div>`:""}	t&&!p.email&&!p.telephone?'<div class="text-xs text-muted">Coordonnées non renseignées</div>':""
+m-visiteur.js	e, Zotero)">➕ Ma liste</button>	boutonsPartage(msgPartage("📚",v.titre,[v.auteur?"✍️ "+v.auteur:"",(bqBib(v)==="ucm"?"🏫 À la bibliothèque de l’UCM":"🏛 À la bibliothèque du Grand Séminaire de Faliarivo")+(v.cote?" (cote "+v.cote+")":"")],v.resume),"livre="+v.id,!0)
+m-visiteur.js	td> <td class="whitespace-nowrap">	/^\s*livres?\s+(acquis|achet|re[çc]us?)\b/i.test(v.titre||"")?'<span class="text-xs text-muted">Fiche en cours de vérification<br>par la bibliothèque</span>':u(v)
 app.js	n.coll?s?esc(n.coll):n.coll:(t==="nom"?`	petCap(n.nom,s)
 app.js	}`:`${n.pre?(s?esc(n.pre):n.pre)+" ":""}	petCap(n.nom,s)
 m-membre.js	Note de bas de page (1re citation)",l=>`	auteursCitation(e.auteur,"pre",l)
@@ -48,7 +48,7 @@ app.js	ush(c(n||e.page)||"p. …")):i?(l.push(`«	a(e.titre||"[titre ?]")
 app.js	eu_naissance:""}`:"";return{etudiant:e?`	(e.nom||"").toUpperCase()
 app.js	tudiant:e?`${(e.nom||"").toUpperCase()}	e.prenoms||""
 app.js	nst t=liturgieDuJour(e.dimanche);return`	t.fete||t.libelle
-app.js	sti e video":"textes et vidéos")}	v('data-lit="demain"',s?"Domani":"Demain",(p.fete||p.libelle).split(/[,(]/)[0].slice(0,40),f)
+m-visiteur.js	sti e video":"textes et vidéos")}	v('data-lit="demain"',s?"Domani":"Demain",(p.fete||p.libelle).split(/[,(]/)[0].slice(0,40),f)
 app.js	<div class="flex flex-wrap gap-2 mt-1">	boutonsPartage(msgPartage("🎙️","Homélie de "+HOM_REG.auteur,[a.dimanche?homDimanche(a):a.titre,a.lien||"https://www.youtube.com/watch?v="+a.video_id]),"",!0)
 app.js	e(e))}${e.modifie_le?" · mis à jour":""}	n?` · ⏱ ${n} min de lecture`:e.fichier||e.pdf_payant?" · 📄 PDF":""
 m-membre.js	-digit",year:"numeric"});return`${r}, «	e.titre
@@ -62,20 +62,20 @@ m-membre.js	=>({e:s.email.toLowerCase(),n:`${s.nom}	s.prenoms||""
 app.js	te&&!String(e).includes(t.texte)?`${e}	t.texte
 app.js	urn refusImage(...a)}const nomCourt=e=>`	e.prenoms||""
 app.js	.a)}const nomCourt=e=>`${e.prenoms||""}	(e.nom||"").toUpperCase()
-app.js	class="text-center text-sm text-muted">	/sûr/.test(u&&u.message||"")?"Pour ne pas vous montrer la vie d’un autre saint, le site n’affiche rien quand il n’est pas sûr de l’article.":"La vie du saint n’a pas pu être chargée (connexion ?)."
+m-visiteur.js	class="text-center text-sm text-muted">	/sûr/.test(u&&u.message||"")?"Pour ne pas vous montrer la vie d’un autre saint, le site n’affiche rien quand il n’est pas sûr de l’article.":"La vie du saint n’a pas pu être chargée (connexion ?)."
 app.js	&&!/^[IVXLC]+a/.test(u)?" ":", ";let m=`	refCap(e.auteur)
 app.js	):refPages(s||e.pp)||"";return f?m+=` ;	[f,t==="biblio"&&(e.lieu||e.ed||e.an)?[e.lieu,e.ed,e.an].filter(Boolean).join(", "):"",b].filter(Boolean).join(", ")
-app.js	_source||"la source")} ↗</a>`:""}</p><p>	boutonEcouter(e.titre+". "+e.resume,"text-xs")
-app.js	ce jour ? Les ${l.length} rendez-vous (	l.map(c=>c.nom).join(", ")
-app.js	{hCr(i.creneau)} (heure de Madagascar).	ENT.regles.lieu
-app.js	dez-vous avec le Père Préfet",`LOCATION:	ENT.regles.lieu
+m-visiteur.js	_source||"la source")} ↗</a>`:""}</p><p>	boutonEcouter(e.titre+". "+e.resume,"text-xs")
+m-visiteur.js	ce jour ? Les ${l.length} rendez-vous (	l.map(c=>c.nom).join(", ")
+m-visiteur.js	{hCr(i.creneau)} (heure de Madagascar).	ENT.regles.lieu
+m-visiteur.js	dez-vous avec le Père Préfet",`LOCATION:	ENT.regles.lieu
 m-membre.js	lettre}${r.type==="lettre"&&r.objet?` ·	t.objet
 m-membre.js	{r.beneficiaire?`<dt class="text-muted">	t.nom
 app.js	rEach(i=>n(i.nom,`La vie au Séminaire ›	s(i.nom)
 m-membre.js	eChemin)];aideAller(a.go,{q:a.nom,e:[`«	a.nom
 m-membre.js	urs</p>';if(n)r+=`<p class="text-muted">	/aide_traces/.test(n.message||"")?"Le journal des questions n’est pas encore installé (SQL 123).":"Bilan indisponible (connexion ?)."
 app.js	e=>`${location.origin}/articles/${e.id}-	artSlug(e.titre)
-app.js	ass="flex flex-wrap gap-3 mt-1 text-sm">	f.fichier?'<button type="button" class="linkbtn mem-ouvrir">Ouvrir</button>':""
+m-visiteur.js	ass="flex flex-wrap gap-3 mt-1 text-sm">	f.fichier?'<button type="button" class="linkbtn mem-ouvrir">Ouvrir</button>':""
 m-membre.js	pie légère (PDF ou photo, 20 Mo au plus)	e&&e.fichier?" : une copie est déjà là ; un nouveau fichier la remplace":""
 app.js	u Grand Séminaire, les notes du cours «	e.nom
 espace.js	=!0),!!t){if($("#profSub").textContent=`	e.nom

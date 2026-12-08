@@ -67,6 +67,7 @@ m-master.js
 m-portail.js
 m-references.js
 m-membre.js
+m-visiteur.js
 
 # --- Mise en forme et application installable
 site.css
