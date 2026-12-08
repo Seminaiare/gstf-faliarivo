@@ -179,6 +179,40 @@ def essai(largeur, nom):
                 h.includes('version ' + VERSION_SITE), h.includes('Lexique'), h.includes('Index'), /<script|\\son[a-z]+=/i.test(h)]; }""")
             if gc[0] != gc[1] or not gc[2] or not gc[3] or not gc[4] or gc[5]:
                 pb.append(f"[{nom}] guide complet imprimé incomplet ou avec du code ({gc})")
+        # K1 : une leçon par écran de l'administration (tirée du guide complet), question, défis, épreuve chronométrée
+        pg.evaluate("document.querySelector('#aidePanel').hidden = false; formerAccueil()")
+        pg.wait_for_timeout(300)
+        if not pg.locator("#aideRes [data-k1-acc]").count():
+            pb.append(f"[{nom}] « 🧭 Maîtrise du site » absent de « Me former »")
+        else:
+            pg.click("#aideRes [data-k1-acc]")
+            pg.wait_for_timeout(400)
+            nk = pg.evaluate("k1Pages().length")
+            if nk < 40 or pg.locator("#aideRes [data-k1]").count() < nk:
+                pb.append(f"[{nom}] maîtrise du site : {nk} écrans, boutons incomplets")
+            if pg.locator("#aideRes [data-k1-epreuve]").count() != 1:
+                pb.append(f"[{nom}] maîtrise du site : pas de bouton d'épreuve")
+            pg.evaluate("k1Lecon(3)")
+            pg.wait_for_timeout(200)
+            pg.check("#aideRes input[name=k1r][value='3']")
+            pg.click("#aideRes [data-k1-q] button[type=submit]")
+            pg.wait_for_timeout(400)
+            if "maîtrisé" not in pg.inner_text("#aideRes [data-k1-res]"):
+                pb.append(f"[{nom}] maîtrise du site : la bonne réponse n'est pas reconnue")
+            pg.evaluate("k1Epreuve()")
+            pg.wait_for_timeout(300)
+            fs = pg.evaluate("[...document.querySelectorAll('#aideRes [data-k1-i]')].map(f => f.dataset.k1I)")
+            if len(fs) != min(20, nk):
+                pb.append(f"[{nom}] épreuve : {len(fs)} situations au lieu de {min(20, nk)}")
+            for k, i in enumerate(fs):
+                pg.check(f"#aideRes input[name=e{k}][value='{i}']")
+            pg.click("#aideRes [data-k1-ep] button[type=submit]")
+            pg.wait_for_timeout(400)
+            if "réussie" not in pg.inner_text("#aideRes [data-k1-res]"):
+                pb.append(f"[{nom}] épreuve : toutes justes mais pas réussie")
+            ap = pg.evaluate("window.__appels.filter(a => a.rpc === 'aide_progression_noter').map(a => a.a.p_lecon + ':' + a.a.p_statut)")
+            if "k1-epreuve:reussie" not in ap or not any(x.startswith("k1-") and x.endswith(":reussie") and x != "k1-epreuve:reussie" for x in ap):
+                pb.append(f"[{nom}] maîtrise du site : progression non envoyée à la base")
         # 4. après rechargement : la progression reste
         pg.reload(wait_until="domcontentloaded")
         pg.wait_for_timeout(1500)
@@ -204,7 +238,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## « 🎓 Me former » (C1, Premiers pas)", ""]
-lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour) ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour), maîtrise du site (leçon par écran, épreuve) ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
