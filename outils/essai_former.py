@@ -273,6 +273,25 @@ def essai(largeur, nom):
         lf = pg.evaluate("async () => { const c = document.createElement('div'); await formationLigneAFaire(c); return c.innerText; }")
         if "Révisions de formation" not in lf:
             pb.append(f"[{nom}] « À faire aujourd'hui » : pas de ligne de révision ({lf[:80]})")
+        # K2 bis, règles 6 et 7 : « refais la même » propose les derniers documents ; le document de la saison dans la liste du jour
+        pg.evaluate("""() => { document.querySelector('#aidePanel').hidden = false; document.querySelector('#aideQ').value = 'Refais l’attestation de RAKOTO Jean';
+            document.querySelector('#aideForm').requestSubmit(); }""")
+        pg.wait_for_timeout(600)
+        if pg.locator('#aideRes [data-aide-gen="att"]').count():
+            pg.locator('#aideRes [data-aide-gen="att"]').last.click()
+            pg.wait_for_timeout(800)
+            pg.evaluate("aideOuvrir()")
+            pg.wait_for_timeout(400)
+            pg.evaluate("""() => { document.querySelector('#aideQ').value = 'refais la meme attestation'; document.querySelector('#aideForm').requestSubmit(); }""")
+            pg.wait_for_timeout(1200)
+            if not pg.locator("#aideRes [data-docs-refaire] [data-docs-i]").count():
+                pb.append(f"[{nom}] « refais la même » : pas de proposition du dernier document")
+        else:
+            pb.append(f"[{nom}] « Refais l’attestation de… » : pas de bouton « ⚙ Générer : attestation »")
+        sa = pg.evaluate("""() => { const D = Date; window.Date = class extends D { constructor(...a) { return a.length ? new D(...a) : new D(2026, 10, 20); } };
+            const c = document.createElement('div'); try { docSaisonLigneAFaire(c); } finally { window.Date = D; } return c.innerText; }""")
+        if "Carte de vœux de Noël" not in sa:
+            pb.append(f"[{nom}] document de la saison : rien en novembre ({sa[:60]})")
         # 4. après rechargement : la progression reste
         pg.reload(wait_until="domcontentloaded")
         pg.wait_for_timeout(1500)
@@ -298,7 +317,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## « 🎓 Me former » (C1, Premiers pas)", ""]
-lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour), maîtrise du site (leçon par écran, épreuve), bilan de départ et parcours, révision espacée, certificats et indicateurs ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour), maîtrise du site (leçon par écran, épreuve), bilan de départ et parcours, révision espacée, certificats et indicateurs, documents à refaire et de la saison ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

@@ -5818,6 +5818,1171 @@
     "Où sont le livret, la méthodologie et les guides du site ?"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "fiche de presence de la 1re annee",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer la feuille d emargement d un cours",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "feuille de presence a faire signer en classe",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "foglio presenze della classe",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "attendance sheet for the class",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "liste de classe de la 2e annee",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer la liste des seminaristes de 3e annee",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "liste de classe a afficher",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "elenco della classe da stampare",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "print the class list",
+   "attendu": [
+    "Imprimer les fiches de présence d’une classe (Listes de classe)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "toutes les fiches de presence du semestre",
+   "attendu": [
+    "Imprimer en une fois les fiches de présence de toutes les matières du semestre (plusieurs exemplaires)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "fiches de presence de toutes les matieres en une fois",
+   "attendu": [
+    "Imprimer en une fois les fiches de présence de toutes les matières du semestre (plusieurs exemplaires)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer les fiches de presence du semestre en plusieurs exemplaires",
+   "attendu": [
+    "Imprimer en une fois les fiches de présence de toutes les matières du semestre (plusieurs exemplaires)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "fogli presenze di tutte le materie del semestre",
+   "attendu": [
+    "Imprimer en une fois les fiches de présence de toutes les matières du semestre (plusieurs exemplaires)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "attendance sheets for every subject of the semester",
+   "attendu": [
+    "Imprimer en une fois les fiches de présence de toutes les matières du semestre (plusieurs exemplaires)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer une carte d etudiant",
+   "attendu": [
+    "Imprimer les cartes d’étudiant (toute une classe ou quelques étudiants)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "faire les cartes d etudiants de la 1re",
+   "attendu": [
+    "Imprimer les cartes d’étudiant (toute une classe ou quelques étudiants)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "refaire la carte d etudiant d un seminariste",
+   "attendu": [
+    "Imprimer les cartes d’étudiant (toute une classe ou quelques étudiants)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "stampare la tessera dello studente",
+   "attendu": [
+    "Imprimer les cartes d’étudiant (toute une classe ou quelques étudiants)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "print student id cards",
+   "attendu": [
+    "Imprimer les cartes d’étudiant (toute une classe ou quelques étudiants)",
+    "Générer un document (administration) : lesquels, et où ?",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "carte du personnel pour le chauffeur",
+   "attendu": [
+    "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "faire la carte professionnelle d un employe",
+   "attendu": [
+    "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer le badge du jardinier",
+   "attendu": [
+    "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "tessera del personale da stampare",
+   "attendu": [
+    "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "staff id card for an employee",
+   "attendu": [
+    "Ajouter un employé sans compte (cuisine, chauffeur, jardin, entretien, bibliothèque) pour sa carte du personnel",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "tableau des absences par etudiant et par cours",
+   "attendu": [
+    "Absences par étudiant et par cours (tableau, Excel, impression)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "excel des absences de la classe",
+   "attendu": [
+    "Absences par étudiant et par cours (tableau, Excel, impression)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer les absences de la 2e annee par cours",
+   "attendu": [
+    "Absences par étudiant et par cours (tableau, Excel, impression)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "tabella delle assenze per studente",
+   "attendu": [
+    "Absences par étudiant et par cours (tableau, Excel, impression)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "absence report by student and course",
+   "attendu": [
+    "Absences par étudiant et par cours (tableau, Excel, impression)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "attestation de scolarite",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "certificat de scolarite pour un seminariste",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "faire une attestation d inscription",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "certificato di iscrizione dello studente",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "certificate of enrolment for a seminarian",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "lettre de demande de soutien financier",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "lettre pour demander une aide aux bienfaiteurs",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "ecrire une demande de soutien pour le seminaire",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "lettera di richiesta di sostegno",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "fundraising letter for the seminary",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "lettre de remerciement a un bienfaiteur",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "remercier un donateur par lettre",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "lettre pour dire merci a un bienfaiteur",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "lettera di ringraziamento a un benefattore",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "thank you letter to a donor",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "lettre de recommandation pour un seminariste",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "recommander un etudiant par une lettre",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "faire une lettre de recommandation",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "lettera di raccomandazione per un seminarista",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "recommendation letter for a student",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "convocation d un seminariste",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "convoquer un etudiant chez le pere prefet",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "lettre de convocation pour un etudiant",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "lettera di convocazione per uno studente",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "summons letter for a student",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "lettre libre avec l en tete du seminaire",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "ecrire une lettre officielle numerotee",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "lettre sur papier a en tete",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "lettera su carta intestata",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "letter on the seminary letterhead",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "releve de notes de la 3e annee",
+   "attendu": [
+    "Relevés de notes : verrouiller, remettre, archiver (administration)",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "bulletin de notes du premier semestre",
+   "attendu": [
+    "Relevés de notes : verrouiller, remettre, archiver (administration)",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "imprimer le releve de notes d un seminariste",
+   "attendu": [
+    "Relevés de notes : verrouiller, remettre, archiver (administration)",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "pagella dei voti del semestre",
+   "attendu": [
+    "Relevés de notes : verrouiller, remettre, archiver (administration)",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "transcript of records for the class",
+   "attendu": [
+    "Relevés de notes : verrouiller, remettre, archiver (administration)",
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "fiche d acces d un etudiant",
+   "attendu": [
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer l identifiant et le mot de passe d un seminariste",
+   "attendu": [
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "nouvelle fiche d acces pour un etudiant",
+   "attendu": [
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "scheda di accesso per uno studente",
+   "attendu": [
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "login sheet for a student",
+   "attendu": [
+    "Fabriquer un document pour un séminariste (attestation, relevé, lettre…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "recu de pension",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "rapport de caisse du mois",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer un recu de paiement de pension",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "ricevuta della retta",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "cash report of the month",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "etat des pensions a imprimer",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "tableau des pensions payees",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "liste des pensions de l annee",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "elenco delle rette pagate",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "boarding fees report",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "fiche d indemnites des professeurs",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "indemnites des enseignants a imprimer",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "paiement des professeurs du mois",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "indennita dei professori",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "teacher allowance sheet",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "rapport de l economat",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "rapport financier de l economat du mois",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "bilan de l economat a imprimer",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "rapporto dell economato",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "bursar report",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "rapport ospa",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "rapport annuel ospa a imprimer",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "budget ospa prevu et reel",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "rapporto ospa annuale",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "ospa annual report",
+   "attendu": [
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "factures pour l auditeur",
+   "attendu": [
+    "Économat : joindre et contrôler les pièces (factures, reçus, devis)",
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "pieces de l economat pour le commissaire aux comptes",
+   "attendu": [
+    "Économat : joindre et contrôler les pièces (factures, reçus, devis)",
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "toutes les factures de l annee en zip",
+   "attendu": [
+    "Économat : joindre et contrôler les pièces (factures, reçus, devis)",
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "fatture per il revisore",
+   "attendu": [
+    "Économat : joindre et contrôler les pièces (factures, reçus, devis)",
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "invoices for the auditor",
+   "attendu": [
+    "Économat : joindre et contrôler les pièces (factures, reçus, devis)",
+    "Documents de l’économat : reçus, rapport de caisse, pensions, indemnités, rapport OSPA, factures"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "marque places du sakafom pitiavana",
+   "attendu": [
+    "Sakafom-pitiavana : billets, enveloppes, vendeurs et ventes (administration)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "numeros de table du sakafo",
+   "attendu": [
+    "Sakafom-pitiavana : billets, enveloppes, vendeurs et ventes (administration)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "imprimer les etiquettes des tables du dejeuner dansant",
+   "attendu": [
+    "Sakafom-pitiavana : billets, enveloppes, vendeurs et ventes (administration)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "segnaposto del pranzo sakafo",
+   "attendu": [
+    "Sakafom-pitiavana : billets, enveloppes, vendeurs et ventes (administration)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "place cards for the sakafo lunch",
+   "attendu": [
+    "Sakafom-pitiavana : billets, enveloppes, vendeurs et ventes (administration)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "invitation a la fete patronale",
+   "attendu": [
+    "Préparer l’invitation à la fête patronale et la montrer sur le site",
+    "Générer un document (administration) : lesquels, et où ?"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "imprimer l invitation de la fete patronale",
+   "attendu": [
+    "Préparer l’invitation à la fête patronale et la montrer sur le site",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "carte d invitation pour la fete de sainte therese",
+   "attendu": [
+    "Préparer l’invitation à la fête patronale et la montrer sur le site",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "invito per la festa patronale",
+   "attendu": [
+    "Préparer l’invitation à la fête patronale et la montrer sur le site",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "invitation card for the patronal feast",
+   "attendu": [
+    "Préparer l’invitation à la fête patronale et la montrer sur le site",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "couverture du livret academique",
+   "attendu": [
+    "Fabriquer le livret académique entier (parties, textes, mise en page)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer les couvertures du livret",
+   "attendu": [
+    "Fabriquer le livret académique entier (parties, textes, mise en page)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "page de couverture du livret de l annee",
+   "attendu": [
+    "Fabriquer le livret académique entier (parties, textes, mise en page)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "copertina del libretto accademico",
+   "attendu": [
+    "Fabriquer le livret académique entier (parties, textes, mise en page)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "academic booklet cover",
+   "attendu": [
+    "Fabriquer le livret académique entier (parties, textes, mise en page)",
+    "Générer un document (administration) : lesquels, et où ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "etiquettes qr des livres",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Télécharger le catalogue de la bibliothèque (Excel)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer les codes qr des livres de la bibliotheque",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Télécharger le catalogue de la bibliothèque (Excel)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "etiquettes a coller sur les livres",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Télécharger le catalogue de la bibliothèque (Excel)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "etichette qr dei libri",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Télécharger le catalogue de la bibliothèque (Excel)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "qr labels for library books",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Télécharger le catalogue de la bibliothèque (Excel)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "liste des prets de la bibliotheque a imprimer",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Livres en retard à la bibliothèque (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer la liste des emprunts en cours",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Livres en retard à la bibliothèque (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "liste des livres sortis a imprimer",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Livres en retard à la bibliothèque (liste nommée)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "elenco dei prestiti della biblioteca",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Livres en retard à la bibliothèque (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "list of library loans to print",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Livres en retard à la bibliothèque (liste nommée)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "rapport de la bibliotheque",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Télécharger le catalogue de la bibliothèque (Excel)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "rapport annuel de la bibliotheque a imprimer",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Télécharger le catalogue de la bibliothèque (Excel)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "bilan de la bibliotheque de l annee",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Télécharger le catalogue de la bibliothèque (Excel)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "rapporto della biblioteca",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Télécharger le catalogue de la bibliothèque (Excel)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "library annual report",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Télécharger le catalogue de la bibliothèque (Excel)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer le syllabus d un cours",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Outil des bibliographies des syllabus (normes, lieu des livres, livres à acquérir, corrections)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "syllabus d un cours en pdf pour l administration",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Outil des bibliographies des syllabus (normes, lieu des livres, livres à acquérir, corrections)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "document du syllabus de christologie a imprimer",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Outil des bibliographies des syllabus (normes, lieu des livres, livres à acquérir, corrections)"
+   ]
+  },
+  {
+   "role": "s",
+   "q": "stampare il programma del corso",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Outil des bibliographies des syllabus (normes, lieu des livres, livres à acquérir, corrections)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "print a course syllabus",
+   "attendu": [
+    "Générer un document (administration) : lesquels, et où ?",
+    "Outil des bibliographies des syllabus (normes, lieu des livres, livres à acquérir, corrections)"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
