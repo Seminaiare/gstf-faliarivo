@@ -1346,7 +1346,7 @@ ${logo(146, 14, 16)}
       <div class="overflow-x-auto"><table class="text-sm"><thead><tr><th>N°</th><th>Destinataire</th><th>Groupe</th><th>Remise</th><th><span class="vh-in">Actions</span></th></tr></thead><tbody>
       ${L.map((d) => `<tr data-dest-id="${d.id}"><td class="font-mono text-xs whitespace-nowrap">${esc(d.identifiant)}</td><td><b>${esc(destNom(d))}</b>${d.ligne1 || d.ligne2 ? `<span class="block text-xs text-muted">${esc([d.ligne1, d.ligne2].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="text-xs">${esc(destGroupe(d.groupe))}</td>
         <td><label class="text-xs flex items-center gap-1"><input type="checkbox" data-dest-remis${d.remis_le ? " checked" : ""}> ${d.remis_le ? esc(new Date(d.remis_le).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })) : "non"}</label></td>
-        <td class="whitespace-nowrap"><button type="button" class="linkbtn text-xs" data-dest-voir>👁 Aperçu</button> · <button type="button" class="linkbtn text-xs" data-dest-un>✉ Imprimer</button> · <button type="button" class="linkbtn text-xs" data-dest-retirer style="color:var(--bad)">Retirer</button></td></tr>`).join("") || '<tr><td colspan="5" class="text-muted text-center py-4">Aucun destinataire pour cette fête.</td></tr>'}
+        <td class="whitespace-nowrap"><button type="button" class="linkbtn text-xs" data-dest-voir>👁 Aperçu</button> · <button type="button" class="linkbtn text-xs" data-dest-un>✉ Imprimer</button>${DEST.carte ? ' · <button type="button" class="linkbtn text-xs" data-dest-carte>🖨 Carte au nom</button>' : ""} · <button type="button" class="linkbtn text-xs" data-dest-retirer style="color:var(--bad)">Retirer</button></td></tr>`).join("") || '<tr><td colspan="5" class="text-muted text-center py-4">Aucun destinataire pour cette fête.</td></tr>'}
       </tbody></table></div>`;
   }
   async function destRender(R) {
@@ -1361,6 +1361,7 @@ ${logo(146, 14, 16)}
     const ligne = (b) => DEST.liste.find((d) => String(d.id) === b.closest("[data-dest-id]").dataset.destId);
     z.querySelectorAll("[data-dest-voir]").forEach((b) => b.onclick = () => voir(ligne(b)));
     z.querySelectorAll("[data-dest-un]").forEach((b) => b.onclick = () => imprimerEnveloppes(R, [ligne(b)]));
+    z.querySelectorAll("[data-dest-carte]").forEach((b) => b.onclick = () => { const C2 = carteAuNom(R, ligne(b)); imprimer(DEST.fete === "noel" ? C2 : mapFete(C2)); });
     const t = z.querySelector("[data-dest-tout]"); if (t) t.onclick = () => imprimerEnveloppes(R, DEST.liste);
     const g = z.querySelector("[data-dest-groupe]"); if (g) g.onclick = () => imprimerEnveloppes(R, DEST.liste.filter((d) => d.groupe === z.querySelector("[data-dest-gsel]").value));
     const v = z.querySelector("[data-dest-vierge]"); if (v) v.onclick = () => imprimerEnveloppe(R);
@@ -1398,6 +1399,7 @@ ${logo(146, 14, 16)}
         <p class="text-xs text-muted mt-2">Une ligne par personne, dans cet ordre : formule, nom, prénoms, fonction ou adresse (ligne 1), ligne 2, groupe. Formules comprises : celles de la liste, et Mgr, P., R.P., Sr, Fr, M., Mme, M. et Mme. Groupe : évêques, congrégations, bienfaiteurs, professeurs, familles, paroisses ou autres (vide : autres).</p>
         <textarea class="field mt-2" id="fnDestColle" rows="5" style="width:100%;font-family:monospace;font-size:12px"></textarea>
         <button type="button" class="btn btn-sm mt-2" id="fnDestColler">Ajouter la liste collée</button></details>
+      ${destBloc2()}
       <p class="text-sm mt-2" id="fnDestMsg" role="status"></p></details>`;
   }
   function destBrancher(e, lireForm) {
@@ -1431,6 +1433,58 @@ ${logo(146, 14, 16)}
       if (!(data || []).length) { msg(`Aucune liste pour ${DEST.fete === "noel" ? "Noël" : "la fête patronale"} ${DEST.annee - 1}.`); return; }
       if (await destAjouter(data.map(({ numero, ...d }) => d), msg)) destRender(R());
     };
+
+    destBrancher2(R);
+  }
+
+  /* ---------- v890 : nom dans la carte (option), étiquettes d’adresse A4, liste de contrôle ---------- */
+  const destSalut = (d) => `${[d.formule, String(d.prenoms || "").trim() || String(d.nom || "").toUpperCase()].filter(Boolean).join(" ")},`;
+  /* la ligne d’adresse est le premier paragraphe du texte de l’intérieur (les vœux, ou le texte de l’invitation) */
+  const carteAuNom = (R, d) => ({ ...R, noel_voeux: `${destSalut(d)}\n\n${R.noel_voeux || ""}`.trim(), fp_invitation: plein(R.fp_invitation) ? `${destSalut(d)}\n\n${R.fp_invitation}` : R.fp_invitation });
+  const ETIQ_DEF = { col: 3, lig: 8, l: 70, h: 37, haut: 0, gauche: 0, ecH: 0, ecV: 0 };
+  function etiqReglages() { try { return { ...ETIQ_DEF, ...JSON.parse(localStorage.getItem("gstf-etiquettes") || "{}") }; } catch (e) { return { ...ETIQ_DEF }; } }
+  function imprimerEtiquettes(liste, g) {
+    if (!liste.length) { toast("Aucune étiquette", "La liste choisie est vide.", "warn"); return; }
+    const n = g.col * g.lig, pages = [];
+    for (let i = 0; i < liste.length; i += n) pages.push(liste.slice(i, i + n));
+    const et = (d, k) => { const c = k % g.col, r = Math.floor(k / g.col), x = g.gauche + c * (g.l + g.ecH), y = g.haut + r * (g.h + g.ecV);
+      return `<div style="position:absolute;left:${x}mm;top:${y}mm;width:${g.l}mm;height:${g.h}mm;padding:3mm 4mm;box-sizing:border-box;overflow:hidden;font-family:Georgia,serif;font-size:10pt;line-height:1.25;display:flex;flex-direction:column;justify-content:center">
+        <div style="font-weight:700">${esc(destNom(d))}</div>${[d.ligne1, d.ligne2].filter(Boolean).map((x) => `<div>${esc(x)}</div>`).join("")}<div style="position:absolute;right:2mm;bottom:1.2mm;font:6pt Arial,sans-serif;color:#777">${esc(d.identifiant || "")}</div></div>`; };
+    printPages(`<style>@page{size:210mm 297mm;margin:0}.etq-p{position:relative;width:210mm;height:297mm;break-after:page}.etq-p:last-child{break-after:auto}</style>${pages.map((p) => `<div class="etq-p">${p.map(et).join("")}</div>`).join("")}`);
+  }
+  function controleLignes() { return DEST.liste.map((d) => [d.identifiant, destNom(d), destGroupe(d.groupe), d.remis_le ? "☑ " + new Date(d.remis_le).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "☐"]); }
+  const controleTitre = () => `Liste de contrôle des enveloppes · ${DEST.fete === "noel" ? "Noël" : "Fête patronale"} ${DEST.annee}`;
+  function imprimerControle() {
+    printPages(`<div style="font-family:Georgia,serif;padding:12mm"><h1 style="font-size:15pt;margin-bottom:2mm">${esc(controleTitre())}</h1><p style="font-size:9pt;color:#555;margin-bottom:4mm">Document interne du secrétariat. ${DEST.liste.length} destinataire(s), établi le ${esc(new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }))}.</p>
+      <table style="width:100%;border-collapse:collapse;font-size:10pt"><thead><tr>${["N°", "Destinataire", "Groupe", "Remise ou envoyée"].map((x) => `<th style="border:1px solid #999;padding:4px;text-align:left;background:#F1E9EA">${x}</th>`).join("")}</tr></thead><tbody>${controleLignes().map((r) => `<tr>${r.map((c) => `<td style="border:1px solid #999;padding:4px">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+  }
+  async function controleWord() {
+    if (typeof cmWordDoc != "function" || typeof cmDocx != "function") { toast("Word indisponible", "Rechargez la page, puis réessayez.", "warn"); return; }
+    const D = await cmDocx();
+    if (!D) return;
+    const doc = cmWordDoc(D, { titre: controleTitre(), lignes: [{ t: `Document interne du secrétariat. ${DEST.liste.length} destinataire(s).`, r: { italics: !0, size: 18, color: "555555" }, apres: 200 }],
+      entetes: ["N°", "Destinataire", "Groupe", "Remise ou envoyée"], rangs: controleLignes(), largeurs: [1500, 4200, 1826, 1500] });
+    telecharger(`GSTF_controle_enveloppes_${DEST.fete}_${DEST.annee}.docx`, await D.Packer.toBlob(doc));
+    toast("Fichier Word prêt", "Regardez dans vos téléchargements.");
+  }
+  function destBloc2() {
+    const g = etiqReglages(), n = (k, lab, max) => `<label class="text-xs"><span class="block text-muted">${lab}</span><input type="number" class="field py-1" data-etq="${k}" value="${g[k]}" min="0" max="${max}" step="0.5" style="max-width:6rem"></label>`;
+    return `<div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost btn-sm" id="fnDestCtrl">🖨 Liste de contrôle</button><button type="button" class="btn btn-ghost btn-sm" id="fnDestCtrlW">📄 Liste de contrôle (Word)</button></div>
+      <label class="flex items-center gap-2 text-sm mt-3"><input type="checkbox" id="fnDestCarte"> Écrire le nom dans la carte (une ligne en tête de l’intérieur, par exemple « Révérend Père Jean, »)</label>
+      <details class="mt-3 border border-line rounded-lg p-3"><summary class="font-semibold cursor-pointer text-sm">🏷 Étiquettes d’adresse (planche A4)</summary>
+        <p class="text-xs text-muted mt-2">Pour les imprimantes qui impriment mal sur une enveloppe. Les mesures sont en millimètres ; elles sont gardées sur cet appareil. Faites d’abord un essai sur papier ordinaire, posé sur la planche.</p>
+        <div class="flex flex-wrap gap-2 mt-2">${n("col", "Colonnes", 6)}${n("lig", "Lignes", 14)}${n("l", "Largeur", 210)}${n("h", "Hauteur", 297)}${n("haut", "Marge du haut", 50)}${n("gauche", "Marge de gauche", 50)}${n("ecH", "Écart entre colonnes", 20)}${n("ecV", "Écart entre lignes", 20)}</div>
+        <div class="flex flex-wrap gap-2 mt-2"><button type="button" class="btn btn-sm" id="fnEtqTout">🏷 Imprimer les étiquettes</button><button type="button" class="btn btn-ghost btn-sm" id="fnEtqDef">↺ Mesures d’origine (3 × 8, 70 × 37 mm)</button></div></details>`;
+  }
+  function destBrancher2(R) {
+    const lireG = () => { const g = { ...ETIQ_DEF }; document.querySelectorAll("[data-etq]").forEach((x) => { const v = Number(String(x.value).replace(",", ".")); if (!isNaN(v)) g[x.dataset.etq] = v; }); g.col = Math.max(1, Math.round(g.col)); g.lig = Math.max(1, Math.round(g.lig)); try { localStorage.setItem("gstf-etiquettes", JSON.stringify(g)); } catch (e) {} return g; };
+    const q = (s) => document.querySelector(s);
+    q("#fnDestCtrl") && (q("#fnDestCtrl").onclick = () => imprimerControle());
+    q("#fnDestCtrlW") && (q("#fnDestCtrlW").onclick = () => controleWord());
+    q("#fnEtqTout") && (q("#fnEtqTout").onclick = () => imprimerEtiquettes(DEST.liste, lireG()));
+    q("#fnEtqDef") && (q("#fnEtqDef").onclick = () => { document.querySelectorAll("[data-etq]").forEach((x) => { x.value = ETIQ_DEF[x.dataset.etq]; }); lireG(); });
+    const c = q("#fnDestCarte");
+    if (c) { c.checked = !!DEST.carte; c.onchange = () => { DEST.carte = c.checked; destRender(R()); }; }
   }
 
   window.FETES = { public: publicRender, admin: adminRender, DEFAUT, invitation: (R) => faces(mapFete({ ...DEFAUT, ...(R || {}) })).concat([["Enveloppe", enveloppeT(mapFete({ ...DEFAUT, ...(R || {}) }))]]), faces: (R) => faces({ ...DEFAUT, ...(R || {}) }), enveloppe: (R, D) => enveloppeT({ ...DEFAUT, ...(R || {}) }, D), images: (R, f) => fichiers({ ...DEFAUT, ...(R || {}) }, f || "telephone") };

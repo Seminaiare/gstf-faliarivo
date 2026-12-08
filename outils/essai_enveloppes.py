@@ -11,8 +11,9 @@ Vérifie, sur téléphone et sur ordinateur :
   4. Les identifiants N-2026-0001… ; un numéro retiré n’est pas redonné.
   5. L’enveloppe remplie : le nom sur la ligne « À », l’adresse dessous, l’identifiant en bas à droite,
      un nom trop long réduit, ou passé sur deux lignes, sans dépasser la ligne ; impression de toute la liste, d’un groupe, d’une seule, et l’enveloppe vierge.
+  6. (v890) Les étiquettes d’adresse sur planche A4, la liste de contrôle, le nom dans la carte (option désactivée par défaut).
 Usage : python3 outils/essai_enveloppes.py [dossier du dépôt]"""
-import functools, http.server, os, sys, threading
+import functools, http.server, os, re, sys, threading
 from playwright.sync_api import sync_playwright
 
 RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
@@ -134,6 +135,24 @@ def essai(largeur, nom):
         im = pg.evaluate("(window.__IMPR || []).map(h => (h.match(/data-dest=\"[^\"]*\"/g) || []).length)")
         if im != [3, 1, 0]:
             pb.append(f"[{nom}] impressions fausses (enveloppes au nom par impression : {im}, attendu [3, 1, 0])")
+        # v890 : étiquettes, liste de contrôle, nom dans la carte (option désactivée par défaut)
+        pg.evaluate("() => { window.__IMPR = []; document.querySelector('#fnEtqTout').click(); document.querySelector('#fnDestCtrl').click(); }")
+        pg.wait_for_timeout(400)
+        im = pg.evaluate("window.__IMPR || []")
+        if len(im) != 2 or im[0].count('class="etq-p"') != 1 or im[0].count("N-2026-000") != 3 or "Madame Voahangy ESSAIE" not in im[0]:
+            pb.append(f"[{nom}] planche d’étiquettes fausse")
+        if len(im) == 2 and ("Remise ou envoyée" not in im[1] or im[1].count("N-2026-000") != 3):
+            pb.append(f"[{nom}] liste de contrôle fausse")
+        if pg.evaluate("document.querySelector('#fnDestCarte').checked || !!document.querySelector('[data-dest-carte]')"):
+            pb.append(f"[{nom}] le nom dans la carte n’est pas désactivé par défaut")
+        pg.evaluate("() => { const c = document.querySelector('#fnDestCarte'); c.checked = true; c.dispatchEvent(new Event('change')); }")
+        pg.wait_for_timeout(700)
+        pg.evaluate("() => { window.__IMPR = []; const t = [...document.querySelectorAll('#fnDestCorps tr[data-dest-id]')].find(x => x.textContent.includes('Voahangy')); t.querySelector('[data-dest-carte]').click(); }")
+        pg.wait_for_timeout(500)
+        im = pg.evaluate("(window.__IMPR || []).join('')")
+        if not re.search(r">\s*Madame Voahangy,\s*</p>", im):
+            pb.append(f"[{nom}] la carte au nom ne porte pas « Madame Voahangy, » en tête de l’intérieur")
+
         if err:
             pb.append(f"[{nom}] erreur JavaScript : {err[0][:200]}")
         b.close()
@@ -148,7 +167,7 @@ finally:
 texte = "## Enveloppes au nom du destinataire (partie A)\n\n" + ("\n".join(f"- ❌ {x}" for x in pb) if pb else
         "- ✅ Liste vue par le Préfet et le secrétariat seulement ; collage depuis Excel (formules abrégées, ligne inconnue refusée) ; "
         "doublon signalé ; identifiants N-2026-0001… jamais redonnés ; enveloppe remplie (nom réduit, adresse, identifiant) ; "
-        "impression de la liste, d’une enveloppe, et enveloppe vierge.")
+        "impression de la liste, d’une enveloppe, et enveloppe vierge ; étiquettes A4, liste de contrôle, nom dans la carte (désactivé par défaut).")
 print(texte)
 if os.environ.get("GITHUB_STEP_SUMMARY"):
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:

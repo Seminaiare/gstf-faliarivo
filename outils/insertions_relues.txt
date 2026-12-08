@@ -152,3 +152,4 @@ espace.js	=>`${String(x.t.nom||"").toUpperCase()}	x.t.prenoms||""	v886 : texte d
 espace.js	o):String(i+1), tete=[{t:`Matière :	c.nom	v886 : texte d’un fichier Word (docx TextRun), jamais du HTML : rien à protéger
 m-fetes.js	in(" "); const destCle = (d) => sans(`	d.nom || ""	v889 : clé de comparaison des doublons (sans()), jamais affichée : rien à protéger
 m-fetes.js	t destCle = (d) => sans(`${d.nom || ""}	d.prenoms || ""	v889 : clé de comparaison des doublons (sans()), jamais affichée : rien à protéger
+m-fetes.js	-------- */ const destSalut = (d) => `	[d.formule, String(d.prenoms || "").trim() || String(d.nom || "").toUpperCase()].filter(Boolean).join(" ")	v890 : texte de la carte, échappé ensuite par esc() là où la carte l’affiche
