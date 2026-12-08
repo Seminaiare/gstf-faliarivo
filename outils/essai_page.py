@@ -82,6 +82,12 @@ try:
     essai(390, "telephone")
 finally:
     srv.shutdown()
+# v884 : le premier écran rempli d’avance a son propre essai, lancé ici (même étape du garde-fou)
+import subprocess as _sp
+_pe = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai_premier_ecran.py"), RACINE], capture_output=True, text=True)
+print(_pe.stdout.strip())
+if _pe.returncode:
+    problemes.append("premier écran rempli d’avance : voir le détail ci-dessus")
 
 texte = "## Essai dans un navigateur\n\n" + ("\n".join(f"- ❌ {x}" for x in problemes) if problemes else "- ✅ Accueil et Master II s'ouvrent sans erreur (ordinateur et téléphone). Captures dans l'artefact « captures ».")
 print(texte)

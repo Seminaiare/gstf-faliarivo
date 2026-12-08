@@ -80,6 +80,30 @@ for nom in dossiers:
             shutil.copy2(os.path.join(d, f), os.path.join(SORTIE, rel))
             publies.append(rel)
 
+# v884 · premier écran rempli d’avance : le contenu de aujourdhui.json (devise et liturgie des 7 prochains jours, refait chaque
+# heure par le robot) est écrit dans la page publiée (accAujData). Le petit code de l’accueil l’affiche pendant la lecture de la page,
+# sans attendre le réseau ni aucun programme. C’est une donnée (type application/json), pas un code : la règle CSP ne change pas.
+# Rien de tout cela ne touche le dépôt.
+idx = os.path.join(SORTIE, "index.html")
+auj = os.path.join(RACINE, "aujourdhui.json")
+if os.path.isfile(idx):
+    page = open(idx, encoding="utf-8").read()
+    vide = '<script type="application/json" id="accAujData">null</script>'
+    d = None
+    if os.path.isfile(auj):
+        try:
+            import json as _json
+            d = _json.loads(open(auj, encoding="utf-8").read())
+        except ValueError:
+            avertis.append("aujourdhui.json illisible : le premier écran se lira au réseau, comme avant")
+    if vide not in page:
+        erreurs.append("index.html : la place du premier écran (accAujData) est introuvable")
+    elif d and isinstance(d.get("jours"), list):
+        js = _json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        page = page.replace(vide, f'<script type="application/json" id="accAujData">{js}</script>')
+        bons.append(f"premier écran rempli d’avance : {len(d['jours'])} jours de liturgie et la devise écrits dans la page ({len(js.encode())} octets)")
+    open(idx, "w", encoding="utf-8").write(page)
+
 # Fichiers de la racine qui ne seront pas publiés
 racine = sorted(f for f in os.listdir(RACINE) if os.path.isfile(os.path.join(RACINE, f)) and not f.startswith("."))
 non_publies = [f for f in racine if f not in fichiers]
