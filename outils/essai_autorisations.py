@@ -7,6 +7,7 @@ Vérifie, sur téléphone (380 px) et sur ordinateur :
     de l'emploi du temps ou de l'Administration doit d'abord avoir l'autorisation (doc_autorise) ;
     sinon le bouton ne fait rien et propose « Demander l'autorisation » (doc_demander) ;
   - avec l'autorisation, le bouton marche, une fois ; le Père Préfet et le secrétariat n'en ont pas besoin ;
+  - un professeur autorisé qui exporte des notes donne la raison du journal, puis le document sort une fois ;
   - un relevé ou une attestation garde sa propre validation (pas de nouvelle demande) ;
   - un visiteur voit l'emploi du temps mais ne l'imprime pas ;
   - le Père Préfet et le secrétariat voient les demandes dans « À faire aujourd'hui » et les accordent (doc_decider) ;
@@ -107,6 +108,21 @@ def essai(largeur, nom):
         fait, dlg = cliquer(pg, "eDoc")
         if fait != 1 or dlg:
             pb.append(f"[{nom}] étudiant autorisé : document sorti {fait} fois (attendu 1)")
+        # 2 bis. un professeur autorisé qui exporte des notes : l'autorisation, puis la raison du journal, puis le document, une fois
+        pg.evaluate(f"() => {{ state.profil = {PROF}; window.__DOC_REFUS = false; }}")
+        aj("panel-professeur", "pNotes", "📥 Excel des notes")
+        pg.evaluate("() => { window.__fait = 0; document.getElementById('pNotes').click(); }")
+        pg.wait_for_timeout(600)
+        if not pg.locator("#confDlg").count():
+            pb.append(f"[{nom}] professeur autorisé : la raison du journal n'est pas demandée")
+        else:
+            pg.fill("#confDlg textarea", "Conseil des formateurs")
+            pg.click('#confDlg [data-conf="oui"]')
+            pg.wait_for_timeout(700)
+            if pg.evaluate("window.__fait") != 1:
+                pb.append(f"[{nom}] professeur autorisé : après la raison, le document sort {pg.evaluate('window.__fait')} fois (attendu 1)")
+        pg.evaluate("() => { const d = document.getElementById('confDlg'); d && d.remove(); }")
+        pg.evaluate(f"() => {{ state.profil = {ETU}; }}")
         # 3. un relevé garde sa propre validation
         pg.evaluate("window.__DOC_REFUS = true")
         avant = nb(pg, "doc_autorise")
