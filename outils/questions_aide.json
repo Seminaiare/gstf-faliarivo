@@ -5090,7 +5090,8 @@
    "attendu": [
     "Publier aussi une actualité ou un article sur la Page Facebook"
    ],
-   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
   },
   {
    "role": "s",
@@ -5214,9 +5215,11 @@
    "role": "s",
    "q": "Où voir les livres dont la date de retour est passée, et comment relancer l’emprunteur ?",
    "attendu": [
+    "Relancer les lecteurs en retard (livres non rendus)",
     "Livres en retard à la bibliothèque (liste nommée)"
    ],
-   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
   },
   {
    "role": "s",
@@ -5232,7 +5235,8 @@
    "attendu": [
     "Prolonger (renouveler) un livre emprunté"
    ],
-   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
   },
   {
    "role": "s",
@@ -5240,7 +5244,8 @@
    "attendu": [
     "Trouver un livre à la bibliothèque"
    ],
-   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
   },
   {
    "role": "s",
@@ -5248,7 +5253,8 @@
    "attendu": [
     "Générer un document (administration) : lesquels, et où ?"
    ],
-   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
   },
   {
    "role": "s",
@@ -5265,7 +5271,8 @@
    "attendu": [
     "Master II : suivre les mémoires, créer les comptes, valider"
    ],
-   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
   },
   {
    "role": "s",
@@ -5308,7 +5315,8 @@
    "attendu": [
     "Master II : suivre les mémoires, créer les comptes, valider"
    ],
-   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
   },
   {
    "role": "s",
@@ -5380,7 +5388,8 @@
    "attendu": [
     "Exporter toutes les données du site (sauvegarde complète)"
    ],
-   "source": "C6 · questions de la secrétaire, 7 décembre 2026"
+   "source": "C6 · questions de la secrétaire, 7 décembre 2026",
+   "ref": "juste"
   },
   {
    "role": "s",
