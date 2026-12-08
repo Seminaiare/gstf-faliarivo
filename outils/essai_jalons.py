@@ -9,7 +9,7 @@ Vérifie, sur téléphone (380 px) et sur ordinateur :
   - pas un jalon à plus de 21 jours ; rien pour un compte qui n'est pas de l'administration ;
   - chaque jalon connu mène aux réponses de l'Aide qui disent comment le préparer, et ces réponses existent ;
   - « ✓ Fait » retire le jalon, et il ne revient pas ; il est aussi noté dans la base (v866) ;
-  - le Recteur voit un jalon passé depuis moins de 15 jours qui n’a pas été coché, sans bouton « Fait » (v866) ;
+  - le Recteur, traité comme un autre professeur, ne reçoit aucune alerte de jalon ni bouton « Fait » (v869) ;
   - aucune erreur JavaScript.
 Usage : python3 outils/essai_jalons.py [dossier du dépôt]"""
 import functools, http.server, os, re, sys, threading
@@ -95,7 +95,7 @@ def essai(largeur, nom):
         t2, _, _ = carte(pg)
         if "Vacances de Noël" in t2 or "Examens semestriels" not in t2:
             pb.append(f"[{nom}] un jalon coché « fait » revient")
-        # v866 : « ✓ Fait » est aussi noté dans la base ; le Recteur voit un jalon passé non coché
+        # v866 : « ✓ Fait » est aussi noté dans la base ; v869 : le Recteur ne reçoit aucune alerte de jalon
         n = pg.evaluate("window.__appels.filter(a => a.rpc === 'jalon_fait').length")
         if n < 1:
             pb.append(f"[{nom}] « ✓ Fait » n'est pas noté dans la base (jalon_fait)")
@@ -106,10 +106,8 @@ def essai(largeur, nom):
               sb.rpc = (n, a) => n === 'jalons_faits_lire' ? Promise.resolve({ data: window.__faits.map(c => ({ cle: c })), error: null }) : rpc(n, a); }
             state.profil = {type:'enseignant',role:'recteur',id:'r1',email:'r@gstf-faliarivo.ovh',nom:'ESSAI',prenoms:'Recteur'}; }""")
         t3, _, _ = carte(pg)
-        if "Pas encore marqué fait : Réunion des enseignants" not in t3:
-            pb.append(f"[{nom}] le Recteur ne voit pas un jalon passé non coché")
-        if "Pas encore marqué fait : Fête patronale" in t3:
-            pb.append(f"[{nom}] le Recteur voit en retard un jalon déjà coché")
+        if "Pas encore marqué fait" in t3:
+            pb.append(f"[{nom}] le Recteur reçoit encore une alerte de jalon (il est traité comme un autre professeur)")
         if "✓ Fait" in t3:
             pb.append(f"[{nom}] le Recteur (lecture seule) a un bouton « ✓ Fait »")
         for x in err:
