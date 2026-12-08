@@ -367,7 +367,7 @@ ${extra}${vif && !eco ? eclats([[W / 2, 5, .9], [5, H / 2, .8], [W - 5, H / 2, .
 <path d="M8 75 l3 -3 M18 76 l2 -3 M80 76 l2 -3 M96 75 l-3 -3" stroke="#C9A33F" stroke-width=".6"/>
 </g>`;
 
-  /* Enveloppe C6 (162 × 114 mm) au nom du Séminaire, pour la carte fermée (environ 99 × 141 mm depuis la v836) */
+  /* Enveloppe C6 (162 × 114 mm) au nom du Séminaire, pour la carte fermée (105 × 148,5 mm, format A6, depuis la v870) */
   function enveloppeT(R) {
     const th = theme(R), vif = !!th, u = "-e" + (++numero), W = 162, H = 114;
     const or = vif && couleur(R.noel_or, DEFAUT.noel_or) === DEFAUT.noel_or ? "#D4A017" : couleur(R.noel_or, DEFAUT.noel_or);
@@ -848,16 +848,17 @@ ${logo(146, 14, 16)}
     const ligne = ([x1, y1, x2, y2]) => `<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}"/>`;
     const svg = coupe.length || plis.length ? `<svg viewBox="0 0 ${pw} ${ph}" style="position:absolute;left:0;top:0;width:${pw}mm;height:${ph}mm;pointer-events:none" aria-hidden="true"><g stroke="#333" stroke-width=".2" fill="none">${coupe.map(ligne).join("")}</g><g stroke="#777" stroke-width=".2" stroke-dasharray="1 .8" fill="none">${plis.map(ligne).join("")}</g></svg>` : "";
     /* v867 : la feuille fait 0,5 mm de moins que la page, et la dernière n’appelle pas de saut de page :
-       Edge sous Windows ajoutait une 3e page blanche (arrondi du format A4). Rien n’est dessiné à moins de 4 mm du bas. */
+       Edge sous Windows ajoutait une 3e page blanche (arrondi du format A4). v870 : pour la carte bord à bord, ce demi-millimètre est pris dans le fond. */
     return `<div class="fn-p" style="width:${pw}mm;height:${ph - .5}mm;overflow:hidden;position:relative;break-after:page;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact">${cartes.map((r) => `<div style="position:absolute;left:${f2(r.x)}mm;top:${f2(r.y)}mm;width:${f2(r.w)}mm;height:${f2(r.h)}mm;overflow:hidden">${r.html}</div>`).join("")}${svg}</div>`;
   }
   /* une face (dessinée en L × H mm) réduite à k, éventuellement tournée d’un demi-tour */
   const reduite = (h, L, H, k, rot) => `<div style="width:${(L * k).toFixed(2)}mm;height:${(H * k).toFixed(2)}mm;overflow:hidden;position:relative;flex:none"><div style="width:${L}mm;height:${H}mm;zoom:${k}${rot ? ";transform:rotate(180deg)" : ""}">${h}</div></div>`;
 
-  /* Carte pliée une fois, format fermé environ 99 × 141 mm : une feuille A4 donne 2 cartes, centrées, avec traits de coupe.
-     Recto : dos | couverture (deux fois) ; verso : intérieur gauche | intérieur droit (deux fois).
-     Imprimer recto-verso en retournant sur le bord long, couper le long des traits, plier chaque carte en deux.
-     Les marges sont les mêmes à gauche et à droite, en haut et en bas : le recto et le verso coïncident. */
+  /* Carte pliée une fois. v870 : impression bord à bord (imprimante « sans marges ») ; chaque carte est exactement
+     une demi-feuille A4 (fermée : 105 × 148,5 mm, format A6, pour l’enveloppe C6). Une seule coupe, au milieu de la
+     feuille ; aucun trait sur la carte : chaque face a son cadre, la limite des deux cartes et le pli se voient.
+     Recto : dos | couverture (deux fois) ; verso : intérieur gauche | intérieur droit.
+     La disposition est symétrique : en retournant sur le bord long, le recto et le verso coïncident. */
   function imprimer(R) {
     try { skPolices(); } catch (e) {}
     const F4 = faces(R);
@@ -868,15 +869,17 @@ ${logo(146, 14, 16)}
     }
     if (couchee(R)) {
       /* carte bancaire couchée : feuille A4 à l’italienne, deux colonnes ; dans chaque colonne, le dos (tourné) en haut, la couverture en bas */
-      const k = .654, fw = 210 * k, fh = 148.5 * k, x0 = (297 - 2 * fw) / 2, y0 = (210 - 2 * fh) / 2;
+      /* v870 : chaque colonne est une demi-feuille, bord à bord (148,5 × 210 mm, fermée 148,5 × 105 mm) ; une seule coupe, verticale, au milieu */
+      const k = .7072;
       const col = (hh, bb, rot) => `${reduite(hh, 210, 148.5, k, rot)}${reduite(bb, 210, 148.5, k)}`;
-      const feuilleH = (hh, bb, rot) => feuilleFn(297, 210, [0, 1].map((i) => ({ x: x0 + i * fw, y: y0, w: fw, h: 2 * fh, pli: "h", html: col(hh, bb, rot) })));
+      const feuilleH = (hh, bb, rot) => feuilleFn(297, 210, [0, 1].map((i) => ({ x: i * 148.5, y: 0, w: 148.5, h: 210, html: col(hh, bb, rot) })), false);
       printPages(`<style>@page{size:297mm 210mm;margin:0}#printArea>.fn-p:last-child{break-after:auto!important}</style>${feuilleH(F4[3][1], F4[0][1], true)}${feuilleH(F4[1][1], F4[2][1])}`);
       return;
     }
-    const k = .67, fw = 148 * k, fh = 210 * k, x0 = (210 - 2 * fw) / 2, y0 = (297 - 2 * fh) / 2;
+    /* face de 148 × 210 réduite à 105 mm de large (149 mm de haut) : le demi-millimètre de trop, en bas, est dans le fond */
+    const k = +(105 / 148).toFixed(4);
     const ouverte = (g, d) => `<div style="display:flex">${reduite(g, 148, 210, k)}${reduite(d, 148, 210, k)}</div>`;
-    const feuille = (g, d) => feuilleFn(210, 297, [0, 1].map((i) => ({ x: x0, y: y0 + i * fh, w: 2 * fw, h: fh, pli: "v", html: ouverte(g, d) })));
+    const feuille = (g, d) => feuilleFn(210, 297, [0, 1].map((i) => ({ x: 0, y: i * 148.5, w: 210, h: 148.5, html: ouverte(g, d) })), false);
     printPages(`<style>@page{size:210mm 297mm;margin:0}#printArea>.fn-p:last-child{break-after:auto!important}</style>${feuille(F4[3][1], F4[0][1])}${feuille(F4[1][1], F4[2][1])}`);
   }
   /* l’enveloppe s’imprime sur l’enveloppe C6 elle-même : pas de traits de coupe, seulement une marge de sécurité */
@@ -1055,7 +1058,7 @@ ${logo(146, 14, 16)}
     const F4 = faces(R);
     if (F4.length < 4) return `<div ${BOITE} data-fn-face="0" style="max-width:420px"></div>`;
     return `<div style="max-width:420px"><div ${BOITE} data-fn-face="0" role="img" aria-label="${esc(nom)}"></div>
-<p class="text-xs text-muted mt-2">${couchee(R) ? "Carte couchée, pliée en haut, environ 137 × 97 mm fermée : couverture, intérieur (en haut et en bas) et dos. Impression : une feuille A4 à l’italienne recto-verso (retourner sur le bord long) donne 2 cartes ; couper le long des traits de coupe, puis plier en haut." : "Carte pliée une fois, environ 99 × 141 mm fermée : couverture, intérieur (gauche et droite) et dos. Impression : une feuille A4 recto-verso (retourner sur le bord long) donne 2 cartes ; couper le long des traits de coupe, puis plier."}</p>
+<p class="text-xs text-muted mt-2">${couchee(R) ? "Carte couchée, pliée en haut, 148,5 × 105 mm fermée (A6) : couverture, intérieur (en haut et en bas) et dos. Impression : une feuille A4 à l’italienne recto-verso (retourner sur le bord long) donne 2 cartes ; imprimer sans marges (bord à bord), puis une seule coupe, au milieu de la feuille, et plier en haut." : "Carte pliée une fois, 105 × 148,5 mm fermée (A6) : couverture, intérieur (gauche et droite) et dos. Impression : une feuille A4 recto-verso (retourner sur le bord long) donne 2 cartes ; imprimer sans marges (bord à bord), puis une seule coupe, au milieu de la feuille, et plier."}</p>
 <div class="grid grid-cols-3 gap-2 mt-2">${[1, 2, 3].map((i) => `<figure style="margin:0"><div ${BOITE} data-fn-face="${i}"></div><figcaption class="text-xs text-muted mt-1" style="text-align:center">${esc(F4[i][0])}</figcaption></figure>`).join("")}</div>
 <figure style="margin:.75rem 0 0"><div ${BOITE} data-fn-env></div><figcaption class="text-xs text-muted mt-1" style="text-align:center">Enveloppe C6 (162 × 114 mm)</figcaption></figure></div>`;
   }
@@ -1067,7 +1070,7 @@ ${logo(146, 14, 16)}
   }
 
   /* v836 : rappel des réglages de la fenêtre d’impression, sous chaque bouton « Imprimer » */
-  const CONSEIL_IMPR = '<p class="text-xs text-muted mt-1">Dans la fenêtre d’impression : <b>Marges : aucune</b>, <b>Échelle : 100 %</b>, recto-verso sur le bord long. Faites d’abord un essai sur papier ordinaire.</p>';
+  const CONSEIL_IMPR = '<p class="text-xs text-muted mt-1">Dans la fenêtre d’impression : <b>Marges : aucune</b>, <b>Échelle : 100 %</b>, recto-verso sur le bord long ; dans les options de l’imprimante : <b>sans marges</b> (bord à bord). Une seule coupe, au milieu. Faites d’abord un essai sur papier ordinaire.</p>';
   const paragraphes = (t) => String(t || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
     .map((p) => `<p class="mb-3">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
 
@@ -1150,7 +1153,7 @@ ${logo(146, 14, 16)}
       <li><b>Choisir le décor</b> : anges, guirlandes, ornements dorés et feux d’artifice se montrent ou se cachent un par un.</li>
       <li><b>Les textes</b> : versets en français tirés de la <b>Bible de Jérusalem</b> uniquement ; faites relire le verset et les lignes en malgache par un locuteur, à partir du Baiboly utilisé au Séminaire. <b>⚠️ Le verset malgache (Lk 2, 14) n’a pas encore été relu : ne lancez aucun tirage avant cette relecture.</b> Les références s’écrivent comme dans la Bible de Jérusalem (« Lc 2, 14 », « Mt 1, 23 ») : la carte les garde telles quelles.</li>
       <li><b>Enregistrer</b> : « Enregistrer les réglages ». L’onglet Fêtes du site est aussitôt à jour, sans nouvelle version du site.</li>
-      <li><b>Imprimer la carte</b> : « 🖨 Imprimer (A4, 2 cartes) ». <b>Toujours un essai sur papier ordinaire d’abord</b>, pour vérifier que le recto et le verso coïncident. Puis papier de 250 à 300 g, mat ou satiné. Dans la fenêtre d’impression : <b>Marges : aucune</b>, <b>Échelle : 100 %</b> (ou « Taille réelle », jamais « Ajuster à la page »), <b>recto-verso en retournant sur le bord long</b> (pour la carte couchée, certaines imprimantes demandent « bord court » : l’essai le dira). Couper le long des traits de coupe (aux coins de chaque carte), puis plier au repère pointillé (carte fermée : environ 99 × 141 mm ; couchée : environ 137 × 97 mm). Pour une imprimante de bureau, choisissez « Encre : Économie d’encre » (fonds blancs) ; gardez « Complète » pour un imprimeur.</li>
+      <li><b>Imprimer la carte</b> : « 🖨 Imprimer (A4, 2 cartes) ». <b>Toujours un essai sur papier ordinaire d’abord</b>, pour vérifier que le recto et le verso coïncident. Puis papier de 250 à 300 g, mat ou satiné. Dans la fenêtre d’impression : <b>Marges : aucune</b>, <b>Échelle : 100 %</b> (ou « Taille réelle », jamais « Ajuster à la page »), <b>recto-verso en retournant sur le bord long</b> (pour la carte couchée, certaines imprimantes demandent « bord court » : l’essai le dira). La carte s’imprime <b>bord à bord</b> : dans les options de l’imprimante, choisir l’impression <b>sans marges</b> (« sans bordure »). Une seule coupe : au milieu de la feuille, là où les deux cartes se touchent (à 148,5 mm). Puis plier chaque carte en deux, là où les deux faces se touchent (carte fermée : 105 × 148,5 mm, format A6 ; couchée : 148,5 × 105 mm). Une imprimante qui n’imprime pas jusqu’au bord laisse un mince blanc sur le pourtour. Pour une imprimante de bureau, choisissez « Encre : Économie d’encre » (fonds blancs) ; gardez « Complète » pour un imprimeur.</li>
       <li><b>Imprimer les enveloppes</b> : « ✉ Imprimer l’enveloppe (C6) », sur enveloppes C6 (114 × 162 mm), avec « Marges : aucune » et « Échelle : 100 % ». Le dessin garde 5 mm de blanc sur les bords. Faites d’abord un essai sur papier ordinaire.</li>
       <li><b>Envoyer et afficher</b> (cadre « 📤 Envoyer et afficher la carte ») : « 📱 Partager (WhatsApp…) » sur le téléphone ; « Statut WhatsApp » ; « Affiche A4 (ou A3) » pour le panneau ; « Image pour écran » pour la télévision ou le projecteur ; pour l’e-mail, télécharger l’image, « Préparer l’e-mail », puis joindre l’image.</li>
       <li><b>Invitation à la fête patronale</b> (dernier dimanche d’octobre) : même carte que Noël, avec son propre contenu, dans le groupe « Fête patronale · l’invitation ». Remplir la date, l’heure, le lieu et le programme, choisir les couleurs et l’image, puis regarder l’« Aperçu de l’invitation ». Mettre « Montrer l’invitation » sur Oui quand tout est confirmé. Imprimer et envoyer comme la carte de Noël.</li>
