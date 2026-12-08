@@ -11,6 +11,7 @@ Vérifie, sur téléphone (380 px) et sur ordinateur :
   - un compte étudiant et un visiteur ne voient pas le bouton ;
   - aucune erreur JavaScript.
 Usage : python3 outils/essai_former.py [dossier du dépôt]"""
+import json, subprocess
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
 
@@ -136,6 +137,48 @@ def essai(largeur, nom):
             return [n, AIDE_LECONS.flatMap(m => m.lecons).length, h.includes('version ' + VERSION_SITE), h.includes('secours.gstf-faliarivo.ovh')]; }""")
         if g[0] != g[1] or not g[2] or not g[3]:
             pb.append(f"[{nom}] guide imprimé incomplet ({g})")
+        # K4 : le guide complet, une page par écran de la couverture (D0), à l'écran et sur papier
+        pg.evaluate("document.querySelector('#aidePanel').hidden = false; formerAccueil()")
+        pg.wait_for_timeout(300)
+        if not pg.locator("#aideRes [data-guide-complet]").count():
+            pb.append(f"[{nom}] « 📘 Guide complet » absent de « Me former »")
+        else:
+            pg.click("#aideRes [data-guide-complet]")
+            pg.wait_for_timeout(300)
+            np_ = pg.locator("#aideRes [data-guide-p]").count()
+            n_cov = len(json.load(open(os.path.join(RACINE, "outils", "couverture_aide.json"), encoding="utf-8"))["entrees"])
+            if np_ != n_cov:
+                pb.append(f"[{nom}] guide complet : {np_} pages au lieu de {n_cov} (une par écran de la couverture)")
+            for k in range(np_):
+                pg.evaluate(f"guideVoir({k})")
+                t = pg.inner_text("#aideRes")
+                if "À quoi sert cet écran" not in t or "Où le trouver" not in t or "Comment faire" not in t:
+                    pb.append(f"[{nom}] guide complet, page {k + 1} : incomplète")
+                    break
+                if pg.evaluate("document.querySelector('#aideRes').scrollWidth > document.querySelector('#aideRes').clientWidth + 2"):
+                    pb.append(f"[{nom}] guide complet, page {k + 1} : déborde en largeur")
+                    break
+            pg.evaluate("guideVoir(0)")
+            pg.click("#aideRes [data-guide-aller]")
+            pg.wait_for_timeout(400)
+            if not pg.evaluate("document.querySelector('#aidePanel').hidden"):
+                pb.append(f"[{nom}] guide complet : « Y aller » ne mène pas à l'écran")
+            # depuis une réponse de l'Aide : « ⚙ Générer : le guide complet » (administration)
+            pg.evaluate("""() => { document.querySelector('#aidePanel').hidden = false; document.querySelector('#aideQ').value = 'guide complet du site';
+                document.querySelector('#aideForm').requestSubmit(); }""")
+            pg.wait_for_timeout(500)
+            if pg.locator('#aideRes [data-aide-gen="guide_complet"]').count():
+                pg.locator('#aideRes [data-aide-gen="guide_complet"]').last.click()
+                pg.wait_for_timeout(300)
+                if pg.locator("#aideRes [data-guide-p]").count() != np_:
+                    pb.append(f"[{nom}] « ⚙ Générer : le guide complet » n'ouvre pas le guide")
+            else:
+                pb.append(f"[{nom}] « guide complet du site » : pas de bouton « ⚙ Générer : le guide complet »")
+            gc = pg.evaluate("""() => { let h = ''; const o = window.open; window.open = () => ({ document: { write: x => { h += x; }, close() {} }, focus() {}, print() {} });
+                guideImprimer(); window.open = o; return [AIDE_GUIDE.pages.filter(p => h.includes(p.nom)).length, AIDE_GUIDE.pages.length,
+                h.includes('version ' + VERSION_SITE), h.includes('Lexique'), h.includes('Index'), /<script|\\son[a-z]+=/i.test(h)]; }""")
+            if gc[0] != gc[1] or not gc[2] or not gc[3] or not gc[4] or gc[5]:
+                pb.append(f"[{nom}] guide complet imprimé incomplet ou avec du code ({gc})")
         # 4. après rechargement : la progression reste
         pg.reload(wait_until="domcontentloaded")
         pg.wait_for_timeout(1500)
@@ -152,13 +195,16 @@ def essai(largeur, nom):
         b.close()
 
 
+_g = subprocess.run([sys.executable, os.path.join(RACINE, "outils", "construire_guide.py"), RACINE, "--verifier"], capture_output=True, text=True)
+if _g.returncode:
+    pb.append((_g.stdout + _g.stderr).strip()[:300])
 try:
     essai(380, "telephone")
     essai(1280, "ordinateur")
 finally:
     srv.shutdown()
 lignes = ["## « 🎓 Me former » (C1, Premiers pas)", ""]
-lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour) ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

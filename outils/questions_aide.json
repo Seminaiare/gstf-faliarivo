@@ -5658,6 +5658,166 @@
     "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "guide complet du site",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "guide complet du site",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "mode d emploi complet du site",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "mode d emploi complet du site",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "ou est le guide d utilisation detaille",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "ou est le guide d utilisation detaille",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "guide detaille de chaque ecran",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "guide detaille de chaque ecran",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "guida completa del sito",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "guida completa del sito",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "manuale d uso del sito",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "manuale d uso del sito",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "guida dettagliata del sito",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "guida dettagliata del sito",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "full user guide of the website",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "full user guide of the website",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "detailed user manual",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "detailed user manual",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "website guide page by page",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "website guide page by page",
+   "attendu": [
+    "Où sont le livret, la méthodologie et les guides du site ?"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [

@@ -1,0 +1,320 @@
+{
+ "_lisez_moi": [
+  "K4 · Guide complet : le texte propre à chaque écran (but, pour qui, fichiers acceptés). Une entrée par entrée de couverture_aide.json.",
+  "Le reste de chaque page (marche à suivre, documents, dépannage, le pourquoi) vient des fiches de l’Aide, des modèles et des leçons de « Me former ».",
+  "Après un changement : python3 outils/construire_guide.py . (réécrit window.AIDE_GUIDE dans aide.js). Le garde-fou bloque si le guide n’est pas à jour ou s’il manque un écran."
+ ],
+ "ecrans": {
+  "tab-accueil": {
+   "but": "Les nouvelles du Séminaire, le saint du jour, la liturgie, les prochaines dates et les portes d’entrée pour les visiteurs.",
+   "qui": "Tout le monde"
+  },
+  "tab-admin": {
+   "but": "L’espace de l’administration : toutes les rubriques de gestion du Séminaire.",
+   "qui": "Administration"
+  },
+  "tab-agenda": {
+   "but": "Les événements de la communauté et votre agenda personnel.",
+   "qui": "Tout le monde ; l’agenda personnel pour les membres connectés"
+  },
+  "tab-anciens": {
+   "but": "Les anciens du Séminaire, par promotion.",
+   "qui": "Tout le monde"
+  },
+  "tab-annuaire": {
+   "but": "Les coordonnées des membres du Séminaire, selon ce que chacun a choisi de montrer.",
+   "qui": "Membres connectés"
+  },
+  "tab-archives": {
+   "but": "Les archives du Séminaire.",
+   "qui": "Personnel autorisé"
+  },
+  "tab-articles": {
+   "but": "Les articles, méditations et homélies publiés par le Séminaire.",
+   "qui": "Tout le monde"
+  },
+  "tab-bibliotheque": {
+   "but": "Le catalogue de la bibliothèque, les prêts et les retours.",
+   "qui": "Tout le monde ; la gestion pour le bibliothécaire"
+  },
+  "tab-contact": {
+   "but": "Écrire au Séminaire, trouver l’adresse et les horaires du secrétariat.",
+   "qui": "Tout le monde"
+  },
+  "tab-documents": {
+   "but": "Les études : programme, syllabus, calendrier, livret et documents officiels.",
+   "qui": "Tout le monde"
+  },
+  "tab-economat": {
+   "but": "La caisse, les dons, les pensions, les dépenses, les factures et les rapports de l’économat.",
+   "qui": "Administration"
+  },
+  "tab-educateur": {
+   "but": "Le suivi des séminaristes par l’équipe éducatrice : absences, foyers, entretiens.",
+   "qui": "Équipe éducatrice"
+  },
+  "tab-emploi": {
+   "but": "L’emploi du temps de la semaine, par classe ou par professeur.",
+   "qui": "Tout le monde ; les changements pour l’administration"
+  },
+  "tab-entretiens": {
+   "but": "Prendre et suivre les rendez-vous.",
+   "qui": "Membres connectés"
+  },
+  "tab-etudiant": {
+   "but": "Le portail de l’étudiant : notes, carte, devoirs, demandes et coordonnées.",
+   "qui": "Étudiants connectés",
+   "fichiers": [
+    "Devoir (« Mes devoirs ») : un PDF de 25 Mo au plus.",
+    "Travail pratique (TP) : 20 Mo au plus.",
+    "Demande d’inscription : 10 Mo au plus par fichier (photo, lettre de présentation, relevé de notes)."
+   ]
+  },
+  "tab-fetes": {
+   "but": "La carte de Noël et l’invitation à la fête patronale, à voir, imprimer ou partager.",
+   "qui": "Tout le monde ; les réglages dans Administration › Fêtes"
+  },
+  "tab-portails": {
+   "but": "Se connecter : choisir son espace, puis son identifiant et son mot de passe.",
+   "qui": "Tout le monde"
+  },
+  "tab-prieres": {
+   "but": "Les prières, la liturgie des heures, les lectures et le saint du jour.",
+   "qui": "Tout le monde"
+  },
+  "tab-professeur": {
+   "but": "Le portail du professeur : cours, appel, notes, devoirs et documents.",
+   "qui": "Professeurs",
+   "fichiers": [
+    "Sujets d’annales et corrigés : 25 Mo au plus."
+   ]
+  },
+  "tab-souvenirs": {
+   "but": "Les événements inoubliables de la vie du Séminaire.",
+   "qui": "Tout le monde"
+  },
+  "adm-accueil": {
+   "but": "Régler la page d’accueil : bandeau de photos, parole de la semaine, compte à rebours, portrait du mois.",
+   "qui": "Administration"
+  },
+  "adm-actes": {
+   "but": "Préparer les actes du symposium : dépôts des professeurs, versions, livret.",
+   "qui": "Administration"
+  },
+  "adm-actus": {
+   "but": "Publier, programmer et corriger les actualités.",
+   "qui": "Administration"
+  },
+  "adm-alertes": {
+   "but": "Régler qui reçoit les alertes par WhatsApp et par email.",
+   "qui": "Administration"
+  },
+  "adm-anciens": {
+   "but": "Retrouver et imprimer les relevés des anciens étudiants.",
+   "qui": "Administration"
+  },
+  "adm-annee": {
+   "but": "L’année académique : dates, passage à l’année suivante.",
+   "qui": "Administration"
+  },
+  "adm-annonces": {
+   "but": "Envoyer une annonce aux étudiants, à une classe ou au personnel.",
+   "qui": "Administration"
+  },
+  "adm-apparence": {
+   "but": "Choisir l’habillage et les couleurs du site.",
+   "qui": "Administration"
+  },
+  "adm-articles": {
+   "but": "Gérer les articles proposés et publiés.",
+   "qui": "Administration"
+  },
+  "adm-cartes": {
+   "but": "Imprimer les cartes des étudiants et du personnel, déclarer une carte perdue.",
+   "qui": "Administration"
+  },
+  "adm-conseil": {
+   "but": "Les travaux du Conseil des formateurs.",
+   "qui": "Administration"
+  },
+  "adm-corrections": {
+   "but": "Traiter les corrections de nom, de prénoms ou de diocèse demandées par les étudiants.",
+   "qui": "Administration"
+  },
+  "adm-demandes": {
+   "but": "Traiter les demandes d’inscription reçues en ligne : accepter, refuser, repérer un doublon.",
+   "qui": "Administration",
+   "fichiers": [
+    "Pièces d’une demande d’inscription : 10 Mo au plus par fichier."
+   ]
+  },
+  "adm-echeances": {
+   "but": "Suivre les abonnements et factures à renouveler (nom de domaine, services).",
+   "qui": "Administration"
+  },
+  "adm-edt": {
+   "but": "Préparer et changer l’emploi du temps : semaine type, changements, examens, publication.",
+   "qui": "Administration"
+  },
+  "adm-enseignants": {
+   "but": "La liste des enseignants et du personnel, leurs comptes et leurs cours.",
+   "qui": "Administration"
+  },
+  "adm-etat": {
+   "but": "Vérifier que l’installation du site est en ordre : services, tâches automatiques, sauvegardes.",
+   "qui": "Administration"
+  },
+  "adm-etudiants": {
+   "but": "La liste des étudiants, leurs fiches, leurs comptes et les listes de classe.",
+   "qui": "Administration"
+  },
+  "adm-evaluation": {
+   "but": "L’évaluation des cours par les étudiants.",
+   "qui": "Administration"
+  },
+  "adm-fetes": {
+   "but": "Régler la carte de Noël et l’invitation : modèle, couleurs, textes, images, impression.",
+   "qui": "Administration"
+  },
+  "adm-groupes": {
+   "but": "Les groupes d’activité du Séminaire et leurs logos.",
+   "qui": "Administration"
+  },
+  "adm-historique": {
+   "but": "L’historique des notes : qui a changé quelle note, et quand.",
+   "qui": "Administration"
+  },
+  "adm-homelies": {
+   "but": "Publier les homélies.",
+   "qui": "Administration"
+  },
+  "adm-lettres": {
+   "but": "Préparer les attestations et les lettres, avec l’en-tête, le numéro, le code QR, la signature et le cachet.",
+   "qui": "Administration"
+  },
+  "adm-livret": {
+   "but": "Préparer le livret académique de l’année.",
+   "qui": "Administration"
+  },
+  "adm-master2": {
+   "but": "Suivre les mémoires de Master II : dépôts, comptes, validation.",
+   "qui": "Administration",
+   "fichiers": [
+    "Mémoire de Master II : 50 Mo au plus par fichier, en Word, PDF, OpenDocument ou photo (jpg, png, webp, heic)."
+   ]
+  },
+  "adm-meditations": {
+   "but": "Publier les méditations du jour.",
+   "qui": "Administration"
+  },
+  "adm-messages": {
+   "but": "Lire les messages reçus par le site et y répondre.",
+   "qui": "Administration"
+  },
+  "adm-nouveau": {
+   "but": "Inscrire un nouveau séminariste et créer son compte.",
+   "qui": "Administration",
+   "fichiers": [
+    "Pièces du dossier : photo, lettre de présentation, relevé de notes (10 Mo au plus par fichier)."
+   ]
+  },
+  "adm-pages": {
+   "but": "Modifier les pages du site.",
+   "qui": "Administration"
+  },
+  "adm-photos": {
+   "but": "Gérer les photos du site.",
+   "qui": "Administration"
+  },
+  "adm-plagiat": {
+   "but": "Vérifier un document, lire un rapport de plagiat et répondre à un recours.",
+   "qui": "Administration"
+  },
+  "adm-releves": {
+   "but": "Verrouiller les notes, remettre, imprimer et archiver les relevés.",
+   "qui": "Administration"
+  },
+  "adm-reseaux": {
+   "but": "Relier la Page Facebook et la chaîne YouTube, et suivre les publications automatiques.",
+   "qui": "Administration"
+  },
+  "adm-sakafo": {
+   "but": "Le Sakafom-pitiavana : billets, tables, marque-places et relances.",
+   "qui": "Administration"
+  },
+  "adm-sauvegarde": {
+   "but": "Suivre les sauvegardes de la base et des fichiers.",
+   "qui": "Administration"
+  },
+  "adm-signature": {
+   "but": "Enregistrer sa signature manuscrite et le cachet pour les documents.",
+   "qui": "Administration"
+  },
+  "adm-stats": {
+   "but": "Les statistiques de visites du site.",
+   "qui": "Administration"
+  },
+  "adm-suivi": {
+   "but": "Les étudiants à suivre : absences, notes, signaux.",
+   "qui": "Administration"
+  },
+  "adm-tableau": {
+   "but": "Le tableau de bord : ce qui attend aujourd’hui, les demandes, les messages et les chiffres du jour.",
+   "qui": "Administration"
+  }
+ },
+ "lexique": [
+  [
+   "Onglet",
+   "Un des titres en haut de la page (sur téléphone, dans le menu « Plus » en bas) : Accueil, Études, Administration…"
+  ],
+  [
+   "Rubrique",
+   "Une partie de l’Administration, choisie dans sa liste : Étudiants, Relevés de notes, Lettres et attestations…"
+  ],
+  [
+   "Aide",
+   "Le bouton présent sur chaque page : on y écrit sa question avec ses mots."
+  ],
+  [
+   "Identifiant",
+   "L’adresse qui sert à se connecter ; pour le personnel, elle finit par @gstf-faliarivo.ovh."
+  ],
+  [
+   "Deuxième code",
+   "Le code à 6 chiffres donné par l’application du téléphone, demandé en plus du mot de passe."
+  ],
+  [
+   "PDF",
+   "Un document prêt à imprimer, qui s’ouvre pareil sur tous les appareils."
+  ],
+  [
+   "Télécharger",
+   "Garder un fichier du site sur son appareil."
+  ],
+  [
+   "Hors connexion",
+   "Sans Internet : ce qui a été ouvert une fois reste lisible, les saisies attendent le retour du réseau."
+  ],
+  [
+   "File d’envoi",
+   "Les saisies faites sans réseau, qui partent seules au retour d’Internet ; un compteur en bas de l’écran les montre."
+  ],
+  [
+   "Code QR",
+   "Le carré imprimé sur un document, qui permet à n’importe qui de vérifier qu’il vient du Séminaire."
+  ],
+  [
+   "Mode exercice",
+   "Un mode d’entraînement où rien n’est enregistré : les données sont inventées."
+  ],
+  [
+   "Version",
+   "Le numéro écrit tout en bas de la page d’accueil : il dit quelle mise à jour du site est sur l’appareil."
+  ],
+  [
+   "Adresse de secours",
+   "secours.gstf-faliarivo.ovh : le même site, quand l’adresse habituelle ne répond plus."
+  ]
+ ]
+}

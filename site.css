@@ -158,3 +158,6 @@ body.gstf-voile main { filter: blur(14px); }
 /* Ruban de la devise : déplacement par le Père Préfet ou le secrétariat (m-marial.js) */
 html body.th-marial>header.sticky .entete-devise.devise-deplace{outline: 2px dashed var(--accent);outline-offset: 3px;cursor: grab;touch-action: none;pointer-events: auto;user-select: none}
 .devise-barre{position: fixed;z-index: 70;left: 50%;transform: translateX(-50%);bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));display: flex;flex-wrap: wrap;align-items: center;justify-content: center;gap: .5rem;max-width: calc(100vw - 24px);padding: .5rem .75rem;background: var(--surface);color: var(--ink);border: 1px solid var(--line);border-radius: 12px;box-shadow: 0 10px 30px #0000002e;font-size: .875rem}
+
+/* K4 · Guide complet (aide.js, guideVoir) */
+.guide-page h3{font-size:1.05rem;font-weight:700;margin:.1rem 0 .5rem;padding-bottom:.25rem;border-bottom:1px solid var(--line)}.guide-page h4{font-weight:700;margin:.9rem 0 .25rem;color:var(--gold-ink, var(--gold))}.guide-page p{margin:.2rem 0}.guide-page .gq{margin-top:.55rem}.guide-page .gn{color:var(--muted);font-size:.9em}.guide-page ol{list-style:decimal;padding-left:1.3rem;margin:.15rem 0 .3rem}.guide-page ul{list-style:disc;padding-left:1.3rem;margin:.15rem 0 .3rem}.guide-page li{margin:.1rem 0}
