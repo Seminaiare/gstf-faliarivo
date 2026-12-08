@@ -569,7 +569,7 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
       ${conf.coins ? `<div class="mar-cadre">${coin("hg", orn)}${coin("hd", orn)}${coin("bg", orn)}${coin("bd", orn)}</div>` : ""}
       <div class="mar-hd">${therese(pat ? "1er octobre" : "Ste Thérèse")}</div>
       ${conf.lys ? `<svg class="mar-lys g" viewBox="0 0 46 150" aria-hidden="true"><use href="#marLys"/></svg><svg class="mar-lys d" viewBox="0 0 46 150" aria-hidden="true"><use href="#marLys"/></svg>` : ""}
-      <div class="mar-titre">${pat ? `<div class="t mar-dv">Sainte Thérèse de l’Enfant-Jésus</div><div class="s">Patronne du Séminaire · 1<sup>er</sup> octobre</div>` : devise ? `<div class="t mar-dv">« ${e_(devise)} »</div><div class="s">${e_(ref).replace(/^((?:[1-3]\s?)?[A-Za-zÀ-ÿ]+\.?)/, "<i>$1</i>")}</div>` : `<div class="t">${e_(titre)}</div><div class="s">${e_(sous)}</div>`}${fete ? `<div class="f">${e_(fete)}</div>` : ""}</div>
+      <div class="mar-titre">${pat ? `<div class="t mar-dv">Sainte Thérèse de l’Enfant-Jésus</div><div class="s">Patronne du Séminaire · 1<sup>er</sup> octobre</div>` : devise ? "" /* v864 : la devise n’est plus écrite en grand ici ; elle est dans le ruban sous le menu, sur toutes les pages (décision du 8 décembre) */ : `<div class="t">${e_(titre)}</div><div class="s">${e_(sous)}</div>`}${fete ? `<div class="f">${e_(fete)}</div>` : ""}</div>
     </div>`;
   }
   function nomTemps(l) {
