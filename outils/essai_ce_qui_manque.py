@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""GSTF · Garde-fou : « Ce qui manque » à la carte d’étudiant, palier 1 (v886).
+
+Le site est servi en local avec la FAUSSE base : rien n’est lu ni écrit dans la vraie.
+Vérifie, sur téléphone et sur ordinateur :
+  1. Administration › Étudiants : la colonne « Ce qui manque (carte) » n’est vue que par le Préfet, le secrétariat
+     et le Recteur ; un autre administrateur ne la voit pas.
+  2. Une seule règle : photo, date de naissance, lieu de naissance, matricule ; « 🎉 Tout est en ordre » sinon ;
+     les étudiants retirés (partis, en stage) ne comptent pas dans « X sur Y ».
+  3. Le filtre « Seulement les cartes incomplètes ».
+  4. La liste Word : seulement les concernés, la date limite du 22 décembre 2026 en tête, « Tout est en ordre : X sur Y »
+     en bas, et la consigne de ne jamais l’afficher ni la lire en classe.
+  5. La fiche d’examen Word : l’étudiant non autorisé est retiré de la feuille ; il est seul sur la liste à part
+     « Non autorisés à l’examen », avec le motif.
+La bibliothèque docx vient du réseau (comme sur le site) ; DOCX_LOCAL=<fichier> la sert depuis l’ordinateur.
+Usage : python3 outils/essai_ce_qui_manque.py [dossier du dépôt]"""
+import functools, http.server, io, os, sys, threading, zipfile
+from playwright.sync_api import sync_playwright
+
+RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+FAUSSE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fausse_base_essai.js"), encoding="utf-8").read()
+DOCX_LOCAL = os.environ.get("DOCX_LOCAL")
+pb = []
+
+ETU = """[
+ {id:9101,nom:'ESSAI',prenoms:'Complet',annee:1,origine:'Antsirabe',actif:true,photo:'p/1.jpg',date_naissance:'2000-01-01',lieu_naissance:'Antsirabe',matricule:'M-1',numero:1,carte_code:'a'},
+ {id:9102,nom:'ESSAI',prenoms:'Sansphoto',annee:1,origine:'Antsirabe',actif:true,photo:null,date_naissance:'2000-01-02',lieu_naissance:'Ambanja',matricule:'M-2',numero:2,carte_code:'b'},
+ {id:9103,nom:'ESSAI',prenoms:'Sanslieu',annee:1,origine:'Mahajanga',actif:true,photo:'p/3.jpg',date_naissance:'2000-01-03',lieu_naissance:'',matricule:null,numero:null,carte_code:'c'},
+ {id:9104,nom:'ESSAI',prenoms:'Parti',annee:1,origine:'Mahajanga',actif:false,photo:null,date_naissance:null,lieu_naissance:null,matricule:null,numero:4,carte_code:'d'}]"""
+
+# 3 séances de 2 h d’absence pour « Sansphoto » : 6 h > 4 h permises sur 30 → non autorisé
+BASE = """() => { const q = d => { const o = {eq: () => o, neq: () => o, order: () => o, then: (r, j) => Promise.resolve({data: d, error: null}).then(r, j)}; return o; };
+  const f = sb.from.bind(sb); sb.from = t => t === 'presences' ? {select: () => q([{etudiant_id: 9102, date_seance: '2026-10-01'}, {etudiant_id: 9102, date_seance: '2026-10-08'}, {etudiant_id: 9102, date_seance: '2026-10-15'}])}
+    : t === 'seances' ? {select: () => q([{date_seance: '2026-10-01', duree: 2}, {date_seance: '2026-10-08', duree: 2}, {date_seance: '2026-10-15', duree: 2}])} : f(t); }"""
+
+
+def texte_docx(chemin):
+    with zipfile.ZipFile(chemin) as z:
+        x = z.read("word/document.xml").decode("utf-8")
+    import re
+    return re.sub(r"<[^>]+>", "", x.replace("</w:p>", "\n"))
+
+
+class Silence(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Silence, directory=RACINE))
+PORT = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+
+def route(r):
+    u = r.request.url
+    if u.startswith(f"http://127.0.0.1:{PORT}"):
+        return r.continue_()
+    if "docx@8.5.0" in u:
+        if DOCX_LOCAL:
+            return r.fulfill(status=200, body=open(DOCX_LOCAL, "rb").read(), headers={"content-type": "application/javascript", "access-control-allow-origin": "*"})
+        return r.continue_()
+    return r.fulfill(status=204, body="")
+
+
+def essai(largeur, nom):
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        c = b.new_context(viewport={"width": largeur, "height": 900}, service_workers="block", accept_downloads=True)
+        pg = c.new_page()
+        err = []
+        pg.on("pageerror", lambda e: err.append(str(e)))
+        pg.on("dialog", lambda d: d.dismiss())
+        pg.add_init_script(FAUSSE)
+        pg.route("**/*", route)
+        pg.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
+        pg.wait_for_timeout(1800)
+        pg.evaluate("() => { window.__ETU = " + ETU + "; }")
+        voir = lambda: pg.evaluate("!!document.querySelector('#admStuBody') && !!document.querySelector('#admStuBody').closest('table').querySelector('th[data-cm]')")
+
+        # 1. qui voit la colonne
+        for qui, profil, attendu in (
+                ("Préfet", {"type": "enseignant", "role": "prefet", "id": 1, "email": "prefet@exemple.invalid", "nom": "ESSAI", "prenoms": "Préfet"}, True),
+                ("Recteur", {"type": "enseignant", "role": "recteur", "id": 2, "email": "recteur@exemple.invalid", "nom": "ESSAI", "prenoms": "Recteur"}, True),
+                ("Économe", {"type": "enseignant", "role": "econome", "id": 3, "email": "econome@exemple.invalid", "nom": "ESSAI", "prenoms": "Économe"}, False),
+                ("Secrétariat", {"type": "enseignant", "role": "secretariat", "id": 4, "email": "secr@exemple.invalid", "nom": "ESSAI", "prenoms": "Secrétaire"}, True)):
+            pg.evaluate("p => { state.profil = p; }", profil)
+            pg.evaluate("async () => { if (typeof chargerEspace == 'function') await chargerEspace(); }")
+            pg.evaluate("() => { state.adminStudents = JSON.parse(JSON.stringify(window.__ETU)); document.querySelector('#adm-etudiants').hidden = false; "
+                        "document.querySelector('#admYear').value = '0'; document.querySelector('#admSearch').value = ''; CM.seul = false; renderAdminStudents(); }")
+            pg.wait_for_timeout(300)
+            v = voir()
+            barre = pg.evaluate("!!document.querySelector('#cmBarre')")
+            if v != attendu or barre != attendu:
+                pb.append(f"[{nom}] {qui} : colonne « Ce qui manque » {'absente' if attendu else 'visible'} (attendu : {'visible' if attendu else 'cachée'})")
+
+        # 2. la règle et le compte (profil Secrétariat, le dernier)
+        lignes = pg.evaluate("[...document.querySelectorAll('#admStuBody tr')].map(t => t.innerText.replace(/\\s+/g, ' '))")
+        tout = " | ".join(lignes)
+        if "Manque : photo" not in tout:
+            pb.append(f"[{nom}] la photo manquante n’est pas dite")
+        if "Manque : lieu de naissance, matricule" not in tout:
+            pb.append(f"[{nom}] le lieu de naissance et le matricule manquants ne sont pas dits")
+        if "Tout est en ordre" not in tout:
+            pb.append(f"[{nom}] pas de « 🎉 Tout est en ordre » pour la carte complète")
+        compte = pg.evaluate("(document.querySelector('#cmCompte') || {}).innerText || ''")
+        if "1 sur 3" not in compte or "22 décembre 2026" not in compte:
+            pb.append(f"[{nom}] compte « Cartes en ordre » faux (le retiré compte-t-il ?) : {compte!r}")
+
+        # 3. le filtre
+        pg.evaluate("document.querySelector('#cmSeul').click()")
+        pg.wait_for_timeout(200)
+        n = pg.evaluate("document.querySelectorAll('#admStuBody tr[data-sid]').length")
+        if n != 2:
+            pb.append(f"[{nom}] le filtre « Seulement les cartes incomplètes » montre {n} ligne(s) (attendu : 2)")
+        pg.evaluate("document.querySelector('#cmSeul').click()")
+
+        # 4. la liste Word
+        try:
+            with pg.expect_download(timeout=30000) as d:
+                pg.evaluate("document.querySelector('#cmWord').click()")
+            t = texte_docx(d.value.path())
+            for attendu in ("22 décembre 2026", "Tout est en ordre : 1 sur 3", "Sansphoto", "Sanslieu", "Ne pas afficher ni lire en classe"):
+                if attendu not in t:
+                    pb.append(f"[{nom}] liste Word des cartes : « {attendu} » absent")
+            for interdit in ("Complet", "Parti"):
+                if interdit in t:
+                    pb.append(f"[{nom}] liste Word des cartes : « {interdit} » ne devrait pas y être")
+        except Exception as e:
+            pb.append(f"[{nom}] liste Word des cartes non produite : {str(e)[:120]}")
+
+        # 5. la fiche d’examen
+        pg.evaluate(BASE)
+        try:
+            pg.evaluate("document.querySelector('#cmExamen').click()")
+            pg.wait_for_timeout(300)
+            pg.select_option("#cmxSem", "1")
+            pg.select_option("#cmxCours", "1METH")
+            fichiers = []
+            pg.on("download", lambda dl: fichiers.append(dl))
+            pg.click("#cmxFaire")
+            pg.wait_for_timeout(6000)
+            noms = {f.suggested_filename: f for f in fichiers}
+            fiche = [f for k, f in noms.items() if not k.endswith("_non_autorises.docx")]
+            non = [f for k, f in noms.items() if k.endswith("_non_autorises.docx")]
+            if not fiche or not non:
+                pb.append(f"[{nom}] fiche d’examen : fichiers reçus {sorted(noms)} (attendu : la fiche et la liste à part)")
+            else:
+                tf, tn = texte_docx(fiche[0].path()), texte_docx(non[0].path())
+                if "Sansphoto" in tf:
+                    pb.append(f"[{nom}] fiche d’examen : l’étudiant non autorisé est encore sur la feuille")
+                for a in ("Complet", "Sanslieu", "Note /20", "Signature", "Observation", "25 janvier 2027"):
+                    if a not in tf:
+                        pb.append(f"[{nom}] fiche d’examen : « {a} » absent")
+                if "Parti" in tf:
+                    pb.append(f"[{nom}] fiche d’examen : un étudiant retiré est sur la feuille")
+                if "Sansphoto" not in tn or "Complet" in tn or "Non autorisé" not in tn:
+                    pb.append(f"[{nom}] liste « Non autorisés à l’examen » fausse")
+        except Exception as e:
+            pb.append(f"[{nom}] fiche d’examen non produite : {str(e)[:160]}")
+
+        if err:
+            pb.append(f"[{nom}] erreur JavaScript : {err[0][:200]}")
+        b.close()
+
+
+try:
+    essai(1240, "ordinateur")
+    essai(390, "telephone")
+finally:
+    srv.shutdown()
+
+texte = "## « Ce qui manque » à la carte d’étudiant (palier 1)\n\n" + ("\n".join(f"- ❌ {x}" for x in pb) if pb else
+        "- ✅ Colonne vue par le Préfet, le secrétariat et le Recteur seulement ; règle unique ; retirés exclus ; filtre ; "
+        "liste Word (date limite, X sur Y, consigne de discrétion) ; fiche d’examen sans les non-autorisés et leur liste à part.")
+print(texte)
+if os.environ.get("GITHUB_STEP_SUMMARY"):
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+        f.write(texte + "\n")
+sys.exit(1 if pb else 0)

@@ -145,3 +145,8 @@ app.js	e ? Elle ne sera jamais enregistrée.\n\n	x.resume||x.type	texte d'une qu
 app.js	ie",`Refaites l’appel ou les notes de «	(C[d.cid]||{}).nom||d.cid	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
 app.js	filter(x=>x.statut==="A").length;return`	c.nom||"Cours"	résumé d'une saisie hors connexion : gardé comme texte, affiché seulement avec esc() (fenêtre du compteur) ou dans confirm()
 aide.js	nses</p><ul class="flex flex-col gap-2">	s.autres.map(r=>memoireCarte({...r,q:r.question})).join("")	HTML fabriqué par memoireCarte (v856, H3), qui protège chaque texte avec esc() : question, réponse, étapes, clé
+espace.js	ull&&t.numero!==""?String(t.numero):"",`	String(t.nom||"").toUpperCase()	v886 : texte d’un fichier Word (docx TextRun), jamais du HTML : rien à protéger
+espace.js	:"",`${String(t.nom||"").toUpperCase()}	t.prenoms||""	v886 : texte d’un fichier Word (docx TextRun), jamais du HTML : rien à protéger
+espace.js	it cmDocx();if(!D)return"";const nm=x=>`	String(x.t.nom||"").toUpperCase()	v886 : texte d’un fichier Word (docx TextRun), jamais du HTML : rien à protéger
+espace.js	=>`${String(x.t.nom||"").toUpperCase()}	x.t.prenoms||""	v886 : texte d’un fichier Word (docx TextRun), jamais du HTML : rien à protéger
+espace.js	o):String(i+1), tete=[{t:`Matière :	c.nom	v886 : texte d’un fichier Word (docx TextRun), jamais du HTML : rien à protéger

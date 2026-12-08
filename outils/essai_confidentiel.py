@@ -115,6 +115,12 @@ try:
     essai(1280, "ordinateur")
 finally:
     srv.shutdown()
+# v886 : « Ce qui manque » à la carte (qui voit la colonne, liste des non-autorisés à part), même étape du garde-fou
+import subprocess as _sp
+_cm = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai_ce_qui_manque.py"), RACINE], capture_output=True, text=True)
+print(_cm.stdout.strip() or _cm.stderr.strip()[-600:])
+if _cm.returncode:
+    pb.append("« Ce qui manque » à la carte : voir le détail ci-dessus")
 lignes = ["## Discrétion (I5)", ""]
 lignes.append("- ✅ bandeau « Information confidentielle » sur les 7 écrans de notes, de suivi et d’évaluation, un seul, rien pour un visiteur ; raison demandée et notée avant un export (pas pour une fiche de présence vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
