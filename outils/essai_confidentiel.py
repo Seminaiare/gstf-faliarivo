@@ -7,6 +7,8 @@ Vérifie, sur téléphone (380 px) et sur ordinateur :
     Historique des notes, Étudiants à suivre, Évaluation des cours, Portail Professeur et Portail Éducateurs ;
   - un seul bandeau par écran, même après plusieurs passages ; aucun pour un visiteur ;
   - le bandeau des relevés dit pour qui imprimer (un relevé s'imprime par nature) ;
+  - avant d’imprimer ou d’exporter depuis ces écrans, une raison est demandée et notée (v866) ;
+    pas pour une fiche de présence vierge ;
   - aucune erreur JavaScript.
 Usage : python3 outils/essai_confidentiel.py [dossier du dépôt]"""
 import functools, http.server, os, sys, threading
@@ -65,6 +67,44 @@ def essai(largeur, nom):
         t = pg.evaluate("(document.querySelector('#adm-suivi > [data-conf]') || {}).textContent || ''")
         if "ne pas imprimer, ne pas transmettre" not in t:
             pb.append(f"[{nom}] le bandeau des étudiants à suivre n'a pas le texte attendu")
+        # v866 : une raison est demandée avant un export depuis un écran confidentiel, et notée au journal
+        pg.evaluate("""() => { window.__exp = 0; const mk = (zid, id, txt) => { const z = document.getElementById(zid); if (!z) return; const b = document.createElement('button');
+            b.type = 'button'; b.id = id; b.textContent = txt; b.onclick = () => { window.__exp++; }; z.prepend(b); };
+            mk('adm-suivi', 'essExp', '📥 Excel'); mk('panel-professeur', 'essPres', 'Imprimer la fiche de présence'); mk('panel-professeur', 'essNotes', 'Exporter les notes'); }""")
+        avant = pg.evaluate("window.__appels.filter(a => a.rpc === 'conf_noter').length")
+        pg.evaluate("document.getElementById('essExp').click()")
+        pg.wait_for_timeout(250)
+        if not pg.locator("#confDlg").count() or pg.evaluate("window.__exp"):
+            pb.append(f"[{nom}] pas de raison demandée avant un export des étudiants à suivre (ou export déjà fait)")
+        else:
+            pg.click('#confDlg [data-conf="oui"]')
+            pg.wait_for_timeout(150)
+            if "raison" not in pg.inner_text("#confDlg [data-conf-msg]"):
+                pb.append(f"[{nom}] une raison vide est acceptée")
+            pg.click('#confDlg [data-conf="non"]')
+            pg.wait_for_timeout(150)
+            if pg.evaluate("window.__exp"):
+                pb.append(f"[{nom}] « Annuler » a quand même exporté")
+            pg.evaluate("document.getElementById('essExp').click()")
+            pg.wait_for_timeout(250)
+            pg.fill("#confDlg textarea", "Conseil des formateurs du 12 décembre")
+            pg.click('#confDlg [data-conf="oui"]')
+            pg.wait_for_timeout(500)
+            n = pg.evaluate("window.__appels.filter(a => a.rpc === 'conf_noter').length") - avant
+            if pg.evaluate("window.__exp") != 1 or n != 1:
+                pb.append(f"[{nom}] après la raison : export fait {pg.evaluate('window.__exp')} fois, noté {n} fois (attendu 1 et 1)")
+        pg.evaluate("window.__exp = 0")
+        pg.evaluate("document.getElementById('essPres').click()")
+        pg.wait_for_timeout(250)
+        if pg.locator("#confDlg").count() or pg.evaluate("window.__exp") != 1:
+            pb.append(f"[{nom}] une fiche de présence vierge demande une raison, ou ne s'imprime pas")
+        pg.evaluate("document.getElementById('essNotes').click()")
+        pg.wait_for_timeout(250)
+        if not pg.locator("#confDlg").count():
+            pb.append(f"[{nom}] l'export des notes du Portail Professeur ne demande pas de raison")
+        else:
+            pg.click('#confDlg [data-conf="non"]')
+
         for x in err:
             pb.append(f"[{nom}] erreur JavaScript : {x[:160]}")
         b.close()
@@ -76,7 +116,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Discrétion (I5)", ""]
-lignes.append("- ✅ bandeau « Information confidentielle » sur les 7 écrans de notes, de suivi et d’évaluation, un seul, rien pour un visiteur (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ bandeau « Information confidentielle » sur les 7 écrans de notes, de suivi et d’évaluation, un seul, rien pour un visiteur ; raison demandée et notée avant un export (pas pour une fiche de présence vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

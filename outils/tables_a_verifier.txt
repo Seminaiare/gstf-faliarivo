@@ -143,3 +143,5 @@ suivi_actions
 travaux
 travaux_tp
 veille_securite
+conf_journal
+jalons_faits
