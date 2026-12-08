@@ -5442,6 +5442,222 @@
     "Signaler une panne du site : le message tout prêt (version, écran, erreurs)"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "carte de voeux religieux extraordinaire",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "carte de voeux religieux extraordinaire",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "je veux une belle carte de voeux pour noel",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "je veux une belle carte de voeux pour noel",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "fais moi la carte de noel du seminaire",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "fais moi la carte de noel du seminaire",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "refais la meme carte de noel que l an dernier",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "refais la meme carte de noel que l an dernier",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "carte religieuse pour les bienfaiteurs a noel",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "carte religieuse pour les bienfaiteurs a noel",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "carte de voeux magnifique a imprimer",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "carte de voeux magnifique a imprimer",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "biglietto di auguri di natale",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "biglietto di auguri di natale",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "auguri di natale del seminario da stampare",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "auguri di natale del seminario da stampare",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "voglio una bella cartolina di natale",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "voglio una bella cartolina di natale",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "christmas card of the seminary",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "christmas card of the seminary",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "print the christmas greeting card",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "print the christmas greeting card",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "a beautiful religious christmas card",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "a beautiful religious christmas card",
+   "attendu": [
+    "Voir la carte de Noël du Séminaire (onglet Fêtes)",
+    "Imprimer la carte de vœux ou l’invitation (A4, 2 cartes)"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
