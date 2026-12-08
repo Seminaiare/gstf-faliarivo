@@ -95,6 +95,12 @@ try:
     essai(1280, "ordinateur")
 finally:
     srv.shutdown()
+# Partie K (v881) : les gestes vérifiés en mode exercice ont leur propre essai, lancé ici (même étape du garde-fou)
+import subprocess
+_g = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai_gestes.py"), RACINE], capture_output=True, text=True)
+print(_g.stdout.strip())
+if _g.returncode:
+    pb.append("gestes vérifiés : voir le détail ci-dessus")
 lignes = ["## Mode exercice (C2)", ""]
 lignes.append("- ✅ bandeau, compte d’exercice, Administration, gestes gardés en mémoire, envoi simulé, filigrane, aucune requête vers la vraie base, sortie (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]

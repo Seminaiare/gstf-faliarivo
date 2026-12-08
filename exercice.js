@@ -20,7 +20,7 @@
     messages_contact: [{ id: 1, nom: "Famille EXEMPLE", email: "famille@exemple.invalid", message: "Message d’exercice.", recu_le: J(3), traite: false, repondu_le: null }],
     corrections_identite: [], entretien_rdv: [], prets: [], echeances: [], reglages: []
   };
-  const ENVOIS = [];
+  const ENVOIS = [], JOURNAL = [];
   const simule = quoi => { ENVOIS.push(quoi); try { toast("Exercice : rien n’est envoyé", quoi + " aurait été envoyé.", "warn"); } catch {} };
   let seq = 100000;
   function q(table) {
@@ -37,6 +37,7 @@
         DB[table] = DB[table].filter(r => !d.includes(r));
       }
       const n = d.length;
+      if (st.op !== "select") JOURNAL.push({ table, op: st.op, n, champs: st.rows && !Array.isArray(st.rows) ? Object.keys(st.rows) : [], t: Date.now() });
       if (st.single || st.maybe) d = d[0] || null;
       return { data: st.head ? null : d, error: null, count: st.count ? n : null };
     };
@@ -87,6 +88,38 @@
   function quitter() { try { sessionStorage.removeItem("gstf-exercice"); } catch {} location.reload(); }
   window.GSTF_EXERCICE = client;
   window.GSTF_EXERCICE_ENVOIS = ENVOIS;
+  window.GSTF_EXERCICE_JOURNAL = JOURNAL;
+  /* Partie K (v881) : gestes vérifiés. Une mission est faite quand la base d’exercice a reçu le bon enregistrement
+     (rien d’autre n’est regardé : ni ce qui est tapé, ni les noms). Le résultat est gardé sur l’appareil, puis noté dans
+     la progression au retour dans le vrai site (« Me former »). */
+  const MISSIONS = {
+    ins: ["Inscrire un nouveau séminariste (un nom inventé) : Administration, rubrique Nouvelle inscription.", J => J.some(x => x.table === "etudiants" && x.op === "insert" && x.n)],
+    dem: ["Traiter la demande d’inscription de CANDIDAT Fictif (l’accepter ou la refuser) : rubrique Demandes d’inscription.", J => J.some(x => x.table === "demandes_inscription" && x.op !== "insert" && x.n)],
+    msg: ["Répondre au message de la famille EXEMPLE, ou le marquer traité : rubrique Messages reçus.", J => J.some(x => x.table === "messages_contact" && x.op === "update" && x.n)],
+    att: ["Traiter la demande d’attestation en attente : rubrique Lettres et attestations.", J => J.some(x => x.table === "attestation_demandes" && x.op === "update" && x.n)],
+    ann: ["Publier une annonce pour la 1re année : rubrique Annonces.", J => J.some(x => x.table === "annonces" && x.op === "insert" && x.n)],
+    agd: ["Ajouter un événement à l’agenda de la communauté : onglet Agenda.", J => J.some(x => x.table === "agenda" && x.op === "insert" && x.n)],
+    cor: ["Corriger le prénom ou le diocèse d’un séminariste : rubrique Étudiants.", J => J.some(x => x.table === "etudiants" && x.op === "update" && x.n && x.champs.some(c => /nom|prenom|origine|diocese/.test(c)))]
+  };
+  window.GSTF_EXERCICE_MISSIONS = Object.fromEntries(Object.entries(MISSIONS).map(([k, [t]]) => [k, t]));
+  function missionsLire() { try { return JSON.parse(sessionStorage.getItem("gstf-exo-missions") || "null"); } catch { return null; } }
+  function missionsFin(m, faits) {
+    try { localStorage.setItem("gstf-exo-resultat", JSON.stringify({ but: m.but, ids: m.ids, faits, sec: Math.round((Date.now() - m.t0) / 1000), d: new Date().toISOString().slice(0, 10) })); sessionStorage.removeItem("gstf-exo-missions"); } catch {}
+    quitter();
+  }
+  function missionsPanneau() {
+    const m = missionsLire(); if (!m || !Array.isArray(m.ids)) return;
+    if (!m.t0) { m.t0 = Date.now(); try { sessionStorage.setItem("gstf-exo-missions", JSON.stringify(m)); } catch {} }
+    document.body.insertAdjacentHTML("beforeend", '<div id="exoMissions" role="region" aria-label="Missions de l’exercice"></div>');
+    const z = document.getElementById("exoMissions");
+    const maj = () => {
+      const faits = m.ids.filter(k => MISSIONS[k] && MISSIONS[k][1](JOURNAL)), min = Math.floor((Date.now() - m.t0) / 60000);
+      z.innerHTML = `<p style="margin:0 0 4px;font-weight:700">🧪 ${m.but === "k0" ? "Bilan de départ" : "Épreuve"} : ${faits.length} / ${m.ids.length} gestes · ${min} min</p><ol style="margin:0 0 6px;padding-left:18px">${m.ids.map(k => `<li data-exo-m="${k}">${faits.includes(k) ? "✅ " : ""}${String(MISSIONS[k] ? MISSIONS[k][0] : k).replace(/[<>&]/g, "")}</li>`).join("")}</ol><button type="button" data-exo-fin>${faits.length === m.ids.length ? "✅ Terminer" : "Terminer maintenant"}</button><button type="button" data-exo-pli>${z.classList.contains("replie") ? "Voir les gestes" : "Réduire"}</button>`;
+      z.querySelector("[data-exo-fin]").addEventListener("click", () => missionsFin(m, faits));
+      z.querySelector("[data-exo-pli]").addEventListener("click", () => { z.classList.toggle("replie"); maj(); });
+    };
+    maj(); setInterval(maj, 1500);
+  }
   window.quitterExercice = quitter;
   /* filigrane sur la page imprimée et sur chaque document ouvert pour l’impression */
   const FILIGRANE = "<style>body::after{content:'EXERCICE · sans valeur';position:fixed;top:42%;left:4%;font:700 64px sans-serif;color:rgba(200,0,0,.2);transform:rotate(-28deg);pointer-events:none;z-index:2147483647}</style>";
@@ -98,10 +131,11 @@
   };
   document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.add("exercice");
-    document.head.insertAdjacentHTML("beforeend", "<style>@media print{body.exercice::after{content:'EXERCICE · sans valeur';position:fixed;top:42%;left:4%;font:700 64px sans-serif;color:rgba(200,0,0,.2);transform:rotate(-28deg)}}#exoBandeau{position:fixed;top:0;left:0;right:0;z-index:2147483646;background:#e8710a;color:#fff;font:600 14px system-ui;padding:6px 10px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}#exoBandeau button{background:#fff;color:#a04b00;border:0;border-radius:6px;padding:2px 10px;font:600 13px system-ui}</style>");
+    document.head.insertAdjacentHTML("beforeend", "<style>@media print{body.exercice::after{content:'EXERCICE · sans valeur';position:fixed;top:42%;left:4%;font:700 64px sans-serif;color:rgba(200,0,0,.2);transform:rotate(-28deg)}}#exoBandeau{position:fixed;top:0;left:0;right:0;z-index:2147483646;background:#e8710a;color:#fff;font:600 14px system-ui;padding:6px 10px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}#exoMissions{position:fixed;right:8px;bottom:8px;z-index:2147483645;max-width:340px;background:#fff7ef;color:#3a2200;border:2px solid #e8710a;border-radius:10px;padding:8px 10px;font:13px/1.35 system-ui;box-shadow:0 6px 20px #0003}@media (max-width:700px){#exoMissions{left:8px;right:8px;bottom:70px;max-width:none}}#exoMissions.replie ol{display:none}#exoMissions [data-exo-pli]{background:transparent;color:#a04b00;border:1px solid #e8710a;margin-left:6px}#exoMissions button{background:#e8710a;color:#fff;border:0;border-radius:6px;padding:3px 10px;font:600 13px system-ui}#exoBandeau button{background:#fff;color:#a04b00;border:0;border-radius:6px;padding:2px 10px;font:600 13px system-ui}</style>");
     document.body.insertAdjacentHTML("afterbegin", '<div id="exoBandeau" role="status">🟧 EXERCICE · rien n’est enregistré <button type="button" id="exoQuitter">Quitter le mode exercice</button></div>');
     document.getElementById("exoQuitter").addEventListener("click", quitter);
     const caler = () => { document.body.style.paddingTop = document.getElementById("exoBandeau").offsetHeight + "px"; };
     caler(); addEventListener("resize", caler);
+    missionsPanneau();
   });
 })();
