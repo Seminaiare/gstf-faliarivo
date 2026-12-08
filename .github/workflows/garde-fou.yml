@@ -161,6 +161,11 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_confidentiel.py .
 
+      - name: 2 duodevicies. Passation des accès et dossier du mois (H6, J1, aucun secret)
+        id: passation
+        continue-on-error: true
+        run: python3 outils/essai_passation.py .
+
       - name: 3. Correcteur de bibliographie (exemples de la Méthodologie)
         id: correcteur
         continue-on-error: true
@@ -222,7 +227,7 @@ jobs:
       - name: Verdict
         if: always()
         run: |
-          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.secrets.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ] || [ "${{ steps.ospa.outcome }}" != "success" ] || [ "${{ steps.factures.outcome }}" != "success" ] || [ "${{ steps.menu.outcome }}" != "success" ] || [ "${{ steps.hors_ligne.outcome }}" != "success" ] || [ "${{ steps.langue_aide.outcome }}" != "success" ] || [ "${{ steps.file_hl.outcome }}" != "success" ] || [ "${{ steps.edt.outcome }}" != "success" ] || [ "${{ steps.aide.outcome }}" != "success" ] || [ "${{ steps.documents.outcome }}" != "success" ] || [ "${{ steps.ecrire.outcome }}" != "success" ] || [ "${{ steps.erreurs.outcome }}" != "success" ] || [ "${{ steps.valider.outcome }}" != "success" ] || [ "${{ steps.impression.outcome }}" != "success" ] || [ "${{ steps.csp.outcome }}" != "success" ] || [ "${{ steps.exercice.outcome }}" != "success" ] || [ "${{ steps.donnees.outcome }}" != "success" ] || [ "${{ steps.former.outcome }}" != "success" ] || [ "${{ steps.libelles.outcome }}" != "success" ] || [ "${{ steps.couverture.outcome }}" != "success" ] || [ "${{ steps.relecture.outcome }}" != "success" ] || [ "${{ steps.fini.outcome }}" != "success" ] || [ "${{ steps.memoire.outcome }}" != "success" ] || [ "${{ steps.panne.outcome }}" != "success" ] || [ "${{ steps.confidentiel.outcome }}" != "success" ]; then
+          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.secrets.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ] || [ "${{ steps.ospa.outcome }}" != "success" ] || [ "${{ steps.factures.outcome }}" != "success" ] || [ "${{ steps.menu.outcome }}" != "success" ] || [ "${{ steps.hors_ligne.outcome }}" != "success" ] || [ "${{ steps.langue_aide.outcome }}" != "success" ] || [ "${{ steps.file_hl.outcome }}" != "success" ] || [ "${{ steps.edt.outcome }}" != "success" ] || [ "${{ steps.aide.outcome }}" != "success" ] || [ "${{ steps.documents.outcome }}" != "success" ] || [ "${{ steps.ecrire.outcome }}" != "success" ] || [ "${{ steps.erreurs.outcome }}" != "success" ] || [ "${{ steps.valider.outcome }}" != "success" ] || [ "${{ steps.impression.outcome }}" != "success" ] || [ "${{ steps.csp.outcome }}" != "success" ] || [ "${{ steps.exercice.outcome }}" != "success" ] || [ "${{ steps.donnees.outcome }}" != "success" ] || [ "${{ steps.former.outcome }}" != "success" ] || [ "${{ steps.libelles.outcome }}" != "success" ] || [ "${{ steps.couverture.outcome }}" != "success" ] || [ "${{ steps.relecture.outcome }}" != "success" ] || [ "${{ steps.fini.outcome }}" != "success" ] || [ "${{ steps.memoire.outcome }}" != "success" ] || [ "${{ steps.panne.outcome }}" != "success" ] || [ "${{ steps.confidentiel.outcome }}" != "success" ] || [ "${{ steps.passation.outcome }}" != "success" ]; then
             echo "❌ Le garde-fou a trouvé un problème : voir le résumé du run (en haut de la page)."
             exit 1
           fi

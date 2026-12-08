@@ -46,7 +46,7 @@ Les essais du garde-fou tournent avec une **fausse base** (`outils/fausse_base_e
 
 ## 4. Les fichiers SQL (changer la base)
 
-- Ils sont numérotés à la suite. **Prochain numéro libre : 273** (le 271 est celui de la v855, le 272 celui de la v856). Tenir le registre des numéros dans le dossier de passation, pour ne jamais donner deux fois le même.
+- Ils sont numérotés à la suite. **Prochain numéro libre : 274** (271 : v855 ; 272 : v856 ; 273 : v859). Tenir le registre des numéros dans le dossier de passation, pour ne jamais donner deux fois le même.
 - Ils ne vont **jamais** dans ce dépôt public : dans le dépôt privé `gstf-sauvegarde/supabase`.
 - Chacun s’essaie d’abord sur le projet d’essai, puis s’exécute d’un bloc dans Supabase › SQL Editor, et finit par une lecture de contrôle qui ne montre que des nombres.
 - Une nouvelle fonction de la base n’a aucun droit par défaut : accorder `EXECUTE` explicitement, et contrôler les droits dans la fonction.
@@ -80,6 +80,8 @@ L’Aide doit connaître chaque fonction du site. C’est le garde-fou qui le v�
 - si la fonction sert à la secrétaire, une leçon ou une étape dans « 🎓 Me former ».
 
 **La mémoire du poste (H3)** : les réponses du Père Préfet sont dans la table `memoire_poste` (fichier SQL 272), fermée sauf par ses fonctions `memoire_*`. Un brouillon n’est lu que par le Père Préfet ; une réponse validée devient une réponse de l’Aide pour l’administration (`memoireFichesMettre` dans `aide.js`). Les questions proposées sont dans `MEMOIRE_QUESTIONS`. Essai : `outils/essai_memoire.py`.
+
+**La passation (H6, J1)** : la liste des comptes à transmettre est dans `acces_comptes` et la date de l’enveloppe scellée dans `acces_enveloppe` (fichier SQL 273), lues par le Père Préfet et le Père Recteur par `acces_lire`. Aucun mot de passe : le site refuse un texte qui y ressemble (`ACCES_SECRET` dans `aide.js`). Le dossier du mois est fabriqué par `dossierMois()`. Essai : `outils/essai_passation.py`.
 
 **Une réponse par les données** (« qui… », « combien… ») : une fonction dans `AIDE_LIVE` (voir `d_absences` ou `d_edu_absences` dans `aide.js`) qui lit une fonction de la base préparée (`sb.rpc`) ou une table protégée par la sécurité par ligne. Jamais une requête construite à partir du texte de la question.
 

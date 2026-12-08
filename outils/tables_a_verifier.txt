@@ -1,5 +1,7 @@
 # Tables du site lues par le contrôle de sécurité quand Supabase ne publie pas sa liste (relevé automatique du code, v681)
 abonnes
+acces_comptes
+acces_enveloppe
 achats_articles
 actes_depots
 actes_symposium

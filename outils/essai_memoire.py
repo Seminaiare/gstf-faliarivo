@@ -130,7 +130,7 @@ def essai(largeur, nom):
         pg.wait_for_timeout(400)
         t = pg.inner_text("#aideRes")
         n = pg.locator("#aideRes li[data-mem]").count()
-        if n != 3 or "0 % écrite" not in t:
+        if n != 3 or "0\u00a0% écrite" not in t:
             pb.append(f"[{nom}] attendu 3 questions et 0 % ; trouvé {n} question(s)")
         q0 = pg.evaluate("MEMOIRE_QUESTIONS[0].q")
         if q0 not in t:
@@ -168,7 +168,7 @@ def essai(largeur, nom):
         pg.wait_for_timeout(700)
         t = pg.inner_text("#aideRes")
         st = pg.evaluate("__MEM.map(r => r.statut)")
-        if st != ["validee"] or "3 % écrite" not in t:
+        if st != ["validee"] or "3\u00a0% écrite" not in t:
             pb.append(f"[{nom}] validation : statut {st}, compteur attendu 3 %")
 
         # 5. la réponse validée devient une réponse de l'Aide pour le secrétariat, pas pour un étudiant
