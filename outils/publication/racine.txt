@@ -57,6 +57,7 @@ sw.js
 text.js
 m-accueil.js
 m-fetes.js
+m-formation.js
 m-agenda.js
 m-edt.js
 m-articles.js

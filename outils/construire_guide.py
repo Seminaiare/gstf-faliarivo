@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · K4 « 📘 Guide complet » : fabrique window.AIDE_GUIDE dans aide.js.
+"""GSTF · K4 « 📘 Guide complet » : fabrique window.AIDE_GUIDE dans m-formation.js.
 
 Une page par écran (onglet ou rubrique d'Administration), dans l'ordre de outils/couverture_aide.json (D0).
 Chaque page reprend : le but, pour qui et les fichiers acceptés (outils/guide_ecrans.json) ; les fiches de
@@ -7,7 +7,7 @@ l'Aide qui disent comment faire, lire les données, produire les documents et r�
 Le texte des fiches n'est pas recopié : le guide le lit dans l'Aide au moment de l'ouvrir (les fiches
 réservées au personnel restent dans la base, jamais dans ce fichier public).
 
-Usage : python3 outils/construire_guide.py [dépôt]            réécrit le bloc dans aide.js
+Usage : python3 outils/construire_guide.py [dépôt]            réécrit le bloc dans m-formation.js
         python3 outils/construire_guide.py [dépôt] --verifier  ROUGE (code 1) si le bloc n'est pas à jour
 """
 import json, os, sys
@@ -52,12 +52,12 @@ def bloc():
 
 
 def main():
-    p = os.path.join(R, "aide.js")
+    p = os.path.join(R, "m-formation.js")
     s = open(p, encoding="utf-8").read()
     b = bloc()
     i, j = s.find(DEB), s.find(FIN)
     if i < 0 or j < 0:
-        raise SystemExit("❌ aide.js : marques GUIDE:debut / GUIDE:fin introuvables")
+        raise SystemExit("❌ m-formation.js : marques GUIDE:debut / GUIDE:fin introuvables")
     cur = s[i:j + len(FIN)]
     if VERIF:
         if cur != b:
@@ -68,7 +68,7 @@ def main():
         return
     if cur != b:
         open(p, "w", encoding="utf-8").write(s[:i] + b + s[j + len(FIN):])
-        print("Guide complet réécrit dans aide.js.")
+        print("Guide complet réécrit dans m-formation.js.")
     else:
         print("Guide complet déjà à jour.")
 

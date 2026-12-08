@@ -45,7 +45,9 @@ def essai(largeur, nom):
         pg.wait_for_timeout(1500)
         pg.evaluate(f"() => {{ state.profil = {SECR}; return aideOuvrir(); }}")
         pg.wait_for_timeout(800)
-        k1 = pg.evaluate("EXO_K1.length")
+        pg.evaluate("formationCharger()")
+        pg.wait_for_timeout(800)
+        k1 = pg.evaluate("typeof EXO_K1 !== 'undefined' ? EXO_K1.length : 0")
         if k1 != 7:
             pb.append(f"[{nom}] épreuve des gestes : {k1} gestes au lieu de 7")
         phase["exo"] = True

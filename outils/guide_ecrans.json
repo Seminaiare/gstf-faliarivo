@@ -2,7 +2,7 @@
  "_lisez_moi": [
   "K4 · Guide complet : le texte propre à chaque écran (but, pour qui, fichiers acceptés). Une entrée par entrée de couverture_aide.json.",
   "Le reste de chaque page (marche à suivre, documents, dépannage, le pourquoi) vient des fiches de l’Aide, des modèles et des leçons de « Me former ».",
-  "Après un changement : python3 outils/construire_guide.py . (réécrit window.AIDE_GUIDE dans aide.js). Le garde-fou bloque si le guide n’est pas à jour ou s’il manque un écran."
+  "Après un changement : python3 outils/construire_guide.py . (réécrit window.AIDE_GUIDE dans m-formation.js). Le garde-fou bloque si le guide n’est pas à jour ou s’il manque un écran."
  ],
  "ecrans": {
   "tab-accueil": {

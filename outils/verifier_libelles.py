@@ -10,8 +10,8 @@ racine = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") e
 strict = "--strict" in sys.argv
 lire = lambda f: open(f, encoding="utf-8").read()
 
-aide = lire(os.path.join(racine, "aide.js"))
-code = "\n".join(lire(f) for f in [f for f in sorted(glob.glob(os.path.join(racine, "*.js")) + glob.glob(os.path.join(racine, "*.html"))) if os.path.basename(f) not in ("aide.js", "nouveautes.js")]
+aide = lire(os.path.join(racine, "aide.js")) + ("\n" + lire(os.path.join(racine, "m-formation.js")) if os.path.exists(os.path.join(racine, "m-formation.js")) else "")  # v883 : la formation chargée à part
+code = "\n".join(lire(f) for f in [f for f in sorted(glob.glob(os.path.join(racine, "*.js")) + glob.glob(os.path.join(racine, "*.html"))) if os.path.basename(f) not in ("aide.js", "nouveautes.js", "m-formation.js")]
                  if os.path.exists(f))
 def norm(x):
     x = x.replace("\u2019", "'").replace("\ufe0f", "").replace("\u00a0", " ").replace("\u202f", " ")

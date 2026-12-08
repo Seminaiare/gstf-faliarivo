@@ -57,6 +57,13 @@ if(il>=0){let a=il+'window.AIDE_LECONS='.length,dd=0,kk=a,qq=null;
   if(c==='"'||c==="'"||c==='`'){qq=c;continue}if(c==='['||c==='{')dd++;else if(c===']'||c==='}'){dd--;if(dd===0){kk++;break}}}
  for(const m of eval(s.slice(a,kk))){for(const l of m.lecons)A.push({q:"Leçon : "+l.titre,e:[l.but,...l.etapes,l.pourquoi,...l.montrer.map(x=>x[2])]});
   for(const c of m.controle||[])A.push({q:"Contrôle "+m.titre+" : "+c.q,e:c.c})}}
+/* v883 : les modules de la formation (m-formation.js, window.AIDE_LECONS.push(…)) sont relus aussi */
+try{const f=fs.readFileSync(process.argv[1]+'/m-formation.js','utf8'),ip=f.indexOf('window.AIDE_LECONS.push(');
+ if(ip>=0){let a=ip+'window.AIDE_LECONS.push('.length,dd=1,kk=a,qq=null;
+  for(;kk<f.length;kk++){const c=f[kk];if(qq){if(c==='\\'){kk++;continue}if(c===qq)qq=null;continue}
+   if(c==='"'||c==="'"||c==='`'){qq=c;continue}if(c==='('||c==='['||c==='{')dd++;else if(c===')'||c===']'||c==='}'){dd--;if(dd===0)break}}
+  for(const m of eval('['+f.slice(a,kk)+']')){for(const l of m.lecons)A.push({q:"Leçon : "+l.titre,e:[l.but,...l.etapes,l.pourquoi,...l.montrer.map(x=>x[2])]});
+   for(const c of m.controle||[])A.push({q:"Contrôle "+m.titre+" : "+c.q,e:c.c})}}}catch(e){if(e.code!=='ENOENT')throw e}
 process.stdout.write(JSON.stringify(A));
 """
 

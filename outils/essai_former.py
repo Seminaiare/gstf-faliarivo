@@ -61,6 +61,9 @@ def essai(largeur, nom):
         pg.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
         pg.wait_for_timeout(1500)
 
+        # v883 : la formation (m-formation.js) ne se télécharge pas pour un visiteur ni pour un étudiant
+        charges = []
+        pg.on("request", lambda r: charges.append(r.url) if "m-formation.js" in r.url else None)
         # 1. visiteur, puis étudiant : pas de bouton
         ouvrir_aide(pg)
         if pg.locator("#aideFormer").count():
@@ -70,6 +73,8 @@ def essai(largeur, nom):
         if pg.locator("#aideFormer").count():
             pb.append(f"[{nom}] un étudiant voit « Me former »")
 
+        if charges:
+            pb.append(f"[{nom}] la formation se télécharge pour un visiteur ou un étudiant")
         # 2. secrétariat : le parcours
         connecter(pg, SECR)
         ouvrir_aide(pg)
@@ -79,6 +84,8 @@ def essai(largeur, nom):
             return
         pg.click("#aideFormer")
         pg.wait_for_timeout(300)
+        if not charges:
+            pb.append(f"[{nom}] la formation ne se charge pas pour le secrétariat")
         mods = pg.locator("#aideRes [data-mod]").count()
         if mods < 1:
             pb.append(f"[{nom}] aucun module ouvert dans « Me former »")
@@ -341,7 +348,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## « 🎓 Me former » (C1, Premiers pas)", ""]
-lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour), maîtrise du site (leçon par écran, épreuve), bilan de départ et parcours, révision espacée, certificats et indicateurs, documents à refaire et de la saison, certificats de l’équipe pour le Père Préfet ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour), maîtrise du site (leçon par écran, épreuve), bilan de départ et parcours, révision espacée, certificats et indicateurs, documents à refaire et de la saison, certificats de l’équipe pour le Père Préfet ; étudiant et visiteur sans bouton ni formation téléchargée (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
