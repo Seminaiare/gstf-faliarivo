@@ -727,5 +727,72 @@ html.mar-sombre body.th-marial .acc-perso .btn-voile{background:#16213A!importan
   };
   /* L’Angélus apparaît et disparaît à l’heure, sans recharger la page. */
   setInterval(() => { try { if (document.body.classList.contains("th-marial") && typeof currentTab !== "undefined" && currentTab === "accueil") window.marialRendre(); } catch (e) {} }, 60000);
+  /* Le petit ruban de la devise se place par rapport à la colonne du contenu (sous le menu), et non à toute la largeur :
+     quand le menu de gauche « Mes raccourcis » est affiché, le contenu est décalé vers la droite.
+     Le Père Préfet et le secrétariat peuvent le déplacer : double-clic (ou appui long sur téléphone) sur le ruban,
+     on le fait glisser, puis « Enregistrer ». La position (décalage depuis le centre du contenu) est gardée dans les réglages
+     (« devise_position ») et vaut pour tous les visiteurs. */
+  let devPos = { dx: 0, dy: 0 }, devMode = null;
+  const devGerant = () => { try { const p = state.profil; return !!p && p.type === "enseignant" && ["prefet", "secretariat"].some(r => p.role === r || (typeof aRole === "function" && aRole(r))); } catch (e) { return false; } };
+  try { typeof reglageLire === "function" && reglageLire("devise_position").then(r => { const v = r && r.data && r.data.valeur; if (v && typeof v === "object") devPos = { dx: Number(v.dx) || 0, dy: Number(v.dy) || 0 }; }); } catch (e) {}
+  const deviseCentrer = () => {
+    try {
+      const d = document.querySelector("header.sticky .entete-devise:not([hidden])");
+      if (!d) return;
+      const h = d.offsetParent || d.parentElement;
+      const p = [...document.querySelectorAll("main section[role=tabpanel]")].find(x => !x.hidden && x.offsetParent);
+      if (!h || !p || !document.body.classList.contains("th-marial")) { d.style.removeProperty("--devise-x"); d.style.removeProperty("--devise-y"); return; }
+      const a = p.getBoundingClientRect(), b = h.getBoundingClientRect(), w = d.getBoundingClientRect().width;
+      const pos = devMode || devPos, marge = Math.max(0, (b.width - w) / 2 - 8);
+      const x = Math.max(-marge, Math.min(marge, Math.round((a.left + a.right) / 2 - (b.left + b.right) / 2 + pos.dx)));
+      const y = Math.max(-24, Math.min(90, Math.round(pos.dy)));
+      if (d.style.getPropertyValue("--devise-x") !== x + "px") d.style.setProperty("--devise-x", x + "px");
+      if (d.style.getPropertyValue("--devise-y") !== y + "px") d.style.setProperty("--devise-y", y + "px");
+      const t = devGerant() ? "Double-cliquez (ou appuyez longuement) pour déplacer le ruban" : "";
+      if (!devMode && d.title !== t) d.title = t;
+      if (!d.__dev) { d.__dev = 1; deviseBrancher(d); }
+    } catch (e) {}
+  };
+  const deviseFin = (garder) => {
+    const d = document.getElementById("enteteDevise"), bar = document.getElementById("deviseBarre");
+    bar && bar.remove(); d && d.classList.remove("devise-deplace");
+    if (garder && devMode) devPos = { dx: devMode.dx, dy: devMode.dy };
+    devMode = null; deviseCentrer();
+  };
+  const deviseModeOuvrir = () => {
+    if (devMode || !devGerant()) return;
+    devMode = { dx: devPos.dx, dy: devPos.dy };
+    const d = document.getElementById("enteteDevise"); d && d.classList.add("devise-deplace");
+    document.body.insertAdjacentHTML("beforeend", '<div id="deviseBarre" class="devise-barre" role="toolbar" aria-label="Déplacer le ruban de la devise"><span>Faites glisser le ruban où vous voulez.</span><button type="button" class="btn btn-sm" data-dev="ok">Enregistrer</button><button type="button" class="btn btn-ghost btn-sm" data-dev="centre">Au centre</button><button type="button" class="btn btn-ghost btn-sm" data-dev="non">Annuler</button></div>');
+    const bar = document.getElementById("deviseBarre");
+    bar.querySelector('[data-dev="centre"]').addEventListener("click", () => { devMode.dx = 0; devMode.dy = 0; deviseCentrer(); });
+    bar.querySelector('[data-dev="non"]').addEventListener("click", () => deviseFin(false));
+    bar.querySelector('[data-dev="ok"]').addEventListener("click", async () => {
+      const v = { dx: Math.round(devMode.dx), dy: Math.round(devMode.dy) };
+      const { error: x } = await sb.from("reglages").upsert({ cle: "devise_position", valeur: v, modifie_le: new Date().toISOString() });
+      if (x) { toast("Position non enregistrée", errText(x), "bad"); return; }
+      deviseFin(true); toast("Ruban déplacé", "La nouvelle place vaut pour tous les visiteurs.");
+    });
+    deviseCentrer();
+  };
+  const deviseBrancher = (d) => {
+    let dep = null, appui = 0;
+    d.addEventListener("dblclick", (e) => { if (devGerant()) { e.preventDefault(); deviseModeOuvrir(); } });
+    d.addEventListener("pointerdown", (e) => {
+      if (!devMode) { if (e.pointerType !== "mouse" && devGerant()) appui = setTimeout(deviseModeOuvrir, 650); return; }
+      e.preventDefault(); d.setPointerCapture && d.setPointerCapture(e.pointerId);
+      dep = { x: e.clientX, y: e.clientY, dx: devMode.dx, dy: devMode.dy };
+    });
+    d.addEventListener("pointermove", (e) => {
+      if (appui && !devMode) { clearTimeout(appui); appui = 0; }
+      if (!devMode || !dep) return;
+      devMode.dx = dep.dx + (e.clientX - dep.x); devMode.dy = dep.dy + (e.clientY - dep.y); deviseCentrer();
+    });
+    const lacher = () => { clearTimeout(appui); appui = 0; dep = null; };
+    d.addEventListener("pointerup", lacher); d.addEventListener("pointercancel", lacher);
+  };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && devMode) deviseFin(false); });
+  window.addEventListener("resize", deviseCentrer);
+  setInterval(deviseCentrer, 700);
   window.__M_marial = 1;
 })();
