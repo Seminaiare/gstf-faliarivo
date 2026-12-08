@@ -213,6 +213,39 @@ def essai(largeur, nom):
             ap = pg.evaluate("window.__appels.filter(a => a.rpc === 'aide_progression_noter').map(a => a.a.p_lecon + ':' + a.a.p_statut)")
             if "k1-epreuve:reussie" not in ap or not any(x.startswith("k1-") and x.endswith(":reussie") and x != "k1-epreuve:reussie" for x in ap):
                 pb.append(f"[{nom}] maîtrise du site : progression non envoyée à la base")
+        # Partie K : révision espacée (J+3), certificats, indicateurs, ligne de « À faire aujourd'hui »
+        pg.evaluate("""() => { const k = fcCle(), d = JSON.parse(localStorage.getItem(k) || '{}'), v = new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10);
+            for (const x of Object.keys(d)) d[x] = v; localStorage.setItem(k, JSON.stringify(d)); }""")
+        nr = pg.evaluate("fcRevisionsDues(FORMER_P).length")
+        if nr < 1:
+            pb.append(f"[{nom}] révision : rien n'est dû 4 jours après un contrôle réussi")
+        else:
+            rep = pg.evaluate("fcRevisionsDues(FORMER_P).slice(0, 5).map(fcQuestions).map(Q => Q.map(q => q.r))")
+            pg.evaluate("document.querySelector('#aidePanel').hidden = false; fcRevision()")
+            pg.wait_for_timeout(400)
+            for k, Q in enumerate(rep):
+                for n, r in enumerate(Q):
+                    pg.check(f"#aideRes input[name=f{k}_{n}][value='{r}']")
+            pg.click("#aideRes [data-fc-f] button[type=submit]")
+            pg.wait_for_timeout(500)
+            ap = pg.evaluate("window.__appels.filter(a => a.rpc === 'aide_progression_noter').map(a => a.a.p_lecon + ':' + a.a.p_statut)")
+            if not any(x.startswith("rev-") and x.endswith("-3:reussie") for x in ap):
+                pb.append(f"[{nom}] révision : la réussite de J+3 n'est pas envoyée à la base")
+            if pg.evaluate("fcRevisionsDues(FORMER_P).length") >= nr and nr <= 5:
+                pb.append(f"[{nom}] révision : la révision réussie reste due")
+        pg.evaluate("fcCertificats()")
+        pg.wait_for_timeout(400)
+        t = pg.inner_text("#aideRes").lower()
+        if "mes certificats" not in t or "premiers pas" not in t or "mes indicateurs" not in t or "niveaux certifiés" not in t:
+            pb.append(f"[{nom}] certificats : écran incomplet")
+        ce = pg.evaluate("""() => { let h = ''; const o = window.open; window.open = () => ({ document: { write: x => { h += x; }, close() {} }, focus() {}, print() {} });
+            document.querySelector('#aideRes [data-fc-imp]').click(); window.open = o; return [h.includes('Visa du Père Préfet'), h.includes('Premiers pas'), /<script/i.test(h)]; }""")
+        if not ce[0] or not ce[1] or ce[2]:
+            pb.append(f"[{nom}] certificats : impression incomplète ({ce})")
+        pg.evaluate("""() => { const k = fcCle(), d = JSON.parse(localStorage.getItem(k) || '{}'); d['controle-pp'] = new Date(Date.now() - 11 * 864e5).toISOString().slice(0, 10); localStorage.setItem(k, JSON.stringify(d)); }""")
+        lf = pg.evaluate("async () => { const c = document.createElement('div'); await formationLigneAFaire(c); return c.innerText; }")
+        if "Révisions de formation" not in lf:
+            pb.append(f"[{nom}] « À faire aujourd'hui » : pas de ligne de révision ({lf[:80]})")
         # 4. après rechargement : la progression reste
         pg.reload(wait_until="domcontentloaded")
         pg.wait_for_timeout(1500)
@@ -238,7 +271,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## « 🎓 Me former » (C1, Premiers pas)", ""]
-lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour), maîtrise du site (leçon par écran, épreuve) ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour), maîtrise du site (leçon par écran, épreuve), révision espacée, certificats et indicateurs ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
