@@ -213,6 +213,33 @@ def essai(largeur, nom):
             ap = pg.evaluate("window.__appels.filter(a => a.rpc === 'aide_progression_noter').map(a => a.a.p_lecon + ':' + a.a.p_statut)")
             if "k1-epreuve:reussie" not in ap or not any(x.startswith("k1-") and x.endswith(":reussie") and x != "k1-epreuve:reussie" for x in ap):
                 pb.append(f"[{nom}] maîtrise du site : progression non envoyée à la base")
+        # K0 : bilan de départ proposé, jamais obligatoire ; parcours ordonné ; score noté dans la progression
+        pg.evaluate("document.querySelector('#aidePanel').hidden = false; formerAccueil()")
+        pg.wait_for_timeout(300)
+        if not pg.locator("#aideRes [data-k0-bilan]").count():
+            pb.append(f"[{nom}] bilan de départ non proposé à un compte qui ne l'a pas fait")
+        else:
+            pg.click("#aideRes [data-k0-bilan]")
+            pg.wait_for_timeout(300)
+            nq = pg.locator("#aideRes [data-k0-m]").count()
+            if nq != 15:
+                pb.append(f"[{nom}] bilan : {nq} questions de modules au lieu de 15")
+            pg.check("#aideRes input[name=fond_b][value='0']")
+            r = pg.evaluate("[...document.querySelectorAll('#aideRes [data-k0-m]')].map(f => f.dataset.k0R)")
+            for k, v in enumerate(r):
+                pg.check(f"#aideRes input[name=m{k}][value='{v if k == 1 else -1}']")
+            pg.click("#aideRes [data-k0-f] button[type=submit]")
+            pg.wait_for_timeout(600)
+            t0 = pg.inner_text("#aideRes")
+            if "Il reste environ" not in t0 or "déjà su" not in t0 or "à commencer en premier" not in t0:
+                pb.append(f"[{nom}] parcours : ordre ou estimation absents")
+            ap = pg.evaluate("window.__appels.filter(a => a.rpc === 'aide_progression_noter').map(a => a.a.p_lecon + ':' + a.a.p_statut)")
+            if "k0-bilan:reussie" not in ap:
+                pb.append(f"[{nom}] bilan : non noté dans la progression")
+            pg.evaluate("formerAccueil()")
+            pg.wait_for_timeout(300)
+            if pg.locator("#aideRes [data-k0-bilan]").count():
+                pb.append(f"[{nom}] bilan fait mais encore proposé")
         # Partie K : révision espacée (J+3), certificats, indicateurs, ligne de « À faire aujourd'hui »
         pg.evaluate("""() => { const k = fcCle(), d = JSON.parse(localStorage.getItem(k) || '{}'), v = new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10);
             for (const x of Object.keys(d)) d[x] = v; localStorage.setItem(k, JSON.stringify(d)); }""")
@@ -271,7 +298,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## « 🎓 Me former » (C1, Premiers pas)", ""]
-lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour), maîtrise du site (leçon par écran, épreuve), révision espacée, certificats et indicateurs ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ secrétariat : 6 leçons, visite, contrôle, progression gardée, guide imprimé complet, guide complet (une page par écran, à jour), maîtrise du site (leçon par écran, épreuve), bilan de départ et parcours, révision espacée, certificats et indicateurs ; étudiant et visiteur sans bouton (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
