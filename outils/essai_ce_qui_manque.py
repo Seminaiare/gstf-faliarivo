@@ -12,6 +12,8 @@ Vérifie, sur téléphone et sur ordinateur :
      en bas, et la consigne de ne jamais l’afficher ni la lire en classe.
   5. La fiche d’examen Word : l’étudiant non autorisé est retiré de la feuille ; il est seul sur la liste à part
      « Non autorisés à l’examen », avec le motif.
+  6. (v887) L’étudiant voit sa carte : ce qui lui manque, ou « 🎉 Félicitations, tout est en ordre ! » ; et, dans Mes absences,
+     l’alerte quand il ne reste qu’une séance (2 h) avant la limite d’absences pour l’examen.
 La bibliothèque docx vient du réseau (comme sur le site) ; DOCX_LOCAL=<fichier> la sert depuis l’ordinateur.
 Usage : python3 outils/essai_ce_qui_manque.py [dossier du dépôt]"""
 import functools, http.server, io, os, sys, threading, zipfile
@@ -158,6 +160,22 @@ def essai(largeur, nom):
         except Exception as e:
             pb.append(f"[{nom}] fiche d’examen non produite : {str(e)[:160]}")
 
+        # 6. v887 : l’étudiant voit son propre bloc (carte) et l’alerte d’examen à une séance de la limite
+        for prenom, fiche, attendu in (("Complet", "{id:9101,photo:'p/1.jpg',date_naissance:'2000-01-01',lieu_naissance:'Antsirabe',matricule:'M-1',numero:1}", "Félicitations, tout est en ordre"),
+                                       ("Sansphoto", "{id:9102,photo:null,date_naissance:'2000-01-02',lieu_naissance:'Ambanja',matricule:'M-2',numero:2}", "il manque votre photo")):
+            pg.evaluate("""([f]) => { const fiche = eval('(' + f + ')'); state.profil = {type: 'etudiant', id: fiche.id, email: 'e@exemple.invalid', nom: 'ESSAI', prenoms: 'Étudiant', annee: 1};
+              const q = d => { const o = {eq: () => o, select: () => o, maybeSingle: () => Promise.resolve({data: d, error: null})}; return o; };
+              if (!sb.__f0) sb.__f0 = sb.from.bind(sb); sb.from = t => t === 'etudiants' ? q(fiche) : sb.__f0(t);
+              if (!sb.__r0) sb.__r0 = sb.rpc.bind(sb); sb.rpc = (n, a) => n === 'mes_heures_absence' ? Promise.resolve({data: [{cours_id: '1METH', heures_absence: 2, heures_faites: 10}, {cours_id: '1LH', heures_absence: 0, heures_faites: 10}], error: null}) : sb.__r0(n, a); }""", [fiche])
+            pg.evaluate("async () => { await chargerMorceau('portail'); const a = document.querySelector('#stuAbsences'); await renderMesAbsences(); await renderMaCarte(); }")
+            pg.wait_for_timeout(300)
+            bloc = pg.evaluate("(document.querySelector('#stuCarteOk') || {}).textContent || ''")
+            if attendu not in bloc:
+                pb.append(f"[{nom}] bloc de l’étudiant {prenom} : « {attendu} » absent ({bloc[:80]!r})")
+            abs_ = pg.evaluate("(document.querySelector('#stuAbsences') || {}).textContent || ''")
+            if "Attention à l’examen" not in abs_ or "Méthodologie" not in abs_ or "Livres historiques : encore" in abs_:
+                pb.append(f"[{nom}] alerte d’examen fausse (2 h d’absence sur 4 permises en Méthodologie) : {abs_[:120]!r}")
+
         if err:
             pb.append(f"[{nom}] erreur JavaScript : {err[0][:200]}")
         b.close()
@@ -171,7 +189,7 @@ finally:
 
 texte = "## « Ce qui manque » à la carte d’étudiant (palier 1)\n\n" + ("\n".join(f"- ❌ {x}" for x in pb) if pb else
         "- ✅ Colonne vue par le Préfet, le secrétariat et le Recteur seulement ; règle unique ; retirés exclus ; filtre ; "
-        "liste Word (date limite, X sur Y, consigne de discrétion) ; fiche d’examen sans les non-autorisés et leur liste à part.")
+        "liste Word (date limite, X sur Y, consigne de discrétion) ; fiche d’examen sans les non-autorisés et leur liste à part ; bloc de l’étudiant (carte, félicitations) et alerte d’examen à une séance de la limite.")
 print(texte)
 if os.environ.get("GITHUB_STEP_SUMMARY"):
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
