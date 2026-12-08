@@ -2094,3 +2094,8 @@ document.addEventListener("click",ev=>{const t=ev.target&&ev.target.closest?ev.t
 document.addEventListener("error",ev=>{const t=ev.target;if(!t||!t.dataset||!t.dataset.siErreur)return;const a=t.dataset.siErreur;a==="retirer"?t.remove():a==="cacher"?t.style.visibility="hidden":a==="retirer-figure"&&(t.closest("figure")||t).remove()},!0);
 /* v814 : adresse du code des fenêtres d’impression (impression.js), avec son empreinte pour que la bonne version soit chargée */
 function impJs(){return location.origin+"/impression.js?v="+((window.GSTF_EMP||{})["impression.js"]||"")}
+
+/* v867 : jamais de page blanche à la fin d’une impression (Edge sous Windows en ajoutait une : carte de Noël, fiche de présence…).
+   Juste avant l’impression, la dernière page de #printArea ne demande plus de saut de page et n’a plus de marge en bas ;
+   ce qui suit la dernière page et ne contient rien (espaces, blocs vides) est retiré. */
+window.addEventListener("beforeprint",()=>{const z=document.getElementById("printArea");if(!z||!z.firstElementChild)return;const PAGE=".pa-page,.fn-p,.fp-page,.lvc-page,.lvc-feuille,.sk-feuille,.sk-a5,.skm",sans=x=>/^(STYLE|SCRIPT|TEMPLATE|LINK)$/.test(x.tagName);let d=z.lastChild;while(d&&d!==z.firstChild&&(d.nodeType===3&&!d.textContent.trim()||d.nodeType===1&&!sans(d)&&!d.matches(PAGE)&&!d.textContent.trim()&&!d.querySelector("img,svg,canvas,table,hr"))){const p=d.previousSibling;d.remove();d=p}const pages=z.querySelectorAll(PAGE),der=[...z.children].filter(x=>!sans(x)).pop();new Set([pages[pages.length-1],der].filter(Boolean)).forEach(x=>{x.style.setProperty("break-after","auto","important");x.style.setProperty("page-break-after","auto","important");x.style.setProperty("margin-bottom","0","important")})});

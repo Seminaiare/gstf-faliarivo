@@ -847,7 +847,9 @@ ${logo(146, 14, 16)}
     });
     const ligne = ([x1, y1, x2, y2]) => `<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}"/>`;
     const svg = coupe.length || plis.length ? `<svg viewBox="0 0 ${pw} ${ph}" style="position:absolute;left:0;top:0;width:${pw}mm;height:${ph}mm;pointer-events:none" aria-hidden="true"><g stroke="#333" stroke-width=".2" fill="none">${coupe.map(ligne).join("")}</g><g stroke="#777" stroke-width=".2" stroke-dasharray="1 .8" fill="none">${plis.map(ligne).join("")}</g></svg>` : "";
-    return `<div class="fn-p" style="width:${pw}mm;height:${ph}mm;overflow:hidden;position:relative;break-after:page;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact">${cartes.map((r) => `<div style="position:absolute;left:${f2(r.x)}mm;top:${f2(r.y)}mm;width:${f2(r.w)}mm;height:${f2(r.h)}mm;overflow:hidden">${r.html}</div>`).join("")}${svg}</div>`;
+    /* v867 : la feuille fait 0,5 mm de moins que la page, et la dernière n’appelle pas de saut de page :
+       Edge sous Windows ajoutait une 3e page blanche (arrondi du format A4). Rien n’est dessiné à moins de 4 mm du bas. */
+    return `<div class="fn-p" style="width:${pw}mm;height:${ph - .5}mm;overflow:hidden;position:relative;break-after:page;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact">${cartes.map((r) => `<div style="position:absolute;left:${f2(r.x)}mm;top:${f2(r.y)}mm;width:${f2(r.w)}mm;height:${f2(r.h)}mm;overflow:hidden">${r.html}</div>`).join("")}${svg}</div>`;
   }
   /* une face (dessinée en L × H mm) réduite à k, éventuellement tournée d’un demi-tour */
   const reduite = (h, L, H, k, rot) => `<div style="width:${(L * k).toFixed(2)}mm;height:${(H * k).toFixed(2)}mm;overflow:hidden;position:relative;flex:none"><div style="width:${L}mm;height:${H}mm;zoom:${k}${rot ? ";transform:rotate(180deg)" : ""}">${h}</div></div>`;
@@ -861,7 +863,7 @@ ${logo(146, 14, 16)}
     const F4 = faces(R);
     if (F4.length < 4) {
       const k = .93, w = 148 * k, h = 210 * k;
-      printPages(`<style>@page{size:148mm 210mm;margin:0}</style>${feuilleFn(148, 210, [{ x: (148 - w) / 2, y: (210 - h) / 2, w, h, html: reduite(F4[0][1], 148, 210, k) }])}`);
+      printPages(`<style>@page{size:148mm 210mm;margin:0}#printArea>.fn-p:last-child{break-after:auto!important}</style>${feuilleFn(148, 210, [{ x: (148 - w) / 2, y: (210 - h) / 2, w, h, html: reduite(F4[0][1], 148, 210, k) }])}`);
       return;
     }
     if (couchee(R)) {
@@ -869,19 +871,19 @@ ${logo(146, 14, 16)}
       const k = .654, fw = 210 * k, fh = 148.5 * k, x0 = (297 - 2 * fw) / 2, y0 = (210 - 2 * fh) / 2;
       const col = (hh, bb, rot) => `${reduite(hh, 210, 148.5, k, rot)}${reduite(bb, 210, 148.5, k)}`;
       const feuilleH = (hh, bb, rot) => feuilleFn(297, 210, [0, 1].map((i) => ({ x: x0 + i * fw, y: y0, w: fw, h: 2 * fh, pli: "h", html: col(hh, bb, rot) })));
-      printPages(`<style>@page{size:297mm 210mm;margin:0}</style>${feuilleH(F4[3][1], F4[0][1], true)}${feuilleH(F4[1][1], F4[2][1])}`);
+      printPages(`<style>@page{size:297mm 210mm;margin:0}#printArea>.fn-p:last-child{break-after:auto!important}</style>${feuilleH(F4[3][1], F4[0][1], true)}${feuilleH(F4[1][1], F4[2][1])}`);
       return;
     }
     const k = .67, fw = 148 * k, fh = 210 * k, x0 = (210 - 2 * fw) / 2, y0 = (297 - 2 * fh) / 2;
     const ouverte = (g, d) => `<div style="display:flex">${reduite(g, 148, 210, k)}${reduite(d, 148, 210, k)}</div>`;
     const feuille = (g, d) => feuilleFn(210, 297, [0, 1].map((i) => ({ x: x0, y: y0 + i * fh, w: 2 * fw, h: fh, pli: "v", html: ouverte(g, d) })));
-    printPages(`<style>@page{size:210mm 297mm;margin:0}</style>${feuille(F4[3][1], F4[0][1])}${feuille(F4[1][1], F4[2][1])}`);
+    printPages(`<style>@page{size:210mm 297mm;margin:0}#printArea>.fn-p:last-child{break-after:auto!important}</style>${feuille(F4[3][1], F4[0][1])}${feuille(F4[1][1], F4[2][1])}`);
   }
   /* l’enveloppe s’imprime sur l’enveloppe C6 elle-même : pas de traits de coupe, seulement une marge de sécurité */
   function imprimerEnveloppe(R) {
     try { skPolices(); } catch (e) {}
     const k = .91, w = 162 * k, h = 114 * k;
-    printPages(`<style>@page{size:162mm 114mm;margin:0}</style>${feuilleFn(162, 114, [{ x: (162 - w) / 2, y: (114 - h) / 2, w, h, html: reduite(enveloppeT(R), 162, 114, k) }], false)}`);
+    printPages(`<style>@page{size:162mm 114mm;margin:0}#printArea>.fn-p:last-child{break-after:auto!important}</style>${feuilleFn(162, 114, [{ x: (162 - w) / 2, y: (114 - h) / 2, w, h, html: reduite(enveloppeT(R), 162, 114, k) }], false)}`);
   }
   /* ---------- Diffuser la carte : téléphone, WhatsApp, écran, affiche, e-mail ----------
      La carte (HTML + SVG) est dessinée dans une image : SVG <foreignObject> → canvas → JPEG.
@@ -1012,10 +1014,10 @@ ${logo(146, 14, 16)}
     /* v836 : agrandie autant que possible, avec 5 mm de marge au moins (rien n’est mangé au bord de la feuille) */
     const page = (h, pw, ph, L, H) => { const k = Math.min((pw - 10) / L, (ph - 10) / H), w = L * k, hh = H * k; return feuilleFn(pw, ph, [{ x: (pw - w) / 2, y: (ph - hh) / 2, w, h: hh, html: reduite(h, L, H, +k.toFixed(4)) }], false); };
     if (couchee(R)) {
-      printPages(`<style>@page{size:297mm 210mm;margin:0}</style>${page(F4[0][1], 297, 210, 210, 148.5)}${page(F4[2][1], 297, 210, 210, 148.5)}`);
+      printPages(`<style>@page{size:297mm 210mm;margin:0}#printArea>.fn-p:last-child{break-after:auto!important}</style>${page(F4[0][1], 297, 210, 210, 148.5)}${page(F4[2][1], 297, 210, 210, 148.5)}`);
       return;
     }
-    printPages(`<style>@page{size:210mm 297mm;margin:0}</style>${page(F4[0][1], 210, 297, 148, 210)}${F4.length > 3 ? page(F4[2][1], 210, 297, 148, 210) : ""}`);
+    printPages(`<style>@page{size:210mm 297mm;margin:0}#printArea>.fn-p:last-child{break-after:auto!important}</style>${page(F4[0][1], 210, 297, 148, 210)}${F4.length > 3 ? page(F4[2][1], 210, 297, 148, 210) : ""}`);
   }
   function brancherDiffuser(racine, lireR) {
     racine.querySelectorAll("[data-fn-diff]").forEach((bt) => {
