@@ -116,3 +116,5 @@ Dans l’Aide, « Signaler une panne du site » prépare le message pour l’inf
 ## 8. Licences
 
 Le correcteur Grammalecte (dossier `grammalecte/`) est sous licence GNU GPL 3 : voir `README.txt`, `LISEZ-MOI-GSTF.txt` et `LICENSE-GPL3.txt`.
+
+**Nouveautés et Aide (depuis la v891).** Chaque entrée de `nouveautes.js` porte, après ses lignes `l:[…]`, une référence par ligne : `aide:["titre exact d’une fiche d’aide.js" | "perso:identifiant" (fiches_personnel.txt) | "sans:raison"]`. `outils/essai_fini.py` refuse une nouveauté sans référence, ou vers une réponse absente.

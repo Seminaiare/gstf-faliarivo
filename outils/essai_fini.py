@@ -8,6 +8,7 @@ Ce contrôle bloque (garde-fou rouge) si :
  2. une fiche NOUVELLE de l’Aide (absente de outils/fiches_connues.txt, la liste des fiches de la v854)
     a moins de 3 questions au banc (outils/questions_aide.json) qui l’attendent. C’est vrai pour les fiches
     publiques (aide.js) comme pour les fiches réservées (outils/fiches_personnel.txt) ;
+ 4. (v891) depuis la v891, une nouveauté n’a pas la référence de sa réponse (aide:[…]), ou cette réponse n’existe pas ;
  3. une fiche réservée nouvelle n’a pas de gabarit dans outils/fausse_base_essai.js (titre, rôles, mots-clés,
     sans le texte) : sans lui, le banc ne peut pas l’essayer.
 Les autres parties de « fini » sont déjà contrôlées ailleurs :
@@ -24,6 +25,43 @@ RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 ICI = os.path.dirname(os.path.abspath(__file__))
 MIN_QUESTIONS = 3
 
+
+
+# v891 (demande « une Aide qui reste juste toute seule », phase 1) : aucune nouveauté sans sa réponse.
+# Depuis la v891, chaque nouveauté porte, dans le même ordre que ses lignes, la référence de sa réponse :
+#   aide:["titre exact d’une fiche publique (aide.js)", "perso:identifiant d’une fiche réservée (fiches_personnel.txt)",
+#         "sans:raison (au moins 10 caractères, par exemple « correction invisible pour l’utilisateur »)"]
+PREMIERE_REF = 891
+
+
+def _chaines(t):
+    return [json.loads('"' + x + '"') for x in re.findall(r'"((?:[^"\\]|\\.)*)"', t)]
+
+
+def references_aide(nv):
+    titres = set(json.loads('"' + x + '"') for x in re.findall(r'\{q:"((?:[^"\\]|\\.)*)"', lire("aide.js")))
+    perso = set(l.split("\t")[0].strip() for l in lire("outils", "fiches_personnel.txt").splitlines() if l.strip() and not l.startswith("#"))
+    pb = []
+    for m in re.finditer(r'\{v:(\d+),d:"[^"]+",l:\[(.*?)\](?:,aide:\[(.*?)\])?\}', nv, re.S):
+        v, lignes, refs = int(m.group(1)), _chaines(m.group(2)), m.group(3)
+        if v < PREMIERE_REF:
+            continue
+        if refs is None:
+            pb.append(f"nouveautes.js, version {v} : pas de références aide:[…] (une par ligne : titre d’une fiche, perso:identifiant, ou sans:raison)")
+            continue
+        refs = _chaines(refs)
+        if len(refs) != len(lignes):
+            pb.append(f"nouveautes.js, version {v} : {len(lignes)} ligne(s) mais {len(refs)} référence(s) aide")
+        for i, r in enumerate(refs, 1):
+            if r.startswith("sans:"):
+                if len(r[5:].strip()) < 10:
+                    pb.append(f"nouveautes.js, version {v}, ligne {i} : « sans » demande une raison (au moins 10 caractères)")
+            elif r.startswith("perso:"):
+                if r[6:] not in perso:
+                    pb.append(f"nouveautes.js, version {v}, ligne {i} : la fiche réservée « {r[6:]} » n’existe pas (fiches_personnel.txt)")
+            elif r not in titres:
+                pb.append(f"nouveautes.js, version {v}, ligne {i} : la fiche « {r[:80]} » n’existe pas dans aide.js")
+    return pb
 
 def lire(*chemin):
     return open(os.path.join(RACINE, *chemin), encoding="utf-8").read()
@@ -42,11 +80,17 @@ def principal():
     # 1. La ligne de nouveautes.js pour la version en ligne
     v = json.loads(lire("version.json")).get("v")
     nv = lire("nouveautes.js")
-    m = re.search(r"\{v:" + str(v) + r',d:"[^"]+",l:\[(.*?)\]\}', nv, re.S)
+    m = re.search(r"\{v:" + str(v) + r',d:"[^"]+",l:\[(.*?)\](?:,aide:\[(.*?)\])?\}', nv, re.S)
     if not m:
         erreurs.append(f"nouveautes.js n’a pas de ligne pour la version {v} : écrire ce que la version change")
     elif not re.search(r'"[^"]{20,}"', m.group(1)):
         erreurs.append(f"la ligne de nouveautes.js pour la version {v} est vide ou trop courte")
+    erreurs += references_aide(nv)
+    # le contrôle se contrôle lui-même : une nouveauté sans référence, ou vers une fiche absente, doit être refusée
+    if not references_aide('{v:99999,d:"x",l:["une nouveauté d’essai assez longue"]}') or \
+       not references_aide('{v:99999,d:"x",l:["une nouveauté d’essai assez longue"],aide:["Fiche qui n’existe pas"]}') or \
+       not references_aide('{v:99999,d:"x",l:["une nouveauté d’essai assez longue"],aide:["perso:fiche_absente"]}'):
+        erreurs.append("le contrôle des références aide de nouveautes.js ne refuse plus une nouveauté sans réponse")
 
     # 2 et 3. Les fiches nouvelles et leurs questions au banc
     connues = {"q": set(), "perso": set()}
