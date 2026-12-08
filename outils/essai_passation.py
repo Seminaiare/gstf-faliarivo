@@ -3,9 +3,9 @@
 
 Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'est lu ni écrit dans la vraie.
 Les fonctions du fichier SQL 273 sont imitées dans le navigateur, avec les mêmes règles :
-lecture par le Père Préfet et le Père Recteur, écriture par le Père Préfet seul.
+lecture par le Père Préfet, le Père Recteur et le secrétariat ; écriture par le Père Préfet et le secrétariat (règle du 8 décembre 2026, fichier 276).
 Vérifie, sur téléphone (380 px) et sur ordinateur :
-  - les boutons « Passation des accès » et « Dossier de passation du mois » : Préfet et Recteur seulement ;
+  - les boutons « Passation des accès » et « Dossier de passation du mois » : Préfet, Recteur et secrétariat ; pas un professeur ;
   - sans le fichier 273, un message clair ;
   - la liste s'affiche ; le Recteur la lit sans pouvoir la modifier ; le Préfet note « vérifié » et l'enveloppe ;
   - un texte qui ressemble à un mot de passe ou à une clé est refusé avant tout envoi ;
@@ -36,7 +36,7 @@ IMITATION = r"""
       if (!n.startsWith('acces_')) return rpc(n, a);
       window.__appels.push({ rpc: n, a });
       if (!window.__ACC_SQL) return Promise.resolve({ data: null, error: { message: 'Could not find the function public.' + n, code: 'PGRST202' } });
-      const p = role() === 'prefet', r = p || role() === 'recteur';
+      const p = role() === 'prefet' || role() === 'secretariat', r = p || role() === 'recteur';
       if (n === 'acces_lire') return Promise.resolve(r ? { data: JSON.parse(JSON.stringify(__ACC)), error: null } : { data: null, error: { message: 'Réservé', code: '42501' } });
       if (!p) return Promise.resolve({ data: null, error: { message: 'Réservé au Père Préfet', code: '42501' } });
       if (n === 'acces_verifie') { const c = __ACC.comptes.find(x => x.id === a.p_id); c && (c.verifie_le = TODAY); return Promise.resolve({ data: !!c, error: null }); }
@@ -61,6 +61,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 pb = []
 PREFET = "{type:'enseignant',role:'prefet',id:'p1',email:'p@gstf-faliarivo.ovh',nom:'ESSAI',prenoms:'Préfet'}"
 RECTEUR = "{type:'enseignant',role:'recteur',id:'r1',email:'r@gstf-faliarivo.ovh',nom:'ESSAI',prenoms:'Recteur'}"
+PROF = "{type:'enseignant',role:'',id:'p1',email:'p@gstf-faliarivo.ovh',nom:'ESSAI',prenoms:'Professeur'}"
 SECR = "{type:'enseignant',role:'secretariat',id:'s1',email:'s@gstf-faliarivo.ovh',nom:'ESSAI',prenoms:'Secrétaire'}"
 
 
@@ -95,10 +96,22 @@ def essai(largeur, nom):
         pg.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
         pg.wait_for_timeout(1500)
 
-        connecter(pg, SECR)
+        connecter(pg, PROF)
         ouvrir_aide(pg)
         if pg.locator("#aidePassation").count():
-            pb.append(f"[{nom}] le secrétariat voit « Passation des accès »")
+            pb.append(f"[{nom}] un professeur voit « Passation des accès »")
+
+        # secrétariat : lit et modifie (règle du 8 décembre 2026)
+        pg.evaluate("window.__ACC_SQL = true")
+        connecter(pg, SECR)
+        ouvrir_aide(pg)
+        if not pg.locator("#aidePassation").count():
+            pb.append(f"[{nom}] le secrétariat ne voit pas « Passation des accès »")
+        else:
+            pg.click("#aidePassation")
+            pg.wait_for_timeout(400)
+            if "OVH" not in pg.inner_text("#aideRes") or not pg.locator("#aideRes [data-acc-ok]").count():
+                pb.append(f"[{nom}] secrétariat : liste absente, ou boutons de modification absents")
 
         # Recteur : lit sans modifier
         connecter(pg, RECTEUR)
@@ -177,7 +190,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Passation des accès et dossier du mois (H6, J1)", ""]
-lignes.append("- ✅ Préfet et Recteur seulement ; Recteur en lecture ; « vérifié » et enveloppe notés ; mot de passe refusé avant l’envoi ; rappel de l’enveloppe ; dossier du mois complet et sans secret (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ Préfet, Recteur et secrétariat seulement ; Recteur en lecture, secrétariat en écriture ; « vérifié » et enveloppe notés ; mot de passe refusé avant l’envoi ; rappel de l’enveloppe ; dossier du mois complet et sans secret (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

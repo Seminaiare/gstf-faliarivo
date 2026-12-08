@@ -181,6 +181,11 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_masquage.py .
 
+      - name: 2 duovicies. Documents, écran et journal (règles du 8 décembre 2026)
+        id: autorisations
+        continue-on-error: true
+        run: python3 outils/essai_autorisations.py .
+
       - name: 3. Correcteur de bibliographie (exemples de la Méthodologie)
         id: correcteur
         continue-on-error: true
@@ -242,7 +247,7 @@ jobs:
       - name: Verdict
         if: always()
         run: |
-          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.secrets.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ] || [ "${{ steps.ospa.outcome }}" != "success" ] || [ "${{ steps.factures.outcome }}" != "success" ] || [ "${{ steps.menu.outcome }}" != "success" ] || [ "${{ steps.hors_ligne.outcome }}" != "success" ] || [ "${{ steps.langue_aide.outcome }}" != "success" ] || [ "${{ steps.file_hl.outcome }}" != "success" ] || [ "${{ steps.edt.outcome }}" != "success" ] || [ "${{ steps.aide.outcome }}" != "success" ] || [ "${{ steps.documents.outcome }}" != "success" ] || [ "${{ steps.ecrire.outcome }}" != "success" ] || [ "${{ steps.erreurs.outcome }}" != "success" ] || [ "${{ steps.valider.outcome }}" != "success" ] || [ "${{ steps.impression.outcome }}" != "success" ] || [ "${{ steps.csp.outcome }}" != "success" ] || [ "${{ steps.exercice.outcome }}" != "success" ] || [ "${{ steps.donnees.outcome }}" != "success" ] || [ "${{ steps.former.outcome }}" != "success" ] || [ "${{ steps.libelles.outcome }}" != "success" ] || [ "${{ steps.couverture.outcome }}" != "success" ] || [ "${{ steps.relecture.outcome }}" != "success" ] || [ "${{ steps.fini.outcome }}" != "success" ] || [ "${{ steps.memoire.outcome }}" != "success" ] || [ "${{ steps.panne.outcome }}" != "success" ] || [ "${{ steps.confidentiel.outcome }}" != "success" ] || [ "${{ steps.passation.outcome }}" != "success" ] || [ "${{ steps.jalons.outcome }}" != "success" ] || [ "${{ steps.consequences.outcome }}" != "success" ] || [ "${{ steps.masquage.outcome }}" != "success" ]; then
+          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.secrets.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ] || [ "${{ steps.ospa.outcome }}" != "success" ] || [ "${{ steps.factures.outcome }}" != "success" ] || [ "${{ steps.menu.outcome }}" != "success" ] || [ "${{ steps.hors_ligne.outcome }}" != "success" ] || [ "${{ steps.langue_aide.outcome }}" != "success" ] || [ "${{ steps.file_hl.outcome }}" != "success" ] || [ "${{ steps.edt.outcome }}" != "success" ] || [ "${{ steps.aide.outcome }}" != "success" ] || [ "${{ steps.documents.outcome }}" != "success" ] || [ "${{ steps.ecrire.outcome }}" != "success" ] || [ "${{ steps.erreurs.outcome }}" != "success" ] || [ "${{ steps.valider.outcome }}" != "success" ] || [ "${{ steps.impression.outcome }}" != "success" ] || [ "${{ steps.csp.outcome }}" != "success" ] || [ "${{ steps.exercice.outcome }}" != "success" ] || [ "${{ steps.donnees.outcome }}" != "success" ] || [ "${{ steps.former.outcome }}" != "success" ] || [ "${{ steps.libelles.outcome }}" != "success" ] || [ "${{ steps.couverture.outcome }}" != "success" ] || [ "${{ steps.relecture.outcome }}" != "success" ] || [ "${{ steps.fini.outcome }}" != "success" ] || [ "${{ steps.memoire.outcome }}" != "success" ] || [ "${{ steps.panne.outcome }}" != "success" ] || [ "${{ steps.confidentiel.outcome }}" != "success" ] || [ "${{ steps.passation.outcome }}" != "success" ] || [ "${{ steps.jalons.outcome }}" != "success" ] || [ "${{ steps.consequences.outcome }}" != "success" ] || [ "${{ steps.masquage.outcome }}" != "success" ] || [ "${{ steps.autorisations.outcome }}" != "success" ]; then
             echo "❌ Le garde-fou a trouvé un problème : voir le résumé du run (en haut de la page)."
             exit 1
           fi

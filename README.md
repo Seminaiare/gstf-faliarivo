@@ -46,7 +46,7 @@ Les essais du garde-fou tournent avec une **fausse base** (`outils/fausse_base_e
 
 ## 4. Les fichiers SQL (changer la base)
 
-- Ils sont numérotés à la suite. **Prochain numéro libre : 275** (271 : v855 ; 272 : v856 ; 273 : v859 ; 274 : v866). Tenir le registre des numéros dans le dossier de passation, pour ne jamais donner deux fois le même.
+- Ils sont numérotés à la suite. **Prochain numéro libre : 277** (271 : v855 ; 272 : v856 ; 273 : v859 ; 274 : v866 ; 275 : préparé puis remplacé, jamais exécuté ; 276 : règles du 8 décembre 2026). Tenir le registre des numéros dans le dossier de passation, pour ne jamais donner deux fois le même.
 - Ils ne vont **jamais** dans ce dépôt public : dans le dépôt privé `gstf-sauvegarde/supabase`.
 - Chacun s’essaie d’abord sur le projet d’essai, puis s’exécute d’un bloc dans Supabase › SQL Editor, et finit par une lecture de contrôle qui ne montre que des nombres.
 - Une nouvelle fonction de la base n’a aucun droit par défaut : accorder `EXECUTE` explicitement, et contrôler les droits dans la fonction.

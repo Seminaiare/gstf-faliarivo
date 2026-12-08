@@ -9,7 +9,8 @@ Vérifie, sur téléphone (380 px) et sur ordinateur :
   - pas un jalon à plus de 21 jours ; rien pour un compte qui n'est pas de l'administration ;
   - chaque jalon connu mène aux réponses de l'Aide qui disent comment le préparer, et ces réponses existent ;
   - « ✓ Fait » retire le jalon, et il ne revient pas ; il est aussi noté dans la base (v866) ;
-  - le Recteur, traité comme un autre professeur, ne reçoit aucune alerte de jalon ni bouton « Fait » (v869) ;
+  - règle du 8 décembre 2026 : le Recteur et le secrétariat voient les jalons, et ceux passés sans être cochés ;
+    seul le Père Préfet a le bouton « ✓ Fait » ;
   - aucune erreur JavaScript.
 Usage : python3 outils/essai_jalons.py [dossier du dépôt]"""
 import functools, http.server, os, re, sys, threading
@@ -106,10 +107,18 @@ def essai(largeur, nom):
               sb.rpc = (n, a) => n === 'jalons_faits_lire' ? Promise.resolve({ data: window.__faits.map(c => ({ cle: c })), error: null }) : rpc(n, a); }
             state.profil = {type:'enseignant',role:'recteur',id:'r1',email:'r@gstf-faliarivo.ovh',nom:'ESSAI',prenoms:'Recteur'}; }""")
         t3, _, _ = carte(pg)
-        if "Pas encore marqué fait" in t3:
-            pb.append(f"[{nom}] le Recteur reçoit encore une alerte de jalon (il est traité comme un autre professeur)")
+        if "Pas encore marqué fait : Réunion des enseignants" not in t3:
+            pb.append(f"[{nom}] le Recteur ne voit pas un jalon passé non coché")
+        if "Fête patronale" in t3:
+            pb.append(f"[{nom}] le Recteur voit en retard un jalon déjà coché")
         if "✓ Fait" in t3:
-            pb.append(f"[{nom}] le Recteur (lecture seule) a un bouton « ✓ Fait »")
+            pb.append(f"[{nom}] le Recteur a un bouton « ✓ Fait » (réservé au Père Préfet)")
+        pg.evaluate("() => { state.profil = {type:'enseignant',role:'secretariat',id:'s1',email:'s@gstf-faliarivo.ovh',nom:'ESSAI',prenoms:'Secrétaire'}; }")
+        t4, _, _ = carte(pg)
+        if "Pas encore marqué fait : Réunion des enseignants" not in t4 or "À préparer" not in t4:
+            pb.append(f"[{nom}] le secrétariat ne voit pas les jalons")
+        if "✓ Fait" in t4:
+            pb.append(f"[{nom}] le secrétariat a un bouton « ✓ Fait » (réservé au Père Préfet)")
         for x in err:
             pb.append(f"[{nom}] erreur JavaScript : {x[:160]}")
         b.close()
