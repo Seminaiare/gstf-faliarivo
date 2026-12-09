@@ -146,3 +146,4 @@ veille_securite
 conf_journal
 jalons_faits
 doc_autorisations
+cloche_vus
