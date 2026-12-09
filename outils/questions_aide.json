@@ -7304,6 +7304,21 @@
    "role": "s",
    "q": "qui valide le choix du directeur de TP ?",
    "attendu": "Demandes de directeur de TP : les valider ou les refuser"
+  },
+  {
+   "role": "s",
+   "q": "importer la répartition des tp depuis une photo",
+   "attendu": "Lire une feuille de répartition des TP (photo, scan, PDF, Word, Excel) sans tout saisir"
+  },
+  {
+   "role": "s",
+   "q": "lire la feuille des travaux pratiques scannée",
+   "attendu": "Lire une feuille de répartition des TP (photo, scan, PDF, Word, Excel) sans tout saisir"
+  },
+  {
+   "role": "s",
+   "q": "répartition des tp depuis un fichier word ou pdf",
+   "attendu": "Lire une feuille de répartition des TP (photo, scan, PDF, Word, Excel) sans tout saisir"
   }
  ],
  "detresse": [

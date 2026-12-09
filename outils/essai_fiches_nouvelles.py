@@ -22,6 +22,9 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
   1 septies. (v913) Demandes de directeur : l’étudiant choisit un cours (enseignant déjà fait grisé avec « va voir le Père
      Préfet », cours complet grisé, plus de choix direct du directeur) ; la demande attend ; le secrétariat la voit sans la
      valider ; les demandes sont rangées par professeur puis par année ; la validation du Préfet donne le directeur.
+  1 octies. (v916) Lire une feuille de répartition : cours reconnus dans l’en-tête (même coupé), noms rapprochés des
+     étudiants (numéro, prénoms, deux homonymes « à vérifier »), lecture en lignes (Excel, Word, CSV) et par positions
+     (PDF, photo) ; un CSV lu de bout en bout remplit la répartition sans rien enregistrer.
   2. (v895) Économat › « Factures émises » (table economat_documents imitée, avec les règles du SQL 279 : numéro donné
      par la base dans l’ordre, jamais redonné ; un document émis ne se modifie plus). Remplissage par les pensions
      d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
@@ -347,6 +350,48 @@ def essai_demandes(pg, nom):
         pb.append(f"[{nom}] demandes : la validation du Préfet est fausse : {r}")
     pg.evaluate("() => { const d = document.querySelector('dialog [data-tpd-f]'); d && d.click(); sb.rpc = window.__rpcD; }")
 
+def essai_feuille(pg, nom):
+    r = pg.evaluate("""() => { const C = (COURS || []).filter(c => !/latin|grec|hebra/i.test(c.nom));
+        return ['Patrologie', 'Synoptique', 'Epitre Catholique', 'Saint Marc', 'Dogmatique spéciale', 'Trinité', 'Patrologi', 'A rendre le 10 Décembre 2026'].map(h => (tprTrouverCours(h, C, 3) || {}).nom || null); }""")
+    if r != ["Patrologie II", "Évangiles synoptiques", "Épîtres catholiques et Hébreux", "Théologie de saint Marc", "Dogmatique spéciale", "Trinité", "Patrologie II", None]:
+        pb.append(f"[{nom}] feuille : cours reconnus faux : {r}")
+    E = """[{id: 1, nom: 'RAKOTO', prenoms: 'Toky Jean', numero: 5}, {id: 2, nom: 'RANDRIA', prenoms: 'Jean Claude', numero: 20}, {id: 3, nom: 'RABE', prenoms: 'Jean Claude', numero: 37},
+             {id: 4, nom: 'RAZAFY', prenoms: 'Dominique', numero: 8}, {id: 5, nom: 'RANDRIA', prenoms: 'Dominique Paul', numero: 9}, {id: 6, nom: 'SOA', prenoms: 'Jean de la Croix', numero: 11}]"""
+    r = pg.evaluate("(L) => ['Toky', 'J.Claude(N°20)', 'J.Claude(n°37)', 'Dominique', 'Jean de la Croix', 'Inconnu'].map(t => { const x = tprTrouverEtu(t, L); return [x.etat, x.e ? x.e.id : null]; })", pg.evaluate("() => " + E))
+    if r != [["ok", 1], ["ok", 2], ["ok", 3], ["doute", None], ["ok", 6], ["absent", None]]:
+        pb.append(f"[{nom}] feuille : noms reconnus faux : {r}")
+    # tableau en lignes (Excel, Word, CSV)
+    r = pg.evaluate("""() => { const C = (COURS || []).filter(c => !/latin/i.test(c.nom));
+        const rows = [['TRAVAUX PRATIQUES AIII', '', ''], ['Patrologie', 'Trinité', 'Saint Marc'], ['Toky', 'Gabriel', 'Nestor'], ['Rolland', '', 'Fano'], ['A rendre le 10 Décembre 2026', '', '']];
+        return tprGrilleLignes(rows, C, 3).map(x => x.cours.nom + ' : ' + x.txt); }""")
+    if r != ["Patrologie II : Toky", "Trinité : Gabriel", "Théologie de saint Marc : Nestor", "Patrologie II : Rolland", "Théologie de saint Marc : Fano"]:
+        pb.append(f"[{nom}] feuille : lecture en lignes fausse : {r}")
+    # mots placés (PDF, photo) : en-tête coupé (« Patrologi » « e »), noms en deux mots, colonnes rapprochées
+    r = pg.evaluate("""() => { const C = (COURS || []).filter(c => !/latin/i.test(c.nom)), m = (t, x, y) => ({t, x, y, w: t.length * 6, h: 10});
+        const it = [m('TRAVAUX', 150, 5), m('PRATIQUES', 210, 5), m('Patrologi', 10, 30), m('e', 10, 42), m('Trinité', 120, 30), m('Saint', 230, 30), m('Marc', 266, 30),
+          m('Toky', 12, 60), m('Gabriel', 121, 60), m('Nestor', 232, 60), m('Jean', 12, 80), m('de', 42, 80), m('la', 56, 80), m('Croix', 70, 80), m('J.Claude(n°64)', 230, 80), m('A', 100, 200), m('rendre', 110, 200)];
+        return tprGrillePlacee(it, C, 3).map(x => x.cours.nom + ' : ' + x.txt); }""")
+    if r != ["Patrologie II : Toky", "Patrologie II : Jean de la Croix", "Trinité : Gabriel", "Théologie de saint Marc : Nestor", "Théologie de saint Marc : J.Claude(n°64)"]:
+        pb.append(f"[{nom}] feuille : lecture par positions fausse : {r}")
+    # de bout en bout : un fichier CSV lu dans la répartition, vérifié, puis placé dans la liste (sans enregistrer)
+    pg.evaluate("() => { const E = window.__DB.etudiants; E.push({id: 741, nom: 'RAKOTONIRINA', prenoms: 'Toky', annee: 3, actif: true, numero: 31}, {id: 742, nom: 'RAZAKA', prenoms: 'Gabriel', annee: 3, actif: true, numero: 32}); TPD.parEtu = {}; }")
+    pg.evaluate("tpRepartDlg()")
+    pg.wait_for_timeout(900)
+    pg.evaluate("() => { const s = document.querySelector('dialog [data-tpr=\"an\"]'); s.value = '3'; s.dispatchEvent(new Event('change')); }")
+    pg.set_input_files("dialog [data-tpr='lire']", files=[{"name": "repartition.csv", "mimeType": "text/csv", "buffer": "Patrologie;Trinité\nToky;Gabriel\nPersonne;\n".encode("utf-8")}])
+    pg.wait_for_timeout(900)
+    tx = pg.evaluate("(() => { const d = [...document.querySelectorAll('dialog')].pop(); return d.textContent; })()")
+    if "2 sûr(s)" not in tx or "1 non trouvé(s)" not in tx:
+        pb.append(f"[{nom}] feuille : vérification de la lecture fausse : {tx[:200]}")
+    pg.evaluate("[...document.querySelectorAll('dialog')].pop().querySelector('[data-tl=\"ok\"]').click()")
+    pg.wait_for_timeout(400)
+    v = pg.evaluate("[document.querySelector('dialog [data-tpr-e=\"741\"] [data-tpr-c]').value, document.querySelector('dialog [data-tpr-e=\"742\"] [data-tpr-c]').value]")
+    if v != ["3PAT", "2TRI"]:
+        pb.append(f"[{nom}] feuille : les choix lus ne sont pas placés dans la répartition : {v}")
+    if pg.evaluate("window.__DB.travaux_tp.some(r => r.etudiant_id === 741)"):
+        pb.append(f"[{nom}] feuille : la lecture a enregistré sans « Enregistrer »")
+    pg.evaluate("document.querySelector('dialog [data-tpr=\"fermer\"]').click()")
+
 DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
   const q = () => { const o = {f: [], eq(k, v) { o.f.push([k, v]); return o; }, order() { return o; }, select() { return o; },
       then(r, j) { const d = T.rangs.filter((x) => o.f.every(([k, v]) => x[k] === v)).sort((a, b) => b.numero - a.numero); return Promise.resolve({data: d, error: null}).then(r, j); }}; return o; };
@@ -570,6 +615,8 @@ def essai(largeur, nom):
         essai_repart(pg, nom)
         essai_demandes(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
+        essai_feuille(pg, nom)
+        pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_factures(pg, nom, invites)
         essai_commandes(pg, nom, invites)
@@ -586,7 +633,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fiches ajoutées le 9 décembre", ""]
-lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; consignes (fiche, étudiant, retard) ; saisie groupée des notes (seuls ses étudiants, 0 à 20, validé ou à refaire) ; le directeur note dans son portail ; répartition par cours (directeur, catégorie, 12 au plus, un TP par professeur) ; demandes des étudiants validées par le Préfet seul ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; consignes (fiche, étudiant, retard) ; saisie groupée des notes (seuls ses étudiants, 0 à 20, validé ou à refaire) ; le directeur note dans son portail ; répartition par cours (directeur, catégorie, 12 au plus, un TP par professeur) ; demandes des étudiants validées par le Préfet seul ; lecture d’une feuille (photo, PDF, Word, Excel) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
