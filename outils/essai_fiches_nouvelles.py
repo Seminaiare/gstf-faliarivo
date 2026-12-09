@@ -35,6 +35,8 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
      personnelle (profil, carte), tout effacé à la déconnexion.
   1 terdecies. (v923) « Premiers pas » : seulement en 1re année ; photo et carte lues dans la fiche ; « C’est déjà fait »
      gardé dans cloche_vus ; le cadre disparaît quand tout est fait.
+  1 quaterdecies. (v926) Signes de décrochage : l’étudiant voit ses deux chiffres et leurs seuils ; la liste du Préfet
+     n’apparaît que pour le Préfet.
   2. (v895) Économat › « Factures émises » (table economat_documents imitée, avec les règles du SQL 279 : numéro donné
      par la base dans l’ordre, jamais redonné ; un document émis ne se modifie plus). Remplissage par les pensions
      d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
@@ -533,6 +535,23 @@ def essai_premiers_pas(pg, nom):
     if r["fin"].strip():
         pb.append(f"[{nom}] premiers pas : le cadre reste quand tout est fait : {r['fin'][:200]}")
 
+def essai_decrochage(pg, nom):
+    """v926 : « Ce que voit le Père Préfet » (étudiant) et la liste des signes (Préfet seul)."""
+    r = pg.evaluate("""async () => { const o = {}, p0 = state.profil, z = document.querySelector('#stuSignaux'), y = document.querySelector('#entDecrochage');
+        window.__RPC = {decrochage_mes_signaux: {absences: 4, devoirs: 0, seuils: {absences: 3, devoirs: 2, jours: 30}, transmis: true},
+                        decrochage_liste: [{etudiant_id: 1, nom: 'RETARD', prenoms: 'Jean', annee: 2, absences: 4, devoirs: 0, signaux: ['4 absence(s) non excusée(s)']}], est_prefet: true};
+        try { await chargerMorceau('portail');
+          state.profil = {type: 'etudiant', id: 797, annee: 1, nom: 'SIGNAUX'}; await renderStuSignaux(); o.etu = z.textContent.replace(/\\s+/g, ' ');
+          state.profil = {type: 'enseignant', role: 'prefet', id: 1, nom: 'PREFET'}; await renderDecrochage(); o.pre = y.textContent.replace(/\\s+/g, ' ');
+          window.__RPC.est_prefet = false; state.profil = {type: 'enseignant', role: 'secretariat', id: 6, nom: 'SEC'}; await renderDecrochage(); o.sec = y.textContent.trim();
+          return o; } finally { state.profil = p0; delete window.__RPC; z.innerHTML = ''; y.innerHTML = ''; } }""")
+    if "un seuil est dépassé" not in r["etu"] or "4" not in r["etu"] or "seuil : 3" not in r["etu"]:
+        pb.append(f"[{nom}] décrochage : l’étudiant ne voit pas ce qui est transmis : {r['etu'][:200]}")
+    if "RETARD" not in r["pre"] or "4 absence" not in r["pre"]:
+        pb.append(f"[{nom}] décrochage : la liste du Préfet est fausse : {r['pre'][:200]}")
+    if r["sec"]:
+        pb.append(f"[{nom}] décrochage : la liste est visible hors du Préfet : {r['sec'][:120]}")
+
 DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
   const q = () => { const o = {f: [], eq(k, v) { o.f.push([k, v]); return o; }, order() { return o; }, select() { return o; },
       then(r, j) { const d = T.rangs.filter((x) => o.f.every(([k, v]) => x[k] === v)).sort((a, b) => b.numero - a.numero); return Promise.resolve({data: d, error: null}).then(r, j); }}; return o; };
@@ -756,6 +775,7 @@ def essai(largeur, nom):
         essai_jailu(pg, nom)
         essai_pas_a_moi(pg, nom)
         essai_premiers_pas(pg, nom)
+        essai_decrochage(pg, nom)
         essai_directeur(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_repart(pg, nom)

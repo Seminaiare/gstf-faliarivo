@@ -7434,6 +7434,21 @@
    "role": "e",
    "q": "recevoir le résumé de ma semaine",
    "attendu": "« Point du dimanche soir » : ma semaine sur mon téléphone"
+  },
+  {
+   "role": "e",
+   "q": "qu'est-ce qui est transmis au Père Préfet sur moi",
+   "attendu": "« Ce que voit le Père Préfet » : les signes de décrochage"
+  },
+  {
+   "role": "e",
+   "q": "le préfet voit-il mes absences",
+   "attendu": "« Ce que voit le Père Préfet » : les signes de décrochage"
+  },
+  {
+   "role": "e",
+   "q": "c'est quoi les signes de décrochage",
+   "attendu": "« Ce que voit le Père Préfet » : les signes de décrochage"
   }
  ],
  "detresse": [
