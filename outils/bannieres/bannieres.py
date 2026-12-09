@@ -300,6 +300,13 @@ def main():
         log("facebook : déjà à jour (en-tête inchangé).")
         log("youtube : déjà à jour (en-tête inchangé).")
         return
+    # v937 : la fonction « inviter » récente répond {"ok": true, "etat": {"facebook": {"le", "essai", "erreur"}, …}} :
+    # une bannière est posée quand son essai vient d’aboutir (« le » = « essai ») sans erreur.
+    etat = rep.get("etat") or {}
+    for nom in ("facebook", "youtube"):
+        e = etat.get(nom) or {}
+        if not rep.get(nom) and e:
+            rep[nom] = {"ok": True} if e.get("le") and e.get("le") == e.get("essai") and not e.get("erreur") else {"erreur": e.get("erreur")}
     for nom in ("facebook", "youtube"):
         x = rep.get(nom) or {}
         if x.get("deja"):
