@@ -4537,18 +4537,20 @@ const nvLogo=()=>logoImg()||'<img class="pa-logo" src="/logo-144.webp" alt="">',
 function tpTravauxDeClasse(reg,an){return tpCasesTout(reg,{annee:an})[an]||[]}
 /* v902 : une fiche par directeur. On choisit le directeur, la classe et le travail, puis on coche ses étudiants ;
    le directeur est enregistré sur le relevé de chacun (table travaux_tp), et la fiche ne liste que ses étudiants. */
-const tpTravNom=T=>T.k==="symposium"?"Symposium":T.k==="cr"?"Compte rendu de lecture":"TP de matière n° "+T.n;
+const tpTravNom=T=>T.k==="symposium"?"Symposium":T.k==="cr"?"Compte rendu de lecture":"TP n° "+T.n+" (TP de matière)";
 function tpFicheNotesHtml(o){const an0=Number(String(ANNEE||"").slice(0,4))||new Date().getFullYear(),f=n=>String(Math.round(n*100)/100).replace(".",","),T=o.travail,
-  B="border:.6pt solid #000;padding:1.6mm 2mm;text-align:left;vertical-align:top",v=o.lignes.map(l=>l.r&&l.r.note!=null?Number(l.r.note):null).filter(n=>n!=null),moy=v.length?v.reduce((a,b)=>a+b,0)/v.length:null,
-  col2=T.k==="cr"?"Ouvrage lu":T.k==="symposium"?"Contribution":"Sujet",vide=Array.from({length:Math.max(0,3-o.lignes.length)},()=>`<tr>${[0,1,2,3].map(()=>`<td style="${B}">&nbsp;</td>`).join("")}</tr>`).join("");
-  return`<div class="pa-page fp-page"><div style="font-family:'Times New Roman',serif;font-size:11.5pt;color:#000">${nvEntete()}
-<h1 style="font-size:15pt;margin:3mm 0 2mm">FICHE DE NOTES · ${esc(tpTravNom(T).toUpperCase())}${o.matiere?" · "+esc(o.matiere.toUpperCase()):""}</h1>
-<p style="margin:0 0 1mm">Année académique ${an0}-${an0+1} · <b>${esc(anLabel(o.an))}</b></p>
-<p style="margin:0 0 4mm;font-size:13pt"><b>Directeur :</b> ${esc(o.directeur)} · ${o.lignes.length} étudiant${o.lignes.length>1?"s":""}${!o.vierge&&moy!=null?` · moyenne ${f(moy)}`:""}</p>
-<table style="width:100%;border-collapse:collapse"><thead><tr><th style="${B};width:11mm;text-align:right">N°</th><th style="${B};width:62mm">Nom et prénoms</th><th style="${B}">${col2}</th><th style="${B};width:24mm;text-align:center">Note /20</th></tr></thead><tbody>
-${o.lignes.map((l,i)=>{const e=l.e,r=l.r||{};return`<tr${e.numero!=null&&e.numero!==""?"":" data-sn"}><td style="${B};text-align:right">${esc(String(e.numero??i+1))}</td><td style="${B}"><b>${esc(String(e.nom||"").toUpperCase())}</b> ${esc(e.prenoms||"")}</td><td style="${B}">${esc(r.sujet||"")}</td><td style="${B};text-align:center">${o.vierge||r.note==null?"":esc(f(Number(r.note)))}</td></tr>`}).join("")}${vide}</tbody></table>
-<p style="font-size:9.5pt;margin:2mm 0 0">Un travail est validé à partir de ${esc(String(o.min))}/20. Plagiat ou copie : 0/20 (Méthodologie du GSTF, chap. V).</p>
-<div style="display:flex;justify-content:space-between;margin-top:8mm;break-inside:avoid"><p>Date : ....................................</p><div style="text-align:center;min-width:70mm">Le directeur<br>${esc(o.directeur)}<div style="height:18mm"></div></div></div>
+  B="border:.6pt solid #000;padding:1.4mm 2mm;text-align:left;vertical-align:middle;height:11mm",v=o.lignes.map(l=>l.r&&l.r.note!=null?Number(l.r.note):null).filter(n=>n!=null),moy=v.length?v.reduce((a,b)=>a+b,0)/v.length:null,
+  titre=T.k==="matiere"?"TP N° "+T.n:T.k==="cr"?"COMPTE RENDU DE LECTURE":"SYMPOSIUM",col2=T.k==="cr"?"Ouvrage lu":T.k==="symposium"?"Contribution":"Sujet",
+  dt=x=>x?fmtDate(x,{day:"numeric",month:"long",year:"numeric"}):"",dc=x=>x?fmtDate(x,{day:"2-digit",month:"2-digit",year:"numeric"}):"",
+  vide=Array.from({length:Math.max(0,3-o.lignes.length)},()=>`<tr>${[0,1,2,3,4,5,6].map(()=>`<td style="${B}">&nbsp;</td>`).join("")}</tr>`).join("");
+  return`<style>@page { size: A4 landscape; margin: 10mm; }</style><div class="pa-page fp-page"><div style="font-family:'Times New Roman',serif;font-size:11pt;color:#000">${nvEntete()}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;margin:2mm 0 3mm"><div><h1 style="font-size:17pt;margin:0">FICHE DE NOTES · ${esc(titre)}${o.matiere?" · "+esc(o.matiere.toUpperCase()):""}</h1>
+<p style="margin:1mm 0 0">Année académique ${an0}-${an0+1} · <b>${esc(anLabel(o.an))}</b> · <b>Directeur :</b> ${esc(o.directeur)} · ${o.lignes.length} étudiant${o.lignes.length>1?"s":""}${!o.vierge&&moy!=null?` · moyenne ${f(moy)}`:""}</p></div>
+<div style="border:.6pt solid #000;padding:2mm 4mm;min-width:70mm"><div><b>Nombre de pages demandé :</b> ${esc(o.pages||"..............")}</div><div><b>Remise au plus tard le :</b> ${esc(dt(o.limite)||"..............................")}</div></div></div>
+<table style="width:100%;border-collapse:collapse"><thead><tr><th style="${B};height:auto;width:9mm;text-align:right">N°</th><th style="${B};height:auto;width:62mm">Nom et prénoms</th><th style="${B};height:auto">${col2}</th><th style="${B};height:auto;width:26mm">Date de remise</th><th style="${B};height:auto;width:18mm;text-align:center">Nombre de pages</th><th style="${B};height:auto;width:42mm">Signature de l’étudiant à la remise</th><th style="${B};height:auto;width:18mm;text-align:center">Note /20</th></tr></thead><tbody>
+${o.lignes.map((l,i)=>{const e=l.e,r=l.r||{};return`<tr${e.numero!=null&&e.numero!==""?"":" data-sn"}><td style="${B};text-align:right">${esc(String(e.numero??i+1))}</td><td style="${B}"><b>${esc(String(e.nom||"").toUpperCase())}</b> ${esc(e.prenoms||"")}</td><td style="${B}">${esc(r.sujet||"")}</td><td style="${B}">${esc(dc(r.remis_le))}</td><td style="${B}"></td><td style="${B}"></td><td style="${B};text-align:center">${o.vierge||r.note==null?"":esc(f(Number(r.note)))}</td></tr>`}).join("")}${vide}</tbody></table>
+<p style="font-size:9pt;margin:2mm 0 0">Un travail est validé à partir de ${esc(String(o.min))}/20. Plagiat ou copie : 0/20 (Méthodologie du GSTF, chap. V).</p>
+<div style="display:flex;justify-content:space-between;margin-top:5mm;break-inside:avoid"><p>Date : ....................................</p><div style="text-align:center;min-width:70mm">Le directeur<br>${esc(o.directeur)}<div style="height:16mm"></div></div></div>
 <p style="font-size:7.5pt;color:#555">${esc(listeAJour(o.lignes.length))}</p></div></div>`}
 async function tpFicheNotesDlg(){if(!isAdmin()){toast("Réservé à l’administration","","warn");return}
   const reg=await tpReglages(),ok=await tpCharger();if(!ok){toast("Travaux pratiques indisponibles",TPD.manque?"Exécutez d’abord le fichier 178_travaux_pratiques.sql dans Supabase.":"La liste des travaux n’a pas pu être lue.","bad");return}
@@ -4560,6 +4562,8 @@ async function tpFicheNotesDlg(){if(!isAdmin()){toast("Réservé à l’administ
     <div class="grid sm:grid-cols-2 gap-3"><label class="text-sm sm:col-span-2"><span class="block font-semibold mb-1">Directeur *</span><select class="field" data-tpf="dir"><option value="">— choisir</option>${profs.map(([k,o])=>`<option value="${esc(k)}">${esc(o.n)}</option>`).join("")}</select></label>
     <label class="text-sm"><span class="block font-semibold mb-1">Classe</span><select class="field" data-tpf="an">${[1,2,3].map(a=>`<option value="${a}">${anLabel(a)}</option>`).join("")}</select></label>
     <label class="text-sm"><span class="block font-semibold mb-1">Travail</span><select class="field" data-tpf="tr"></select></label>
+    <label class="text-sm"><span class="block font-semibold mb-1">Nombre de pages demandé</span><input class="field" data-tpf="pages" maxlength="30" placeholder="ex. 15 à 20"></label>
+    <label class="text-sm"><span class="block font-semibold mb-1">Remise au plus tard le</span><input class="field" type="date" data-tpf="limite"></label>
     <label class="text-sm sm:col-span-2" data-tpf="matW"><span class="block font-semibold mb-1">Matière du TP</span><select class="field" data-tpf="mat"><option value="">—</option>${Object.entries(TP_MAT).map(([k,[n]])=>`<option value="${k}">${esc(n)}</option>`).join("")}</select></label></div>
     <div><p class="text-sm font-semibold mb-1">Ses étudiants <span class="font-normal text-muted" data-tpf="nb"></span></p><input class="field mb-1" data-tpf="cherche" placeholder="Rechercher un nom" aria-label="Rechercher un étudiant"><div data-tpf="liste" class="border border-line rounded-lg p-2 flex flex-col gap-1" style="max-height:38vh;overflow:auto"></div></div>
     <fieldset class="text-sm flex flex-col gap-1"><legend class="font-semibold mb-1">Notes</legend><label class="flex gap-2 items-center"><input type="radio" name="tpfv" value="1" checked> À remplir à la main</label><label class="flex gap-2 items-center"><input type="radio" name="tpfv" value="0"> Avec les notes déjà saisies</label></fieldset>
@@ -4586,7 +4590,7 @@ async function tpFicheNotesDlg(){if(!isAdmin()){toast("Réservé à l’administ
       if(!res)continue;if(res.error){err=res.error;break}const h=TPD.parEtu[e.id]||(TPD.parEtu[e.id]=[]),k=h.findIndex(y=>y.id===res.data.id);k>=0?h[k]=res.data:h.push(res.data)}
     ev.target.disabled=!1;if(err)return toast("Non enregistré",errText(err),"bad");
     const lignes=L.filter(e=>coche.has(e.id)).map(e=>({e,r:ligne(e,Tx)}));toast("Directeur enregistré",`${nomDir} · ${lignes.length} étudiant(s)`);
-    printPages(tpFicheNotesHtml({travail:Tx,an,lignes,vierge:d.querySelector('input[name="tpfv"]:checked').value==="1",directeur:nomDir,matiere:Tx.k==="matiere"&&m?TP_MAT[m][0]:"",min:Number(reg.note_min)||10}));liste()};
+    printPages(tpFicheNotesHtml({travail:Tx,an,lignes,vierge:d.querySelector('input[name="tpfv"]:checked').value==="1",directeur:nomDir,matiere:Tx.k==="matiere"&&m?TP_MAT[m][0]:"",pages:q("pages").value.trim(),limite:q("limite").value,min:Number(reg.note_min)||10}));liste()};
   maj()}
 document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#tpFicheNotes")&&tpFicheNotesDlg()});
 

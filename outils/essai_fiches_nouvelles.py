@@ -84,13 +84,13 @@ def essai_tp(pg, nom):
     pg.wait_for_timeout(300)
     if pg.evaluate("window.__IMPR.length"):
         pb.append(f"[{nom}] TP : une fiche sans étudiant coché a été imprimée")
-    pg.evaluate("() => { document.querySelectorAll('dialog [data-tpe] input').forEach(c => c.checked = true); document.querySelector('dialog [data-tpf=\"imp\"]').click(); }")
+    pg.evaluate("() => { document.querySelector('dialog [data-tpf=\"pages\"]').value = '15 à 20'; document.querySelector('dialog [data-tpf=\"limite\"]').value = '2027-01-15'; document.querySelectorAll('dialog [data-tpe] input').forEach(c => c.checked = true); document.querySelector('dialog [data-tpf=\"imp\"]').click(); }")
     pg.wait_for_timeout(800)
     rows = pg.evaluate("(window.__DB.travaux_tp || []).filter(r => r.case_tp === 'matiere' && r.numero === 1).map(r => [r.etudiant_id, r.directeur_id, r.directeur, r.matiere, r.annee])")
     if sorted(rows) != sorted([[701, k, knom, "dogmatique", 1], [702, k, knom, "dogmatique", 1]]):
         pb.append(f"[{nom}] TP : directeur mal enregistré sur les relevés : {rows}")
     r = lignes_impr(pg)
-    if [l[1] for l in r["l"]] != ["ANDRIA Marc", "RAKOTO Jean"] or knom not in r["texte"] or "TP DE MATIÈRE N° 1 · DOGMATIQUE" not in r["titre"] or "Le directeur" not in r["texte"]:
+    if [l[1] for l in r["l"]] != ["ANDRIA Marc", "RAKOTO Jean"] or knom not in r["texte"] or "TP N° 1 · DOGMATIQUE" not in r["titre"] or "Signature de l’étudiant à la remise" not in r["texte"] or "Nombre de pages demandé : 15 à 20" not in r["texte"] or "Remise au plus tard le : 15 janvier 2027" not in r["texte"] or "Le directeur" not in r["texte"]:
         pb.append(f"[{nom}] TP : fiche du directeur fausse : {r['titre']} {r['l']}")
     if 'border:.6pt solid #000' not in pg.evaluate("window.__IMPR[0]"):
         pb.append(f"[{nom}] TP : les traits du tableau ne sont pas imposés à l’impression")
@@ -111,7 +111,7 @@ def essai_tp(pg, nom):
         document.querySelector('dialog input[name="tpfv"][value="0"]').checked = true; window.__IMPR = []; document.querySelector('dialog [data-tpf="imp"]').click(); }""", k)
     pg.wait_for_timeout(800)
     r = lignes_impr(pg)
-    if r["l"] != [["4", "RAKOTO Jean", "Ouvrage d’essai sur la grâce", "14,5"]]:
+    if r["l"] != [["4", "RAKOTO Jean", "Ouvrage d’essai sur la grâce", "", "", "", "14,5"]]:
         pb.append(f"[{nom}] TP : fiche du compte rendu avec les notes fausse : {r['l']}")
     pg.evaluate("document.querySelector('dialog [data-tpf=\"fermer\"]').click()")
 
