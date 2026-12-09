@@ -48,7 +48,7 @@ function q(table){
   return b;
 }
 const client={from:q,
-  rpc:(n,a)=>{window.__appels.push({rpc:n,a});return Promise.resolve({data:n==="est_prefet"?true:n==="doc_autorise"?!window.__DOC_REFUS:n==="doc_a_traiter"?(window.__DOC_ATTENTE||[]):n==="doc_mes_autorisations"?(window.__DOC_MES||[]):n==="tableau_de_bord"?{}:n==="edt_export_site"?(window.__EDT_SANS_EXPORT?null:JSON.parse(JSON.stringify(EDT_ESSAI))):n==="formation_suivi"?(window.__FORM_SUIVI||null):n==="formation_detail"?(window.__FORM_DETAIL||null):null,error:n==="formation_detail"&&window.__FORM_ERR?{message:window.__FORM_ERR}:null})},
+  rpc:(n,a)=>{window.__appels.push({rpc:n,a});return Promise.resolve({data:window.__RPC&&n in window.__RPC?window.__RPC[n]:n==="est_prefet"?true:n==="doc_autorise"?!window.__DOC_REFUS:n==="doc_a_traiter"?(window.__DOC_ATTENTE||[]):n==="doc_mes_autorisations"?(window.__DOC_MES||[]):n==="tableau_de_bord"?{}:n==="edt_export_site"?(window.__EDT_SANS_EXPORT?null:JSON.parse(JSON.stringify(EDT_ESSAI))):n==="formation_suivi"?(window.__FORM_SUIVI||null):n==="formation_detail"?(window.__FORM_DETAIL||null):null,error:n==="formation_detail"&&window.__FORM_ERR?{message:window.__FORM_ERR}:null})},
   functions:{invoke:async(n,{body})=>{window.__appels.push({fn:n,body});return {data:{identifiant:"m2."+(body.memoire_id||"x"),mot_de_passe:"Abc-"+Math.floor(Math.random()*9999),memoire_id:body.memoire_id},error:null}}},
   storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:"about:blank"}}),getPublicUrl:()=>({data:{publicUrl:""}}),list:async()=>({data:[],error:null}),upload:async()=>({data:null,error:null})})},
   channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},

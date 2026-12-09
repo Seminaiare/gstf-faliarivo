@@ -7319,6 +7319,21 @@
    "role": "s",
    "q": "répartition des tp depuis un fichier word ou pdf",
    "attendu": "Lire une feuille de répartition des TP (photo, scan, PDF, Word, Excel) sans tout saisir"
+  },
+  {
+   "role": "e",
+   "q": "qu'est-ce que je dois rendre",
+   "attendu": "« À faire » : toutes mes échéances (devoirs, TP, examens, livres) en un seul cadre"
+  },
+  {
+   "role": "e",
+   "q": "mes échéances",
+   "attendu": "« À faire » : toutes mes échéances (devoirs, TP, examens, livres) en un seul cadre"
+  },
+  {
+   "role": "e",
+   "q": "liste de ce que j'ai à faire",
+   "attendu": "« À faire » : toutes mes échéances (devoirs, TP, examens, livres) en un seul cadre"
   }
  ],
  "detresse": [

@@ -25,6 +25,8 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
   1 octies. (v916) Lire une feuille de répartition : cours reconnus dans l’en-tête (même coupé), noms rapprochés des
      étudiants (numéro, prénoms, deux homonymes « à vérifier »), lecture en lignes (Excel, Word, CSV) et par positions
      (PDF, photo) ; un CSV lu de bout en bout remplit la répartition sans rien enregistrer.
+  1 nonies. (v917) « À faire » en tête du Portail Étudiant : devoirs non remis (et en retard), TP de l’année avec leur
+     date limite, examens dans les 15 jours, livres à rendre ; le plus urgent en tête, rien de remis ni de lointain.
   2. (v895) Économat › « Factures émises » (table economat_documents imitée, avec les règles du SQL 279 : numéro donné
      par la base dans l’ordre, jamais redonné ; un document émis ne se modifie plus). Remplissage par les pensions
      d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
@@ -392,6 +394,33 @@ def essai_feuille(pg, nom):
         pb.append(f"[{nom}] feuille : la lecture a enregistré sans « Enregistrer »")
     pg.evaluate("document.querySelector('dialog [data-tpr=\"fermer\"]').click()")
 
+def essai_afaire(pg, nom):
+    """v917 : « À faire » réunit devoirs non remis, TP (date limite), demande en attente, examens à 15 jours, livres."""
+    r = pg.evaluate("""async () => { const D = window.__DB, j = n => iso(new Date(Date.now() + n * 864e5));
+        (D.devoirs = D.devoirs || []).push({id: 9101, titre: 'Dissertation Trinité', date_limite: j(4) + 'T12:00:00', type: 'devoir'}, {id: 9102, titre: 'Fiche de lecture', date_limite: j(-2) + 'T12:00:00', type: 'devoir'}, {id: 9103, titre: 'Déjà remis', date_limite: j(6) + 'T12:00:00', type: 'devoir'});
+        (D.remises = D.remises || []).push({id: 9201, devoir_id: 9103, etudiant_id: 790});
+        (D.examens_calendrier = D.examens_calendrier || []).push({id: 9301, annee_academique: ANNEE, classe: 1, jour: j(7), intitule: 'Examen de latin'}, {id: 9302, annee_academique: ANNEE, classe: 1, jour: j(40), intitule: 'Examen lointain'});
+        window.__RPC = {mes_prets: [{titre: 'Confessions', retour_prevu: j(-1), rendu_le: null}, {titre: 'Rendu', retour_prevu: j(-5), rendu_le: j(-4)}]};
+        const p0 = state.profil; state.profil = {type: 'etudiant', id: 790, annee: 1, nom: 'AFAIRE', prenoms: 'Essai'};
+        const z = document.querySelector('#stuAFaire');
+        try { await chargerMorceau('portail'); await renderStuAFaire(); return [...z.querySelectorAll('[data-afaire]')].map(b => b.textContent.replace(/\\s+/g, ' ').trim()); }
+        finally { state.profil = p0; delete window.__RPC; } }""")
+    t = " | ".join(r)
+    for x in ["Dissertation Trinité", "Fiche de lecture", "Examen de latin", "Confessions"]:
+        if x not in t:
+            pb.append(f"[{nom}] à faire : « {x} » manque : {t[:300]}")
+    for x in ["Déjà remis", "Examen lointain", "Rendu"]:
+        if x in t:
+            pb.append(f"[{nom}] à faire : « {x} » ne devrait pas y être")
+    if r and "Fiche de lecture" not in r[0] and "Confessions" not in r[0]:
+        pb.append(f"[{nom}] à faire : le plus urgent (en retard) n’est pas en tête : {r[0][:80]}")
+    if "date dépassée" not in t or "en retard depuis" not in t:
+        pb.append(f"[{nom}] à faire : le retard n’est pas signalé : {t[:300]}")
+    tx = pg.evaluate("document.querySelector('#stuAFaire').textContent")
+    if "2 en retard" not in tx:
+        pb.append(f"[{nom}] à faire : le compte des retards est faux : {tx[:120]}")
+    pg.evaluate("document.querySelector('#stuAFaire').innerHTML = ''")
+
 DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
   const q = () => { const o = {f: [], eq(k, v) { o.f.push([k, v]); return o; }, order() { return o; }, select() { return o; },
       then(r, j) { const d = T.rangs.filter((x) => o.f.every(([k, v]) => x[k] === v)).sort((a, b) => b.numero - a.numero); return Promise.resolve({data: d, error: null}).then(r, j); }}; return o; };
@@ -610,6 +639,7 @@ def essai(largeur, nom):
         essai_tp(pg, nom)
         essai_suivi(pg, nom)
         essai_consignes(pg, nom)
+        essai_afaire(pg, nom)
         essai_directeur(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_repart(pg, nom)
