@@ -86,19 +86,23 @@ with sync_playwright() as p:
         # 3. personnes et journal
         out = pg.evaluate("""async()=>{
           const notes=[];window.aideNoter=(t,g)=>notes.push(t);state.profil={type:'enseignant',role:'prefet',id:'p0',nom:'Essai'};
-          state.adminStudents=[{id:7,nom:'RAKOTOMALALA',prenoms:'Jean Aimé',annee:2,actif:true},{id:8,nom:'RABE',prenoms:'Paul',annee:1,actif:false}];
+          state.adminStudents=[{id:7,nom:'RAKOTOMALALA',prenoms:'Jean Aimé',annee:2,actif:true,email:'j.rakoto@exemple.invalid',telephone:'034 12 345 67'},{id:8,nom:'RABE',prenoms:'Paul',annee:1,actif:false}];
           state.adminProfs=[{id:'p1',nom:'P. Rakotondrabe'}];admPersCharger.v=null;
           let d=document.getElementById('admRes');if(!d){d=document.createElement('div');d.id='admRes';document.body.append(d)}
           let i=document.getElementById('admCherche');if(!i){i=document.createElement('input');i.id='admCherche';document.body.append(i)}
           i.value='rakoto';await admChercheMontrer('rakoto');
           const pers=[...d.querySelectorAll('.adm-pers')].map(x=>x.textContent.replace(/\\s+/g,' ').trim());
-          const actions=d.querySelectorAll('[data-res-pers],[data-res-bul],[data-res-prof]').length;
+          const actions=d.querySelectorAll('[data-res-pers],[data-res-bul],[data-res-prof],[data-res-rec]').length,ecrire=d.querySelectorAll('.adm-pers a[href^="mailto:"],.adm-pers a[href*="wa.me"],.adm-pers a[href*="whatsapp"]').length;
           i.value='rabe';await admChercheMontrer('rabe');const retire=d.querySelectorAll('.adm-pers').length;
           i.value='zzqxw';await admChercheMontrer('zzqxw');await new Promise(r=>setTimeout(r,2700));
-          i.value='<img src=x onerror=window.__X=1>';await admChercheMontrer(i.value);
-          return {pers,actions,retire,notes,xss:!!window.__X,img:!!d.querySelector('img')}}""")
-        if len(out["pers"]) != 2 or out["actions"] != 3:
-            pb.append(f"« rakoto » devrait trouver 1 étudiant (2 actions) et 1 enseignant (1 action) : {out['pers']}, {out['actions']} action(s)")
+          i.value='imprimer la fiche de présence christologie';await admChercheMontrer(i.value);const aide=!!d.querySelector('[data-res-aide]');i.value='<img src=x onerror=window.__X=1>';await admChercheMontrer(i.value);
+          return {pers,actions,ecrire,aide,retire,notes,xss:!!window.__X,img:!!d.querySelector('img')}}""")
+        if len(out["pers"]) != 2 or out["actions"] != 4:
+            pb.append(f"« rakoto » devrait trouver 1 étudiant (3 actions) et 1 enseignant (1 action) : {out['pers']}, {out['actions']} action(s)")
+        if out["ecrire"] < 2:
+            pb.append(f"« ✉️ Écrire » et « 💬 WhatsApp » attendus pour l’étudiant qui a un email et un téléphone : {out['ecrire']}")
+        if not out["aide"]:
+            pb.append("une phrase d’action (« imprimer la fiche de présence christologie ») ne propose pas « Demander à l’Aide »")
         if out["retire"]:
             pb.append("un étudiant retiré apparaît dans la recherche du menu")
         if out["notes"] != ["Menu : zzqxw"]:
