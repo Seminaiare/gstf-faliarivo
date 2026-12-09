@@ -11,6 +11,8 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
      chaque case (rien, sans directeur, directeur, sujet, déposé, noté, validé, à refaire), chiffres par travail, filtres.
   1 ter. (v909) Consignes des travaux : enregistrées pour l’année, reprises par la fiche du directeur, montrées à l’étudiant ;
      un dépôt après la date limite est signalé « en retard » dans le suivi.
+  1 quater. (v910) « Saisir les notes de ses étudiants » : seuls les étudiants du directeur pour ce travail ; une note hors
+     de 0 à 20 est refusée ; la note s’enregistre sur le relevé, validé ou à refaire selon le seuil.
   2. (v895) Économat › « Factures émises » (table economat_documents imitée, avec les règles du SQL 279 : numéro donné
      par la base dans l’ordre, jamais redonné ; un document émis ne se modifie plus). Remplissage par les pensions
      d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
@@ -115,6 +117,22 @@ def essai_tp(pg, nom):
     rows = pg.evaluate("(window.__DB.travaux_tp || []).filter(r => r.case_tp === 'matiere' && r.numero === 1).map(r => [r.etudiant_id, r.directeur_id])")
     if sorted(rows) != sorted([[701, None], [702, k]]):
         pb.append(f"[{nom}] TP : décocher n’a pas retiré le directeur : {rows}")
+    # v910 : saisie groupée des notes de ce directeur (702 seul lui reste pour le TP n° 1)
+    pg.evaluate("() => { const s = document.querySelector('dialog [data-tpf=\"tr\"]'); s.value = '2'; s.dispatchEvent(new Event('change')); document.querySelector('dialog [data-tpf=\"saisir\"]').click(); }")
+    pg.wait_for_timeout(400)
+    ids = pg.evaluate("[...document.querySelectorAll('dialog [data-tpn]')].map(t => t.textContent.includes('ANDRIA'))")
+    if ids != [True]:
+        pb.append(f"[{nom}] notes : la saisie ne propose pas les seuls étudiants du directeur : {ids}")
+    else:
+        pg.evaluate("() => { const i = document.querySelector('dialog [data-tpn] input'); i.value = '25'; document.querySelector('dialog [data-tpn-ok]').click(); }")
+        pg.wait_for_timeout(300)
+        if pg.evaluate("window.__DB.travaux_tp.some(r => r.etudiant_id === 702 && r.case_tp === 'matiere' && r.numero === 1 && r.note != null)"):
+            pb.append(f"[{nom}] notes : une note de 25/20 a été enregistrée")
+        pg.evaluate("() => { const i = document.querySelector('dialog [data-tpn] input'); i.value = '12,5'; document.querySelector('dialog [data-tpn-ok]').click(); }")
+        pg.wait_for_timeout(600)
+        r = pg.evaluate("window.__DB.travaux_tp.filter(r => r.etudiant_id === 702 && r.case_tp === 'matiere' && r.numero === 1).map(r => [r.note, r.etat])")
+        if r != [[12.5, "valide"]]:
+            pb.append(f"[{nom}] notes : saisie groupée fausse : {r}")
     # compte rendu déjà déclaré avec une note : notes saisies
     pg.evaluate("""(k) => { const x = window.__DB.travaux_tp.find(r => r.case_tp === 'cr'); x.directeur_id = k; TPD.parEtu[701] = window.__DB.travaux_tp.filter(r => r.etudiant_id === 701);
         const s = document.querySelector('dialog [data-tpf="tr"]'); s.value = '1'; s.dispatchEvent(new Event('change'));
@@ -432,7 +450,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fiches ajoutées le 9 décembre", ""]
-lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; consignes (fiche, étudiant, retard) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; consignes (fiche, étudiant, retard) ; saisie groupée des notes (seuls ses étudiants, 0 à 20, validé ou à refaire) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
