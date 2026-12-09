@@ -14,6 +14,9 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
      (quatre-vingts, cent, mille, millions). Sans droit d’écriture, pas de bouton « Nouvelle facture ».
   3. (v896) Économat › « Bons de commande » : numéros BC-2026-0001… à part de ceux des factures, « Livré » avec la date,
      annulation, mention de l’accord du Père Recteur au-dessus du seuil des accords, bon vierge.
+  4. (v897) Relevés › Tableau récapitulatif › « Procès-verbal de délibération » : rang, moyenne, mention (aucune sous 10),
+     notes sous le seuil, statistiques de la classe ; décision vide, ou proposée seulement si on la demande
+     (« Admis(e) », « À examiner », « À revoir » s’il manque une note).
 Usage : python3 outils/essai_fiches_nouvelles.py [dossier du dépôt]"""
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
@@ -224,6 +227,47 @@ def essai_commandes(pg, nom, invites):
         pb.append(f"[{nom}] commandes : bon de commande vierge absent")
 
 
+PV = r"""() => { const s = (id, nom, prenoms, numero) => ({s: {id, nom, prenoms, numero}});
+  window.__PVR = [
+    {d: s(1, 'RAKOTO', 'Jean', 4), notes: [14, 12], total: 26, moy: 13, complet: true, rang: 1},
+    {d: s(2, 'ANDRIA', 'Marc', 2), notes: [8, 10], total: 18, moy: 9, complet: true, rang: 3},
+    {d: s(3, 'RABE', 'Paul', 9), notes: [13, null], total: 13, moy: 13, complet: false, rang: 1},
+    {d: s(4, 'ZOKY', 'Luc', 7), notes: [16, 9], total: 25, moy: 12.5, complet: true, rang: 4}];
+}"""
+
+
+def essai_pv(pg, nom):
+    if not pg.evaluate("afficherRecap.toString().includes('rcPv') && afficherRecap.toString().includes('pvDelibDlg')"):
+        pb.append(f"[{nom}] PV : pas de bouton « Procès-verbal de délibération » dans le tableau récapitulatif")
+    pg.evaluate(PV)
+    lignes = []
+    for proposer in (False, True):
+        pg.evaluate("() => { window.__IMPR = []; window.avertirManquants = async () => true; pvDelibDlg(window.__PVR, ['Dogmatique', 'Liturgie'], '2', []); }")
+        pg.wait_for_timeout(300)
+        pg.evaluate("""(p) => { const q = (k) => document.querySelector(`dialog [data-pv="${k}"]`); q('president').value = 'le Père Recteur'; q('date').value = '2027-06-18';
+            q('proposer').checked = p; q('imp').click(); }""", proposer)
+        pg.wait_for_timeout(400)
+        lignes.append(pg.evaluate("""(() => { const d = document.createElement('div'); d.innerHTML = (window.__IMPR || [])[0] || ''; return {t: d.textContent, l: [...d.querySelectorAll('tbody tr')].map(t => [...t.cells].map(c => c.textContent.trim()))}; })()"""))
+        pg.evaluate("document.querySelector('dialog [data-pv=\"fermer\"]') && document.querySelector('dialog [data-pv=\"fermer\"]').click()")
+    a, b = lignes
+    if not a["l"] or "PROCÈS-VERBAL DE DÉLIBÉRATION" not in a["t"] or "2e année" not in a["t"] or "le Père Recteur" not in a["t"] or "18 juin 2027" not in a["t"]:
+        pb.append(f"[{nom}] PV : en-tête faux : {a['t'][:200]}")
+    else:
+        noms = [l[2] for l in a["l"]]
+        if noms != ["RABE Paul", "RAKOTO Jean", "ANDRIA Marc", "ZOKY Luc"]:
+            pb.append(f"[{nom}] PV : ordre des étudiants faux : {noms}")
+        if any(l[6] for l in a["l"]):
+            pb.append(f"[{nom}] PV : une décision est écrite sans qu’on l’ait demandée")
+        m = {l[2]: l for l in a["l"]}
+        if m["ANDRIA Marc"][4] != "—" or m["RABE Paul"][4] != "provisoire" or m["ZOKY Luc"][5] != "2" or m["ANDRIA Marc"][5] != "1":
+            pb.append(f"[{nom}] PV : mention ou notes sous le seuil fausses : {a['l']}")
+        if "Effectif : 4" not in a["t"] or "moyenne d’au moins 10,00 : 3" not in a["t"] or "en dessous : 1" not in a["t"]:
+            pb.append(f"[{nom}] PV : statistiques de la classe fausses")
+        d = {l[2]: l[6] for l in b["l"]}
+        if d != {"RABE Paul": "À revoir (notes manquantes)", "RAKOTO Jean": "Admis(e)", "ANDRIA Marc": "À examiner", "ZOKY Luc": "À examiner"}:
+            pb.append(f"[{nom}] PV : décisions proposées fausses : {d}")
+
+
 def essai(largeur, nom):
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -241,6 +285,7 @@ def essai(largeur, nom):
         essai_tp(pg, nom)
         essai_factures(pg, nom, invites)
         essai_commandes(pg, nom, invites)
+        essai_pv(pg, nom)
         for x in err:
             pb.append(f"[{nom}] erreur JavaScript : {x[:160]}")
         b.close()
@@ -252,7 +297,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fiches ajoutées le 9 décembre", ""]
-lignes.append("- ✅ fiche de notes d’un travail pratique (classe, travail, sujets, directeurs, notes ou à remplir) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ fiche de notes d’un travail pratique (classe, travail, sujets, directeurs, notes ou à remplir) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

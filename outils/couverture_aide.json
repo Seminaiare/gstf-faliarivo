@@ -1391,6 +1391,10 @@
   {
    "nom": "Bon de commande (fournisseur)",
    "gen": "eco-commandes"
+  },
+  {
+   "nom": "Procès-verbal de délibération d’une classe",
+   "gen": "page"
   }
  ]
 }

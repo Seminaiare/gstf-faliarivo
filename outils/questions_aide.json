@@ -7088,6 +7088,31 @@
    "role": "s",
    "q": "bon de comande pour la librairie",
    "attendu": "Économat : faire un bon de commande pour un fournisseur, puis le marquer livré"
+  },
+  {
+   "role": "a",
+   "q": "imprimer le procès-verbal de délibération",
+   "attendu": "Procès-verbal de délibération d’une classe (conseil des professeurs)"
+  },
+  {
+   "role": "s",
+   "q": "PV de délibération de la 2e année",
+   "attendu": "Procès-verbal de délibération d’une classe (conseil des professeurs)"
+  },
+  {
+   "role": "s",
+   "q": "proces verbal du conseil des professeurs",
+   "attendu": "Procès-verbal de délibération d’une classe (conseil des professeurs)"
+  },
+  {
+   "role": "a",
+   "q": "document de la délibération de fin d'année",
+   "attendu": "Procès-verbal de délibération d’une classe (conseil des professeurs)"
+  },
+  {
+   "role": "s",
+   "q": "pv de deliberation",
+   "attendu": "Procès-verbal de délibération d’une classe (conseil des professeurs)"
   }
  ],
  "detresse": [
