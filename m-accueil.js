@@ -16,6 +16,8 @@
   if (!panneau) { window.__M_accueil = 1; return; }
 
   /* 1. visiteur ou membre : la page sait qui est connecté quand le profil est chargé (body.sans-compte) */
+  /* v936 : le robot des bannières Facebook et YouTube (adresse « ?banniere= ») photographie l’en-tête du thème : il reste visible pour lui */
+  if (/[?&]banniere=/.test(location.search)) html.classList.add("acc-banniere");
   function majVue() {
     const visiteur = /[?&]visiteur=1\b/.test(location.search) || document.body.classList.contains("sans-compte");
     const connu = visiteur || (typeof state !== "undefined" && state.profil);
