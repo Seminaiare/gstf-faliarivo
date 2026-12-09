@@ -1395,6 +1395,10 @@
   {
    "nom": "Procès-verbal de délibération d’une classe",
    "gen": "page"
+  },
+  {
+   "nom": "Permission de sortie d’un séminariste",
+   "gen": "page"
   }
  ]
 }

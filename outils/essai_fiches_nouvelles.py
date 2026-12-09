@@ -17,6 +17,8 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
   4. (v897) Relevés › Tableau récapitulatif › « Procès-verbal de délibération » : rang, moyenne, mention (aucune sous 10),
      notes sous le seuil, statistiques de la classe ; décision vide, ou proposée seulement si on la demande
      (« Admis(e) », « À examiner », « À revoir » s’il manque une note).
+  5. (v898) Portail Éducateurs › « Permission de sortie » : le cadre s’affiche (pas pour l’économe), recherche d’un nom,
+     champs obligatoires et retour après la sortie, souche et permission sur la même feuille, permission vierge.
 Usage : python3 outils/essai_fiches_nouvelles.py [dossier du dépôt]"""
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
@@ -268,6 +270,45 @@ def essai_pv(pg, nom):
             pb.append(f"[{nom}] PV : décisions proposées fausses : {d}")
 
 
+def essai_sortie(pg, nom):
+    src = pg.evaluate("renderEduPanel.toString()")
+    i, j = src.find("eduSortieRendre()"), src.find('e.economat==="econome"')
+    if i < 0 or j < 0 or i < j:
+        pb.append(f"[{nom}] sortie : le cadre n’est pas affiché dans le Portail Éducateurs, ou il l’est pour l’économe")
+    pg.evaluate("() => { window.__DB.etudiants = [{id: 801, nom: 'RAKOTO', prenoms: 'Jean', annee: 2, actif: true, numero: 4, origine: 'Diocèse d’essai'}, {id: 802, nom: 'ANDRIA', prenoms: 'Marc', annee: 1, actif: true, numero: 2, origine: 'Congrégation d’essai'}]; state.profil = {type: 'enseignant', role: 'educateur', id: 9, nom: 'EDUC', prenoms: 'Essai'}; const z = document.querySelector('#eduSortie'); z.removeAttribute('data-ok'); eduSortieRendre(); }")
+    if not pg.evaluate("!!document.querySelector('#eduSortie [data-sortie=\"nouvelle\"]')"):
+        pb.append(f"[{nom}] sortie : pas de bouton « Imprimer une permission de sortie »")
+        return
+    pg.evaluate("() => { window.__IMPR = []; sortieDlg(); }")
+    pg.wait_for_timeout(500)
+    pg.evaluate("""() => { const q = (k) => document.querySelector(`dialog [data-s="${k}"]`); q('cherche').value = 'rak'; q('cherche').dispatchEvent(new Event('input')); }""")
+    vis = pg.evaluate("[...document.querySelectorAll('dialog [data-s=\"etu\"] option')].filter(o => !o.hidden).map(o => o.textContent)")
+    if len(vis) != 1 or not vis[0].startswith("RAKOTO Jean"):
+        pb.append(f"[{nom}] sortie : recherche du séminariste fausse : {vis}")
+    pg.evaluate("""() => { const q = (k) => document.querySelector(`dialog [data-s="${k}"]`); q('etu').value = '801'; q('imp').click(); }""")
+    pg.wait_for_timeout(200)
+    if pg.evaluate("window.__IMPR.length"):
+        pb.append(f"[{nom}] sortie : une permission sans destination a été imprimée")
+    pg.evaluate("""() => { const q = (k) => document.querySelector(`dialog [data-s="${k}"]`); q('destination').value = 'Antsirabe'; q('depart').value = '2026-12-20'; q('retour').value = '2026-12-19'; q('imp').click(); }""")
+    pg.wait_for_timeout(200)
+    if pg.evaluate("window.__IMPR.length"):
+        pb.append(f"[{nom}] sortie : un retour avant la sortie a été accepté")
+    pg.evaluate("""() => { const q = (k) => document.querySelector(`dialog [data-s="${k}"]`); q('retour').value = '2026-12-27'; q('motif').value = 'Visite à la famille'; q('precision').value = 'Noël'; q('imp').click(); }""")
+    pg.wait_for_timeout(300)
+    h = pg.evaluate("window.__IMPR[0] || ''")
+    for x in ("Souche · reste au Séminaire", "Permission · gardée par le séminariste", "RAKOTO Jean", "2e année", "Antsirabe", "Visite à la famille : Noël", "Retour effectif le", "Essai EDUC", "27 décembre 2026 à 18 h 00"):
+        if x not in h:
+            pb.append(f"[{nom}] sortie : « {x} » absent de la permission imprimée")
+    if h.count("PERMISSION DE SORTIE") != 2:
+        pb.append(f"[{nom}] sortie : la feuille n’a pas ses deux parties")
+    pg.evaluate("document.querySelector('dialog [data-s=\"fermer\"]').click()")
+    pg.evaluate("() => { window.__IMPR = []; document.querySelector('#eduSortie [data-sortie=\"vierge\"]').dataset.docok = '1'; document.querySelector('#eduSortie [data-sortie=\"vierge\"]').click(); }")
+    pg.wait_for_timeout(300)
+    h = pg.evaluate("window.__IMPR[0] || ''")
+    if h.count("PERMISSION DE SORTIE") != 2 or "RAKOTO" in h:
+        pb.append(f"[{nom}] sortie : permission vierge fausse")
+
+
 def essai(largeur, nom):
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -286,6 +327,7 @@ def essai(largeur, nom):
         essai_factures(pg, nom, invites)
         essai_commandes(pg, nom, invites)
         essai_pv(pg, nom)
+        essai_sortie(pg, nom)
         for x in err:
             pb.append(f"[{nom}] erreur JavaScript : {x[:160]}")
         b.close()
@@ -297,7 +339,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fiches ajoutées le 9 décembre", ""]
-lignes.append("- ✅ fiche de notes d’un travail pratique (classe, travail, sujets, directeurs, notes ou à remplir) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ fiche de notes d’un travail pratique (classe, travail, sujets, directeurs, notes ou à remplir) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

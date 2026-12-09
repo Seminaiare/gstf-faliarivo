@@ -7113,6 +7113,31 @@
    "role": "s",
    "q": "pv de deliberation",
    "attendu": "Procès-verbal de délibération d’une classe (conseil des professeurs)"
+  },
+  {
+   "role": "d",
+   "q": "imprimer une permission de sortie",
+   "attendu": "Permission de sortie d’un séminariste (Portail Éducateurs)"
+  },
+  {
+   "role": "d",
+   "q": "un séminariste veut aller voir sa famille ce week-end, quel papier ?",
+   "attendu": "Permission de sortie d’un séminariste (Portail Éducateurs)"
+  },
+  {
+   "role": "a",
+   "q": "permission de sortie d'un séminariste",
+   "attendu": "Permission de sortie d’un séminariste (Portail Éducateurs)"
+  },
+  {
+   "role": "d",
+   "q": "billet de sortie vierge",
+   "attendu": "Permission de sortie d’un séminariste (Portail Éducateurs)"
+  },
+  {
+   "role": "d",
+   "q": "autorisation de sortie pour RAKOTO",
+   "attendu": "Permission de sortie d’un séminariste (Portail Éducateurs)"
   }
  ],
  "detresse": [
