@@ -7404,6 +7404,21 @@
    "role": "v",
    "q": "se connecter sur un ordinateur qui n'est pas à moi",
    "attendu": "« Ce téléphone n’est pas à moi » : se connecter sur un appareil prêté"
+  },
+  {
+   "role": "e",
+   "q": "je suis nouveau, que dois-je faire sur le site",
+   "attendu": "« Premiers pas » d’un nouveau : photo, carte, mot de passe, notifications, règlement"
+  },
+  {
+   "role": "e",
+   "q": "par quoi commencer en première année",
+   "attendu": "« Premiers pas » d’un nouveau : photo, carte, mot de passe, notifications, règlement"
+  },
+  {
+   "role": "e",
+   "q": "à quoi sert le cadre premiers pas",
+   "attendu": "« Premiers pas » d’un nouveau : photo, carte, mot de passe, notifications, règlement"
   }
  ],
  "detresse": [

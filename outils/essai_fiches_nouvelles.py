@@ -33,6 +33,8 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
      « Qui a lu ? » compte les lectures et liste les étudiants visés qui n’ont pas lu.
   1 duodecies. (v922) « Ce téléphone n’est pas à moi » : case à la connexion, session en sessionStorage, aucune copie
      personnelle (profil, carte), tout effacé à la déconnexion.
+  1 terdecies. (v923) « Premiers pas » : seulement en 1re année ; photo et carte lues dans la fiche ; « C’est déjà fait »
+     gardé dans cloche_vus ; le cadre disparaît quand tout est fait.
   2. (v895) Économat › « Factures émises » (table economat_documents imitée, avec les règles du SQL 279 : numéro donné
      par la base dans l’ordre, jamais redonné ; un document émis ne se modifie plus). Remplissage par les pensions
      d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
@@ -506,6 +508,28 @@ def essai_pas_a_moi(pg, nom):
     if r["reste"] or r["drapeau"]:
         pb.append(f"[{nom}] appareil prêté : la déconnexion laisse {r['reste']} {r['drapeau']}")
 
+def essai_premiers_pas(pg, nom):
+    """v923 : « Premiers pas » d’un nouveau (1re année seulement)."""
+    r = pg.evaluate("""async () => { const D = window.__DB; D.cloche_vus = []; CLOCHE.vus = new Set; CLOCHE.L = [];
+        D.etudiants = [{id: 795, nom: 'NOUVEAU', prenoms: 'Marc', annee: 1, photo: 'p.webp', date_naissance: null, lieu_naissance: null}, {id: 796, nom: 'ANCIEN', annee: 2}];
+        const p0 = state.profil, z = document.querySelector('#stuPremiers'), o = {}, txt = () => z.textContent.replace(/\\s+/g, ' ');
+        try { await chargerMorceau('portail');
+          state.profil = {type: 'etudiant', id: 796, annee: 2, nom: 'ANCIEN'}; await renderStuPremiersPas(); o.ancien = txt();
+          state.profil = {type: 'etudiant', id: 795, annee: 1, nom: 'NOUVEAU'}; await renderStuPremiersPas(); o.t1 = txt();
+          z.querySelector('[data-pas-deja="mdp"]').click(); await new Promise(r => setTimeout(r, 300)); o.t2 = txt(); o.vus = D.cloche_vus.map(v => v.cle);
+          for (const k of ['notif']) { const b = z.querySelector('[data-pas-deja="' + k + '"]'); b && b.click(); await new Promise(r => setTimeout(r, 300)); }
+          D.etudiants[0].date_naissance = '2000-01-01'; D.etudiants[0].lieu_naissance = 'Antsirabe'; D.cloche_vus.push({cle: 'pas:reglement'}); CLOCHE.vus.add('pas:reglement');
+          await renderStuPremiersPas(); o.fin = txt(); return o; }
+        finally { state.profil = p0; z.innerHTML = ''; } }""")
+    if r["ancien"].strip():
+        pb.append(f"[{nom}] premiers pas : affiché en 2e année")
+    if "1 sur 5" not in r["t1"] or "Premiers pas" not in r["t1"]:
+        pb.append(f"[{nom}] premiers pas : la photo devrait être la seule étape faite : {r['t1'][:200]}")
+    if "2 sur 5" not in r["t2"] or "pas:mdp" not in r["vus"]:
+        pb.append(f"[{nom}] premiers pas : « C’est déjà fait » n’est pas gardé : {r['t2'][:120]} {r['vus']}")
+    if r["fin"].strip():
+        pb.append(f"[{nom}] premiers pas : le cadre reste quand tout est fait : {r['fin'][:200]}")
+
 DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
   const q = () => { const o = {f: [], eq(k, v) { o.f.push([k, v]); return o; }, order() { return o; }, select() { return o; },
       then(r, j) { const d = T.rangs.filter((x) => o.f.every(([k, v]) => x[k] === v)).sort((a, b) => b.numero - a.numero); return Promise.resolve({data: d, error: null}).then(r, j); }}; return o; };
@@ -728,6 +752,7 @@ def essai(largeur, nom):
         essai_cloche(pg, nom)
         essai_jailu(pg, nom)
         essai_pas_a_moi(pg, nom)
+        essai_premiers_pas(pg, nom)
         essai_directeur(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_repart(pg, nom)
