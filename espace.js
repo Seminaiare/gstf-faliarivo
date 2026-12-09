@@ -1396,7 +1396,7 @@ async function renderAdminAnnee(){const e=$("#adm-annee");e.innerHTML='<p class=
           <label class="text-sm"><span class="block font-semibold mb-1">Redoublant ou arrivé en cours de cursus</span><select class="field" id="tpR_redoublant"><option value="garder">Ses TP déjà validés sont gardés</option><option value="refaire">Il refait les TP de l’année</option></select></label>
         </div>
         <button type="button" class="btn btn-sm mt-3" id="tpRegSave">Enregistrer les réglages des TP</button> <span class="text-xs text-muted" id="tpRegEtat"></span>
-        <p class="text-sm mt-4"><button type="button" class="btn btn-ghost btn-sm" id="tpFicheNotes">🖨 Fiche de notes d’un directeur (TP, symposium, compte rendu)</button> <span class="text-xs text-muted">Un directeur, ses étudiants : il note et signe.</span> <button type="button" class="btn btn-ghost btn-sm" id="tpSuivi">📊 Suivi des travaux pratiques</button> <button type="button" class="btn btn-ghost btn-sm" id="tpConsignes">📝 Consignes des travaux</button></p>
+        <p class="text-sm mt-4"><button type="button" class="btn btn-ghost btn-sm" id="tpFicheNotes">🖨 Fiche de notes d’un directeur (TP, symposium, compte rendu)</button> <span class="text-xs text-muted">Un directeur, ses étudiants : il note et signe.</span> <button type="button" class="btn btn-ghost btn-sm" id="tpSuivi">📊 Suivi des travaux pratiques</button> <button type="button" class="btn btn-ghost btn-sm" id="tpConsignes">📝 Consignes des travaux</button> <button type="button" class="btn btn-ghost btn-sm" id="tpRepart">🗂 Répartition par cours</button></p>
       </section>
 
       <section class="bg-surface border border-line rounded-lg p-5">
@@ -4600,6 +4600,8 @@ async function tpFicheNotesDlg(pre){if(!isAdmin()){toast("Réservé à l’admin
   q("imp").onclick=async ev=>{const di=q("dir").value,Tx=T(),an=Number(q("an").value),m=q("mat").value;if(!di)return toast("Choisissez le directeur","","warn");if(!Tx)return toast("Aucun travail pour cette classe","","warn");
     const coche=new Set([...d.querySelectorAll('[data-tpf="liste"] input:checked')].map(c=>Number(c.value)));if(!coche.size)return toast("Cochez ses étudiants","","warn");
     const nomDir=PROFS[di].n,L=(E||[]).filter(e=>Number(e.annee)===an).sort(ordreFeuille),qui=state.profil&&state.profil.email||"",retires=L.filter(e=>!coche.has(e.id)&&dirDe(ligne(e,Tx))===di);
+    const pfx=estPrefetTp(),bloques=pfx?[]:L.filter(e=>{const r=ligne(e,Tx);return r&&r.directeur_id&&(coche.has(e.id)?r.directeur_id!==di:r.directeur_id===di)});
+    if(bloques.length)return toast("Seul le Père Préfet change un directeur",`${bloques.length} étudiant(s) ont déjà un autre directeur pour ce travail, ou seraient retirés de celui-ci : l’étudiant vient voir le Père Préfet.`,"warn");
     if(retires.length&&!confirm(`${retires.length} étudiant(s) décoché(s) n’auront plus ${nomDir} comme directeur pour ce travail. Continuer ?`))return;
     ev.target.disabled=!0;let err=null;
     for(const e of L){const r=ligne(e,Tx),dans=coche.has(e.id);let res=null;
@@ -4870,3 +4872,78 @@ async function renderProfTp(z){if(!z||!sb||!state.profil||state.profil.type!=="e
     if(n==null||Number.isNaN(n))return toast("Note à vérifier","Écrivez une note entre 0 et 20 (12,5 ou 12.5).","warn");b.disabled=!0;
     const{data:y,error:e}=await sb.rpc("tp_noter",{p_id:r.id,p_note:n});b.disabled=!1;if(e){toast("Note non enregistrée",errText(e),"bad");return}
     toast("Note enregistrée",(String(r.nom||"").toUpperCase()+" "+(r.prenoms||"")).trim()+" : "+f(n)+"/20 · "+(n>=min?"validé":"à refaire"));renderProfTp(z)})}
+
+/* v912 : répartition des TP par cours. Le cours choisi fixe le directeur (le professeur du cours, sans exception) et la catégorie
+   du TP (Dogmatique, Écriture sainte, Autre) d’après le classement des cours, proposé par le site et validé par le Père Préfet
+   (reglages tp_cours_classement). Un directeur déjà donné ne change que par le Préfet (décision du 9 décembre 2026).
+   Règles : 12 TP au plus par professeur et par classe ; un étudiant ne fait qu’un TP avec un même professeur (trois ans). */
+const TPR_CAT={dogmatique:"Dogmatique",ecriture:"Écriture sainte",autre:"Autre",aucun:"Pas de TP"},TPR_MAX=12;
+const estPrefetTp=()=>!!state.profil&&state.profil.type==="enseignant"&&(state.profil.role==="prefet"||typeof aRole=="function"&&aRole("prefet"));
+function tprProposer(c){const n=sans(c.nom||"").toLowerCase();
+  if(/latin|hebra|grec|francais|musique|methodologie|fin du cycle/.test(n))return"aucun";
+  if(/pentateuque|synoptique|paulin|evangile|apocalypse|lettres de jean|actes des apotres|prophetes|sapientiaux|livres historiques|epitres|hebreux|saint marc|saint matthieu|saint luc|ecriture/.test(n))return"ecriture";
+  if(/trinite|christologie|ecclesiologie|eucharistie|pneumatologie|mariologie|eschatologie|dogmatique|bapteme|ordre et penitence|sacrement|grace/.test(n))return"dogmatique";
+  return"autre"}
+async function tprClassement(){let v={};try{const x=await reglageLire("tp_cours_classement");v=x&&x.data&&x.data.valeur||{}}catch{}const C={};(COURS||[]).forEach(c=>{C[c.id]=(v.cours||{})[c.id]||tprProposer(c)});return{C,valide:v.valide_le||"",par:v.valide_par||"",enregistre:!!v.cours}}
+async function tprClassementDlg(apres){const K=await tprClassement(),pf=estPrefetTp(),d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(46rem,calc(100vw - 16px))";
+  d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">Classement des cours pour les TP</h2><p class="text-sm text-muted">Chaque cours compte pour la règle des TP : 2 en Dogmatique, 2 en Écriture sainte, 1 autre. ${K.valide?`Validé par ${esc(K.par||"le Père Préfet")} le ${esc(fmtDate(K.valide.slice(0,10),{day:"numeric",month:"long",year:"numeric"}))}.`:"<b>Proposé par le site, pas encore validé par le Père Préfet.</b>"} ${pf?"":"Seul le Père Préfet le modifie et le valide."}</p>
+   <div style="max-height:58vh;overflow:auto">${[1,2,3].map(a=>`<p class="font-semibold mt-2 mb-1">${esc(anLabel(a))}</p><table class="text-sm"><tbody>${(COURS||[]).filter(c=>Number(c.an)===a).map(c=>`<tr><td>${esc(c.nom)}</td><td class="text-xs text-muted">${esc(profName(c.prof))}</td><td><select class="field py-1" data-tpk="${esc(c.id)}"${pf?"":" disabled"}>${Object.entries(TPR_CAT).map(([k,l])=>`<option value="${k}"${K.C[c.id]===k?" selected":""}>${esc(l)}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>`).join("")}</div>
+   <div class="flex flex-wrap gap-2 justify-end"><button type="button" class="btn btn-ghost" data-tpk-f>Fermer</button>${pf?'<button type="button" class="btn" data-tpk-ok>Valider ce classement</button>':""}</div></div>`;
+  document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();d.querySelector("[data-tpk-f]").onclick=()=>d.close();
+  const ok=d.querySelector("[data-tpk-ok]");ok&&(ok.onclick=async()=>{const cours={};d.querySelectorAll("[data-tpk]").forEach(s=>cours[s.dataset.tpk]=s.value);const p0=state.profil||{};
+    const{error:x}=await sb.from("reglages").upsert({cle:"tp_cours_classement",valeur:{cours,valide_le:new Date().toISOString(),valide_par:[p0.prenoms,p0.nom].filter(Boolean).join(" ")||p0.email||""},modifie_le:new Date().toISOString()});
+    if(x){toast("Non enregistré",errText(x),"bad");return}toast("Classement validé","La répartition et le choix des étudiants le suivent.");d.close();apres&&apres()})}
+async function tpRepartDlg(){if(!isAdmin()){toast("Réservé à l’administration","","warn");return}
+  const reg=await tpReglages(),ok=await tpCharger();if(!ok){toast("Travaux pratiques indisponibles",TPD.manque?"Exécutez d’abord le fichier 178_travaux_pratiques.sql dans Supabase.":"La liste des travaux n’a pas pu être lue.","bad");return}
+  const{data:E,error:x}=await sb.from("etudiants").select("id, nom, prenoms, annee, numero, actif").eq("actif",!0);if(x){toast("Étudiants indisponibles",errText(x),"bad");return}
+  let K=await tprClassement();const CONS=await tpConsLire(!0),pf=estPrefetTp(),d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(60rem,calc(100vw - 16px))";
+  d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">🗂 Répartition des TP par cours</h2>
+   <p class="text-sm text-muted">Le cours choisi donne le directeur : le professeur du cours. 12 TP au plus par professeur et par classe ; un étudiant ne fait qu’un TP avec un même professeur. ${pf?"":"Un directeur déjà donné ne se change que par le Père Préfet."}</p>
+   <p class="text-sm" data-tpr="clas"></p>
+   <div class="flex flex-wrap gap-3 items-end"><label class="text-sm"><span class="block font-semibold mb-1">Classe</span><select class="field" data-tpr="an">${[1,2,3].map(a=>`<option value="${a}">${anLabel(a)}</option>`).join("")}</select></label>
+   <label class="text-sm"><span class="block font-semibold mb-1">Travail</span><select class="field" data-tpr="tr"></select></label><input class="field" data-tpr="cherche" placeholder="Nom ou numéro" aria-label="Rechercher" style="max-width:12rem"></div>
+   <div class="overflow-auto border border-line rounded-lg" style="max-height:52vh" data-tpr="liste"></div>
+   <p class="text-sm" data-tpr="info"></p>
+   <div class="flex flex-wrap gap-2 justify-end"><button type="button" class="btn btn-ghost" data-tpr="fermer">Fermer</button><button type="button" class="btn btn-ghost" data-tpr="imp">🖨 Imprimer la répartition</button><button type="button" class="btn" data-tpr="ok">Enregistrer</button></div></div>`;
+  document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();const q=k=>d.querySelector(`[data-tpr="${k}"]`);
+  const travaux=()=>tpTravauxDeClasse(reg,Number(q("an").value)).filter(T=>T.k==="matiere"),T=()=>travaux()[Number(q("tr").value)]||travaux()[0],
+   ligne=(e,Tx)=>(TPD.parEtu[e.id]||[]).filter(r=>tpCleRow(r)===tpCle(Tx)).sort((a,b)=>(a.annee_academique===ANNEE)-(b.annee_academique===ANNEE)||a.id-b.id).pop()||null,
+   coursOk=(COURS||[]).filter(c=>K.C[c.id]&&K.C[c.id]!=="aucun"&&c.prof&&PROFS[c.prof]).sort((a,b)=>a.an-b.an||a.nom.localeCompare(b.nom,"fr")),
+   coursDe=r=>r&&r.matiere_nom?coursOk.find(c=>c.nom===r.matiere_nom&&c.prof===r.directeur_id)||null:null,
+   classeDe=an=>(E||[]).filter(e=>Number(e.annee)===an).sort(ordreFeuille),
+   compteProf=(an,prof,sauf)=>classeDe(an).reduce((n,e)=>n+(TPD.parEtu[e.id]||[]).filter(r=>r.case_tp==="matiere"&&r.directeur_id===prof&&r.annee_academique===ANNEE&&!(sauf&&r.etudiant_id===sauf)).length,0),
+   dejaProf=(e,prof,Tx)=>(TPD.parEtu[e.id]||[]).some(r=>r.directeur_id===prof&&tpCleRow(r)!==tpCle(Tx));
+  q("clas").innerHTML=K.valide?`Classement des cours validé par ${esc(K.par||"le Père Préfet")} · <button type="button" class="linkbtn" data-tpr-k>voir</button>`:`⚠️ Classement des cours <b>proposé par le site, pas encore validé</b> par le Père Préfet · <button type="button" class="linkbtn" data-tpr-k>${pf?"le vérifier et le valider":"le voir"}</button>`;
+  d.querySelector("[data-tpr-k]").onclick=()=>tprClassementDlg(async()=>{d.close();tpRepartDlg()});
+  const liste=()=>{const an=Number(q("an").value),Tx=T(),s=sans(q("cherche").value).toLowerCase().trim();if(!Tx){q("liste").innerHTML='<p class="p-3 text-sm text-muted">Pas de TP de matière pour cette classe cette année.</p>';return}
+    q("liste").innerHTML=`<table class="text-sm"><thead><tr><th class="text-right">N°</th><th>Étudiant</th><th>Cours du TP (directeur)</th><th>Note</th></tr></thead><tbody>${classeDe(an).map(e=>{const r=ligne(e,Tx),c=coursDe(r),fige=r&&r.directeur_id&&!pf,cache=!!s&&!sans(e.nom+" "+(e.prenoms||"")).toLowerCase().includes(s)&&String(e.numero??"")!==s;
+      return`<tr data-tpr-e="${Number(e.id)}"${cache?" hidden":""}><td class="text-right num">${esc(String(e.numero??""))}</td><td class="whitespace-nowrap"><b>${esc(String(e.nom||"").toUpperCase())}</b> ${esc(e.prenoms||"")}</td>
+      <td><select class="field py-1" data-tpr-c${fige?" disabled":""} style="max-width:26rem"><option value="">—</option>${[1,2,3].map(a=>`<optgroup label="${esc(anLabel(a))}">${coursOk.filter(x=>x.an===a).map(x=>`<option value="${esc(x.id)}"${c&&c.id===x.id?" selected":""}>${esc(x.nom)} · ${esc(TPR_CAT[K.C[x.id]])} (${esc(profName(x.prof))})</option>`).join("")}</optgroup>`).join("")}</select>${r&&r.directeur_id&&!c?`<span class="block text-xs text-muted">directeur actuel : ${esc(r.directeur||profName(r.directeur_id))}</span>`:""}${fige?'<span class="block text-xs text-muted">Changement : par le Père Préfet</span>':""}</td><td class="num">${r&&r.note!=null?esc(String(r.note).replace(".",",")):""}</td></tr>`}).join("")}</tbody></table>`;info()},
+   info=()=>{const an=Number(q("an").value),n={};d.querySelectorAll("[data-tpr-c]").forEach(s=>{const c=coursOk.find(x=>x.id===s.value);c&&(n[c.prof]=(n[c.prof]||0)+1)});const plein=Object.entries(n).filter(([p,k])=>k>TPR_MAX);q("info").innerHTML=plein.length?`<span style="color:var(--bad)">⚠️ Plus de ${TPR_MAX} étudiants pour ${plein.map(([p,k])=>esc(profName(p))+" ("+k+")").join(", ")}.</span>`:""},
+   maj=()=>{q("tr").innerHTML=travaux().map((t,i)=>`<option value="${i}">${esc(tpTravNom(t))}</option>`).join("");liste()};
+  q("an").onchange=maj;q("tr").onchange=liste;q("cherche").oninput=liste;q("liste").onchange=info;q("fermer").onclick=()=>d.close();
+  q("ok").onclick=async ev=>{const an=Number(q("an").value),Tx=T();if(!Tx)return;const qui=state.profil&&state.profil.email||"",ch=[],refus=[],cpt={};
+    d.querySelectorAll("[data-tpr-e]").forEach(tr=>{const e=(E||[]).find(x=>x.id===Number(tr.dataset.tprE)),s=tr.querySelector("[data-tpr-c]"),r=ligne(e,Tx),c=coursOk.find(x=>x.id===s.value)||null,c0=coursDe(r);
+      if((c&&c0&&c.id===c0.id)||(!c&&!(r&&r.directeur_id)))return;if(r&&r.directeur_id&&!pf)return refus.push(e.nom+" : seul le Père Préfet change un directeur");
+      if(c&&dejaProf(e,c.prof,Tx))return refus.push(e.nom+" : a déjà un TP avec "+profName(c.prof));ch.push({e,r,c})});
+    ch.forEach(({c})=>{c&&(cpt[c.prof]=(cpt[c.prof]||0)+1)});
+    for(const p of Object.keys(cpt)){const deja=compteProf(an,p)-ch.filter(x=>x.r&&x.r.directeur_id===p).length;if(deja+cpt[p]>TPR_MAX&&!(pf&&confirm(`${profName(p)} aurait ${deja+cpt[p]} TP en ${anLabel(an)} (au plus ${TPR_MAX}). Le Père Préfet accepte-t-il ce dépassement ?`)))return toast("Trop d’étudiants",`${profName(p)} : ${deja+cpt[p]} TP en ${anLabel(an)}, ${TPR_MAX} au plus.`,"warn")}
+    if(refus.length)toast("Choix refusés",refus.slice(0,4).join(" · "),"warn");if(!ch.length)return refus.length||toast("Rien à enregistrer","","warn");
+    ev.target.disabled=!0;let n=0,err=null;
+    for(const{e,r,c}of ch){const v=c?{directeur_id:c.prof,directeur:profName(c.prof),matiere:K.C[c.id],matiere_nom:c.nom,modifie_par:qui}:{directeur_id:null,directeur:null,matiere:null,matiere_nom:null,modifie_par:qui};
+      const res=r?await sb.from("travaux_tp").update(v).eq("id",r.id).select().single():await sb.from("travaux_tp").insert({etudiant_id:e.id,annee:an,annee_academique:ANNEE,case_tp:"matiere",numero:Tx.n,etat:"en_cours",...v}).select().single();
+      if(res.error){err=res.error;break}n++;const h=TPD.parEtu[e.id]||(TPD.parEtu[e.id]=[]),k=h.findIndex(y=>y.id===res.data.id);k>=0?h[k]=res.data:h.push(res.data)}
+    ev.target.disabled=!1;if(err)return toast("Non enregistré",`${n} enregistré(s) avant l’erreur : ${errText(err)}`,"bad");toast("Répartition enregistrée",`${n} étudiant(s) · le directeur est le professeur du cours.`);liste()};
+  q("imp").onclick=()=>{const an=Number(q("an").value),Tx=T();if(!Tx)return;const G={};classeDe(an).forEach(e=>{const c=coursDe(ligne(e,Tx));c&&(G[c.id]=G[c.id]||[]).push(e)});const cols=coursOk.filter(c=>G[c.id]);
+    if(!cols.length)return toast("Rien à imprimer","Aucun étudiant n’a encore de cours pour ce TP.","warn");printPages(tprImpHtml({an,Tx,cols,G,limite:(CONS[tpConsK(an,Tx)]||{}).limite||""}))};
+  maj()}
+function tprImpHtml(o){const n=Math.max(...o.cols.map(c=>o.G[c.id].length)),B="border:.6pt solid #000;padding:1mm 1.5mm;vertical-align:top;font-size:8.5pt;line-height:1.2",an0=Number(String(ANNEE||"").slice(0,4))||new Date().getFullYear();
+  return`<style>@page { size: A4 landscape; margin: 8mm; }</style><div class="pa-page fp-page"><div style="font-family:'Times New Roman',serif;color:#000">
+  <div style="display:flex;align-items:center;gap:3mm;border-bottom:1.2pt solid #000;padding-bottom:1.5mm">${nvLogo().replace('class="pa-logo"','style="height:12mm;width:auto"')}<div><div style="font-weight:bold;font-size:12pt">Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus</div><div style="font-size:9pt">Faliarivo - Ambanidia · Lot VB 5 bis · 101 Antananarivo · Madagascar</div></div></div>
+  <h1 style="text-align:center;font-size:16pt;margin:3mm 0 1mm">TRAVAUX PRATIQUES · ${esc(anLabel(o.an).toUpperCase())}</h1><p style="text-align:center;margin:0 0 3mm;font-size:10pt">${esc(tpTravNom(o.Tx))} · année académique ${an0}-${an0+1}</p>
+  <table style="width:100%;border-collapse:collapse;table-layout:fixed"><thead><tr>${o.cols.map(c=>`<th style="${B};font-size:9pt;text-align:center"><b>${esc(c.nom)}</b><br><span style="font-weight:normal;font-size:8pt">${esc(profName(c.prof))}</span></th>`).join("")}</tr></thead><tbody>
+  ${Array.from({length:n},(_,i)=>`<tr>${o.cols.map(c=>{const e=o.G[c.id][i];return`<td style="${B}">${e?`${e.numero!=null?esc(String(e.numero))+". ":""}<b>${esc(String(e.nom||"").toUpperCase())}</b> ${esc(e.prenoms||"")}`:""}</td>`}).join("")}</tr>`).join("")}
+  <tr>${o.cols.map(c=>`<td style="${B};text-align:center;font-size:8pt">${o.G[c.id].length} étudiant(s)</td>`).join("")}</tr></tbody></table>
+  <p style="text-align:center;margin-top:4mm;font-size:11pt">${o.limite?`<b>À rendre le ${esc(fmtDate(o.limite,{day:"numeric",month:"long",year:"numeric"}))}</b>`:"À rendre le ...................................."}</p>
+  <p style="font-size:7pt;color:#555">${esc(listeAJour(o.cols.reduce((a,c)=>a+o.G[c.id].length,0)))}</p></div></div>`}
+document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#tpRepart")&&tpRepartDlg()});

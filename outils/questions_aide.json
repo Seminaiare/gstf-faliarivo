@@ -7227,6 +7227,34 @@
    "role": "a",
    "q": "le directeur peut-il mettre la note du TP lui-même ?",
    "attendu": "Noter mes étudiants de travaux pratiques (je suis leur directeur)"
+  },
+  {
+   "role": "a",
+   "q": "répartition des TP par cours",
+   "attendu": "Répartition des TP par cours (le cours donne le directeur) et classement des cours",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "imprimer la liste des TP par cours de la 3e année",
+   "attendu": "Répartition des TP par cours (le cours donne le directeur) et classement des cours"
+  },
+  {
+   "role": "a",
+   "q": "choisir le cours du TP d'un étudiant",
+   "attendu": "Répartition des TP par cours (le cours donne le directeur) et classement des cours",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "classement des cours en dogmatique et écriture sainte",
+   "attendu": "Répartition des TP par cours (le cours donne le directeur) et classement des cours",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "tableau des travaux pratiques par cours",
+   "attendu": "Répartition des TP par cours (le cours donne le directeur) et classement des cours"
   }
  ],
  "detresse": [

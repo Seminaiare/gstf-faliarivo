@@ -1399,6 +1399,10 @@
   {
    "nom": "Permission de sortie d’un séminariste",
    "gen": "page"
+  },
+  {
+   "nom": "Répartition des TP par cours",
+   "gen": "page"
   }
  ]
 }
