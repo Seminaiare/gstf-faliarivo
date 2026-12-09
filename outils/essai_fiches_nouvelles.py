@@ -13,6 +13,9 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
      un dépôt après la date limite est signalé « en retard » dans le suivi.
   1 quater. (v910) « Saisir les notes de ses étudiants » : seuls les étudiants du directeur pour ce travail ; une note hors
      de 0 à 20 est refusée ; la note s’enregistre sur le relevé, validé ou à refaire selon le seuil.
+  1 quinquies. (v911) Portail Professeur › « Mes étudiants de travaux pratiques » : les seuls travaux dont il est le directeur
+     (fonction tp_mes_etudiants imitée), à noter, en retard, pas encore déposé ; une note hors de 0 à 20 n’est pas envoyée ;
+     tp_noter reçoit la bonne note.
   2. (v895) Économat › « Factures émises » (table economat_documents imitée, avec les règles du SQL 279 : numéro donné
      par la base dans l’ordre, jamais redonné ; un document émis ne se modifie plus). Remplissage par les pensions
      d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
@@ -216,6 +219,32 @@ def essai_consignes(pg, nom):
     if "10 à 12 pages · à remettre au plus tard le 15 décembre 2026" not in tx:
         pb.append(f"[{nom}] consignes : l’étudiant ne voit pas la consigne dans « Mes travaux pratiques »")
     pg.evaluate("document.querySelector('#zTpEtu') && document.querySelector('#zTpEtu').remove()")
+
+def essai_directeur(pg, nom):
+    pg.evaluate("""() => { window.__TPN = []; const r0 = sb.rpc.bind(sb); window.__rpc0 = r0;
+        window.__TPM = [{id: 31, etudiant_id: 701, annee: 1, case_tp: 'matiere', numero: 1, sujet: 'La grâce', fichier: 'tp/701/a.pdf', remis_le: '2026-12-20', note: null, etat: 'rendu', nom: 'RAKOTO', prenoms: 'Jean', numero_etudiant: 4},
+                        {id: 32, etudiant_id: 702, annee: 1, case_tp: 'matiere', numero: 1, sujet: null, fichier: null, remis_le: null, note: null, etat: 'en_cours', nom: 'ANDRIA', prenoms: 'Marc', numero_etudiant: 2}];
+        sb.rpc = (n, a) => n === 'tp_mes_etudiants' ? Promise.resolve({data: window.__TPM, error: null})
+          : n === 'tp_noter' ? (window.__TPN.push(a), window.__TPM.find(r => r.id === a.p_id).note = a.p_note, Promise.resolve({data: {}, error: null})) : r0(n, a);
+        window.__DB.reglages = (window.__DB.reglages || []).filter(r => r.cle !== 'tp_consignes_' + ANNEE).concat([{cle: 'tp_consignes_' + ANNEE, valeur: {'1:m1': {pages: '15', limite: '2026-12-15'}}}]);
+        state.profil = {type: 'enseignant', role: 'enseignant', id: 'rafidison', email: 'p@exemple.invalid', nom: 'RAFIDISON', prenoms: 'Abdon'}; }""")
+    pg.evaluate("async () => { await renderProfTp(document.querySelector('#profTp')); }")
+    pg.wait_for_timeout(500)
+    tx = pg.evaluate("document.querySelector('#profTp').textContent")
+    if "Mes étudiants de travaux pratiques · 2 · 1 à noter" not in tx or "TP n° 1" not in tx or "⏰ en retard" not in tx or "pas encore déposé" not in tx:
+        pb.append(f"[{nom}] directeur : la liste du Portail Professeur est fausse : {tx[:200]}")
+        return
+    pg.evaluate("() => { const t = document.querySelector('#profTp [data-ptp=\"31\"]'); t.querySelector('input').value = '21'; t.querySelector('[data-ptp-ok]').click(); }")
+    pg.wait_for_timeout(300)
+    if pg.evaluate("window.__TPN.length"):
+        pb.append(f"[{nom}] directeur : une note de 21/20 a été envoyée")
+    pg.evaluate("() => { const t = document.querySelector('#profTp [data-ptp=\"31\"]'); t.querySelector('input').value = '14,5'; t.querySelector('[data-ptp-ok]').click(); }")
+    pg.wait_for_timeout(600)
+    if pg.evaluate("JSON.stringify(window.__TPN)") != '[{"p_id":31,"p_note":14.5}]':
+        pb.append(f"[{nom}] directeur : note mal envoyée : {pg.evaluate('JSON.stringify(window.__TPN)')}")
+    if "1 à noter" in pg.evaluate("document.querySelector('#profTp').textContent"):
+        pb.append(f"[{nom}] directeur : la liste n’est pas mise à jour après la note")
+    pg.evaluate("() => { sb.rpc = window.__rpc0; document.querySelector('#profTp').innerHTML = ''; }")
 
 DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
   const q = () => { const o = {f: [], eq(k, v) { o.f.push([k, v]); return o; }, order() { return o; }, select() { return o; },
@@ -435,6 +464,8 @@ def essai(largeur, nom):
         essai_tp(pg, nom)
         essai_suivi(pg, nom)
         essai_consignes(pg, nom)
+        essai_directeur(pg, nom)
+        pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_factures(pg, nom, invites)
         essai_commandes(pg, nom, invites)
         essai_pv(pg, nom)
@@ -450,7 +481,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fiches ajoutées le 9 décembre", ""]
-lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; consignes (fiche, étudiant, retard) ; saisie groupée des notes (seuls ses étudiants, 0 à 20, validé ou à refaire) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; consignes (fiche, étudiant, retard) ; saisie groupée des notes (seuls ses étudiants, 0 à 20, validé ou à refaire) ; le directeur note dans son portail ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

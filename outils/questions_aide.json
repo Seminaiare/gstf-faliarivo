@@ -7196,13 +7196,37 @@
   {
    "role": "a",
    "q": "où mettre la date de remise du compte rendu de lecture",
-   "attendu": "Consignes des travaux pratiques : nombre de pages demandé et date limite de remise",
-   "ref": "juste"
+   "attendu": "Consignes des travaux pratiques : nombre de pages demandé et date limite de remise"
   },
   {
    "role": "s",
    "q": "tp rendus en retard",
    "attendu": "Consignes des travaux pratiques : nombre de pages demandé et date limite de remise"
+  },
+  {
+   "role": "p",
+   "q": "comment noter mes étudiants de TP ?",
+   "attendu": "Noter mes étudiants de travaux pratiques (je suis leur directeur)"
+  },
+  {
+   "role": "p",
+   "q": "je suis directeur de TP, où mettre la note ?",
+   "attendu": "Noter mes étudiants de travaux pratiques (je suis leur directeur)"
+  },
+  {
+   "role": "p",
+   "q": "ouvrir le TP déposé par mon étudiant",
+   "attendu": "Noter mes étudiants de travaux pratiques (je suis leur directeur)"
+  },
+  {
+   "role": "p",
+   "q": "noter le compte rendu de lecture de mon étudiant",
+   "attendu": "Noter mes étudiants de travaux pratiques (je suis leur directeur)"
+  },
+  {
+   "role": "a",
+   "q": "le directeur peut-il mettre la note du TP lui-même ?",
+   "attendu": "Noter mes étudiants de travaux pratiques (je suis leur directeur)"
   }
  ],
  "detresse": [
