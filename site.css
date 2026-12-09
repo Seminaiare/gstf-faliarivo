@@ -178,3 +178,32 @@ body:not(.th-marial) #panel-accueil h2:not(.sr-only){color:var(--titre,var(--acc
 #panel-accueil #accAppel{border-top-color:var(--gold)!important}
 #errBadge{left:12px!important;right:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 @media (min-width:1024px){#errBadge{left:auto!important;right:16px!important;bottom:84px!important}}
+
+/* v933 · C : deux accueils. Visiteur : l’entrée (photo, « Former les prêtres de demain », les portes « Vous êtes… »), puis
+   l’actualité, la formation, les chiffres, devenir séminariste et soutenir, nous suivre et nous joindre ; le reste est dans
+   « En savoir plus ». Membre connecté : le cadre « Bonjour » d’abord, puis l’actualité ; la présentation est repliée sous « Le Séminaire ». */
+.acc-entree{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.acc-entree img{display:block;width:100%;height:104px;object-fit:cover;object-position:center 78%;background:var(--sunk)}
+.acc-entree-t{padding:.7rem 1rem .85rem}.acc-entree-t p:last-child{margin-top:.3rem;font-size:.95rem;line-height:1.4}
+@media (min-width:640px){.acc-entree{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center}.acc-entree img{height:190px}.acc-entree-t{padding:1.2rem 1.5rem}}
+html.acc-membre #accEntree,.acc-sem{display:none}
+html.acc-membre .acc-sem{display:block}
+.acc-sem-b{width:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .75rem;padding:.9rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;color:var(--ink)}
+.acc-sem-b span:not(.acc-voir){color:var(--muted);font-size:.9rem}.acc-sem-b .acc-voir{margin-left:auto}
+html.acc-sem-ouvert .acc-sem-b .acc-voir{transform:rotate(180deg)}
+html.acc-membre:not(.acc-sem-ouvert) #panel-accueil>:is(#heroBanner,#accHeroBar,#accBandeau,#accPortes,#accStudium,#deviseBloc,#accRecteur,#accPiliers,#accChiffres,#accVie,#accLiens,#galerieAccueil,#videosAccueil,#accPlus,#accAppel,#accContact){display:none!important}
+html.acc-membre #panel-accueil>#accPerso{order:-2}html.acc-membre #panel-accueil>#accSemBtn{order:70}
+html.acc-membre #panel-accueil>:is(#accStudium,#deviseBloc,#accRecteur,#accPiliers,#accChiffres,#accVie,#accLiens,#galerieAccueil,#videosAccueil,#accPlus,#accAppel){order:71}
+@media (max-width:639px){html.acc-visiteur .acc-entree-t .eyebrow{display:none}html.acc-visiteur #accPortes{margin-top:-.75rem}html.acc-visiteur .acc-entree img{height:60px}html.acc-visiteur .acc-entree-t{padding:.5rem .85rem .65rem}html.acc-visiteur .acc-entree-t .h2{font-size:1.4rem}html.acc-visiteur .acc-entree-t p:last-child{font-size:.9rem;margin-top:.2rem}html.acc-visiteur #accPortes .acc-portes-t{margin:0 0 .4rem!important;font-size:1.25rem}html.acc-visiteur .acc-portes ul{grid-template-columns:1fr!important;gap:6px!important}html.acc-visiteur .acc-portes a,html.acc-visiteur .acc-portes button{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;text-align:left!important;gap:10px!important;padding:7px 12px!important;border-radius:12px!important;min-height:44px}html.acc-visiteur .acc-portes .ap-ic{width:30px!important;height:30px!important;font-size:1rem!important;margin:0!important;flex-shrink:0;box-shadow:0 0 0 1.5px var(--gold)!important}html.acc-visiteur .acc-portes b{font-size:1rem!important}html.acc-visiteur .acc-portes small{display:none!important}}
+html.acc-visiteur #panel-accueil>#accEntree{order:1}
+html.acc-visiteur #panel-accueil>#accPortes{order:2}
+html.acc-visiteur #panel-accueil>#directAcc{order:3}
+html.acc-visiteur #panel-accueil>#accUne{order:4}
+html.acc-visiteur #panel-accueil>#actusAccueil{order:5}
+html.acc-visiteur #panel-accueil>#homelieAcc{order:6}
+html.acc-visiteur #panel-accueil>#accPiliers{order:7}
+html.acc-visiteur #panel-accueil>#accChiffres{order:8}
+html.acc-visiteur #panel-accueil>#accAppel{order:9}
+html.acc-visiteur #panel-accueil>#accLiens{order:10}
+html.acc-visiteur #panel-accueil>#accPlus{order:11}
+html.acc-visiteur #panel-accueil>:is(#accRapide,#accMarial,#accMarialTuiles,#accBandeau,#heroBanner,#accHeroBar,#accIntentions,#annoncesAccueil,#accDates,#egliseAcc,#meditationAcc,#videosAcc,#accParoleCompte,#galerieAccueil,#videosAccueil,#accVie,#accStudium,#deviseBloc,#accRecteur,#accSemBtn,#accContact){display:none!important}

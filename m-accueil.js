@@ -381,6 +381,18 @@
   }
   new MutationObserver(() => { try { uneSeuleFois(); } catch (e) {} }).observe(panneau, { attributes: true, attributeFilter: ["hidden"] });
 
+  /* 23. (v933) Deux accueils. Visiteur : la présentation détaillée (Studium, devise, Parole du Recteur, prochaines dates)
+     rejoint « En savoir plus » ; membre connecté : « Le Séminaire » ouvre ou replie la présentation (le cadre « Bonjour » d’abord). */
+  function deuxAccueils() {
+    const plus = $q("#accPlus > div");
+    if (html.classList.contains("acc-visiteur") && plus) ["#accDates", "#accRecteur", "#deviseBloc", "#accStudium"].forEach((s) => { const e = $q("#panel-accueil > " + s); e && plus.prepend(e); });
+    const b = $q("[data-acc-sem]");
+    uneFois(b, (b) => b.addEventListener("click", () => {
+      const o = html.classList.toggle("acc-sem-ouvert"); b.setAttribute("aria-expanded", String(o));
+      if (o) setTimeout(() => { const s = $q("#accStudium") || $q("#accPiliers"); s && s.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+    }));
+  }
+
   /* 21. (v846) Mesure : quelle porte d’entrée les visiteurs choisissent. Chaque choix est compté une fois par visite,
      comme une « page » nommée « porte · … », dans les visites du site (Administration › Visites). Rien de personnel :
      le même identifiant anonyme que pour les pages. Envoi « keepalive » : il part même si la page change aussitôt. */
@@ -407,7 +419,7 @@
     if (p) noterPorte(p.dataset.porte);
   }, true);
 
-  function tout() { rapide(); majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); outils(); doublons(); miseEnPage(); avertir(); uneSeuleFois(); }
+  function tout() { rapide(); majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); outils(); doublons(); miseEnPage(); avertir(); uneSeuleFois(); deuxAccueils(); }
   let t = 0;
   const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(tout, 120); });
   mo.observe(panneau, { childList: true, subtree: true });
