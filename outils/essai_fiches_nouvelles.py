@@ -117,7 +117,7 @@ def essai_tp(pg, nom):
         document.querySelector('dialog input[name="tpfv"][value="0"]').checked = true; window.__IMPR = []; document.querySelector('dialog [data-tpf="imp"]').click(); }""", k)
     pg.wait_for_timeout(800)
     r = lignes_impr(pg)
-    if r["l"] != [["4", "RAKOTO Jean", "Ouvrage d’essai sur la grâce", "", "", "", "14,5"]]:
+    if r["l"] != [["4", "RAKOTO Jean", "Ouvrage d’essai sur la grâce", "", "", "14,5"]]:
         pb.append(f"[{nom}] TP : fiche du compte rendu avec les notes fausse : {r['l']}")
     pg.evaluate("document.querySelector('dialog [data-tpf=\"fermer\"]').click()")
 
