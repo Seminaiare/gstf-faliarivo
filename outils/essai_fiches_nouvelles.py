@@ -72,7 +72,7 @@ def essai_tp(pg, nom):
         pb.append(f"[{nom}] TP : travaux proposés en L1 faux : {opts}")
     # L1, compte rendu, à remplir
     pg.evaluate("""() => { const s = document.querySelector('dialog [data-tpf="tr"]'); s.value = '1'; s.dispatchEvent(new Event('change'));
-        document.querySelector('dialog [data-tpf="resp"]').value = 'P. RESPONSABLE'; document.querySelector('dialog [data-tpf="imp"]').click(); }""")
+        const r = document.querySelector('dialog [data-tpf="respSel"]'); if (![...r.options].some(o => o.value === 'Le jury du symposium') || r.options.length < 3) window.__RESP_KO = true; r.value = '*'; r.dispatchEvent(new Event('change')); document.querySelector('dialog [data-tpf="resp"]').value = 'P. RESPONSABLE'; document.querySelector('dialog [data-tpf="imp"]').click(); }""")
     pg.wait_for_timeout(300)
     r = lignes_impr(pg)
     noms = [l[1] for l in r["l"]]
@@ -80,6 +80,8 @@ def essai_tp(pg, nom):
         pb.append(f"[{nom}] TP : étudiants de la fiche L1 faux (classe, ordre, retirés) : {noms}")
     if "COMPTE RENDU DE LECTURE" not in r["titre"] or "FICHE DE NOTES" not in r["titre"]:
         pb.append(f"[{nom}] TP : titre faux : {r['titre']}")
+    if pg.evaluate("!!window.__RESP_KO"):
+        pb.append(f"[{nom}] TP : la liste des responsables (professeurs, jury) est incomplète")
     if any(l[4] for l in r["l"]):
         pb.append(f"[{nom}] TP : la fiche « à remplir » imprime des notes : {r['l']}")
     if not any("Ouvrage d’essai sur la grâce" in l[2] and l[3] == "P. ESSAI" for l in r["l"]) or "P. RESPONSABLE" not in r["texte"]:
