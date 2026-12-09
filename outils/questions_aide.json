@@ -7038,6 +7038,31 @@
    "q": "fiche de notes TP de matière dogmatique",
    "attendu": "Fiche de notes d’un travail pratique (TP de matière, symposium, compte rendu de lecture)",
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "faire une facture pour le diocèse d'Antsirabe",
+   "attendu": "Économat : faire une facture (à un diocèse, une congrégation, une paroisse…), la marquer payée ou l’annuler"
+  },
+  {
+   "role": "s",
+   "q": "comment facturer la pension à une congrégation",
+   "attendu": "Économat : faire une facture (à un diocèse, une congrégation, une paroisse…), la marquer payée ou l’annuler"
+  },
+  {
+   "role": "s",
+   "q": "imprimer une facture",
+   "attendu": "Économat : faire une facture (à un diocèse, une congrégation, une paroisse…), la marquer payée ou l’annuler"
+  },
+  {
+   "role": "a",
+   "q": "annuler une facture déjà faite",
+   "attendu": "Économat : faire une facture (à un diocèse, une congrégation, une paroisse…), la marquer payée ou l’annuler"
+  },
+  {
+   "role": "s",
+   "q": "fature pour la paroisse qui a logé au séminaire",
+   "attendu": "Économat : faire une facture (à un diocèse, une congrégation, une paroisse…), la marquer payée ou l’annuler"
   }
  ],
  "detresse": [

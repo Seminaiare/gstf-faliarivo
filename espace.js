@@ -4569,3 +4569,87 @@ async function tpFicheNotesDlg(){if(!isAdmin()){toast("Réservé à l’administ
   maj()}
 document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#tpFicheNotes")&&tpFicheNotesDlg()});
 
+/* v895 : documents émis par l’économat (table economat_documents, SQL 279). Un numéro par genre et par année,
+   donné par la base dans l’ordre (FAC-2026-0001…), jamais redonné. Un document émis ne se modifie plus et ne s’efface pas :
+   on le marque payé, ou on l’annule avec un motif, puis on en fait un nouveau. */
+const EMI={genre:"facture",an:Number(String(TODAY).slice(0,4)),L:[],manque:!1},
+EMI_G={facture:{onglet:"Factures émises",doc:"FACTURE",un:"facture",nouvelle:"＋ Nouvelle facture",dest:"Facturé à",destAide:"diocèse, congrégation, paroisse, personne…",
+  etats:{emise:"Émise",payee:"Payée",annulee:"Annulée"},fin:"Arrêtée la présente facture à la somme de",signe:["L’Économe"],vierge:"Facture vierge (à remplir à la main)",enreg:"enregistrée",
+  intro:"Les factures que le Séminaire adresse à un diocèse, une congrégation ou une personne (pensions, hébergement, frais…). Le numéro est donné par la base, dans l’ordre, et n’est jamais redonné ; une facture émise ne se modifie plus : pour la corriger, annulez-la avec un motif et faites-en une nouvelle."}};
+function enLettresFr(n){n=Math.round(Math.abs(Number(n)||0));if(!n)return"zéro";const U=["","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"],D=["","dix","vingt","trente","quarante","cinquante","soixante"];
+  const c99=x=>{if(x<20)return U[x];const d=Math.floor(x/10),u=x%10;if(d===7||d===9)return(d===7?"soixante":"quatre-vingt")+(d===7&&u===1?"-et-onze":"-"+U[10+u]);if(d===8)return"quatre-vingt"+(u?"-"+U[u]:"s");return D[d]+(u===1?"-et-un":u?"-"+U[u]:"")},
+  c999=(x,fin)=>{const h=Math.floor(x/100),r=x%100;let s=h?(h>1?U[h]+"-cent":"cent")+(h>1&&!r&&fin?"s":""):"";if(r)s+=(s?"-":"")+c99(r);return s},
+  P=[[1e9,"milliard"],[1e6,"million"],[1e3,"mille"]];let s="",r=n;for(const[v,m]of P){const q=Math.floor(r/v);r%=v;if(!q)continue;if(m==="mille")s+=(s?"-":"")+(q>1?c999(q,!1)+"-":"")+"mille";else s+=(s?"-":"")+c999(q,!0)+"-"+m+(q>1?"s":"")}if(r)s+=(s?"-":"")+c999(r,!0);return s}
+const emiTotal=L=>(L||[]).reduce((a,l)=>a+(Number(l.q)||0)*(Number(l.p)||0),0);
+async function emiCharger(){const{data:d,error:x}=await sb.from("economat_documents").select("*").eq("genre",EMI.genre).order("numero",{ascending:!1});if(x){EMI.manque=/economat_documents|relation|schema cache/i.test(x.message||"");if(!EMI.manque)throw x;EMI.L=[];return}EMI.manque=!1;EMI.L=d||[]}
+async function ecoEmises(){EMI.genre="facture";await emiAfficher()}
+async function emiAfficher(){const e=$("#ecoPane");if(!e)return;e.innerHTML='<p class="text-muted">Chargement…</p>';try{await emiCharger()}catch(x){e.innerHTML=`<p class="text-bad">${esc(errText(x))}</p>`;return}emiDessiner()}
+function emiDessiner(){const e=$("#ecoPane"),G=EMI_G[EMI.genre],ec=ecoEcrit();if(EMI.manque){e.innerHTML=`<p class="text-bad">Exécutez d’abord 279_fiches_9_decembre.sql dans Supabase (projet d’essai, puis le vrai projet avec l’accord du Père Préfet).</p>`;return}
+  const ans=[...new Set([EMI.an,Number(String(TODAY).slice(0,4)),...EMI.L.map(d=>d.annee)])].sort((a,b)=>b-a),L=EMI.L.filter(d=>d.annee===EMI.an),act=L.filter(d=>d.etat!=="annulee"),
+    tot=k=>act.filter(d=>!k||d.etat===k).reduce((a,d)=>a+Number(d.total||0),0);
+  e.innerHTML=`<p class="text-sm text-muted mb-3 max-w-[90ch]">${G.intro}</p>
+  <div class="flex flex-wrap items-end gap-3 mb-3"><label class="text-sm"><span class="block font-semibold mb-1">Année</span><select class="field" data-emi="an">${ans.map(a=>`<option ${a===EMI.an?"selected":""}>${a}</option>`).join("")}</select></label>
+  ${ec?`<button type="button" class="btn btn-sm" data-emi="nouveau">${G.nouvelle}</button>`:""}<button type="button" class="btn btn-ghost btn-sm" data-emi="vierge">🖨 ${esc(G.vierge)}</button></div>
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-px bg-line border border-line rounded-lg overflow-hidden mb-4">${tile(String(act.length),G.onglet.toLowerCase()+" · "+EMI.an)}${tile(ar(tot()),"montant total")}${EMI.genre==="facture"?tile(ar(tot("emise")),"reste à encaisser",tot("emise")?"var(--bad)":""):tile(ar(tot("envoyee")),"en attente de livraison")}</div>
+  <div class="overflow-x-auto"><table class="text-sm" style="min-width:760px"><thead><tr><th>N°</th><th>Date</th><th>${esc(G.dest)}</th><th>Objet</th><th class="text-right">Montant</th><th>État</th><th><span class="vh-in">Actions</span></th></tr></thead><tbody>
+  ${L.map(d=>`<tr data-emi-id="${Number(d.id)}"${d.etat==="annulee"?' style="opacity:.6"':""}><td class="whitespace-nowrap font-semibold">${esc(d.identifiant||"")}</td><td class="whitespace-nowrap">${esc(fmtDate(d.date_doc,{day:"numeric",month:"short"}))}</td><td>${esc(d.destinataire||"")}</td><td>${esc(d.objet||"")}</td><td class="text-right num whitespace-nowrap">${esc(ar(d.total))}</td>
+   <td>${esc(G.etats[d.etat]||d.etat)}${d.etat==="annulee"&&d.motif?`<span class="block text-xs text-muted">${esc(d.motif)}</span>`:""}${d.paye_le?`<span class="block text-xs text-muted">le ${esc(fmtDate(d.paye_le,{day:"numeric",month:"short"}))}</span>`:""}</td>
+   <td class="whitespace-nowrap"><button type="button" class="linkbtn" data-emi-imp>🖨 Imprimer</button>${ec&&d.etat!=="annulee"?emiBoutons(d):""}</td></tr>`).join("")||`<tr><td colspan="7" class="text-muted">Aucun document en ${EMI.an}.</td></tr>`}</tbody></table></div>`;
+  const q=k=>e.querySelector(`[data-emi="${k}"]`),D=b=>EMI.L.find(d=>d.id===Number(b.closest("[data-emi-id]").dataset.emiId));
+  q("an").onchange=()=>{EMI.an=Number(q("an").value);emiDessiner()};q("nouveau")&&(q("nouveau").onclick=()=>emiFormulaire());q("vierge").onclick=()=>printPages(emiHtml({genre:EMI.genre,lignes:[],vierge:!0}));
+  e.querySelectorAll("[data-emi-imp]").forEach(b=>b.onclick=()=>printPages(emiHtml(D(b))));
+  e.querySelectorAll("[data-emi-etat]").forEach(b=>b.onclick=()=>emiEtat(D(b),b.dataset.emiEtat))}
+function emiBoutons(d){return EMI.genre==="facture"?(d.etat==="emise"?' · <button type="button" class="linkbtn" data-emi-etat="payee">✓ Payée</button>':"")+' · <button type="button" class="linkbtn text-bad" data-emi-etat="annulee">✖ Annuler</button>':""}
+async function emiEtat(d,etat){if(!d)return;const v={etat};if(etat==="annulee"){const m=(prompt(`Annuler ${d.identifiant} ? Le numéro ne sera jamais redonné. Motif de l’annulation :`)||"").trim();if(m.length<3){m&&toast("Motif trop court","Écrivez le motif en quelques mots.","warn");return}v.motif=m.slice(0,200)}
+  else if(etat==="payee"){const j=(prompt(`Date du paiement de ${d.identifiant} (AAAA-MM-JJ) :`,TODAY)||"").trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(j)){j&&toast("Date non comprise","Écrivez-la ainsi : 2026-12-09.","warn");return}v.paye_le=j}
+  const{error:x}=await sb.from("economat_documents").update(v).eq("id",d.id);if(x){toast("Non enregistré",errText(x),"bad");return}toast("Enregistré",`${d.identifiant} : ${EMI_G[EMI.genre].etats[etat].toLowerCase()}`);await emiAfficher()}
+function emiLigneHtml(l={}){return`<tr data-emi-l><td><input class="field py-1" data-l="d" maxlength="160" value="${esc(l.d||"")}" placeholder="Désignation"></td><td><input class="field py-1 num" data-l="q" inputmode="decimal" style="width:5.5rem" value="${esc(l.q==null?"1":String(l.q))}"></td><td><input class="field py-1 num" data-l="p" inputmode="decimal" style="width:9rem" value="${esc(l.p==null?"":String(l.p))}" placeholder="Ar"></td><td class="num text-right whitespace-nowrap" data-l="m"></td><td><button type="button" class="linkbtn text-bad" data-l="x" title="Retirer la ligne">✕</button></td></tr>`}
+async function emiFormulaire(){const G=EMI_G[EMI.genre],d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(52rem,calc(100vw - 16px))";
+  let mem={};try{mem=JSON.parse(localStorage.getItem("gstf-emi-"+EMI.genre)||"{}")||{}}catch{}
+  d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">${G.nouvelle.replace("＋ ","")}</h2><p class="text-sm text-muted">Le numéro est donné à l’enregistrement. Vérifiez bien : après l’enregistrement, le document ne se modifie plus.</p>
+   <div class="grid sm:grid-cols-2 gap-3"><label class="text-sm"><span class="block font-semibold mb-1">${esc(G.dest)} *</span><input class="field" data-f="destinataire" maxlength="140" list="emiOrig" placeholder="${esc(G.destAide)}"></label>
+   <label class="text-sm"><span class="block font-semibold mb-1">Date *</span><input class="field" type="date" data-f="date_doc" value="${esc(TODAY)}"></label>
+   <label class="text-sm sm:col-span-2"><span class="block font-semibold mb-1">Adresse (une ou deux lignes)</span><textarea class="field" rows="2" data-f="adresse" maxlength="240"></textarea></label>
+   <label class="text-sm sm:col-span-2"><span class="block font-semibold mb-1">Objet *</span><input class="field" data-f="objet" maxlength="160"></label>
+   ${EMI.genre==="facture"?`<label class="text-sm"><span class="block font-semibold mb-1">À régler avant le</span><input class="field" type="date" data-f="echeance"></label>`:`<label class="text-sm"><span class="block font-semibold mb-1">Livraison souhaitée le</span><input class="field" type="date" data-f="echeance"></label>`}
+   <label class="text-sm"><span class="block font-semibold mb-1">${EMI.genre==="facture"?"Règlement (banque, MVola…)":"Conditions (livraison, paiement)"}</span><input class="field" data-f="reglement" maxlength="200" value="${esc(mem.reglement||"")}"></label></div>
+   ${EMI.genre==="facture"?'<p class="text-sm"><button type="button" class="btn btn-ghost btn-sm" data-emi-pen>Remplir avec les pensions de ce diocèse ou de cette congrégation</button> <span class="text-xs text-muted">(année '+esc(ANNEE)+', d’après l’onglet Pensions)</span></p>':""}
+   <div class="overflow-x-auto"><table class="text-sm"><thead><tr><th>Désignation</th><th>Quantité</th><th>Prix unitaire</th><th class="text-right">Montant</th><th><span class="vh-in">Retirer</span></th></tr></thead><tbody data-emi-lignes>${emiLigneHtml()}</tbody></table></div>
+   <p class="text-sm"><button type="button" class="linkbtn" data-emi-plus>＋ Ajouter une ligne</button> · Un montant à déduire (versement déjà reçu, remise) s’écrit avec un prix négatif.</p>
+   <p class="text-sm font-semibold" data-emi-tot></p>
+   <datalist id="emiOrig"></datalist>
+   <div class="flex flex-wrap gap-2 justify-end"><button type="button" class="btn btn-ghost" data-emi-fermer>Annuler</button><button type="button" class="btn" data-emi-ok>Enregistrer et imprimer</button></div></div>`;
+  document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();
+  const f=k=>d.querySelector(`[data-f="${k}"]`),corps=d.querySelector("[data-emi-lignes]"),
+  lignes=()=>[...corps.querySelectorAll("[data-emi-l]")].map(r=>({d:r.querySelector('[data-l="d"]').value.trim(),q:Number(String(r.querySelector('[data-l="q"]').value).replace(/\s/g,"").replace(",",".")),p:Number(String(r.querySelector('[data-l="p"]').value).replace(/\s/g,"").replace(",","."))})),
+  calc=()=>{corps.querySelectorAll("[data-emi-l]").forEach((r,i)=>{const l=lignes()[i];r.querySelector('[data-l="m"]').textContent=l.d||l.p?ar((l.q||0)*(l.p||0)):""});const t=emiTotal(lignes().filter(l=>l.d));d.querySelector("[data-emi-tot]").textContent=`Total : ${ar(t)} (${enLettresFr(t)} ariary)`},
+  brancher=()=>{corps.querySelectorAll("input").forEach(i=>i.oninput=calc);corps.querySelectorAll('[data-l="x"]').forEach(b=>b.onclick=()=>{b.closest("tr").remove();corps.children.length||corps.insertAdjacentHTML("beforeend",emiLigneHtml());brancher();calc()})};
+  brancher();calc();d.querySelector("[data-emi-fermer]").onclick=()=>d.close();d.querySelector("[data-emi-plus]").onclick=()=>{corps.insertAdjacentHTML("beforeend",emiLigneHtml());brancher();calc()};
+  let pens=null;const pb=d.querySelector("[data-emi-pen]");
+  if(pb){sb.rpc("economat_pensions",{p_annee:ANNEE}).then(({data:x})=>{pens=(x||[]).filter(r=>r.origine);d.querySelector("#emiOrig").innerHTML=pens.map(r=>`<option value="${esc(r.origine)}">`).join("")},()=>{});
+    pb.onclick=()=>{const o=f("destinataire").value.trim(),r=(pens||[]).find(x=>sans(x.origine).toLowerCase()===sans(o).toLowerCase());if(!r){toast("Pensions non trouvées",o?`Aucune pension pour « ${o} » en ${ANNEE} : choisissez un nom dans la liste.`:"Écrivez d’abord le diocèse ou la congrégation.","warn");return}
+      const nb=Number(r.nb)||0,du=Number(r.du)||0,p=Number(r.paye)||0,L=[{d:`Pension annuelle ${ANNEE} (${nb} séminariste${nb>1?"s":""})`,q:nb||1,p:nb?Math.round(du/nb):du}];p&&L.push({d:"Versements déjà reçus, avec reconnaissance",q:1,p:-p});
+      corps.innerHTML=L.map(emiLigneHtml).join("");f("objet").value||(f("objet").value=`Pension des séminaristes · année académique ${ANNEE}`);f("destinataire").value=r.origine;brancher();calc()}}
+  d.querySelector("[data-emi-ok]").onclick=async b=>{const L=lignes().filter(l=>l.d||l.p),v={genre:EMI.genre,date_doc:f("date_doc").value,destinataire:f("destinataire").value.trim(),adresse:f("adresse").value.trim()||null,objet:f("objet").value.trim(),echeance:f("echeance").value||null,reglement:f("reglement").value.trim()||null,lignes:L,total:emiTotal(L),etat:EMI.genre==="facture"?"emise":"envoyee",cree_par:state.profil&&state.profil.email||""};
+    if(!v.destinataire||!v.objet||!/^\d{4}-\d{2}-\d{2}$/.test(v.date_doc))return toast("À compléter",`${G.dest}, date et objet sont obligatoires.`,"warn");
+    if(!L.length||L.some(l=>!l.d||!isFinite(l.q)||!isFinite(l.p)))return toast("Lignes à vérifier","Chaque ligne a une désignation, une quantité et un prix (des chiffres).","warn");
+    if(EMI.genre==="facture"&&v.total<=0)return toast("Montant à vérifier","Le total d’une facture doit être positif.","warn");
+    b.target.disabled=!0;const{data:x,error:er}=await sb.from("economat_documents").insert(v).select().single();b.target.disabled=!1;
+    if(er)return toast("Non enregistré",errText(er),"bad");try{localStorage.setItem("gstf-emi-"+EMI.genre,JSON.stringify({reglement:v.reglement||""}))}catch{}
+    d.close();toast(`${x.identifiant||G.un} ${G.enreg}`,"Le document s’imprime.");EMI.an=Number(String(v.date_doc).slice(0,4));await emiAfficher();printPages(emiHtml(x))}}
+function emiHtml(d){const G=EMI_G[d.genre]||EMI_G.facture,L=d.lignes||[],t=Number(d.total!=null?d.total:emiTotal(L)),v=!!d.vierge,n=x=>Number(x).toLocaleString("fr-FR",{maximumFractionDigits:2}),
+  vide=Array.from({length:v?10:0},()=>'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>').join(""),dt=x=>x?fmtDate(x,{day:"numeric",month:"long",year:"numeric"}):"";
+  return`<div class="pa-page" style="position:relative">${ecoEntete()}<style>.emi td,.emi th{border:.6pt solid #555;padding:2pt 5pt}.emi{width:100%;border-collapse:collapse;margin-top:10pt;font-size:11pt}.emi .r{text-align:right;white-space:nowrap}</style>
+  ${d.etat==="annulee"?`<div style="position:absolute;top:40%;left:0;right:0;text-align:center;font-size:64pt;color:rgba(180,0,0,.25);transform:rotate(-20deg);font-weight:bold">ANNULÉE</div>`:""}
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:14pt;gap:16pt"><div><h1 style="margin:0;font-size:18pt">${G.doc} N° ${esc(v?"....................":d.identifiant||"")}</h1>
+  <p style="margin:4pt 0 0">Date : ${esc(v?"....................":dt(d.date_doc))}${d.echeance?` · ${d.genre==="facture"?"À régler avant le":"Livraison souhaitée le"} ${esc(dt(d.echeance))}`:""}</p></div>
+  <div style="border:.6pt solid #555;padding:6pt 10pt;min-width:200pt"><div style="font-size:9pt;color:#555">${esc(G.dest)}</div><div style="font-weight:bold">${esc(v?"":d.destinataire||"")}</div><div style="white-space:pre-line">${esc(v?"\n\n":d.adresse||"")}</div></div></div>
+  <p style="margin-top:10pt"><b>Objet :</b> ${esc(v?"":d.objet||"")}</p>
+  <table class="emi"><thead><tr><th>Désignation</th><th class="r" style="width:18mm">Quantité</th><th class="r" style="width:32mm">Prix unitaire (Ar)</th><th class="r" style="width:34mm">Montant (Ar)</th></tr></thead><tbody>
+  ${L.map(l=>`<tr><td>${esc(l.d||"")}</td><td class="r">${esc(n(l.q))}</td><td class="r">${esc(n(l.p))}</td><td class="r">${esc(n((Number(l.q)||0)*(Number(l.p)||0)))}</td></tr>`).join("")}${vide}
+  <tr><td colspan="3" class="r"><b>TOTAL</b></td><td class="r"><b>${v?"":esc(n(t))}</b></td></tr></tbody></table>
+  <p style="margin-top:8pt">${G.fin} : ${v?"..................................................................................":`<b>${esc(enLettresFr(t))} ariary</b>`}.</p>
+  ${d.reglement?`<p style="margin-top:4pt">${d.genre==="facture"?"Règlement":"Conditions"} : ${esc(d.reglement)}</p>`:""}
+  ${d.etat==="annulee"&&d.motif?`<p style="margin-top:4pt;color:#900">Annulée : ${esc(d.motif)}</p>`:""}${d.etat==="payee"&&d.paye_le?`<p style="margin-top:4pt">Payée le ${esc(dt(d.paye_le))}. Merci.</p>`:""}
+  <div style="display:flex;justify-content:${G.signe.length>1?"space-between":"flex-end"};margin-top:26pt">${G.signe.map(s=>`<div style="text-align:center;min-width:170pt">${esc(s)}<div style="height:46pt"></div></div>`).join("")}</div>
+  </div>`}

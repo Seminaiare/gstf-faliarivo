@@ -1383,6 +1383,10 @@
   {
    "nom": "Fiche de notes d’un travail pratique (TP, symposium, compte rendu)",
    "gen": "page"
+  },
+  {
+   "nom": "Facture émise par le Séminaire (diocèse, congrégation, paroisse…)",
+   "gen": "eco-emises"
   }
  ]
 }

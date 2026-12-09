@@ -7,6 +7,11 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
      (symposium, compte rendu de lecture, TP de matière), la liste des étudiants de la classe seulement, dans l’ordre
      de la feuille, avec le sujet et le directeur déclarés ; « à remplir » n’imprime aucune note, « avec les notes »
      imprime celles du relevé et la moyenne ; le compte rendu est proposé aux classes qui le font cette année (réglage des TP).
+  2. (v895) Économat › « Factures émises » (table economat_documents imitée, avec les règles du SQL 279 : numéro donné
+     par la base dans l’ordre, jamais redonné ; un document émis ne se modifie plus). Remplissage par les pensions
+     d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
+     ligne sans prix, impression ; « Payée » et « Annuler » (motif obligatoire) ; facture vierge ; montants en lettres
+     (quatre-vingts, cent, mille, millions). Sans droit d’écriture, pas de bouton « Nouvelle facture ».
 Usage : python3 outils/essai_fiches_nouvelles.py [dossier du dépôt]"""
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
@@ -96,13 +101,103 @@ def essai_tp(pg, nom):
     pg.evaluate("document.querySelector('dialog [data-tpf=\"fermer\"]').click()")
 
 
+DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
+  const q = () => { const o = {f: [], eq(k, v) { o.f.push([k, v]); return o; }, order() { return o; }, select() { return o; },
+      then(r, j) { const d = T.rangs.filter((x) => o.f.every(([k, v]) => x[k] === v)).sort((a, b) => b.numero - a.numero); return Promise.resolve({data: d, error: null}).then(r, j); }}; return o; };
+  const f0 = sb.from.bind(sb), r0 = sb.rpc.bind(sb);
+  sb.rpc = (n, a) => n === 'economat_pensions' ? Promise.resolve({data: [{origine: 'Antsirabe', nb: 3, tarif: 400000, du: 1200000, paye: 300000}, {origine: 'Congrégation d’essai', nb: 1, du: 400000, paye: 0}], error: null})
+    : n === 'economat_acces' ? Promise.resolve({data: 'ecriture', error: null}) : r0(n, a);
+  sb.from = (t) => t !== 'economat_documents' ? f0(t) : {
+    select: () => q(),
+    insert: (r) => { const an = Number(r.date_doc.slice(0, 4)), k = r.genre + an; T.cpt[k] = (T.cpt[k] || 0) + 1; const n = T.cpt[k];
+      const x = {...r, id: ++T.id, annee: an, numero: n, identifiant: (r.genre === 'facture' ? 'FAC' : 'BC') + '-' + an + '-' + String(n).padStart(4, '0'),
+        total: r.lignes.reduce((a, l) => a + l.q * l.p, 0), etat: r.genre === 'facture' ? 'emise' : 'envoyee'}; T.rangs.push(x);
+      return {select: () => ({single: () => Promise.resolve({data: x, error: null})})}; },
+    update: (v) => ({eq: (k, id) => { const x = T.rangs.find((y) => y.id === id); const libres = ['etat', 'motif', 'paye_le'];
+      if (Object.keys(v).some((c) => !libres.includes(c))) return Promise.resolve({error: {message: 'Un document émis ne se modifie plus'}});
+      if (v.etat === 'annulee' && !(v.motif || '').trim()) return Promise.resolve({error: {message: 'motif'}});
+      Object.assign(x, v); return Promise.resolve({data: null, error: null}); }}),
+    delete: () => { T.efface = true; return {eq: () => Promise.resolve({error: {message: 'interdit'}})}; },
+  };
+  Object.assign(ECO, {acces: 'ecriture', charge: true, v70: true, cats: [], ops: [], clos: [], dem: [], onglet: 'emises'});
+}"""
+
+
+def essai_factures(pg, nom, invites):
+    pg.evaluate(DOCS)
+    pg.evaluate("async () => { document.querySelector('#ecoApp').closest('section, div').hidden = false; dessinerEconomat(); }")
+    pg.wait_for_timeout(700)
+    if not pg.evaluate("!!document.querySelector('#ecoOnglets [data-ong=\"emises\"]')"):
+        pb.append(f"[{nom}] factures : pas d’onglet « Factures émises » dans l’économat")
+        return
+    if not pg.evaluate("!!document.querySelector('[data-emi=\"nouveau\"]')"):
+        pb.append(f"[{nom}] factures : pas de bouton « Nouvelle facture » pour l’économe")
+        return
+    # montants en lettres
+    L = pg.evaluate("[80, 81, 100, 200, 1000, 2000, 71, 1200000, 300080, 21].map(enLettresFr)")
+    if L != ["quatre-vingts", "quatre-vingt-un", "cent", "deux-cents", "mille", "deux-mille", "soixante-et-onze", "un-million-deux-cent-mille", "trois-cent-mille-quatre-vingts", "vingt-et-un"]:
+        pb.append(f"[{nom}] factures : montants en lettres faux : {L}")
+    pg.evaluate("document.querySelector('[data-emi=\"nouveau\"]').click()")
+    pg.wait_for_timeout(400)
+    # refus : lignes vides
+    pg.evaluate("""() => { const f = (k, v) => { document.querySelector(`dialog [data-f="${k}"]`).value = v; }; f('destinataire', 'Antsirabe'); f('objet', 'Essai'); document.querySelector('dialog [data-emi-ok]').click(); }""")
+    pg.wait_for_timeout(300)
+    if pg.evaluate("window.__DOCS.rangs.length"):
+        pb.append(f"[{nom}] factures : une facture sans ligne a été enregistrée")
+    # pensions du diocèse
+    pg.evaluate("""() => { document.querySelector('dialog [data-f="objet"]').value = ''; document.querySelector('dialog [data-f="destinataire"]').value = 'antsirabe'; document.querySelector('dialog [data-emi-pen]').click(); }""")
+    pg.wait_for_timeout(300)
+    tot = pg.evaluate("document.querySelector('dialog [data-emi-tot]').textContent")
+    if "900 000" not in tot.replace("\u202f", " ").replace("\xa0", " ") or "neuf-cent-mille ariary" not in tot:
+        pb.append(f"[{nom}] factures : total des pensions faux : {tot}")
+    pg.evaluate("document.querySelector('dialog [data-emi-ok]').click()")
+    pg.wait_for_timeout(700)
+    r = pg.evaluate("window.__DOCS.rangs.map(x => [x.identifiant, x.destinataire, x.objet, x.lignes.length, x.total])")
+    if len(r) != 1 or r[0][0] != "FAC-2026-0001" or r[0][1] != "Antsirabe" or "Pension" not in r[0][2] or r[0][3] != 2 or r[0][4] != 900000:
+        pb.append(f"[{nom}] factures : facture enregistrée fausse : {r}")
+    h = pg.evaluate("(window.__IMPR || []).slice(-1)[0] || ''")
+    if "FACTURE N° FAC-2026-0001" not in h or "neuf-cent-mille ariary" not in h or "Antsirabe" not in h:
+        pb.append(f"[{nom}] factures : impression de la facture fausse")
+    # une deuxième, puis annulation de la première : le numéro n’est pas redonné
+    pg.evaluate("document.querySelector('[data-emi=\"nouveau\"]').click()")
+    pg.wait_for_timeout(300)
+    pg.evaluate("""() => { const f = (k, v) => { document.querySelector(`dialog [data-f="${k}"]`).value = v; }; f('destinataire', 'Paroisse d’essai'); f('objet', 'Hébergement d’un groupe');
+        const r = document.querySelector('dialog [data-emi-l]'); r.querySelector('[data-l="d"]').value = 'Nuitée'; r.querySelector('[data-l="q"]').value = '0'; r.querySelector('[data-l="p"]').value = '15000';
+        document.querySelector('dialog [data-emi-ok]').click(); }""")
+    pg.wait_for_timeout(300)
+    if pg.evaluate("window.__DOCS.rangs.length") != 1:
+        pb.append(f"[{nom}] factures : une facture à 0 Ar a été enregistrée")
+    pg.evaluate("""() => { const r = document.querySelector('dialog [data-emi-l]'); r.querySelector('[data-l="q"]').value = '12'; document.querySelector('dialog [data-emi-ok]').click(); }""")
+    pg.wait_for_timeout(700)
+    invites.append("ANNULER")
+    pg.evaluate("document.querySelector('tr[data-emi-id=\"1\"] [data-emi-etat=\"annulee\"]').click()")
+    pg.wait_for_timeout(500)
+    invites.append("2026-12-20")
+    pg.evaluate("document.querySelector('tr[data-emi-id=\"2\"] [data-emi-etat=\"payee\"]').click()")
+    pg.wait_for_timeout(500)
+    r = pg.evaluate("window.__DOCS.rangs.map(x => [x.identifiant, x.etat, x.motif || '', x.paye_le || ''])")
+    if r != [["FAC-2026-0001", "annulee", "Erreur de destinataire", ""], ["FAC-2026-0002", "payee", "", "2026-12-20"]]:
+        pb.append(f"[{nom}] factures : annulation ou paiement faux : {r}")
+    if pg.evaluate("!!document.querySelector('tr[data-emi-id=\"1\"] [data-emi-etat]')"):
+        pb.append(f"[{nom}] factures : une facture annulée garde ses boutons")
+    pg.evaluate("() => { window.__IMPR = []; document.querySelector('tr[data-emi-id=\"1\"] [data-emi-imp]').click(); document.querySelector('[data-emi=\"vierge\"]').click(); }")
+    im = pg.evaluate("window.__IMPR")
+    if len(im) != 2 or "ANNULÉE" not in im[0] or "Erreur de destinataire" not in im[0] or "FAC-" in im[1]:
+        pb.append(f"[{nom}] factures : impression d’une facture annulée ou de la facture vierge fausse")
+    # lecture seule
+    pg.evaluate("ECO.acces = 'lecture'; emiDessiner()")
+    if pg.evaluate("!!document.querySelector('[data-emi=\"nouveau\"], [data-emi-etat]')"):
+        pb.append(f"[{nom}] factures : un accès en lecture voit les boutons d’écriture")
+
+
 def essai(largeur, nom):
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_context(viewport={"width": largeur, "height": 900}, service_workers="block").new_page()
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
-        pg.on("dialog", lambda d: d.dismiss())
+        invites = []
+        pg.on("dialog", lambda d: (d.accept("Erreur de destinataire") if d.type == "prompt" and invites and invites[-1] == "ANNULER" else d.accept(invites[-1]) if d.type == "prompt" and invites else d.dismiss()))
         pg.add_init_script(FAUSSE)
         pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
         pg.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
@@ -110,6 +205,7 @@ def essai(largeur, nom):
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); await chargerMorceau('membre'); }", PREFET)
         pg.evaluate(DONNEES)
         essai_tp(pg, nom)
+        essai_factures(pg, nom, invites)
         for x in err:
             pb.append(f"[{nom}] erreur JavaScript : {x[:160]}")
         b.close()
@@ -121,7 +217,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fiches ajoutées le 9 décembre", ""]
-lignes.append("- ✅ fiche de notes d’un travail pratique (classe, travail, sujets, directeurs, notes ou à remplir) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ fiche de notes d’un travail pratique (classe, travail, sujets, directeurs, notes ou à remplir) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
