@@ -7407,18 +7407,33 @@
   },
   {
    "role": "e",
-   "q": "je suis nouveau, que dois-je faire sur le site",
-   "attendu": "« Premiers pas » d’un nouveau : photo, carte, mot de passe, notifications, règlement"
+   "q": "je viens d'arriver, que dois-je faire sur le site",
+   "attendu": "« Premiers pas » en 1re année : les cinq étapes de départ"
   },
   {
    "role": "e",
    "q": "par quoi commencer en première année",
-   "attendu": "« Premiers pas » d’un nouveau : photo, carte, mot de passe, notifications, règlement"
+   "attendu": "« Premiers pas » en 1re année : les cinq étapes de départ"
   },
   {
    "role": "e",
    "q": "à quoi sert le cadre premiers pas",
-   "attendu": "« Premiers pas » d’un nouveau : photo, carte, mot de passe, notifications, règlement"
+   "attendu": "« Premiers pas » en 1re année : les cinq étapes de départ"
+  },
+  {
+   "role": "e",
+   "q": "arrêter le message du dimanche soir",
+   "attendu": "« Point du dimanche soir » : ma semaine sur mon téléphone"
+  },
+  {
+   "role": "e",
+   "q": "c'est quoi la notification du dimanche",
+   "attendu": "« Point du dimanche soir » : ma semaine sur mon téléphone"
+  },
+  {
+   "role": "e",
+   "q": "recevoir le résumé de ma semaine",
+   "attendu": "« Point du dimanche soir » : ma semaine sur mon téléphone"
   }
  ],
  "detresse": [

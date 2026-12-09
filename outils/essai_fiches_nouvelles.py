@@ -446,8 +446,9 @@ def essai_cloche(pg, nom):
           const x = [...z.querySelectorAll('[data-cloche]')].find(b => b.textContent.includes('Exégèse')); x && x.click();
           await new Promise(r => setTimeout(r, 300)); const vus = D.cloche_vus.map(v => v.cle);
           const dlg = document.querySelector('dialog [data-correction]'); const cor = dlg ? dlg.textContent.replace(/\\s+/g, ' ') : ''; dlg && dlg.closest('dialog').close();
+          const dz = z.querySelector('[data-dimanche="non"]'); dz && dz.click(); await new Promise(r => setTimeout(r, 300)); const dim = [!!dz, D.cloche_vus.some(v => v.cle === 'point-dimanche:non'), !!z.querySelector('[data-dimanche="oui"]')];
           await renderStuCloche(); const b2 = z.querySelector('[data-cloche-ouvrir]').textContent.replace(/\\s+/g, ' ').trim();
-          return {b1, l1, vus, b2, cor}; }
+          return {b1, l1, vus, b2, cor, dim}; }
         finally { state.profil = p0; delete window.__RPC; ANNONCES.length = 0; ANNONCES.push(...A0); z.innerHTML = ''; CLOCHE.ouvert = false; } }""")
     neuf = (r["l1"] or [""])[0]
     for x in ["Notes du semestre 1", "Exégèse de Jean 1", "Rendez-vous avec le Père Préfet", "Convocation au conseil"]:
@@ -462,6 +463,8 @@ def essai_cloche(pg, nom):
         pb.append(f"[{nom}] cloche : ce qui est vu n’est pas gardé dans cloche_vus : {r['vus']}")
     if "14" not in r["cor"] or "Commentaire" not in r["cor"] or "Copie à reprendre" not in r["cor"]:
         pb.append(f"[{nom}] cloche : « Voir la correction » ne montre pas la note et le commentaire : {r['cor'][:200]!r}")
+    if r["dim"] != [True, True, True]:
+        pb.append(f"[{nom}] cloche : « Point du dimanche » ne se désactive pas : {r['dim']}")
     if "3" not in r["b2"] or "4" in r["b2"]:
         pb.append(f"[{nom}] cloche : après une ligne touchée, le compte devrait être 3 : {r['b2']!r}")
 

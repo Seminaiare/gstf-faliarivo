@@ -247,6 +247,8 @@ async function renderStuAFaire(){const e=$("#stuAFaire"),t=state.profil;if(!e||!
     ${L.length?`<ul class="divide-y divide-line text-sm">${L.map((x,i)=>{const[q,c]=quand(x);return`<li><button type="button" class="w-full text-left flex items-start gap-3 px-4 py-2.5 hover:bg-sunk" data-afaire="${i}"><span aria-hidden="true">${x.ic}</span><span class="min-w-0 flex-1"><span class="block font-semibold">${esc(x.t)}</span><span class="block text-xs text-muted">${esc(x.s)}</span></span><span class="text-xs whitespace-nowrap font-semibold" style="color:${c}">${esc(q)}</span></button></li>`}).join("")}</ul>`:'<p class="px-4 py-3 text-sm text-muted">Aucun devoir, travail pratique, examen proche ni livre à rendre.</p>'}</div>`;
   e.querySelectorAll("[data-afaire]").forEach(b=>b.addEventListener("click",()=>afaireAller(L[Number(b.dataset.afaire)].go)))}
 
+/* v924 : en bas de la cloche, « Point du dimanche soir » activé ou désactivé (clé « point-dimanche:non » dans cloche_vus) ;
+   le message est envoyé par la fonction inviter (v78, tâche point_dimanche, SQL 292). */
 /* v918 : cloche « Nouveau pour moi », en tête du Portail Étudiant. Ce qui est nouveau depuis la dernière visite :
    notes publiées (notes_publication), directeur de TP donné ou demande refusée (travaux_tp), rendez-vous avec le Père Préfet
    (mes_entretiens), convocations (annonces dont le titre contient « convoc »), devoir corrigé (remises.corrige_le).
@@ -289,8 +291,10 @@ function clocheDessiner(t){const e=$("#stuCloche");if(!e)return;const N=CLOCHE.L
     <div class="absolute right-0 mt-2 z-20 bg-surface border border-line rounded-lg shadow-lg text-sm" style="width:min(22rem,calc(100vw - 2rem))" ${CLOCHE.ouvert?"":"hidden"} data-cloche-panneau>
       <div class="flex items-baseline justify-between gap-2 px-3 py-2 border-b border-line"><b>🔔 Nouveau pour moi</b>${N.length?'<button type="button" class="linkbtn text-xs" data-cloche-tout>Tout marquer comme vu</button>':""}</div>
       ${N.length?`<ul class="divide-y divide-line">${N.map(x=>li(x,!0)).join("")}</ul>`:'<p class="px-3 py-2.5 text-muted">Rien de nouveau depuis votre dernière visite.</p>'}
-      ${D.length?`<p class="px-3 pt-2 text-xs text-muted">Déjà vu</p><ul class="divide-y divide-line">${D.map(x=>li(x,!1)).join("")}</ul>`:""}</div></div>`;
+      ${D.length?`<p class="px-3 pt-2 text-xs text-muted">Déjà vu</p><ul class="divide-y divide-line">${D.map(x=>li(x,!1)).join("")}</ul>`:""}
+      ${CLOCHE.table?`<p class="px-3 py-2 border-t border-line text-xs text-muted">📅 Point du dimanche soir : ${CLOCHE.vus.has("point-dimanche:non")?'désactivé · <button type="button" class="linkbtn text-xs" data-dimanche="oui">Le réactiver</button>':'activé · <button type="button" class="linkbtn text-xs" data-dimanche="non">Le désactiver</button>'}</p>`:""}</div></div>`;
   e.querySelector("[data-cloche-ouvrir]").onclick=()=>{CLOCHE.ouvert=!CLOCHE.ouvert;clocheDessiner(t)};
+  e.querySelector("[data-dimanche]")&&(e.querySelector("[data-dimanche]").onclick=async()=>{const k="point-dimanche:non";if(e.querySelector("[data-dimanche]").dataset.dimanche==="non")await clocheVusAjouter(t,[k]);else{const{error:r}=await sb.from("cloche_vus").delete().eq("cle",k);if(r){toast("Non enregistré",errText(r),"bad");return}CLOCHE.vus.delete(k)}clocheDessiner(t);toast(CLOCHE.vus.has(k)?"Point du dimanche désactivé":"Point du dimanche réactivé",CLOCHE.vus.has(k)?"Vous ne le recevrez plus.":"Vous le recevrez dimanche soir, si les notifications sont activées.")});
   e.querySelector("[data-cloche-tout]")&&(e.querySelector("[data-cloche-tout]").onclick=async()=>{await clocheVusAjouter(t,N.map(x=>x.cle));clocheDessiner(t)});
   e.querySelectorAll("[data-cloche]").forEach(b=>b.addEventListener("click",async()=>{const x=CLOCHE.L.find(y=>y.cle===b.dataset.cloche);CLOCHE.ouvert=!1;await clocheVusAjouter(t,[b.dataset.cloche]);clocheDessiner(t);x&&(x.r?clocheCorrection(x):clocheAller(x.go))}))}
 
