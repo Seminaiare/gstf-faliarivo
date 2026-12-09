@@ -1387,6 +1387,10 @@
   {
    "nom": "Facture émise par le Séminaire (diocèse, congrégation, paroisse…)",
    "gen": "eco-emises"
+  },
+  {
+   "nom": "Bon de commande (fournisseur)",
+   "gen": "eco-commandes"
   }
  ]
 }

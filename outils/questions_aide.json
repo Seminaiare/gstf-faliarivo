@@ -7063,6 +7063,31 @@
    "role": "s",
    "q": "fature pour la paroisse qui a logé au séminaire",
    "attendu": "Économat : faire une facture (à un diocèse, une congrégation, une paroisse…), la marquer payée ou l’annuler"
+  },
+  {
+   "role": "a",
+   "q": "faire un bon de commande",
+   "attendu": "Économat : faire un bon de commande pour un fournisseur, puis le marquer livré"
+  },
+  {
+   "role": "s",
+   "q": "comment commander des fournitures chez un fournisseur",
+   "attendu": "Économat : faire un bon de commande pour un fournisseur, puis le marquer livré"
+  },
+  {
+   "role": "s",
+   "q": "imprimer un bon de commande vierge",
+   "attendu": "Économat : faire un bon de commande pour un fournisseur, puis le marquer livré"
+  },
+  {
+   "role": "a",
+   "q": "la commande est arrivée, comment la marquer livrée",
+   "attendu": "Économat : faire un bon de commande pour un fournisseur, puis le marquer livré"
+  },
+  {
+   "role": "s",
+   "q": "bon de comande pour la librairie",
+   "attendu": "Économat : faire un bon de commande pour un fournisseur, puis le marquer livré"
   }
  ],
  "detresse": [

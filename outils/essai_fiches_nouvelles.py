@@ -12,6 +12,8 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
      d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
      ligne sans prix, impression ; « Payée » et « Annuler » (motif obligatoire) ; facture vierge ; montants en lettres
      (quatre-vingts, cent, mille, millions). Sans droit d’écriture, pas de bouton « Nouvelle facture ».
+  3. (v896) Économat › « Bons de commande » : numéros BC-2026-0001… à part de ceux des factures, « Livré » avec la date,
+     annulation, mention de l’accord du Père Recteur au-dessus du seuil des accords, bon vierge.
 Usage : python3 outils/essai_fiches_nouvelles.py [dossier du dépôt]"""
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
@@ -119,7 +121,7 @@ DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
       Object.assign(x, v); return Promise.resolve({data: null, error: null}); }}),
     delete: () => { T.efface = true; return {eq: () => Promise.resolve({error: {message: 'interdit'}})}; },
   };
-  Object.assign(ECO, {acces: 'ecriture', charge: true, v70: true, cats: [], ops: [], clos: [], dem: [], onglet: 'emises'});
+  Object.assign(ECO, {acces: 'ecriture', charge: true, v70: true, cats: [], ops: [], clos: [], dem: [], onglet: 'emises', seuil: 500000});
 }"""
 
 
@@ -190,6 +192,38 @@ def essai_factures(pg, nom, invites):
         pb.append(f"[{nom}] factures : un accès en lecture voit les boutons d’écriture")
 
 
+def essai_commandes(pg, nom, invites):
+    pg.evaluate("ECO.acces = 'ecriture'; ECO.onglet = 'commandes'; dessinerEconomat()")
+    pg.wait_for_timeout(700)
+    if not pg.evaluate("!!document.querySelector('[data-emi=\"nouveau\"]')") or "Bons de commande" not in pg.evaluate("document.querySelector('#ecoOnglets').textContent"):
+        pb.append(f"[{nom}] commandes : pas d’onglet « Bons de commande » ou pas de bouton « Nouveau bon de commande »")
+        return
+    for fournisseur, q, p in (("Librairie d’essai", "40", "15000"), ("Quincaillerie d’essai", "2", "50000")):
+        pg.evaluate("document.querySelector('[data-emi=\"nouveau\"]').click()")
+        pg.wait_for_timeout(300)
+        if pg.evaluate("!!document.querySelector('dialog [data-emi-pen]')"):
+            pb.append(f"[{nom}] commandes : le bouton des pensions apparaît sur un bon de commande")
+        pg.evaluate("""([fo, q, p]) => { const f = (k, v) => { document.querySelector(`dialog [data-f="${k}"]`).value = v; }; f('destinataire', fo); f('objet', 'Fournitures');
+            const r = document.querySelector('dialog [data-emi-l]'); r.querySelector('[data-l="d"]').value = 'Article'; r.querySelector('[data-l="q"]').value = q; r.querySelector('[data-l="p"]').value = p;
+            document.querySelector('dialog [data-emi-ok]').click(); }""", [fournisseur, q, p])
+        pg.wait_for_timeout(700)
+    r = pg.evaluate("window.__DOCS.rangs.filter(x => x.genre === 'commande').map(x => [x.identifiant, x.total, x.etat])")
+    if r != [["BC-2026-0001", 600000, "envoyee"], ["BC-2026-0002", 100000, "envoyee"]]:
+        pb.append(f"[{nom}] commandes : bons enregistrés faux (numéros à part des factures) : {r}")
+    im = pg.evaluate("window.__IMPR.slice(-2)")
+    if len(im) != 2 or "BON DE COMMANDE N° BC-2026-0001" not in im[0] or "Accord du Père Recteur requis" not in im[0] or "Accord du Père Recteur requis" in im[1] or "Bon pour accord" not in im[0]:
+        pb.append(f"[{nom}] commandes : impression du bon fausse (titre, accord au-dessus du seuil)")
+    invites.append("2026-12-18")
+    i = pg.evaluate("window.__DOCS.rangs.find(x => x.identifiant === 'BC-2026-0001').id")
+    pg.evaluate(f"document.querySelector('tr[data-emi-id=\"{i}\"] [data-emi-etat=\"livree\"]').click()")
+    pg.wait_for_timeout(500)
+    if pg.evaluate(f"[window.__DOCS.rangs.find(x => x.id === {i})].map(x => x.etat + ' ' + x.paye_le)[0]") != "livree 2026-12-18":
+        pb.append(f"[{nom}] commandes : « Livré » mal enregistré")
+    pg.evaluate("() => { window.__IMPR = []; document.querySelector('[data-emi=\"vierge\"]').click(); }")
+    if "BON DE COMMANDE" not in (pg.evaluate("window.__IMPR[0] || ''")):
+        pb.append(f"[{nom}] commandes : bon de commande vierge absent")
+
+
 def essai(largeur, nom):
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -206,6 +240,7 @@ def essai(largeur, nom):
         pg.evaluate(DONNEES)
         essai_tp(pg, nom)
         essai_factures(pg, nom, invites)
+        essai_commandes(pg, nom, invites)
         for x in err:
             pb.append(f"[{nom}] erreur JavaScript : {x[:160]}")
         b.close()
@@ -217,7 +252,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fiches ajoutées le 9 décembre", ""]
-lignes.append("- ✅ fiche de notes d’un travail pratique (classe, travail, sujets, directeurs, notes ou à remplir) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ fiche de notes d’un travail pratique (classe, travail, sujets, directeurs, notes ou à remplir) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
