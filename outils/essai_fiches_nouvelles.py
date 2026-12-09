@@ -431,7 +431,7 @@ def essai_cloche(pg, nom):
         D.cloche_vus = []; CLOCHE.ouvert = false;
         D.notes_publication = [{annee_academique: ANNEE, semestre: 1, publier_le: j(0)}, {annee_academique: ANNEE, semestre: 2, publier_le: j(90)}];
         (D.devoirs = D.devoirs || []).push({id: 9401, titre: 'Exégèse de Jean 1', date_limite: j(-5) + 'T12:00:00'}, {id: 9402, titre: 'Vieux devoir', date_limite: j(-40) + 'T12:00:00'});
-        (D.remises = D.remises || []).push({id: 9501, devoir_id: 9401, etudiant_id: 791, corrige_le: j(-1) + 'T09:00:00', note: 14}, {id: 9502, devoir_id: 9402, etudiant_id: 791, corrige_le: j(-20) + 'T09:00:00', note: 12});
+        (D.remises = D.remises || []).push({id: 9501, devoir_id: 9401, etudiant_id: 791, corrige_le: j(-1) + 'T09:00:00', note: 14, commentaire: 'Copie à reprendre au 2e point'}, {id: 9502, devoir_id: 9402, etudiant_id: 791, corrige_le: j(-20) + 'T09:00:00', note: 12});
         window.__RPC = {mes_entretiens: [{id: 77, jour: j(2), creneau: '10:00-10:30', cree_le: j(0)}]};
         const A0 = ANNONCES.slice(); ANNONCES.push({id: 9601, titre: 'Convocation au conseil de classe', texte: '', cible: 'etudiants', publie_le: j(0)});
         const p0 = state.profil; state.profil = {type: 'etudiant', id: 791, annee: 1, nom: 'CLOCHE', prenoms: 'Essai'};
@@ -441,8 +441,9 @@ def essai_cloche(pg, nom):
           z.querySelector('[data-cloche-ouvrir]').click(); const l1 = lire();
           const x = [...z.querySelectorAll('[data-cloche]')].find(b => b.textContent.includes('Exégèse')); x && x.click();
           await new Promise(r => setTimeout(r, 300)); const vus = D.cloche_vus.map(v => v.cle);
+          const dlg = document.querySelector('dialog [data-correction]'); const cor = dlg ? dlg.textContent.replace(/\\s+/g, ' ') : ''; dlg && dlg.closest('dialog').close();
           await renderStuCloche(); const b2 = z.querySelector('[data-cloche-ouvrir]').textContent.replace(/\\s+/g, ' ').trim();
-          return {b1, l1, vus, b2}; }
+          return {b1, l1, vus, b2, cor}; }
         finally { state.profil = p0; delete window.__RPC; ANNONCES.length = 0; ANNONCES.push(...A0); z.innerHTML = ''; CLOCHE.ouvert = false; } }""")
     neuf = (r["l1"] or [""])[0]
     for x in ["Notes du semestre 1", "Exégèse de Jean 1", "Rendez-vous avec le Père Préfet", "Convocation au conseil"]:
@@ -455,6 +456,8 @@ def essai_cloche(pg, nom):
         pb.append(f"[{nom}] cloche : le compte devrait être 4 : {r['b1']!r}")
     if not any(v.startswith("corrige:9502") for v in r["vus"]) or not any(v.startswith("corrige:9501") for v in r["vus"]):
         pb.append(f"[{nom}] cloche : ce qui est vu n’est pas gardé dans cloche_vus : {r['vus']}")
+    if "14" not in r["cor"] or "Commentaire" not in r["cor"] or "Copie à reprendre" not in r["cor"]:
+        pb.append(f"[{nom}] cloche : « Voir la correction » ne montre pas la note et le commentaire : {r['cor'][:200]!r}")
     if "3" not in r["b2"] or "4" in r["b2"]:
         pb.append(f"[{nom}] cloche : après une ligne touchée, le compte devrait être 3 : {r['b2']!r}")
 

@@ -265,7 +265,7 @@ async function clocheCharger(t){const L=[],ok=x=>Promise.resolve(x).then(r=>r&&!
   const[np,rm,dv,en]=await Promise.all([ok(sb.from("notes_publication").select("semestre, publier_le").eq("annee_academique",ANNEE)),ok(sb.from("remises").select("*").eq("etudiant_id",t.id)),ok(sb.from("devoirs").select("id, titre")),ok(sb.rpc("mes_entretiens"))]);
   (np.data||[]).filter(n=>n.publier_le&&j(n.publier_le)<=TODAY).forEach(n=>L.push({cle:"notes:"+ANNEE+":"+n.semestre,ic:"📊",t:"Notes du semestre "+n.semestre+" publiées",s:"Vos notes sont visibles dans le relevé.",j:j(n.publier_le),go:"notes"}));
   const TD=new Map((dv.data||[]).map(d=>[d.id,d.titre]));
-  (rm.data||[]).filter(r=>r.corrige_le).forEach(r=>L.push({cle:"corrige:"+r.id+":"+String(r.corrige_le).slice(0,16),ic:"✍️",t:"Devoir corrigé : "+(TD.get(r.devoir_id)||"devoir"),s:r.note!=null?"Note : "+fmtNote(r.note)+"/20, avec le retour du professeur.":"Le professeur a laissé son retour.",j:j(r.corrige_le),go:"devoirs"}));
+  (rm.data||[]).filter(r=>r.corrige_le).forEach(r=>L.push({cle:"corrige:"+r.id+":"+String(r.corrige_le).slice(0,16),ic:"✍️",t:"Devoir corrigé : "+(TD.get(r.devoir_id)||"devoir"),s:r.note!=null?"Note : "+fmtNote(r.note)+"/20, avec le retour du professeur.":"Le professeur a laissé son retour.",j:j(r.corrige_le),go:"devoirs",r,dt:TD.get(r.devoir_id)||"Devoir"}));
   (en.data||[]).filter(i=>i&&i.jour&&i.jour>=TODAY).forEach(i=>L.push({cle:"rdv:"+(i.id!=null?i.id:i.jour+"-"+i.creneau),ic:"🗓",t:"Rendez-vous avec le Père Préfet",s:fmtDate(i.jour,{weekday:"long",day:"numeric",month:"long"})+(i.creneau?" · "+i.creneau:""),j:j(i.cree_le),go:"entretiens"}));
   try{if(!ANNONCES.length&&typeof loadAnnonces=="function")await loadAnnonces();annoncesPour("etudiant").filter(a=>clocheSans(a.titre).includes("convoc")).forEach(a=>L.push({cle:"annonce:"+a.id,ic:"📣",t:a.titre,s:"Convocation",j:j(a.publie_le),go:"annonces"}))}catch{}
   try{if(await tpCharger(t.id))(TPD.parEtu[t.id]||[]).forEach(p=>{const nom=p.matiere_nom||(p.case_tp==="cr"?"Compte rendu de lecture":p.case_tp==="symposium"?"Symposium":"Travail pratique");
@@ -292,7 +292,7 @@ function clocheDessiner(t){const e=$("#stuCloche");if(!e)return;const N=CLOCHE.L
       ${D.length?`<p class="px-3 pt-2 text-xs text-muted">Déjà vu</p><ul class="divide-y divide-line">${D.map(x=>li(x,!1)).join("")}</ul>`:""}</div></div>`;
   e.querySelector("[data-cloche-ouvrir]").onclick=()=>{CLOCHE.ouvert=!CLOCHE.ouvert;clocheDessiner(t)};
   e.querySelector("[data-cloche-tout]")&&(e.querySelector("[data-cloche-tout]").onclick=async()=>{await clocheVusAjouter(t,N.map(x=>x.cle));clocheDessiner(t)});
-  e.querySelectorAll("[data-cloche]").forEach(b=>b.addEventListener("click",async()=>{const x=CLOCHE.L.find(y=>y.cle===b.dataset.cloche);CLOCHE.ouvert=!1;await clocheVusAjouter(t,[b.dataset.cloche]);clocheDessiner(t);x&&clocheAller(x.go)}))}
+  e.querySelectorAll("[data-cloche]").forEach(b=>b.addEventListener("click",async()=>{const x=CLOCHE.L.find(y=>y.cle===b.dataset.cloche);CLOCHE.ouvert=!1;await clocheVusAjouter(t,[b.dataset.cloche]);clocheDessiner(t);x&&(x.r?clocheCorrection(x):clocheAller(x.go))}))}
 
 /* v920 : « J’ai lu » sous les convocations (titre contenant « convoc ») et les annonces marquées « J’ai lu demandé »
    (annonces.a_lire). La lecture est gardée dans annonces_lues (SQL 291 : l’étudiant n’ajoute que sa ligne ;
@@ -305,3 +305,17 @@ async function annoncesJaiLu(e){const t=state.profil;if(!e||!t||t.type!=="etudia
     const dessiner=()=>{const d=LU.get(a.id);z.innerHTML=d?`<span class="text-ok">✅ Lu le ${esc(fmtDate(String(d).slice(0,10),{day:"numeric",month:"long"}))}</span>`:'<button type="button" class="btn btn-sm">✅ J’ai lu</button> <span class="text-xs text-muted">Le secrétariat sait ainsi que vous avez lu.</span>';
       const b=z.querySelector("button");b&&(b.onclick=async()=>{b.disabled=!0;const{error:r}=await sb.from("annonces_lues").insert({annonce_id:a.id,etudiant_id:t.id});if(r&&!/duplicate|unique/i.test(r.message||"")){b.disabled=!1;toast("Non enregistré",errText(r),"bad");return}LU.set(a.id,new Date().toISOString());dessiner()})};
     dessiner();ar.appendChild(z)})}
+
+/* v921 : « Voir la correction » depuis la cloche : en un geste, la note, le commentaire du professeur et la copie corrigée.
+   Le retour est marqué vu (retour_vu), comme dans « Mes devoirs ». */
+function clocheCorrection(x){const r=x.r,d=document.createElement("dialog");d.className="art-dlg";d.setAttribute("aria-label","Correction : "+x.dt);
+  d.innerHTML=`<div class="art-dlg-barre"><b>✍️ ${esc(x.dt)}</b><button type="button" class="btn btn-ghost btn-sm" data-fermer>✕ Fermer</button></div>
+    <div class="p-4 flex flex-col gap-3" data-correction>${r.note!=null?`<p class="text-2xl font-semibold num">${esc(fmtNote(r.note))}<span class="text-base text-muted">/20</span></p>`:'<p class="text-muted">Pas encore de note : seulement le retour du professeur.</p>'}
+      ${r.commentaire?`<div class="p-3 rounded-md" style="background:color-mix(in srgb, var(--accent) 6%, var(--surface))"><p class="text-sm font-semibold mb-1">Commentaire du professeur</p><p class="text-sm whitespace-pre-line">${esc(r.commentaire)}</p></div>`:'<p class="text-sm text-muted">Le professeur n’a pas écrit de commentaire.</p>'}
+      <p class="text-xs text-muted">Corrigé le ${esc(fmtDate(String(r.corrige_le).slice(0,10),{day:"numeric",month:"long"}))}</p>
+      <div class="flex flex-wrap gap-2">${r.corrige_fichier?`<button type="button" class="btn btn-sm" data-copie>📎 Ma copie corrigée</button>`:""}<button type="button" class="btn btn-ghost btn-sm" data-devoirs>Voir dans « Mes devoirs »</button></div></div>`;
+  document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();
+  d.querySelector("[data-fermer]").onclick=()=>d.close();
+  d.querySelector("[data-copie]")&&(d.querySelector("[data-copie]").onclick=()=>ouvrirTravail(r.corrige_fichier));
+  d.querySelector("[data-devoirs]").onclick=()=>{d.close();clocheAller("devoirs")};
+  r.vu_le||Promise.resolve(sb.rpc("retour_vu",{p_remise:r.id})).then(()=>{r.vu_le=new Date().toISOString()},()=>{})}

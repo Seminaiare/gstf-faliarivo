@@ -7374,6 +7374,21 @@
    "role": "s",
    "q": "relancer seulement ceux qui n'ont pas lu l'annonce",
    "attendu": "« J’ai lu » : convocations et annonces importantes"
+  },
+  {
+   "role": "e",
+   "q": "comment voir la correction de mon devoir",
+   "attendu": "Voir la correction d’un devoir depuis la cloche 🔔"
+  },
+  {
+   "role": "e",
+   "q": "voir le commentaire du professeur sur mon devoir",
+   "attendu": "Voir la correction d’un devoir depuis la cloche 🔔"
+  },
+  {
+   "role": "e",
+   "q": "ma copie corrigée",
+   "attendu": "Voir la correction d’un devoir depuis la cloche 🔔"
   }
  ],
  "detresse": [
