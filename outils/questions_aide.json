@@ -7354,6 +7354,26 @@
    "role": "e",
    "q": "marquer les nouveautés comme vues",
    "attendu": "« Nouveau pour moi » : la cloche 🔔 du Portail Étudiant"
+  },
+  {
+   "role": "e",
+   "q": "comment dire que j'ai lu la convocation",
+   "attendu": "« J’ai lu » : convocations et annonces importantes"
+  },
+  {
+   "role": "e",
+   "q": "à quoi sert le bouton j'ai lu",
+   "attendu": "« J’ai lu » : convocations et annonces importantes"
+  },
+  {
+   "role": "s",
+   "q": "voir qui n'a pas lu la convocation",
+   "attendu": "« J’ai lu » : convocations et annonces importantes"
+  },
+  {
+   "role": "s",
+   "q": "relancer seulement ceux qui n'ont pas lu l'annonce",
+   "attendu": "« J’ai lu » : convocations et annonces importantes"
   }
  ],
  "detresse": [

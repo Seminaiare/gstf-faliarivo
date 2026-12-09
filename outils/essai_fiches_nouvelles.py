@@ -29,6 +29,8 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
      date limite, examens dans les 15 jours, livres à rendre ; le plus urgent en tête, rien de remis ni de lointain.
   1 decies. (v918) Cloche « Nouveau pour moi » : notes publiées, devoir corrigé, rendez-vous, convocation ; la première
      fois, l’ancien est déjà « vu » ; une ligne touchée est gardée dans cloche_vus et le compte baisse.
+  1 undecies. (v920) « J’ai lu » : bouton sous une convocation seulement, lecture gardée dans annonces_lues ;
+     « Qui a lu ? » compte les lectures et liste les étudiants visés qui n’ont pas lu.
   2. (v895) Économat › « Factures émises » (table economat_documents imitée, avec les règles du SQL 279 : numéro donné
      par la base dans l’ordre, jamais redonné ; un document émis ne se modifie plus). Remplissage par les pensions
      d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
@@ -456,6 +458,30 @@ def essai_cloche(pg, nom):
     if "3" not in r["b2"] or "4" in r["b2"]:
         pb.append(f"[{nom}] cloche : après une ligne touchée, le compte devrait être 3 : {r['b2']!r}")
 
+def essai_jailu(pg, nom):
+    """v920 : « J’ai lu » sous la convocation (pas sous une annonce ordinaire) ; « Qui a lu ? » liste ceux qui n’ont pas lu."""
+    r = pg.evaluate("""async () => { const D = window.__DB; D.annonces_lues = [];
+        D.etudiants = [{id: 792, nom: 'LECTEUR', prenoms: 'Paul', annee: 1, actif: true, email: 'l@ex.mg'}, {id: 793, nom: 'RETARD', prenoms: 'Jean', annee: 1, actif: true, email: 'r@ex.mg'}, {id: 794, nom: 'AUTRE', prenoms: 'Luc', annee: 2, actif: true}];
+        const A0 = ANNONCES.slice(); ANNONCES.length = 0;
+        ANNONCES.push({id: 9701, titre: 'Convocation des 1re année', texte: '', cible: 'annee1', publie_le: new Date().toISOString()}, {id: 9702, titre: 'Fête du foyer', texte: '', cible: 'etudiants', publie_le: new Date().toISOString()});
+        const p0 = state.profil; state.profil = {type: 'etudiant', id: 792, annee: 1, nom: 'LECTEUR', prenoms: 'Paul'};
+        const z = document.querySelector('#stuAnnonces'), o = {};
+        try { await chargerMorceau('portail'); renderAnnoncesBox(z, annoncesPour('etudiant')); await annoncesJaiLu(z);
+          const arts = [...z.querySelectorAll('article')]; o.n = arts.length;
+          o.boutons = arts.map(a => !!a.querySelector('[data-jailu] button'));
+          const b = z.querySelector('[data-jailu] button'); b && b.click(); await new Promise(r => setTimeout(r, 300));
+          o.lu = (z.querySelector('[data-jailu]') || {}).textContent || ''; o.lignes = D.annonces_lues.map(x => x.annonce_id + ':' + x.etudiant_id);
+          state.profil = p0; const t = document.createElement('div'); t.innerHTML = '<span></span>'; document.body.appendChild(t);
+          await anLecteurs(ANNONCES[0], t); await new Promise(r => setTimeout(r, 200)); o.qui = t.textContent.replace(/\\s+/g, ' '); t.remove(); return o; }
+        finally { state.profil = p0; ANNONCES.length = 0; ANNONCES.push(...A0); z.innerHTML = ''; } }""")
+    if r["boutons"] != [True, False]:
+        pb.append(f"[{nom}] j’ai lu : le bouton doit être sous la convocation seulement : {r}")
+    if "Lu le" not in r["lu"] or r["lignes"] != ["9701:792"]:
+        pb.append(f"[{nom}] j’ai lu : la lecture n’est pas gardée : {r}")
+    q = r["qui"]
+    if "1 sur 2 ont lu" not in q or "RETARD" not in q or "LECTEUR" in q or "AUTRE" in q:
+        pb.append(f"[{nom}] qui a lu : liste fausse : {q[:300]}")
+
 DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
   const q = () => { const o = {f: [], eq(k, v) { o.f.push([k, v]); return o; }, order() { return o; }, select() { return o; },
       then(r, j) { const d = T.rangs.filter((x) => o.f.every(([k, v]) => x[k] === v)).sort((a, b) => b.numero - a.numero); return Promise.resolve({data: d, error: null}).then(r, j); }}; return o; };
@@ -676,6 +702,7 @@ def essai(largeur, nom):
         essai_consignes(pg, nom)
         essai_afaire(pg, nom)
         essai_cloche(pg, nom)
+        essai_jailu(pg, nom)
         essai_directeur(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_repart(pg, nom)
