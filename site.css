@@ -161,3 +161,6 @@ html body.th-marial>header.sticky .entete-devise.devise-deplace{outline: 2px das
 
 /* K4 · Guide complet (aide.js, guideVoir) */
 .guide-page h3{font-size:1.05rem;font-weight:700;margin:.1rem 0 .5rem;padding-bottom:.25rem;border-bottom:1px solid var(--line)}.guide-page h4{font-weight:700;margin:.9rem 0 .25rem;color:var(--gold-ink, var(--gold))}.guide-page p{margin:.2rem 0}.guide-page .gq{margin-top:.55rem}.guide-page .gn{color:var(--muted);font-size:.9em}.guide-page ol{list-style:decimal;padding-left:1.3rem;margin:.15rem 0 .3rem}.guide-page ul{list-style:disc;padding-left:1.3rem;margin:.15rem 0 .3rem}.guide-page li{margin:.1rem 0}
+
+/* v915 : fenêtre de l’Aide plus grande sur ordinateur (le téléphone garde le plein écran) */
+@media (min-width:1024px) and (min-height:620px){.aide-panel{width:min(620px,calc(100vw - 32px));max-height:min(86vh,920px)}}
