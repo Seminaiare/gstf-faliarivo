@@ -14,6 +14,8 @@ Vérifie, sur téléphone et sur ordinateur :
      « Non autorisés à l’examen », avec le motif.
   6. (v887) L’étudiant voit sa carte : ce qui lui manque, ou « 🎉 Félicitations, tout est en ordre ! » ; et, dans Mes absences,
      l’alerte quand il ne reste qu’une séance (2 h) avant la limite d’absences pour l’examen.
+  7. (v892) L’enseignant marque une absence « excusée » (motif obligatoire, trace : qui et quand) ; elle ne compte plus
+     dans la limite d’absences pour l’examen.
 La bibliothèque docx vient du réseau (comme sur le site) ; DOCX_LOCAL=<fichier> la sert depuis l’ordinateur.
 Usage : python3 outils/essai_ce_qui_manque.py [dossier du dépôt]"""
 import functools, http.server, io, os, sys, threading, zipfile
@@ -176,6 +178,36 @@ def essai(largeur, nom):
             if "Attention à l’examen" not in abs_ or "Méthodologie" not in abs_ or "Livres historiques : encore" in abs_:
                 pb.append(f"[{nom}] alerte d’examen fausse (2 h d’absence sur 4 permises en Méthodologie) : {abs_[:120]!r}")
 
+        # 7. v892 : l’enseignant marque une absence « excusée », avec motif et trace ; elle ne compte plus pour l’examen
+        pg.evaluate("""() => { state.profil = {type: 'enseignant', role: 'enseignant', id: 7, email: 'prof@exemple.invalid', nom: 'ESSAI', prenoms: 'Professeur'};
+          state.roster = [{id: 9102, nom: 'ESSAI', prenoms: 'Sansphoto', numero: 2}];
+          const P = window.__PRES = [{etudiant_id: 9102, statut: 'A', date_seance: '2026-10-01', observation: null}, {etudiant_id: 9102, statut: 'A', date_seance: '2026-10-08', observation: null}];
+          const q = (fin) => { const o = {f: [], eq(k, v) { o.f.push([k, v]); return o; }, in() { return o; }, order() { return o; }, select() { return o; }, then(r, j) { return Promise.resolve(fin(o)).then(r, j); }}; return o; };
+          if (!sb.__f1) sb.__f1 = sb.from.bind(sb);
+          sb.from = t => t !== 'presences' ? sb.__f1(t) : {
+            select: () => q(() => ({data: P.filter(x => x.statut === 'A' || x.statut === 'E').map(x => ({...x})), error: null})),
+            update: (v) => q((o) => { P.filter(x => o.f.every(([k, w]) => k === 'cours_id' || x[k] === w)).forEach(x => Object.assign(x, v)); return {data: null, error: null}; }) };
+          const s = document.querySelector('#courseSelect'); if (s && ![...s.options].some(o => o.value === '1METH')) s.insertAdjacentHTML('beforeend', '<option value="1METH">Méthodologie</option>'); if (s) s.value = '1METH';
+          window.prompt = () => 'Certificat médical'; }""")
+        pg.evaluate("async () => { if (typeof chargerEspace == 'function') await chargerEspace(); }")
+        if not pg.evaluate("typeof excuseBouton == 'function' && !!document.querySelector('#exBtn')"):
+            pb.append(f"[{nom}] pas de bouton « Absences excusées » dans le Portail Professeur")
+        pg.evaluate("async () => { await excuseDialogue(); }")
+        pg.wait_for_timeout(400)
+        pg.evaluate("() => document.querySelector('dialog [data-ex-excuser]').click()")
+        pg.wait_for_timeout(800)
+        P = pg.evaluate("window.__PRES")
+        e = [x for x in P if x["statut"] == "E"]
+        if len(e) != 1 or not e[0]["observation"].startswith("Excusée : Certificat médical (Professeur ESSAI"):
+            pb.append(f"[{nom}] absence excusée mal enregistrée (motif et trace) : {P}")
+        pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d => d.close())")
+        # elle ne compte plus pour l’examen (une seule absence « A » de 2 h reste)
+        R = pg.evaluate("""async () => { const P = window.__PRES; const q = d => { const o = {eq: () => o, neq: () => o, order: () => o, then: (r, j) => Promise.resolve({data: d, error: null}).then(r, j)}; return o; };
+          const f = sb.from; sb.from = t => t === 'presences' ? {select: () => ({eq: () => ({eq: () => q(P.filter(x => x.statut === 'A'))})})} : t === 'seances' ? {select: () => q([{date_seance: '2026-10-01', duree: 2}, {date_seance: '2026-10-08', duree: 2}])} : f(t);
+          state.adminStudents = JSON.parse(JSON.stringify(window.__ETU)); const r = await cmExamenDonnees(C['1METH']); sb.from = f; return r.oui.concat(r.non).filter(x => x.t.id === 9102).map(x => x.h); }""")
+        if R != [2]:
+            pb.append(f"[{nom}] l’absence excusée compte encore pour l’examen (heures comptées : {R})")
+
         if err:
             pb.append(f"[{nom}] erreur JavaScript : {err[0][:200]}")
         b.close()
@@ -189,7 +221,7 @@ finally:
 
 texte = "## « Ce qui manque » à la carte d’étudiant (palier 1)\n\n" + ("\n".join(f"- ❌ {x}" for x in pb) if pb else
         "- ✅ Colonne vue par le Préfet, le secrétariat et le Recteur seulement ; règle unique ; retirés exclus ; filtre ; "
-        "liste Word (date limite, X sur Y, consigne de discrétion) ; fiche d’examen sans les non-autorisés et leur liste à part ; bloc de l’étudiant (carte, félicitations) et alerte d’examen à une séance de la limite.")
+        "liste Word (date limite, X sur Y, consigne de discrétion) ; fiche d’examen sans les non-autorisés et leur liste à part ; bloc de l’étudiant (carte, félicitations) et alerte d’examen à une séance de la limite ; absence excusée par l’enseignant (motif, trace), hors de la limite.")
 print(texte)
 if os.environ.get("GITHUB_STEP_SUMMARY"):
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:

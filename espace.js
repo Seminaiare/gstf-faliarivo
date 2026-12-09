@@ -4503,3 +4503,28 @@ async function cmExamen(c,dt){if(!state.adminStudents){const l=await sb.from("et
     setTimeout(async()=>telecharger(base+"_non_autorises.docx",await D.Packer.toBlob(non)),700)}
   toast("Fichiers Word prêts",R.non.length?`Fiche d’examen (${R.oui.length}) et liste à part des non-autorisés (${R.non.length}).`:`Fiche d’examen (${R.oui.length}) : tous les étudiants sont autorisés.`);
   return R.non.length?`✓ Fiche d’examen : ${R.oui.length} étudiant(s). Liste à part pour le professeur : ${R.non.length} non autorisé(s).`:`✓ Fiche d’examen : ${R.oui.length} étudiant(s), tous autorisés.`}
+
+/* v892 : palier 2, l’absence excusée, marquée par l’enseignant (décision du Père Préfet, 8 décembre 2026).
+   Une absence excusée (statut « E ») ne compte pas dans la limite d’absences pour l’examen. Le motif est obligatoire ;
+   la trace (qui, quand) est écrite avec lui dans l’observation de la séance. Rien n’est affiché à la classe. */
+function excuseBouton(){const b=$("#rosterBilan");if(!b||$("#exBtn"))return;b.insertAdjacentHTML("afterend",'<button type="button" class="btn btn-ghost btn-sm mt-2" id="exBtn">✅ Absences excusées (motif)</button>');$("#exBtn").addEventListener("click",()=>excuseDialogue())}
+(()=>{const f=()=>{try{excuseBouton()}catch{}};f();try{new MutationObserver(f).observe(document.body,{childList:!0,subtree:!0})}catch{}})();
+async function excuseDialogue(){const c=C[($("#courseSelect")||{}).value];if(!c){toast("Choisissez d’abord la matière","","warn");return}
+  const{data:p,error:x}=await sb.from("presences").select("etudiant_id, statut, date_seance, observation").eq("cours_id",c.id).in("statut",["A","E"]).order("date_seance",{ascending:!1});
+  if(x){toast("Absences indisponibles",errText(x),"bad");return}
+  const nm=id=>{const r=(state.roster||[]).find(y=>y.id===id);return r?`${String(r.nom||"").toUpperCase()} ${r.prenoms||""}`.trim():"n° "+id};
+  const d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(46rem,calc(100vw - 16px))";
+  const L=p||[];d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">✅ Absences excusées · ${esc(c.nom)}</h2>
+    <p class="text-sm text-muted">Une absence excusée ne compte pas dans la limite d’absences pour l’examen. Écrivez le motif (certificat médical, mission confiée par le Séminaire…) : il est gardé avec votre nom et la date.</p>
+    <div class="overflow-x-auto" style="max-height:55vh"><table class="text-sm"><thead><tr><th>Séance</th><th>Étudiant</th><th>État</th><th><span class="vh-in">Action</span></th></tr></thead><tbody>
+    ${L.map((r,i)=>`<tr data-ex="${i}"><td class="whitespace-nowrap">${esc(fmtDate(r.date_seance,{day:"numeric",month:"short"}))}</td><td>${esc(nm(r.etudiant_id))}</td><td>${r.statut==="E"?`<span style="color:var(--ok)">Excusée</span><span class="block text-xs text-muted">${esc(r.observation||"")}</span>`:'<span style="color:var(--bad)">Absent</span>'}</td>
+      <td>${r.statut==="E"?'<button type="button" class="linkbtn text-xs" data-ex-annuler>Annuler l’excuse</button>':'<button type="button" class="btn btn-sm" data-ex-excuser>Excuser…</button>'}</td></tr>`).join("")||'<tr><td colspan="4" class="text-muted text-center py-4">Aucune absence dans cette matière.</td></tr>'}
+    </tbody></table></div><div><button type="button" class="btn btn-ghost" data-ex-fermer>Fermer</button></div></div>`;
+  document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();d.querySelector("[data-ex-fermer]").onclick=()=>d.close();
+  const maj=async(r,v)=>{const{error:e}=await sb.from("presences").update(v).eq("cours_id",c.id).eq("etudiant_id",r.etudiant_id).eq("date_seance",r.date_seance);if(e){toast("Non enregistré",errText(e),"bad");return!1}return!0};
+  d.querySelectorAll("[data-ex-excuser]").forEach(b=>b.onclick=async()=>{const r=L[Number(b.closest("[data-ex]").dataset.ex)],m=(prompt(`Motif de l’excuse pour ${nm(r.etudiant_id)}, séance du ${fmtDate(r.date_seance,{day:"numeric",month:"long"})} :`)||"").trim();
+    if(m.length<3){m&&toast("Motif trop court","Écrivez le motif en quelques mots.","warn");return}
+    const p0=state.profil||{},qui=[p0.prenoms,p0.nom].filter(Boolean).join(" ")||p0.email||"enseignant";
+    if(await maj(r,{statut:"E",observation:`Excusée : ${m.slice(0,160)} (${qui}, ${new Date().toLocaleDateString("fr-FR")})`})){toast("Absence excusée","Elle ne compte plus dans la limite pour l’examen.");d.close();excuseDialogue()}});
+  d.querySelectorAll("[data-ex-annuler]").forEach(b=>b.onclick=async()=>{const r=L[Number(b.closest("[data-ex]").dataset.ex)];if(!confirm(`Annuler l’excuse de ${nm(r.etudiant_id)} ? L’absence comptera de nouveau pour l’examen.`))return;
+    if(await maj(r,{statut:"A",observation:null})){toast("Excuse annulée","");d.close();excuseDialogue()}})}

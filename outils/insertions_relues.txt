@@ -153,3 +153,5 @@ espace.js	o):String(i+1), tete=[{t:`Matière :	c.nom	v886 : texte d’un fichier
 m-fetes.js	in(" "); const destCle = (d) => sans(`	d.nom || ""	v889 : clé de comparaison des doublons (sans()), jamais affichée : rien à protéger
 m-fetes.js	t destCle = (d) => sans(`${d.nom || ""}	d.prenoms || ""	v889 : clé de comparaison des doublons (sans()), jamais affichée : rien à protéger
 m-fetes.js	-------- */ const destSalut = (d) => `	[d.formule, String(d.prenoms || "").trim() || String(d.nom || "").toUpperCase()].filter(Boolean).join(" ")	v890 : texte de la carte, échappé ensuite par esc() là où la carte l’affiche
+espace.js	oster||[]).find(y=>y.id===id);return r?`	String(r.nom||"").toUpperCase()	v892 : nom renvoyé par nm(), toujours passé à esc() à l’affichage, ou dans prompt()/confirm() (texte brut)
+espace.js	n r?`${String(r.nom||"").toUpperCase()}	r.prenoms||""	v892 : nom renvoyé par nm(), toujours passé à esc() à l’affichage, ou dans prompt()/confirm() (texte brut)
