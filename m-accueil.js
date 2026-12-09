@@ -241,9 +241,9 @@
     const priere = restent.some((t) => PRIERE.some((g) => (t.dataset.marGo || "").includes(g)));
     const fin = restent.length > 0 && !priere;
     if (!h.dataset.orig) h.dataset.orig = h.textContent;
-    const txt = fin ? "À découvrir aussi" : h.dataset.orig;
-    if (h.textContent !== txt) h.textContent = txt;
-    z.classList.toggle("acc-tu-fin", fin);
+    /* v931 : « À découvrir aussi » est retiré (une seule fois chaque chose) : ces tuiles de lecture redisaient le menu et le pied de page */
+    if (h.textContent !== h.dataset.orig) h.textContent = h.dataset.orig;
+    doublon(z, fin);
   }
 
   /* 19. (v845) Avertissements pour l’administration : ce qui a vieilli sur la page publique.
@@ -336,6 +336,51 @@
   if (!window.__accMajT) window.__accMajT = setInterval(seMettreAJour, MAJ_MIN * 60e3);
   window.__accSeMettreAJour = seMettreAJour;   /* pour les essais */
 
+  /* 22. (v931) Une seule fois chaque chose, pied de page compris.
+     a. « Nous suivre et nous joindre » : la carte « Suivez-nous » reçoit l’adresse, les téléphones et « Nous écrire » ;
+        le bloc « Venir au Séminaire » disparaît (son réglage « masqué » passe à la carte, dans app.js).
+     b. « Recevoir les notifications » : une seule fois (le cadre « Bonjour » d’abord, pour un membre).
+     c. « Soutenir » : une seule fois, dans le bloc du bas ; le bandeau du haut ne le redit pas.
+     d. Le pied de page, sur l’accueil, ne redit pas ce que la page montre déjà (réseaux, contact, liens des tuiles).
+     e. Un titre de section qui répète le précédent est retiré. */
+  function uneSeuleFois() {
+    const liens = $q("#accLiens"), carte = liens && $q(".acc-carte:not(.acc-soutien)", liens), cont = $q("#accContact");
+    if (carte && cont) {
+      const h = $q("h2", carte); if (h && h.textContent !== "Nous suivre et nous joindre") h.textContent = "Nous suivre et nous joindre";
+      const v = $q(".acc-venir", cont), bc = $q("[data-go-tab='contact']", carte); if (v && !carte.contains(v)) bc ? bc.parentElement.before(v) : $q(".notif-zone", carte) ? $q(".notif-zone", carte).before(v) : carte.append(v);
+      const b = $q("[data-go-tab='contact']", cont);
+      if (b && !carte.contains(b)) { const p = document.createElement("p"); p.className = "mt-3"; b.className = "btn btn-sm"; b.textContent = "✉️ Nous écrire, plan d’accès →"; p.append(b); (v && carte.contains(v) ? v : $q("#accPartSite", carte) || carte.lastElementChild).after(p); }
+      doublon(cont, true);
+    }
+    const zp = [...panneau.querySelectorAll(".notif-zone")].find((z) => z.closest(".acc-perso,#accPerso")), zl = liens && $q(".notif-zone", liens);
+    doublon(zl, !!(zp && zp.offsetParent));
+    doublon($q("#accHeroBar [data-go-tab='soutenir']"), !!$q("#accAppel [data-go-tab='soutenir']"));
+    const ici = !panneau.hidden;
+    html.classList.toggle("acc-sur-accueil", ici);
+    const pied = $q("footer.gutter") || [...document.querySelectorAll("footer")].find((f) => !f.closest("blockquote,#panel-accueil"));
+    if (pied) {
+      const vu = (s) => [...panneau.querySelectorAll(s)].some((e) => e.offsetParent && !e.closest(".acc-doublon,[hidden]"));
+      pied.querySelectorAll("li > [data-go-tab]").forEach((b) => b.parentElement.classList.toggle("pied-doublon", ici && b.dataset.goTab !== "accueil" && vu(`[data-go-tab="${b.dataset.goTab}"],[data-mar-go="${b.dataset.goTab}"]`)));
+      const res = $q("[data-reseaux]", pied); res && res.classList.toggle("pied-doublon", ici && vu("#accSuivre a"));
+      /* un lien du pied de page vers une adresse déjà présente sur l’accueil (hors portes « Vous êtes… », qui orientent) */
+      const adr = new Set([...panneau.querySelectorAll("a[href]")].filter((a) => a.offsetParent && !a.closest(".acc-doublon,[hidden],#accPortes,#accPartSite")).map((a) => a.getAttribute("href")));
+      pied.querySelectorAll("a[href]").forEach((a) => { const h = a.getAttribute("href"); (a.closest("li") || a).classList.toggle("pied-doublon", ici && !a.closest("#pdTel,#pdMail") && adr.has(h)); });
+      ici && vu("[data-go-tab='soutenir']") && pied.querySelectorAll("a[href*='soutenir-seminaire']").forEach((a) => (a.closest("li") || a).classList.add("pied-doublon"));
+      ici && vu("[data-go-tab='contact']") && pied.querySelectorAll("a[href*='contact-acces']").forEach((a) => (a.closest("li") || a).classList.add("pied-doublon"));
+      const venir = ici && vu(".acc-venir");
+      ["#pdTel", "#pdMail"].forEach((s) => { const e = $q(s, pied); e && e.parentElement.classList.toggle("pied-doublon", venir); });
+    }
+    let prec = "";
+    panneau.querySelectorAll("h2, h3").forEach((h) => {
+      if (!h.offsetParent || h.closest("template,dialog,.acc-doublon")) return;
+      const t = h.textContent.trim().toLowerCase();
+      h.classList.toggle("acc-doublon", !!t && t === prec);
+      if (!h.classList.contains("acc-doublon")) prec = t;
+    });
+    if (!document.getElementById("accUneFoisStyle")) document.head.insertAdjacentHTML("beforeend", '<style id="accUneFoisStyle">html.acc-sur-accueil footer .pied-doublon{display:none!important}</style>');
+  }
+  new MutationObserver(() => { try { uneSeuleFois(); } catch (e) {} }).observe(panneau, { attributes: true, attributeFilter: ["hidden"] });
+
   /* 21. (v846) Mesure : quelle porte d’entrée les visiteurs choisissent. Chaque choix est compté une fois par visite,
      comme une « page » nommée « porte · … », dans les visites du site (Administration › Visites). Rien de personnel :
      le même identifiant anonyme que pour les pages. Envoi « keepalive » : il part même si la page change aussitôt. */
@@ -362,7 +407,7 @@
     if (p) noterPorte(p.dataset.porte);
   }, true);
 
-  function tout() { rapide(); majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); outils(); doublons(); miseEnPage(); avertir(); }
+  function tout() { rapide(); majVue(); bandeau(); tuiles(); actus(); dates(); chiffres(); formation(); intentions(); contact(); outils(); doublons(); miseEnPage(); avertir(); uneSeuleFois(); }
   let t = 0;
   const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(tout, 120); });
   mo.observe(panneau, { childList: true, subtree: true });
