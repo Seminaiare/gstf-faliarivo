@@ -706,7 +706,8 @@
    "attendu": [
     "Changer ma photo de profil",
     "Ajouter ou changer ma photo"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "e",
@@ -825,7 +826,8 @@
    "attendu": [
     "Voir l’emploi du temps",
     "@re:🗓|emploi du temps"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "v",
@@ -1236,7 +1238,8 @@
    "attendu": [
     "Lire le site en anglais ou en italien",
     "En quelles langues est le site, et qui traduit les nouveaux textes ?"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "v",
@@ -2862,7 +2865,8 @@
    "q": "où sont les réglages du site ?",
    "attendu": [
     "Administration ou Paramètres : où sont les réglages ?"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "v",
@@ -3563,77 +3567,88 @@
    "q": "comment organiser les onglets sur le menu?",
    "attendu": [
     "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "je veux changer l ordre des onglets",
    "attendu": [
     "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "p",
    "q": "comment cacher un onglet que je n utilise pas",
    "attendu": [
     "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "v",
    "q": "peut on deplacer les onglets du menu",
    "attendu": [
     "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "e",
    "q": "un onglet a disparu du menu",
    "attendu": [
     "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "l onglet articles n est plus dans le menu",
    "attendu": [
     "Organiser les onglets du menu : changer leur ordre, en masquer, retrouver un onglet disparu"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "Comment préparer l'emploi du temps de l'année prochaine ?",
    "attendu": [
     "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "préparer l'emploi du temps de l'année suivante",
    "attendu": [
     "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "comment faire l emploi du temps de la rentrée prochaine",
    "attendu": [
     "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "valider les jours fériés de l'année prochaine",
    "attendu": [
     "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "publier l'emploi du temps de l'an prochain",
    "attendu": [
     "Préparer l’emploi du temps de l’année suivante (dates, jours fériés, brouillon, publication)"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "p",
@@ -3641,42 +3656,48 @@
    "attendu": [
     "Préparer mon cours : syllabus, documents et devoirs (professeur)"
    ],
-   "interdit": "Conditions pour entrer au Grand Séminaire"
+   "interdit": "Conditions pour entrer au Grand Séminaire",
+   "ref": "juste"
   },
   {
    "role": "v",
    "q": "Il faut m'envoyer ici la méthodologie du GSTF",
    "attendu": [
     "Où sont le livret, la méthodologie et les guides du site ?"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "e",
    "q": "envoie-moi la méthodologie du GSTF en pdf",
    "attendu": [
     "Où sont le livret, la méthodologie et les guides du site ?"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "Donne-moi les noms des étudiants avec leurs nombres d'absence pour chaque cours",
    "attendu": [
     "Absences par étudiant et par cours (tableau, Excel, impression)"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "p",
    "q": "je veux voir les heures d'absence de mes étudiants dans mon cours",
    "attendu": [
     "Absences par étudiant et par cours (tableau, Excel, impression)"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "cherche ce qui n'est pas encore automatique sur les fonctionnalités du site",
    "attendu": [
     "Ce qui reste à faire à la main (le site ne le fait pas tout seul)"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
@@ -3697,14 +3718,16 @@
    "q": "je veux préparer mon cours",
    "attendu": [
     "Préparer mon cours : syllabus, documents et devoirs (professeur)"
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "qui enseigne la méthodologie ?",
    "attendu": [
     "@re:Méthodologie : "
-   ]
+   ],
+   "ref": "juste"
   },
   {
    "role": "p",
@@ -3712,7 +3735,8 @@
    "attendu": [
     "@re:Théologie chrétienne des religions : "
    ],
-   "interdit": "Conditions pour entrer au Grand Séminaire"
+   "interdit": "Conditions pour entrer au Grand Séminaire",
+   "ref": "juste"
   },
   {
    "role": "v",
@@ -3720,7 +3744,8 @@
    "attendu": [
     "@re:Théologie chrétienne des religions : "
    ],
-   "interdit": "Conditions pour entrer au Grand Séminaire"
+   "interdit": "Conditions pour entrer au Grand Séminaire",
+   "ref": "juste"
   },
   {
    "role": "a",
@@ -3728,7 +3753,8 @@
    "attendu": [
     "Préparer mon cours : syllabus, documents et devoirs (professeur)"
    ],
-   "interdit": "Conditions pour entrer au Grand Séminaire"
+   "interdit": "Conditions pour entrer au Grand Séminaire",
+   "ref": "juste"
   },
   {
    "role": "a",
