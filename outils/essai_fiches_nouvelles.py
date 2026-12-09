@@ -31,6 +31,8 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
      fois, l’ancien est déjà « vu » ; une ligne touchée est gardée dans cloche_vus et le compte baisse.
   1 undecies. (v920) « J’ai lu » : bouton sous une convocation seulement, lecture gardée dans annonces_lues ;
      « Qui a lu ? » compte les lectures et liste les étudiants visés qui n’ont pas lu.
+  1 duodecies. (v922) « Ce téléphone n’est pas à moi » : case à la connexion, session en sessionStorage, aucune copie
+     personnelle (profil, carte), tout effacé à la déconnexion.
   2. (v895) Économat › « Factures émises » (table economat_documents imitée, avec les règles du SQL 279 : numéro donné
      par la base dans l’ordre, jamais redonné ; un document émis ne se modifie plus). Remplissage par les pensions
      d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
@@ -485,6 +487,25 @@ def essai_jailu(pg, nom):
     if "1 sur 2 ont lu" not in q or "RETARD" not in q or "LECTEUR" in q or "AUTRE" in q:
         pb.append(f"[{nom}] qui a lu : liste fausse : {q[:300]}")
 
+def essai_pas_a_moi(pg, nom):
+    """v922 : appareil prêté : session dans sessionStorage, pas de copie du profil, tout effacé à la déconnexion."""
+    r = pg.evaluate("""() => { const o = {};
+        o.case = !!document.querySelector('#loginTpl').content.querySelector('.lg-pret');
+        sessionStorage.setItem('gstf-pas-a-moi', '1');
+        GSTF_STOCK.setItem('gstf-essai-session', 'x'); o.session = [sessionStorage.getItem('gstf-essai-session'), localStorage.getItem('gstf-essai-session')];
+        localStorage.removeItem('gstf-profil-hl'); hlProfilGarder('u-essai', {type: 'etudiant', nom: 'PRETE'}); o.profil = localStorage.getItem('gstf-profil-hl');
+        localStorage.setItem('gstf-ma-carte', '{}'); localStorage.setItem('gstf-cloche-791', '[]'); localStorage.setItem('gstf-hl-u1-notes', '{}');
+        oublierAppareil(); o.reste = ['gstf-ma-carte', 'gstf-cloche-791', 'gstf-hl-u1-notes'].filter(k => localStorage.getItem(k) != null); o.drapeau = sessionStorage.getItem('gstf-pas-a-moi');
+        GSTF_STOCK.removeItem('gstf-essai-session'); return o; }""")
+    if not r["case"]:
+        pb.append(f"[{nom}] appareil prêté : la case manque sur l’écran de connexion")
+    if r["session"] != ["x", None]:
+        pb.append(f"[{nom}] appareil prêté : la session n’est pas dans sessionStorage : {r['session']}")
+    if r["profil"]:
+        pb.append(f"[{nom}] appareil prêté : le profil a été copié sur l’appareil")
+    if r["reste"] or r["drapeau"]:
+        pb.append(f"[{nom}] appareil prêté : la déconnexion laisse {r['reste']} {r['drapeau']}")
+
 DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
   const q = () => { const o = {f: [], eq(k, v) { o.f.push([k, v]); return o; }, order() { return o; }, select() { return o; },
       then(r, j) { const d = T.rangs.filter((x) => o.f.every(([k, v]) => x[k] === v)).sort((a, b) => b.numero - a.numero); return Promise.resolve({data: d, error: null}).then(r, j); }}; return o; };
@@ -706,6 +727,7 @@ def essai(largeur, nom):
         essai_afaire(pg, nom)
         essai_cloche(pg, nom)
         essai_jailu(pg, nom)
+        essai_pas_a_moi(pg, nom)
         essai_directeur(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_repart(pg, nom)
