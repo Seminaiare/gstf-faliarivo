@@ -1591,7 +1591,10 @@
   {
    "role": "a",
    "q": "prépare le procès-verbal du conseil",
-   "attendu": "@NON",
+   "attendu": [
+    "@NON",
+    "Procès-verbal de délibération d’une classe (fin de semestre ou d’année)"
+   ],
    "ref": "juste"
   },
   {
@@ -7092,27 +7095,27 @@
   {
    "role": "a",
    "q": "imprimer le procès-verbal de délibération",
-   "attendu": "Procès-verbal de délibération d’une classe (conseil des professeurs)"
+   "attendu": "Procès-verbal de délibération d’une classe (fin de semestre ou d’année)"
   },
   {
    "role": "s",
    "q": "PV de délibération de la 2e année",
-   "attendu": "Procès-verbal de délibération d’une classe (conseil des professeurs)"
+   "attendu": "Procès-verbal de délibération d’une classe (fin de semestre ou d’année)"
   },
   {
    "role": "s",
    "q": "proces verbal du conseil des professeurs",
-   "attendu": "Procès-verbal de délibération d’une classe (conseil des professeurs)"
+   "attendu": "Procès-verbal de délibération d’une classe (fin de semestre ou d’année)"
   },
   {
    "role": "a",
    "q": "document de la délibération de fin d'année",
-   "attendu": "Procès-verbal de délibération d’une classe (conseil des professeurs)"
+   "attendu": "Procès-verbal de délibération d’une classe (fin de semestre ou d’année)"
   },
   {
    "role": "s",
    "q": "pv de deliberation",
-   "attendu": "Procès-verbal de délibération d’une classe (conseil des professeurs)"
+   "attendu": "Procès-verbal de délibération d’une classe (fin de semestre ou d’année)"
   },
   {
    "role": "d",
