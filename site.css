@@ -207,3 +207,5 @@ html.acc-visiteur #panel-accueil>#accAppel{order:9}
 html.acc-visiteur #panel-accueil>#accLiens{order:10}
 html.acc-visiteur #panel-accueil>#accPlus{order:11}
 html.acc-visiteur #panel-accueil>:is(#accRapide,#accMarial,#accMarialTuiles,#accBandeau,#heroBanner,#accHeroBar,#accIntentions,#annoncesAccueil,#accDates,#egliseAcc,#meditationAcc,#videosAcc,#accParoleCompte,#galerieAccueil,#videosAccueil,#accVie,#accStudium,#deviseBloc,#accRecteur,#accSemBtn,#accContact){display:none!important}
+/* v935 · l’Aide montre la case du menu */
+.adm-montre{outline:3px solid var(--gold);outline-offset:2px;animation:admMontre 1s ease-in-out 3}@keyframes admMontre{50%{background:color-mix(in srgb,var(--gold) 30%,transparent)}}@media (prefers-reduced-motion:reduce){.adm-montre{animation:none}}
