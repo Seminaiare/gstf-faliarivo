@@ -75,11 +75,17 @@ def essai_tp(pg, nom):
     # L1, TP de matière n° 1 : personne n’est coché ; on choisit le directeur et on coche ANDRIA et RAKOTO
     pg.evaluate("""(k) => { const s = (n, v) => { const x = document.querySelector(`dialog [data-tpf="${n}"]`); x.value = v; x.dispatchEvent(new Event('change')); };
         s('tr', '2'); s('dir', k); s('mat', 'dogmatique'); }""", k)
-    noms = pg.evaluate("[...document.querySelectorAll('dialog [data-tpe]')].map(l => l.textContent.trim().split(' ')[0])")
+    noms = pg.evaluate("[...document.querySelectorAll('dialog [data-tpe]')].map(l => l.querySelector('b').textContent)")
     if noms != ["ANDRIA", "RAKOTO"]:
         pb.append(f"[{nom}] TP : étudiants proposés faux (classe, ordre, retirés) : {noms}")
     if pg.evaluate("document.querySelectorAll('dialog [data-tpe] input:checked').length"):
         pb.append(f"[{nom}] TP : des étudiants sont cochés sans être déclarés avec ce directeur")
+    if "n° 2" not in pg.evaluate("document.querySelector('dialog [data-tpe=\"702\"]').textContent"):
+        pb.append(f"[{nom}] TP : le numéro de l’étudiant n’est pas affiché dans la liste")
+    pg.evaluate("() => { document.querySelector('dialog [data-tpf=\"nums\"]').value = '4, 9-10'; document.querySelector('dialog [data-tpf=\"cocher\"]').click(); }")
+    if pg.evaluate("[...document.querySelectorAll('dialog [data-tpe] input:checked')].map(c => c.value).join(',')") != "701":
+        pb.append(f"[{nom}] TP : « Cocher par numéros » faux")
+    pg.evaluate("() => document.querySelectorAll('dialog [data-tpe] input').forEach(c => c.checked = false)")
     pg.evaluate("() => { window.__IMPR = []; document.querySelector('dialog [data-tpf=\"imp\"]').click(); }")
     pg.wait_for_timeout(300)
     if pg.evaluate("window.__IMPR.length"):
@@ -90,7 +96,7 @@ def essai_tp(pg, nom):
     if sorted(rows) != sorted([[701, k, knom, "dogmatique", 1], [702, k, knom, "dogmatique", 1]]):
         pb.append(f"[{nom}] TP : directeur mal enregistré sur les relevés : {rows}")
     r = lignes_impr(pg)
-    if [l[1] for l in r["l"]] != ["ANDRIA Marc", "RAKOTO Jean"] or knom not in r["texte"] or "TP N° 1 · DOGMATIQUE" not in r["titre"] or "Signature de l’étudiant à la remise" not in r["texte"] or "Nombre de pages demandé : 15 à 20" not in r["texte"] or "Remise au plus tard le : 15 janvier 2027" not in r["texte"] or "Le directeur" not in r["texte"]:
+    if [l[1] for l in r["l"]] != ["ANDRIA Marc", "RAKOTO Jean"] or knom not in r["texte"] or "TP N° 1 · DOGMATIQUE" not in r["titre"] or "Signature de l’étudiant à la remise" not in r["texte"] or "Nombre de pages demandé : 15 à 20" not in r["texte"] or "Remise au plus tard le : 15 janvier 2027" not in r["texte"] or "Signature du directeur" not in r["texte"] or r["texte"].count(knom) != 1:
         pb.append(f"[{nom}] TP : fiche du directeur fausse : {r['titre']} {r['l']}")
     if 'border:.6pt solid #000' not in pg.evaluate("window.__IMPR[0]"):
         pb.append(f"[{nom}] TP : les traits du tableau ne sont pas imposés à l’impression")
