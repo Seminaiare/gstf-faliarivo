@@ -96,7 +96,7 @@ def essai_tp(pg, nom):
     if sorted(rows) != sorted([[701, k, knom, "dogmatique", 1], [702, k, knom, "dogmatique", 1]]):
         pb.append(f"[{nom}] TP : directeur mal enregistré sur les relevés : {rows}")
     r = lignes_impr(pg)
-    if [l[1] for l in r["l"]] != ["ANDRIA Marc", "RAKOTO Jean"] or knom not in r["texte"] or "TP N° 1 · DOGMATIQUE" not in r["titre"] or "Signature de l’étudiant à la remise" not in r["texte"] or "Nombre de pages demandé : 15 à 20" not in r["texte"] or "Remise au plus tard le : 15 janvier 2027" not in r["texte"] or "Signature du directeur" not in r["texte"] or r["texte"].count(knom) != 1:
+    if [l[1] for l in r["l"]] != ["ANDRIA Marc", "RAKOTO Jean"] or knom not in r["texte"] or "TP N° 1 · DOGMATIQUE" not in r["titre"] or "Signature de l’étudiant à la remise" not in r["texte"] or "Nombre de pages demandé : 15 à 20" not in r["texte"] or "Remise au plus tard le : 15 janvier 2027" not in r["texte"] or "Le directeur" not in r["texte"] or r["texte"].count(knom) != 1 or r["texte"].index(knom) < r["texte"].index("Le directeur"):
         pb.append(f"[{nom}] TP : fiche du directeur fausse : {r['titre']} {r['l']}")
     if 'border:.6pt solid #000' not in pg.evaluate("window.__IMPR[0]"):
         pb.append(f"[{nom}] TP : les traits du tableau ne sont pas imposés à l’impression")
