@@ -9,6 +9,8 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
      traits du tableau imposés ; notes vides, ou celles du relevé.
   1 bis. (v907) Suivi des travaux pratiques : une ligne par étudiant de la classe, une colonne par travail, l’état de
      chaque case (rien, sans directeur, directeur, sujet, déposé, noté, validé, à refaire), chiffres par travail, filtres.
+  1 ter. (v909) Consignes des travaux : enregistrées pour l’année, reprises par la fiche du directeur, montrées à l’étudiant ;
+     un dépôt après la date limite est signalé « en retard » dans le suivi.
   2. (v895) Économat › « Factures émises » (table economat_documents imitée, avec les règles du SQL 279 : numéro donné
      par la base dans l’ordre, jamais redonné ; un document émis ne se modifie plus). Remplissage par les pensions
      d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
@@ -161,6 +163,41 @@ def essai_suivi(pg, nom):
         pb.append(f"[{nom}] suivi : « Choisir leur directeur » n’ouvre pas la fiche sur le bon travail : {v}")
     pg.evaluate("document.querySelector('dialog [data-tpf=\"fermer\"]').click()")
 
+
+def essai_consignes(pg, nom):
+    pg.evaluate("tpConsignesDlg()")
+    pg.wait_for_timeout(700)
+    if not pg.evaluate("!!document.querySelector('dialog [data-tpc=\"1:cr\"]')"):
+        pb.append(f"[{nom}] consignes : la fenêtre ne s’ouvre pas, ou sans le compte rendu de 1re année")
+        return
+    pg.evaluate("""() => { const r = document.querySelector('dialog [data-tpc="1:cr"]'); r.querySelector('[data-c="pages"]').value = '10 à 12'; r.querySelector('[data-c="limite"]').value = '2026-12-15';
+        document.querySelector('dialog [data-tpc-ok]').click(); }""")
+    pg.wait_for_timeout(600)
+    v = pg.evaluate("(window.__DB.reglages || []).find(r => r.cle === 'tp_consignes_' + ANNEE)")
+    if not v or v["valeur"] != {"1:cr": {"pages": "10 à 12", "limite": "2026-12-15"}}:
+        pb.append(f"[{nom}] consignes : mal enregistrées : {v}")
+    # la fiche du directeur les reprend
+    pg.evaluate("tpFicheNotesDlg({an: 1, tr: 1})")
+    pg.wait_for_timeout(900)
+    f = pg.evaluate("[document.querySelector('dialog [data-tpf=\"pages\"]').value, document.querySelector('dialog [data-tpf=\"limite\"]').value]")
+    if f != ["10 à 12", "2026-12-15"]:
+        pb.append(f"[{nom}] consignes : la fiche du directeur ne les reprend pas : {f}")
+    pg.evaluate("document.querySelector('dialog [data-tpf=\"fermer\"]').click()")
+    # le suivi signale le dépôt en retard
+    pg.evaluate("() => { const r = window.__DB.travaux_tp.find(x => x.id === 2001); r.remis_le = '2026-12-20'; TPD.parEtu = {}; }")
+    pg.evaluate("tpSuiviDlg()")
+    pg.wait_for_timeout(900)
+    st = pg.evaluate("document.querySelector('dialog [data-tps=\"stats\"]').textContent")
+    if "1 en retard" not in st or "remise au plus tard le 15 décembre" not in st or not pg.evaluate("!!document.querySelector('dialog [data-tps-e=\"702\"] [title=\"Déposé après la date limite\"]')"):
+        pb.append(f"[{nom}] consignes : le retard n’est pas signalé dans le suivi : {st[:160]}")
+    pg.evaluate("document.querySelector('dialog [data-tps=\"fermer\"]').click()")
+    # l’étudiant voit la consigne
+    pg.evaluate("async () => { const p0 = state.profil; state.profil = {type: 'etudiant', id: 701, annee: 1, nom: 'RAKOTO', prenoms: 'Jean'}; const z = document.createElement('div'); z.id = 'zTpEtu'; document.body.appendChild(z); try { await chargerMorceau('portail'); await renderStuTpCases(z); } finally { state.profil = p0; } }")
+    pg.wait_for_timeout(600)
+    tx = pg.evaluate("(document.querySelector('#zTpEtu') || {}).textContent || ''")
+    if "10 à 12 pages · à remettre au plus tard le 15 décembre 2026" not in tx:
+        pb.append(f"[{nom}] consignes : l’étudiant ne voit pas la consigne dans « Mes travaux pratiques »")
+    pg.evaluate("document.querySelector('#zTpEtu') && document.querySelector('#zTpEtu').remove()")
 
 DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
   const q = () => { const o = {f: [], eq(k, v) { o.f.push([k, v]); return o; }, order() { return o; }, select() { return o; },
@@ -379,6 +416,7 @@ def essai(largeur, nom):
         pg.evaluate(DONNEES)
         essai_tp(pg, nom)
         essai_suivi(pg, nom)
+        essai_consignes(pg, nom)
         essai_factures(pg, nom, invites)
         essai_commandes(pg, nom, invites)
         essai_pv(pg, nom)
@@ -394,7 +432,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fiches ajoutées le 9 décembre", ""]
-lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; consignes (fiche, étudiant, retard) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

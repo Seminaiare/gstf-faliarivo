@@ -7175,6 +7175,34 @@
    "q": "avancement des tp",
    "attendu": "Suivi des travaux pratiques : qui a un directeur, qui a déposé, qui est noté",
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "fixer la date limite des TP",
+   "attendu": "Consignes des travaux pratiques : nombre de pages demandé et date limite de remise",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "combien de pages pour le TP de 1re année ?",
+   "attendu": "Consignes des travaux pratiques : nombre de pages demandé et date limite de remise"
+  },
+  {
+   "role": "s",
+   "q": "consignes des travaux pratiques",
+   "attendu": "Consignes des travaux pratiques : nombre de pages demandé et date limite de remise",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "où mettre la date de remise du compte rendu de lecture",
+   "attendu": "Consignes des travaux pratiques : nombre de pages demandé et date limite de remise",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "tp rendus en retard",
+   "attendu": "Consignes des travaux pratiques : nombre de pages demandé et date limite de remise"
   }
  ],
  "detresse": [
