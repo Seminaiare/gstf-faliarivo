@@ -147,7 +147,19 @@ def essai_suivi(pg, nom):
     pg.evaluate("() => { const s = document.querySelector('dialog [data-tps=\"etat\"]'); s.value = 'refaire'; s.dispatchEvent(new Event('change')); }")
     if pg.evaluate("[...document.querySelectorAll('dialog [data-tps-e]')].map(t => t.dataset.tpsE).join()") != "702":
         pb.append(f"[{nom}] suivi : filtre par état faux")
-    pg.evaluate("document.querySelector('dialog [data-tps=\"fermer\"]').click()")
+    # v908 : sans directeur, charge des directeurs, et la fiche ouverte sur le bon travail
+    sansd = pg.evaluate("document.querySelector('dialog [data-tps=\"sans\"]').textContent")
+    if "Symposium : 2 étudiant(s)" not in sansd or "n° 2 ANDRIA" not in sansd:
+        pb.append(f"[{nom}] suivi : liste « sans directeur » fausse : {sansd[:160]}")
+    ch = pg.evaluate("Object.fromEntries([...document.querySelectorAll('dialog [data-tps=\"charge\"] tbody tr')].map(t => [t.cells[0].textContent, [...t.cells].slice(1).map(c => c.textContent)]))")
+    if ch.get("P. LIVRE") != ["2", "2", "0", "0", "1"]:
+        pb.append(f"[{nom}] suivi : charge des directeurs fausse : {ch}")
+    pg.evaluate("document.querySelector('dialog [data-tps-fiche=\"0\"]').click()")
+    pg.wait_for_timeout(900)
+    v = pg.evaluate("[document.querySelector('dialog [data-tpf=\"an\"]').value, document.querySelector('dialog [data-tpf=\"tr\"] option:checked').textContent]")
+    if v != ["1", "Symposium"]:
+        pb.append(f"[{nom}] suivi : « Choisir leur directeur » n’ouvre pas la fiche sur le bon travail : {v}")
+    pg.evaluate("document.querySelector('dialog [data-tpf=\"fermer\"]').click()")
 
 
 DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
@@ -382,7 +394,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fiches ajoutées le 9 décembre", ""]
-lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

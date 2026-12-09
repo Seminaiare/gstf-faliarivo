@@ -4562,7 +4562,7 @@ ${o.lignes.map((l,i)=>{const e=l.e,r=l.r||{};return`<tr style="break-inside:avoi
 <p style="font-size:${fs-2}pt;margin:1.5mm 0 0">Un travail est validé à partir de ${esc(String(o.min))}/20. Plagiat ou copie : 0/20 (Méthodologie du GSTF, chap. V).</p>
 <div style="display:flex;justify-content:space-between;margin-top:3mm;break-inside:avoid"><p>Date : ....................................</p><div style="text-align:center;min-width:${a5?55:80}mm">Le directeur<div style="height:${a5?10:13}mm"></div><b>${esc(o.directeur)}</b></div></div>
 <p style="font-size:7pt;color:#555">${esc(listeAJour(o.lignes.length))}</p></div></div>`}
-async function tpFicheNotesDlg(){if(!isAdmin()){toast("Réservé à l’administration","","warn");return}
+async function tpFicheNotesDlg(pre){if(!isAdmin()){toast("Réservé à l’administration","","warn");return}
   const reg=await tpReglages(),ok=await tpCharger();if(!ok){toast("Travaux pratiques indisponibles",TPD.manque?"Exécutez d’abord le fichier 178_travaux_pratiques.sql dans Supabase.":"La liste des travaux n’a pas pu être lue.","bad");return}
   const{data:E,error:x}=await sb.from("etudiants").select("id, nom, prenoms, annee, numero, actif").eq("actif",!0);if(x){toast("Étudiants indisponibles",errText(x),"bad");return}
   const profs=Object.entries(PROFS||{}).filter(([k,o])=>k!=="nc"&&o&&o.n).sort((a,b)=>a[1].n.replace(/^P\. /,"").localeCompare(b[1].n.replace(/^P\. /,""),"fr"));
@@ -4606,7 +4606,7 @@ async function tpFicheNotesDlg(){if(!isAdmin()){toast("Réservé à l’administ
     ev.target.disabled=!1;if(err)return toast("Non enregistré",errText(err),"bad");
     const lignes=L.filter(e=>coche.has(e.id)).map(e=>({e,r:ligne(e,Tx)}));toast("Directeur enregistré",`${nomDir} · ${lignes.length} étudiant(s)`);
     printPages(tpFicheAjustee({travail:Tx,an,lignes,vierge:d.querySelector('input[name="tpfv"]:checked').value==="1",directeur:nomDir,matiere:Tx.k==="matiere"&&m?TP_MAT[m][0]:"",pages:q("pages").value.trim(),limite:q("limite").value,papier:q("papier").value,orient:q("orient").value,pages_voulues:q("nbp").value,min:Number(reg.note_min)||10}));liste()};
-  maj()}
+  if(pre&&pre.an){q("an").value=String(pre.an);maj();pre.tr!=null&&(q("tr").value=String(pre.tr));liste()}else maj()}
 document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#tpFicheNotes")&&tpFicheNotesDlg()});
 
 /* v895 : documents émis par l’économat (table economat_documents, SQL 279). Un numéro par genre et par année,
@@ -4788,6 +4788,8 @@ async function tpSuiviDlg(){if(!isAdmin()){toast("Réservé à l’administratio
     <p class="text-xs text-muted">${TPS_ETATS.map(([,l,s,c])=>`<span style="color:${c};font-weight:bold">${s}</span> ${esc(l)}`).join(" · ")}</p>
     <div data-tps="stats" class="text-sm"></div>
     <div class="overflow-auto border border-line rounded-lg" style="max-height:58vh" data-tps="grille"></div>
+    <details class="text-sm" data-tps="sansW"><summary class="cursor-pointer font-semibold">Étudiants sans directeur, par travail</summary><div data-tps="sans" class="mt-2 flex flex-col gap-2"></div></details>
+    <details class="text-sm"><summary class="cursor-pointer font-semibold">Charge des directeurs (toutes classes, ${esc(ANNEE)})</summary><div data-tps="charge" class="mt-2 overflow-x-auto"></div></details>
     <div class="flex flex-wrap gap-2 justify-end"><button type="button" class="btn btn-ghost" data-tps="fermer">Fermer</button></div></div>`;
   document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();const q=k=>d.querySelector(`[data-tps="${k}"]`);
   const ligne=(e,T)=>(TPD.parEtu[e.id]||[]).filter(r=>tpCleRow(r)===tpCle(T)).sort((a,b)=>(a.annee_academique===ANNEE)-(b.annee_academique===ANNEE)||a.id-b.id).pop()||null,
@@ -4802,5 +4804,12 @@ async function tpSuiviDlg(){if(!isAdmin()){toast("Réservé à l’administratio
     const st=k=>TPS_ETATS.find(x=>x[0]===k);
     q("grille").innerHTML=`<table class="text-sm" style="min-width:${300+Tr.length*130}px"><thead><tr><th class="text-right">N°</th><th>Étudiant</th>${Tr.map(T=>`<th>${esc(T.k==="matiere"?"TP n° "+T.n:T.k==="cr"?"Compte rendu":"Symposium")}</th>`).join("")}</tr></thead><tbody>
       ${L.map(l=>`<tr data-tps-e="${Number(l.e.id)}"><td class="text-right num">${esc(String(l.e.numero??""))}</td><td class="whitespace-nowrap"><b>${esc(String(l.e.nom||"").toUpperCase())}</b> ${esc(l.e.prenoms||"")}</td>${l.c.map(c=>{const[,lib,sy,co]=st(c.etat);return`<td data-tps-c="${c.etat}" title="${esc(lib+(c.r&&c.r.sujet?" · "+c.r.sujet:""))}"><span style="color:${co};font-weight:bold">${sy}</span> <span class="text-xs">${esc(c.dir)}${c.r&&c.r.note!=null?" · "+esc(String(c.r.note).replace(".",",")):""}</span></td>`}).join("")}</tr>`).join("")||`<tr><td colspan="${2+Tr.length}" class="text-muted">Aucun étudiant pour ce choix.</td></tr>`}</tbody></table>`};
+  const annexes=()=>{const an=Number(q("an").value),Tr=tpTravauxDeClasse(reg,an),Lc=(E||[]).filter(e=>Number(e.annee)===an).sort(ordreFeuille);
+    q("sans").innerHTML=Tr.map((T,i)=>{const S=Lc.filter(e=>{const r=ligne(e,T);return!r||!nomDir(r)});return`<div><b>${esc(tpTravNom(T))}</b> : ${S.length?`${S.length} étudiant(s) · <button type="button" class="linkbtn" data-tps-fiche="${i}">Choisir leur directeur…</button><span class="block text-xs text-muted">${S.map(e=>(e.numero!=null?"n° "+esc(String(e.numero))+" ":"")+esc(String(e.nom||"").toUpperCase())).join(" · ")}</span>`:"tous ont un directeur ✓"}</div>`}).join("");
+    q("sans").querySelectorAll("[data-tps-fiche]").forEach(b=>b.onclick=()=>{d.close();tpFicheNotesDlg({an,tr:Number(b.dataset.tpsFiche)})});
+    const C={},cls={};(E||[]).forEach(e=>{const a=Number(e.annee);if(!(a>=1&&a<=3))return;tpTravauxDeClasse(reg,a).forEach(T=>{const r=ligne(e,T),n=nomDir(r);if(!n)return;const c=C[n]||(C[n]={t:0,1:0,2:0,3:0,noter:0});c.t++;c[a]++;r.note==null&&(r.fichier||r.etat==="rendu")&&c.noter++})});
+    const D=Object.entries(C).sort((a,b)=>b[1].t-a[1].t||a[0].localeCompare(b[0],"fr"));
+    q("charge").innerHTML=D.length?`<table class="text-sm"><thead><tr><th>Directeur</th><th class="text-right">Étudiants</th><th class="text-right">L1</th><th class="text-right">L2</th><th class="text-right">L3</th><th class="text-right">Déposés à noter</th></tr></thead><tbody>${D.map(([n,c])=>`<tr><td>${esc(n)}</td><td class="text-right num"><b>${c.t}</b></td><td class="text-right num">${c[1]}</td><td class="text-right num">${c[2]}</td><td class="text-right num">${c[3]}</td><td class="text-right num">${c.noter}</td></tr>`).join("")}</tbody></table>`:'<p class="text-muted">Aucun directeur enregistré pour cette année.</p>'};
+  q("an").addEventListener("change",annexes);annexes();
   ["an","dir","etat"].forEach(k=>q(k).onchange=dessiner);q("cherche").oninput=dessiner;q("fermer").onclick=()=>d.close();dessiner()}
 document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#tpSuivi")&&tpSuiviDlg()});
