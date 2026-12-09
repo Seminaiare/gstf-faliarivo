@@ -7464,6 +7464,21 @@
    "role": "s",
    "q": "à quoi sert la barre de recherche du menu ?",
    "attendu": "Trouver une page de l’Administration : la recherche du menu (une question, un nom)"
+  },
+  {
+   "role": "s",
+   "q": "que veut dire le badge orange en bas à gauche ?",
+   "attendu": "Le badge orange « ⚠️ » en bas de l’écran : quels enregistrements ont échoué ?"
+  },
+  {
+   "role": "a",
+   "q": "il y a un triangle orange avec un chiffre en bas de l’écran",
+   "attendu": "Le badge orange « ⚠️ » en bas de l’écran : quels enregistrements ont échoué ?"
+  },
+  {
+   "role": "p",
+   "q": "mes enregistrements ont été refusés, lesquels ?",
+   "attendu": "Le badge orange « ⚠️ » en bas de l’écran : quels enregistrements ont échoué ?"
   }
  ],
  "detresse": [
