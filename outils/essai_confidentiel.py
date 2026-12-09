@@ -126,6 +126,11 @@ _ev = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__fi
 print(_ev.stdout.strip() or _ev.stderr.strip()[-600:])
 if _ev.returncode:
     pb.append("enveloppes au nom du destinataire : voir le détail ci-dessus")
+# v894 : les fiches ajoutées le 9 décembre (fiche de notes des TP, puis les suivantes), même étape du garde-fou
+_fn = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai_fiches_nouvelles.py"), RACINE], capture_output=True, text=True)
+print(_fn.stdout.strip() or _fn.stderr.strip()[-600:])
+if _fn.returncode:
+    pb.append("fiches ajoutées le 9 décembre : voir le détail ci-dessus")
 lignes = ["## Discrétion (I5)", ""]
 lignes.append("- ✅ bandeau « Information confidentielle » sur les 7 écrans de notes, de suivi et d’évaluation, un seul, rien pour un visiteur ; raison demandée et notée avant un export (pas pour une fiche de présence vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]

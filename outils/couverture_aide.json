@@ -1379,6 +1379,10 @@
   {
    "nom": "Syllabus d’un cours",
    "gen": "page"
+  },
+  {
+   "nom": "Fiche de notes d’un travail pratique (TP, symposium, compte rendu)",
+   "gen": "page"
   }
  ]
 }

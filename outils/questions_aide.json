@@ -7009,6 +7009,35 @@
     "Outil des bibliographies des syllabus (normes, lieu des livres, livres à acquérir, corrections)"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "fiche de notes des TP",
+   "attendu": "Fiche de notes d’un travail pratique (TP de matière, symposium, compte rendu de lecture)",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "imprimer la fiche de notes du compte rendu de lecture",
+   "attendu": "Fiche de notes d’un travail pratique (TP de matière, symposium, compte rendu de lecture)"
+  },
+  {
+   "role": "s",
+   "q": "feuille de notes pour le symposium",
+   "attendu": "Fiche de notes d’un travail pratique (TP de matière, symposium, compte rendu de lecture)",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "je voudrais la liste des notes des travaux pratiques de la L1",
+   "attendu": "Fiche de notes d’un travail pratique (TP de matière, symposium, compte rendu de lecture)",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "fiche de notes TP de matière dogmatique",
+   "attendu": "Fiche de notes d’un travail pratique (TP de matière, symposium, compte rendu de lecture)",
+   "ref": "juste"
   }
  ],
  "detresse": [
