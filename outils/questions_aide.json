@@ -7141,6 +7141,12 @@
    "role": "d",
    "q": "autorisation de sortie pour RAKOTO",
    "attendu": "Permission de sortie d’un séminariste (Portail Éducateurs)"
+  },
+  {
+   "role": "s",
+   "q": "fiche de notes pour un directeur de TP et ses étudiants",
+   "attendu": "Fiche de notes d’un travail pratique (TP de matière, symposium, compte rendu de lecture)",
+   "ref": "juste"
   }
  ],
  "detresse": [

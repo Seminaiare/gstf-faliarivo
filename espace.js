@@ -1396,7 +1396,7 @@ async function renderAdminAnnee(){const e=$("#adm-annee");e.innerHTML='<p class=
           <label class="text-sm"><span class="block font-semibold mb-1">Redoublant ou arrivé en cours de cursus</span><select class="field" id="tpR_redoublant"><option value="garder">Ses TP déjà validés sont gardés</option><option value="refaire">Il refait les TP de l’année</option></select></label>
         </div>
         <button type="button" class="btn btn-sm mt-3" id="tpRegSave">Enregistrer les réglages des TP</button> <span class="text-xs text-muted" id="tpRegEtat"></span>
-        <p class="text-sm mt-4"><button type="button" class="btn btn-ghost btn-sm" id="tpFicheNotes">🖨 Fiche de notes d’un travail (TP, symposium, compte rendu)</button> <span class="text-xs text-muted">Une classe, un travail : la liste des étudiants avec le sujet, le directeur et la note.</span></p>
+        <p class="text-sm mt-4"><button type="button" class="btn btn-ghost btn-sm" id="tpFicheNotes">🖨 Fiche de notes d’un directeur (TP, symposium, compte rendu)</button> <span class="text-xs text-muted">Un directeur, ses étudiants : il note et signe.</span></p>
       </section>
 
       <section class="bg-surface border border-line rounded-lg p-5">
@@ -4535,39 +4535,58 @@ const nvLogo=()=>logoImg()||'<img class="pa-logo" src="/logo-144.webp" alt="">',
 /* v894 : fiche de notes des travaux pratiques (symposium, compte rendu de lecture, TP de matière), par classe.
    « À remplir » : notes vides ; « avec les notes » : celles saisies sur le relevé de chaque étudiant. Rien n’est écrit dans la base. */
 function tpTravauxDeClasse(reg,an){return tpCasesTout(reg,{annee:an})[an]||[]}
-function tpFicheNotesHtml(o){const an0=Number(String(ANNEE||"").slice(0,4))||new Date().getFullYear(),f=n=>String(Math.round(n*100)/100).replace(".",","),T=o.travail,mat=T.k==="matiere",cr=T.k==="cr",
-  titre=T.k==="symposium"?"Symposium":cr?"Compte rendu de lecture":"TP de matière n° "+T.n,
-  v=o.lignes.map(l=>l.r&&l.r.note!=null?Number(l.r.note):null).filter(n=>n!=null),moy=v.length?v.reduce((a,b)=>a+b,0)/v.length:null,
-  col2=cr?"Ouvrage lu":T.k==="symposium"?"Contribution":"Matière et sujet";
-  return`<div class="pa-page fp-page"><style>.tpf{font-family:'Times New Roman',serif;font-size:11pt}.tpf h1{font-size:15pt;margin:0 0 2mm}.tpf table{width:100%;border-collapse:collapse}.tpf th,.tpf td{border:.6pt solid #555;padding:1mm 2mm;text-align:left;vertical-align:top}.tpf td.n,.tpf th.n{text-align:right;width:11mm}.tpf td.nt{width:22mm;text-align:center}.tpf td.dir{width:38mm}</style><div class="tpf">${nvEntete()}
-<h1 style="margin-top:3mm">GSTF ${an0}-${an0+1} - ${o.vierge?"FICHE DE NOTES":"NOTES"} · ${esc(titre.toUpperCase())}</h1>
-<p style="margin:0 0 1mm"><b>Travail :</b> ${esc(titre)}${o.matiere?" · "+esc(o.matiere):""} · <b>${esc(anLabel(o.an))}</b></p>
-<p style="margin:0 0 3mm"><b>Responsable :</b> ${esc(o.resp||"..............................")}${o.vierge?"":` · notes saisies : ${v.length}/${o.lignes.length}${moy!=null?` · moyenne ${f(moy)} · plus basse ${f(Math.min(...v))} · plus haute ${f(Math.max(...v))} · sous ${esc(String(o.min))} : ${v.filter(n=>n<o.min).length}`:""}`}</p>
-<table><thead><tr><th class="n">N°</th><th>Nom et Prénoms</th><th>${col2}</th><th class="dir">Directeur</th><th class="nt" style="text-align:center">Note /20</th></tr></thead><tbody>${o.lignes.map((l,i)=>{const e=l.e,r=l.r||{},m=mat&&(r.matiere_nom||(TP_MAT[r.matiere]||[])[0])||"",s=[m,r.sujet].filter(Boolean).join(" : ");return`<tr${e.numero!=null&&e.numero!==""?"":" data-sn"}><td class="n">${esc(String(e.numero??i+1))}</td><td><b>${esc(String(e.nom||"").toUpperCase())}</b> ${esc(e.prenoms||"")}</td><td>${esc(s)}</td><td class="dir">${esc(r.directeur||"")}</td><td class="nt">${o.vierge?"":r.note!=null?esc(f(Number(r.note))):'<span style="color:#b00">—</span>'}</td></tr>`}).join("")}</tbody></table>
-<p style="font-size:9pt;margin:2mm 0 0">Un travail est validé à partir de ${esc(String(o.min))}/20. Plagiat ou copie : 0/20 (Méthodologie du GSTF, chap. V).</p>
-<div style="display:flex;justify-content:space-between;margin-top:6mm;break-inside:avoid"><p>Date : ....................................</p><p>Signature du responsable : ....................................</p></div><p style="font-size:7.5pt;color:#555">${esc(listeAJour(o.lignes.length))}</p></div></div>`}
+/* v902 : une fiche par directeur. On choisit le directeur, la classe et le travail, puis on coche ses étudiants ;
+   le directeur est enregistré sur le relevé de chacun (table travaux_tp), et la fiche ne liste que ses étudiants. */
+const tpTravNom=T=>T.k==="symposium"?"Symposium":T.k==="cr"?"Compte rendu de lecture":"TP de matière n° "+T.n;
+function tpFicheNotesHtml(o){const an0=Number(String(ANNEE||"").slice(0,4))||new Date().getFullYear(),f=n=>String(Math.round(n*100)/100).replace(".",","),T=o.travail,
+  B="border:.6pt solid #000;padding:1.6mm 2mm;text-align:left;vertical-align:top",v=o.lignes.map(l=>l.r&&l.r.note!=null?Number(l.r.note):null).filter(n=>n!=null),moy=v.length?v.reduce((a,b)=>a+b,0)/v.length:null,
+  col2=T.k==="cr"?"Ouvrage lu":T.k==="symposium"?"Contribution":"Sujet",vide=Array.from({length:Math.max(0,3-o.lignes.length)},()=>`<tr>${[0,1,2,3].map(()=>`<td style="${B}">&nbsp;</td>`).join("")}</tr>`).join("");
+  return`<div class="pa-page fp-page"><div style="font-family:'Times New Roman',serif;font-size:11.5pt;color:#000">${nvEntete()}
+<h1 style="font-size:15pt;margin:3mm 0 2mm">FICHE DE NOTES · ${esc(tpTravNom(T).toUpperCase())}${o.matiere?" · "+esc(o.matiere.toUpperCase()):""}</h1>
+<p style="margin:0 0 1mm">Année académique ${an0}-${an0+1} · <b>${esc(anLabel(o.an))}</b></p>
+<p style="margin:0 0 4mm;font-size:13pt"><b>Directeur :</b> ${esc(o.directeur)} · ${o.lignes.length} étudiant${o.lignes.length>1?"s":""}${!o.vierge&&moy!=null?` · moyenne ${f(moy)}`:""}</p>
+<table style="width:100%;border-collapse:collapse"><thead><tr><th style="${B};width:11mm;text-align:right">N°</th><th style="${B};width:62mm">Nom et prénoms</th><th style="${B}">${col2}</th><th style="${B};width:24mm;text-align:center">Note /20</th></tr></thead><tbody>
+${o.lignes.map((l,i)=>{const e=l.e,r=l.r||{};return`<tr${e.numero!=null&&e.numero!==""?"":" data-sn"}><td style="${B};text-align:right">${esc(String(e.numero??i+1))}</td><td style="${B}"><b>${esc(String(e.nom||"").toUpperCase())}</b> ${esc(e.prenoms||"")}</td><td style="${B}">${esc(r.sujet||"")}</td><td style="${B};text-align:center">${o.vierge||r.note==null?"":esc(f(Number(r.note)))}</td></tr>`}).join("")}${vide}</tbody></table>
+<p style="font-size:9.5pt;margin:2mm 0 0">Un travail est validé à partir de ${esc(String(o.min))}/20. Plagiat ou copie : 0/20 (Méthodologie du GSTF, chap. V).</p>
+<div style="display:flex;justify-content:space-between;margin-top:8mm;break-inside:avoid"><p>Date : ....................................</p><div style="text-align:center;min-width:70mm">Le directeur<br>${esc(o.directeur)}<div style="height:18mm"></div></div></div>
+<p style="font-size:7.5pt;color:#555">${esc(listeAJour(o.lignes.length))}</p></div></div>`}
 async function tpFicheNotesDlg(){if(!isAdmin()){toast("Réservé à l’administration","","warn");return}
   const reg=await tpReglages(),ok=await tpCharger();if(!ok){toast("Travaux pratiques indisponibles",TPD.manque?"Exécutez d’abord le fichier 178_travaux_pratiques.sql dans Supabase.":"La liste des travaux n’a pas pu être lue.","bad");return}
   const{data:E,error:x}=await sb.from("etudiants").select("id, nom, prenoms, annee, numero, actif").eq("actif",!0);if(x){toast("Étudiants indisponibles",errText(x),"bad");return}
-  const d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(40rem,calc(100vw - 16px))";
-  d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">🖨 Fiche de notes d’un travail</h2>
-    <p class="text-sm text-muted">Choisissez la classe et le travail. Les sujets et les directeurs déjà déclarés sur le relevé de chaque étudiant s’impriment ; les notes seulement si vous le demandez.</p>
+  const profs=Object.entries(PROFS||{}).filter(([k,o])=>k!=="nc"&&o&&o.n).sort((a,b)=>a[1].n.replace(/^P\. /,"").localeCompare(b[1].n.replace(/^P\. /,""),"fr"));
+  const d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(44rem,calc(100vw - 16px))";
+  d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">🖨 Fiche de notes d’un directeur</h2>
+    <p class="text-sm text-muted">Choisissez le directeur, la classe et le travail, puis cochez ses étudiants. Le directeur est enregistré sur le relevé de chaque étudiant coché : la prochaine fois, ils seront déjà cochés.</p>
+    <div class="grid sm:grid-cols-2 gap-3"><label class="text-sm sm:col-span-2"><span class="block font-semibold mb-1">Directeur *</span><select class="field" data-tpf="dir"><option value="">— choisir</option>${profs.map(([k,o])=>`<option value="${esc(k)}">${esc(o.n)}</option>`).join("")}</select></label>
     <label class="text-sm"><span class="block font-semibold mb-1">Classe</span><select class="field" data-tpf="an">${[1,2,3].map(a=>`<option value="${a}">${anLabel(a)}</option>`).join("")}</select></label>
     <label class="text-sm"><span class="block font-semibold mb-1">Travail</span><select class="field" data-tpf="tr"></select></label>
-    <label class="text-sm"><span class="block font-semibold mb-1">Matière (TP de matière, facultatif)</span><select class="field" data-tpf="mat"><option value="">Toutes</option>${Object.entries(TP_MAT).map(([k,[n]])=>`<option value="${k}">${esc(n)}</option>`).join("")}</select></label>
-    <label class="text-sm"><span class="block font-semibold mb-1">Responsable (imprimé en tête)</span><select class="field" data-tpf="respSel"><option value="">— ligne à remplir à la main</option>${Object.entries(PROFS||{}).filter(([k,o])=>k!=="nc"&&o&&o.n).sort((x,y)=>x[1].n.replace(/^P\. /,"").localeCompare(y[1].n.replace(/^P\. /,""),"fr")).map(([k,o])=>`<option value="${esc(o.n)}">${esc(o.n)}</option>`).join("")}<option value="Le jury du symposium">Le jury du symposium</option><option value="*">Autre…</option></select><input class="field mt-1" data-tpf="resp" maxlength="80" placeholder="Écrivez le nom" hidden></label>
-    <fieldset class="text-sm flex flex-col gap-1"><legend class="font-semibold mb-1">Notes</legend><label class="flex gap-2 items-center"><input type="radio" name="tpfv" value="1" checked> À remplir à la main (notes vides)</label><label class="flex gap-2 items-center"><input type="radio" name="tpfv" value="0"> Avec les notes déjà saisies</label></fieldset>
-    <p class="text-sm" data-tpf="info"></p>
-    <div class="flex flex-wrap gap-2 justify-end"><button type="button" class="btn btn-ghost" data-tpf="fermer">Fermer</button><button type="button" class="btn" data-tpf="imp">🖨 Imprimer</button></div></div>`;
+    <label class="text-sm sm:col-span-2" data-tpf="matW"><span class="block font-semibold mb-1">Matière du TP</span><select class="field" data-tpf="mat"><option value="">—</option>${Object.entries(TP_MAT).map(([k,[n]])=>`<option value="${k}">${esc(n)}</option>`).join("")}</select></label></div>
+    <div><p class="text-sm font-semibold mb-1">Ses étudiants <span class="font-normal text-muted" data-tpf="nb"></span></p><input class="field mb-1" data-tpf="cherche" placeholder="Rechercher un nom" aria-label="Rechercher un étudiant"><div data-tpf="liste" class="border border-line rounded-lg p-2 flex flex-col gap-1" style="max-height:38vh;overflow:auto"></div></div>
+    <fieldset class="text-sm flex flex-col gap-1"><legend class="font-semibold mb-1">Notes</legend><label class="flex gap-2 items-center"><input type="radio" name="tpfv" value="1" checked> À remplir à la main</label><label class="flex gap-2 items-center"><input type="radio" name="tpfv" value="0"> Avec les notes déjà saisies</label></fieldset>
+    <div class="flex flex-wrap gap-2 justify-end"><button type="button" class="btn btn-ghost" data-tpf="fermer">Fermer</button><button type="button" class="btn" data-tpf="imp">Enregistrer et imprimer</button></div></div>`;
   document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();
-  const q=k=>d.querySelector(`[data-tpf="${k}"]`),travaux=()=>tpTravauxDeClasse(reg,Number(q("an").value)),
-  lignes=()=>{const an=Number(q("an").value),T=travaux()[Number(q("tr").value)]||travaux()[0],m=q("mat").value;if(!T)return{T:null,L:[]};
-    let L=(E||[]).filter(e=>Number(e.annee)===an).sort(ordreFeuille).map(e=>({e,r:(TPD.parEtu[e.id]||[]).filter(r=>tpCleRow(r)===tpCle(T)).sort((a,b)=>(a.annee_academique===ANNEE)-(b.annee_academique===ANNEE)||a.id-b.id).pop()||null}));
-    if(T.k==="matiere"&&m)L=L.filter(l=>!l.r||l.r.matiere===m);return{T,L}},
-  maj=()=>{const tr=travaux();q("tr").innerHTML=tr.map((t,i)=>`<option value="${i}">${esc(t.k==="symposium"?"Symposium":t.k==="cr"?"Compte rendu de lecture":"TP de matière n° "+t.n)}</option>`).join("");info()},
-  info=()=>{const{T,L}=lignes();q("mat").closest("label").hidden=!(T&&T.k==="matiere");const n=L.filter(l=>l.r&&l.r.note!=null).length;q("info").textContent=T?`${L.length} étudiant(s) ; ${L.filter(l=>l.r&&l.r.sujet).length} sujet(s) déclaré(s) ; ${n} note(s) saisie(s).`:"Aucun travail pour cette classe."};
-  q("respSel").onchange=()=>{const z=q("respSel").value==="*";q("resp").hidden=!z;z&&q("resp").focus()};q("an").onchange=maj;q("tr").onchange=info;q("mat").onchange=info;q("fermer").onclick=()=>d.close();
-  q("imp").onclick=()=>{const{T,L}=lignes();if(!T)return;const m=q("mat").value;printPages(tpFicheNotesHtml({travail:T,an:Number(q("an").value),lignes:L,vierge:d.querySelector('input[name="tpfv"]:checked').value==="1",resp:q("respSel").value==="*"?q("resp").value.trim():q("respSel").value,matiere:T.k==="matiere"&&m?TP_MAT[m][0]:"",min:Number(reg.note_min)||10}))};
+  const q=k=>d.querySelector(`[data-tpf="${k}"]`),travaux=()=>tpTravauxDeClasse(reg,Number(q("an").value)),T=()=>travaux()[Number(q("tr").value)]||travaux()[0],
+  ligne=(e,Tx)=>(TPD.parEtu[e.id]||[]).filter(r=>tpCleRow(r)===tpCle(Tx)).sort((a,b)=>(a.annee_academique===ANNEE)-(b.annee_academique===ANNEE)||a.id-b.id).pop()||null,
+  dirDe=r=>r&&(r.directeur_id||"")||"",
+  liste=()=>{const an=Number(q("an").value),Tx=T(),di=q("dir").value,s=sans(q("cherche").value).toLowerCase().trim();q("matW").hidden=!(Tx&&Tx.k==="matiere");
+    const L=(E||[]).filter(e=>Number(e.annee)===an).sort(ordreFeuille);
+    q("liste").innerHTML=L.map(e=>{const r=Tx&&ligne(e,Tx),k=dirDe(r),cache=!!s&&!sans(e.nom+" "+(e.prenoms||"")).toLowerCase().includes(s),autre=k&&k!==di?(PROFS[k]&&PROFS[k].n)||r.directeur||"":"";return`<label class="flex gap-2 items-start text-sm" data-tpe="${Number(e.id)}"${cache?" hidden":""}><input type="checkbox" value="${Number(e.id)}"${di&&k===di?" checked":""}> <span><b>${esc(String(e.nom||"").toUpperCase())}</b> ${esc(e.prenoms||"")}${autre?` <span class="text-xs text-muted">· déjà avec ${esc(autre)}</span>`:""}${r&&r.sujet?` <span class="text-xs text-muted">· ${esc(r.sujet)}</span>`:""}</span></label>`}).join("")||'<p class="text-sm text-muted">Aucun étudiant dans cette classe.</p>';compte()},
+  compte=()=>{q("nb").textContent=`(${d.querySelectorAll('[data-tpf="liste"] input:checked').length} coché(s))`},
+  maj=()=>{q("tr").innerHTML=travaux().map((t,i)=>`<option value="${i}">${esc(tpTravNom(t))}</option>`).join("");liste()};
+  q("an").onchange=maj;q("tr").onchange=liste;q("dir").onchange=liste;q("cherche").oninput=liste;q("liste").onchange=compte;q("fermer").onclick=()=>d.close();
+  q("imp").onclick=async ev=>{const di=q("dir").value,Tx=T(),an=Number(q("an").value),m=q("mat").value;if(!di)return toast("Choisissez le directeur","","warn");if(!Tx)return toast("Aucun travail pour cette classe","","warn");
+    const coche=new Set([...d.querySelectorAll('[data-tpf="liste"] input:checked')].map(c=>Number(c.value)));if(!coche.size)return toast("Cochez ses étudiants","","warn");
+    const nomDir=PROFS[di].n,L=(E||[]).filter(e=>Number(e.annee)===an).sort(ordreFeuille),qui=state.profil&&state.profil.email||"",retires=L.filter(e=>!coche.has(e.id)&&dirDe(ligne(e,Tx))===di);
+    if(retires.length&&!confirm(`${retires.length} étudiant(s) décoché(s) n’auront plus ${nomDir} comme directeur pour ce travail. Continuer ?`))return;
+    ev.target.disabled=!0;let err=null;
+    for(const e of L){const r=ligne(e,Tx),dans=coche.has(e.id);let res=null;
+      if(dans&&r&&(r.directeur_id!==di||(Tx.k==="matiere"&&m&&!r.matiere)))res=await sb.from("travaux_tp").update({directeur_id:di,directeur:nomDir,...(Tx.k==="matiere"&&m&&!r.matiere?{matiere:m}:{}),modifie_par:qui}).eq("id",r.id).select().single();
+      else if(dans&&!r)res=await sb.from("travaux_tp").insert({etudiant_id:e.id,annee:an,annee_academique:ANNEE,case_tp:Tx.k,numero:Tx.k==="matiere"?Tx.n:null,matiere:Tx.k==="matiere"&&m||null,directeur_id:di,directeur:nomDir,etat:"en_cours",modifie_par:qui}).select().single();
+      else if(!dans&&r&&r.directeur_id===di)res=await sb.from("travaux_tp").update({directeur_id:null,directeur:null,modifie_par:qui}).eq("id",r.id).select().single();
+      if(!res)continue;if(res.error){err=res.error;break}const h=TPD.parEtu[e.id]||(TPD.parEtu[e.id]=[]),k=h.findIndex(y=>y.id===res.data.id);k>=0?h[k]=res.data:h.push(res.data)}
+    ev.target.disabled=!1;if(err)return toast("Non enregistré",errText(err),"bad");
+    const lignes=L.filter(e=>coche.has(e.id)).map(e=>({e,r:ligne(e,Tx)}));toast("Directeur enregistré",`${nomDir} · ${lignes.length} étudiant(s)`);
+    printPages(tpFicheNotesHtml({travail:Tx,an,lignes,vierge:d.querySelector('input[name="tpfv"]:checked').value==="1",directeur:nomDir,matiere:Tx.k==="matiere"&&m?TP_MAT[m][0]:"",min:Number(reg.note_min)||10}));liste()};
   maj()}
 document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#tpFicheNotes")&&tpFicheNotesDlg()});
 
