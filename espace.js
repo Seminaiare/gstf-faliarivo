@@ -705,7 +705,7 @@ function tpEditeurHtml(e){if(!isAdmin())return"";if(TPD.manque)return'<p class="
         <span class="text-sm font-semibold self-center">${esc(l.l)}</span>
         ${l.k==="matiere"?`<label class="text-xs">Matière<select class="field py-1" data-f="matiere"><option value="">—</option>${Object.entries(TP_MAT).map(([c,[d]])=>`<option value="${c}" ${o.matiere===c?"selected":""}>${d}</option>`).join("")}</select></label><label class="text-xs">Nom de la matière<input class="field py-1" data-f="matiere_nom" value="${esc(o.matiere_nom||"")}" placeholder="ex. Christologie"></label>`:""}
         <label class="text-xs">Sujet<input class="field py-1" data-f="sujet" value="${esc(o.sujet||"")}"></label>
-        <label class="text-xs">Directeur<select class="field py-1" data-f="directeur_id">${r(o.directeur_id||"")}</select></label>
+        <label class="text-xs">Directeur<select class="field py-1" data-f="directeur_id"${estPrefetTp()?"":" disabled title=\"Seul le Père Préfet donne ou change un directeur\""}>${r(o.directeur_id||"")}</select></label>
         <label class="text-xs">Remis le<input class="field py-1" type="date" data-f="remis_le" value="${esc(o.remis_le||"")}"></label>
         <label class="text-xs">Note /20<input class="field py-1" data-f="note" inputmode="decimal" value="${o.note==null?"":esc(String(o.note).replace(".",","))}"></label>
         <label class="text-xs">État<select class="field py-1" data-f="etat">${Object.entries(TP_ETATS).map(([c,d])=>`<option value="${c}" ${(o.etat||"en_cours")===c?"selected":""}>${d}</option>`).join("")}</select></label>
@@ -1396,7 +1396,7 @@ async function renderAdminAnnee(){const e=$("#adm-annee");e.innerHTML='<p class=
           <label class="text-sm"><span class="block font-semibold mb-1">Redoublant ou arrivé en cours de cursus</span><select class="field" id="tpR_redoublant"><option value="garder">Ses TP déjà validés sont gardés</option><option value="refaire">Il refait les TP de l’année</option></select></label>
         </div>
         <button type="button" class="btn btn-sm mt-3" id="tpRegSave">Enregistrer les réglages des TP</button> <span class="text-xs text-muted" id="tpRegEtat"></span>
-        <p class="text-sm mt-4"><button type="button" class="btn btn-ghost btn-sm" id="tpFicheNotes">🖨 Fiche de notes d’un directeur (TP, symposium, compte rendu)</button> <span class="text-xs text-muted">Un directeur, ses étudiants : il note et signe.</span> <button type="button" class="btn btn-ghost btn-sm" id="tpSuivi">📊 Suivi des travaux pratiques</button> <button type="button" class="btn btn-ghost btn-sm" id="tpConsignes">📝 Consignes des travaux</button> <button type="button" class="btn btn-ghost btn-sm" id="tpRepart">🗂 Répartition par cours</button></p>
+        <p class="text-sm mt-4"><button type="button" class="btn btn-ghost btn-sm" id="tpFicheNotes">🖨 Fiche de notes d’un directeur (TP, symposium, compte rendu)</button> <span class="text-xs text-muted">Un directeur, ses étudiants : il note et signe.</span> <button type="button" class="btn btn-ghost btn-sm" id="tpSuivi">📊 Suivi des travaux pratiques</button> <button type="button" class="btn btn-ghost btn-sm" id="tpConsignes">📝 Consignes des travaux</button> <button type="button" class="btn btn-ghost btn-sm" id="tpRepart">🗂 Répartition par cours</button> <button type="button" class="btn btn-ghost btn-sm" id="tpDemandes">✅ Demandes de directeur</button></p>
       </section>
 
       <section class="bg-surface border border-line rounded-lg p-5">
@@ -4600,8 +4600,8 @@ async function tpFicheNotesDlg(pre){if(!isAdmin()){toast("Réservé à l’admin
   q("imp").onclick=async ev=>{const di=q("dir").value,Tx=T(),an=Number(q("an").value),m=q("mat").value;if(!di)return toast("Choisissez le directeur","","warn");if(!Tx)return toast("Aucun travail pour cette classe","","warn");
     const coche=new Set([...d.querySelectorAll('[data-tpf="liste"] input:checked')].map(c=>Number(c.value)));if(!coche.size)return toast("Cochez ses étudiants","","warn");
     const nomDir=PROFS[di].n,L=(E||[]).filter(e=>Number(e.annee)===an).sort(ordreFeuille),qui=state.profil&&state.profil.email||"",retires=L.filter(e=>!coche.has(e.id)&&dirDe(ligne(e,Tx))===di);
-    const pfx=estPrefetTp(),bloques=pfx?[]:L.filter(e=>{const r=ligne(e,Tx);return r&&r.directeur_id&&(coche.has(e.id)?r.directeur_id!==di:r.directeur_id===di)});
-    if(bloques.length)return toast("Seul le Père Préfet change un directeur",`${bloques.length} étudiant(s) ont déjà un autre directeur pour ce travail, ou seraient retirés de celui-ci : l’étudiant vient voir le Père Préfet.`,"warn");
+    const pfx=estPrefetTp(),bloques=pfx?[]:L.filter(e=>{const r=ligne(e,Tx);return coche.has(e.id)?!(r&&r.directeur_id===di):!!(r&&r.directeur_id===di)});
+    if(bloques.length)return toast("Seul le Père Préfet donne ou change un directeur",`${bloques.length} étudiant(s) n’ont pas encore ce directeur, ou seraient retirés : passez par « 🗂 Répartition par cours » (demande au Père Préfet), ou l’étudiant vient le voir.`,"warn");
     if(retires.length&&!confirm(`${retires.length} étudiant(s) décoché(s) n’auront plus ${nomDir} comme directeur pour ce travail. Continuer ?`))return;
     ev.target.disabled=!0;let err=null;
     for(const e of L){const r=ligne(e,Tx),dans=coche.has(e.id);let res=null;
@@ -4780,8 +4780,8 @@ async function sortieDlg(){const{data:E,error:x}=await sb.from("etudiants").sele
 
 /* v907 : suivi des travaux pratiques (Préfet, secrétariat) : une ligne par étudiant, une colonne par travail de l’année,
    l’état de chaque case. Lecture seule : rien n’est écrit dans la base. */
-const TPS_ETATS=[["vide","Rien","—","#9aa0a6"],["sansdir","Sans directeur","?","#b7791f"],["dir","Directeur choisi","D","#4a5568"],["sujet","Sujet déclaré","S","#2b6cb0"],["depose","Déposé","⬆","#6b46c1"],["note","Noté","N","#2c7a7b"],["valide","Validé","✓","#2f855a"],["refaire","À refaire","↺","#c53030"]];
-function tpsEtat(r){if(!r)return"vide";if(r.etat==="valide")return"valide";if(r.etat==="a_refaire")return"refaire";if(r.note!=null)return"note";if(r.fichier||r.etat==="rendu"||r.remis_le)return"depose";if(!r.directeur_id&&!r.directeur)return"sansdir";return r.sujet?"sujet":"dir"}
+const TPS_ETATS=[["vide","Rien","—","#9aa0a6"],["sansdir","Sans directeur","?","#b7791f"],["demande","Demande en attente du Préfet","⧗","#805ad5"],["dir","Directeur choisi","D","#4a5568"],["sujet","Sujet déclaré","S","#2b6cb0"],["depose","Déposé","⬆","#6b46c1"],["note","Noté","N","#2c7a7b"],["valide","Validé","✓","#2f855a"],["refaire","À refaire","↺","#c53030"]];
+function tpsEtat(r){if(!r)return"vide";if(!r.directeur_id&&r.demande_directeur)return"demande";if(r.etat==="valide")return"valide";if(r.etat==="a_refaire")return"refaire";if(r.note!=null)return"note";if(r.fichier||r.etat==="rendu"||r.remis_le)return"depose";if(!r.directeur_id&&!r.directeur)return"sansdir";return r.sujet?"sujet":"dir"}
 async function tpSuiviDlg(){if(!isAdmin()){toast("Réservé à l’administration","","warn");return}
   const reg=await tpReglages(),ok=await tpCharger();if(!ok){toast("Travaux pratiques indisponibles",TPD.manque?"Exécutez d’abord le fichier 178_travaux_pratiques.sql dans Supabase.":"La liste des travaux n’a pas pu être lue.","bad");return}
   const{data:E,error:x}=await sb.from("etudiants").select("id, nom, prenoms, annee, numero, actif").eq("actif",!0);if(x){toast("Étudiants indisponibles",errText(x),"bad");return}
@@ -4909,7 +4909,7 @@ async function tpRepartDlg(){if(!isAdmin()){toast("Réservé à l’administrati
   const travaux=()=>tpTravauxDeClasse(reg,Number(q("an").value)).filter(T=>T.k==="matiere"),T=()=>travaux()[Number(q("tr").value)]||travaux()[0],
    ligne=(e,Tx)=>(TPD.parEtu[e.id]||[]).filter(r=>tpCleRow(r)===tpCle(Tx)).sort((a,b)=>(a.annee_academique===ANNEE)-(b.annee_academique===ANNEE)||a.id-b.id).pop()||null,
    coursOk=(COURS||[]).filter(c=>K.C[c.id]&&K.C[c.id]!=="aucun"&&c.prof&&PROFS[c.prof]).sort((a,b)=>a.an-b.an||a.nom.localeCompare(b.nom,"fr")),
-   coursDe=r=>r&&r.matiere_nom?coursOk.find(c=>c.nom===r.matiere_nom&&c.prof===r.directeur_id)||null:null,
+   coursDe=r=>r&&r.matiere_nom&&r.directeur_id?coursOk.find(c=>c.nom===r.matiere_nom&&c.prof===r.directeur_id)||null:r&&r.demande_cours&&!r.directeur_id?coursOk.find(c=>c.id===r.demande_cours)||null:null,
    classeDe=an=>(E||[]).filter(e=>Number(e.annee)===an).sort(ordreFeuille),
    compteProf=(an,prof,sauf)=>classeDe(an).reduce((n,e)=>n+(TPD.parEtu[e.id]||[]).filter(r=>r.case_tp==="matiere"&&r.directeur_id===prof&&r.annee_academique===ANNEE&&!(sauf&&r.etudiant_id===sauf)).length,0),
    dejaProf=(e,prof,Tx)=>(TPD.parEtu[e.id]||[]).some(r=>r.directeur_id===prof&&tpCleRow(r)!==tpCle(Tx));
@@ -4918,7 +4918,7 @@ async function tpRepartDlg(){if(!isAdmin()){toast("Réservé à l’administrati
   const liste=()=>{const an=Number(q("an").value),Tx=T(),s=sans(q("cherche").value).toLowerCase().trim();if(!Tx){q("liste").innerHTML='<p class="p-3 text-sm text-muted">Pas de TP de matière pour cette classe cette année.</p>';return}
     q("liste").innerHTML=`<table class="text-sm"><thead><tr><th class="text-right">N°</th><th>Étudiant</th><th>Cours du TP (directeur)</th><th>Note</th></tr></thead><tbody>${classeDe(an).map(e=>{const r=ligne(e,Tx),c=coursDe(r),fige=r&&r.directeur_id&&!pf,cache=!!s&&!sans(e.nom+" "+(e.prenoms||"")).toLowerCase().includes(s)&&String(e.numero??"")!==s;
       return`<tr data-tpr-e="${Number(e.id)}"${cache?" hidden":""}><td class="text-right num">${esc(String(e.numero??""))}</td><td class="whitespace-nowrap"><b>${esc(String(e.nom||"").toUpperCase())}</b> ${esc(e.prenoms||"")}</td>
-      <td><select class="field py-1" data-tpr-c${fige?" disabled":""} style="max-width:26rem"><option value="">—</option>${[1,2,3].map(a=>`<optgroup label="${esc(anLabel(a))}">${coursOk.filter(x=>x.an===a).map(x=>`<option value="${esc(x.id)}"${c&&c.id===x.id?" selected":""}>${esc(x.nom)} · ${esc(TPR_CAT[K.C[x.id]])} (${esc(profName(x.prof))})</option>`).join("")}</optgroup>`).join("")}</select>${r&&r.directeur_id&&!c?`<span class="block text-xs text-muted">directeur actuel : ${esc(r.directeur||profName(r.directeur_id))}</span>`:""}${fige?'<span class="block text-xs text-muted">Changement : par le Père Préfet</span>':""}</td><td class="num">${r&&r.note!=null?esc(String(r.note).replace(".",",")):""}</td></tr>`}).join("")}</tbody></table>`;info()},
+      <td><select class="field py-1" data-tpr-c${fige?" disabled":""} style="max-width:26rem"><option value="">—</option>${[1,2,3].map(a=>`<optgroup label="${esc(anLabel(a))}">${coursOk.filter(x=>x.an===a).map(x=>`<option value="${esc(x.id)}"${c&&c.id===x.id?" selected":""}>${esc(x.nom)} · ${esc(TPR_CAT[K.C[x.id]])} (${esc(profName(x.prof))})</option>`).join("")}</optgroup>`).join("")}</select>${r&&r.directeur_id&&!c?`<span class="block text-xs text-muted">directeur actuel : ${esc(r.directeur||profName(r.directeur_id))}</span>`:""}${fige?'<span class="block text-xs text-muted">Changement : par le Père Préfet</span>':""}${r&&!r.directeur_id&&r.demande_cours?'<span class="block text-xs" style="color:#805ad5">⧗ demande en attente du Père Préfet</span>':""}</td><td class="num">${r&&r.note!=null?esc(String(r.note).replace(".",",")):""}</td></tr>`}).join("")}</tbody></table>`;info()},
    info=()=>{const an=Number(q("an").value),n={};d.querySelectorAll("[data-tpr-c]").forEach(s=>{const c=coursOk.find(x=>x.id===s.value);c&&(n[c.prof]=(n[c.prof]||0)+1)});const plein=Object.entries(n).filter(([p,k])=>k>TPR_MAX);q("info").innerHTML=plein.length?`<span style="color:var(--bad)">⚠️ Plus de ${TPR_MAX} étudiants pour ${plein.map(([p,k])=>esc(profName(p))+" ("+k+")").join(", ")}.</span>`:""},
    maj=()=>{q("tr").innerHTML=travaux().map((t,i)=>`<option value="${i}">${esc(tpTravNom(t))}</option>`).join("");liste()};
   q("an").onchange=maj;q("tr").onchange=liste;q("cherche").oninput=liste;q("liste").onchange=info;q("fermer").onclick=()=>d.close();
@@ -4930,10 +4930,10 @@ async function tpRepartDlg(){if(!isAdmin()){toast("Réservé à l’administrati
     for(const p of Object.keys(cpt)){const deja=compteProf(an,p)-ch.filter(x=>x.r&&x.r.directeur_id===p).length;if(deja+cpt[p]>TPR_MAX&&!(pf&&confirm(`${profName(p)} aurait ${deja+cpt[p]} TP en ${anLabel(an)} (au plus ${TPR_MAX}). Le Père Préfet accepte-t-il ce dépassement ?`)))return toast("Trop d’étudiants",`${profName(p)} : ${deja+cpt[p]} TP en ${anLabel(an)}, ${TPR_MAX} au plus.`,"warn")}
     if(refus.length)toast("Choix refusés",refus.slice(0,4).join(" · "),"warn");if(!ch.length)return refus.length||toast("Rien à enregistrer","","warn");
     ev.target.disabled=!0;let n=0,err=null;
-    for(const{e,r,c}of ch){const v=c?{directeur_id:c.prof,directeur:profName(c.prof),matiere:K.C[c.id],matiere_nom:c.nom,modifie_par:qui}:{directeur_id:null,directeur:null,matiere:null,matiere_nom:null,modifie_par:qui};
+    for(const{e,r,c}of ch){const v=!pf?(c?{demande_directeur:c.prof,demande_cours:c.id,demande_le:new Date().toISOString(),demande_refus:null,modifie_par:qui}:{demande_directeur:null,demande_cours:null,demande_le:null,modifie_par:qui}):c?{directeur_id:c.prof,directeur:profName(c.prof),matiere:K.C[c.id],matiere_nom:c.nom,demande_directeur:null,demande_cours:null,demande_le:null,demande_refus:null,modifie_par:qui}:{directeur_id:null,directeur:null,matiere:null,matiere_nom:null,modifie_par:qui};
       const res=r?await sb.from("travaux_tp").update(v).eq("id",r.id).select().single():await sb.from("travaux_tp").insert({etudiant_id:e.id,annee:an,annee_academique:ANNEE,case_tp:"matiere",numero:Tx.n,etat:"en_cours",...v}).select().single();
       if(res.error){err=res.error;break}n++;const h=TPD.parEtu[e.id]||(TPD.parEtu[e.id]=[]),k=h.findIndex(y=>y.id===res.data.id);k>=0?h[k]=res.data:h.push(res.data)}
-    ev.target.disabled=!1;if(err)return toast("Non enregistré",`${n} enregistré(s) avant l’erreur : ${errText(err)}`,"bad");toast("Répartition enregistrée",`${n} étudiant(s) · le directeur est le professeur du cours.`);liste()};
+    ev.target.disabled=!1;if(err)return toast("Non enregistré",`${n} enregistré(s) avant l’erreur : ${errText(err)}`,"bad");toast(pf?"Répartition enregistrée":"Demandes envoyées au Père Préfet",pf?`${n} étudiant(s) · le directeur est le professeur du cours.`:`${n} demande(s) · le directeur sera donné quand le Père Préfet les aura validées.`);liste()};
   q("imp").onclick=()=>{const an=Number(q("an").value),Tx=T();if(!Tx)return;const G={};classeDe(an).forEach(e=>{const c=coursDe(ligne(e,Tx));c&&(G[c.id]=G[c.id]||[]).push(e)});const cols=coursOk.filter(c=>G[c.id]);
     if(!cols.length)return toast("Rien à imprimer","Aucun étudiant n’a encore de cours pour ce TP.","warn");printPages(tprImpHtml({an,Tx,cols,G,limite:(CONS[tpConsK(an,Tx)]||{}).limite||""}))};
   maj()}
@@ -4947,3 +4947,32 @@ function tprImpHtml(o){const n=Math.max(...o.cols.map(c=>o.G[c.id].length)),B="b
   <p style="text-align:center;margin-top:4mm;font-size:11pt">${o.limite?`<b>À rendre le ${esc(fmtDate(o.limite,{day:"numeric",month:"long",year:"numeric"}))}</b>`:"À rendre le ...................................."}</p>
   <p style="font-size:7pt;color:#555">${esc(listeAJour(o.cols.reduce((a,c)=>a+o.G[c.id].length,0)))}</p></div></div>`}
 document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#tpRepart")&&tpRepartDlg()});
+
+/* v913 : demandes de directeur de TP (étudiants, secrétariat), rangées par professeur puis par année. Seul le Père Préfet valide
+   ou refuse ; la base le vérifie aussi (fichier 285 : seul le compte du Préfet donne ou change un directeur). Le professeur ne voit
+   l’étudiant qu’après la validation. */
+async function tpDemandesDlg(){if(!isAdmin()){toast("Réservé à l’administration","","warn");return}
+  const ok=await tpCharger();if(!ok){toast("Travaux pratiques indisponibles","","bad");return}
+  const{data:E,error:x}=await sb.from("etudiants").select("id, nom, prenoms, annee, numero, actif");if(x){toast("Étudiants indisponibles",errText(x),"bad");return}
+  const K=await tprClassement(),pf=estPrefetTp(),Ei=Object.fromEntries((E||[]).map(e=>[e.id,e])),cours=id=>(COURS||[]).find(c=>c.id===id)||null;
+  const D=Object.values(TPD.parEtu).flat().filter(r=>r.demande_directeur&&!r.directeur_id&&Ei[r.etudiant_id]);
+  const nomT=r=>r.case_tp==="symposium"?"Symposium":r.case_tp==="cr"?"Compte rendu de lecture":"TP n° "+r.numero,
+   faits=(r)=>(TPD.parEtu[r.etudiant_id]||[]).some(y=>y.id!==r.id&&y.directeur_id===r.demande_directeur),
+   charge=(prof,an)=>Object.values(TPD.parEtu).flat().filter(y=>y.case_tp==="matiere"&&y.annee_academique===ANNEE&&Number(y.annee)===an&&y.directeur_id===prof).length;
+  const G={};D.forEach(r=>{(G[r.demande_directeur]||(G[r.demande_directeur]={}))[r.annee]=(G[r.demande_directeur][r.annee]||[]).concat([r])});
+  const profs=Object.keys(G).sort((a,b)=>profName(a).replace(/^P\. /,"").localeCompare(profName(b).replace(/^P\. /,""),"fr"));
+  const d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(56rem,calc(100vw - 16px))";
+  d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">✅ Demandes de directeur de TP · ${D.length}</h2><p class="text-sm text-muted">Rangées par professeur, puis par année. ${pf?"Validez ou refusez chaque demande ; le professeur voit l’étudiant après votre validation.":"<b>Seul le Père Préfet valide ou refuse.</b>"}</p>
+   <div style="max-height:62vh;overflow:auto">${profs.map(p=>`<p class="font-semibold mt-3">${esc(profName(p))}</p>${Object.keys(G[p]).sort().map(an=>`<p class="text-sm mt-1 mb-1">${esc(anLabel(Number(an)))} · déjà ${charge(p,Number(an))} TP sur ${TPR_MAX}</p><table class="text-sm"><tbody>${G[p][an].map(r=>{const e=Ei[r.etudiant_id],c=cours(r.demande_cours),pb=[faits(r)?"a déjà un TP avec ce professeur":"",charge(p,Number(an))>=TPR_MAX?"professeur complet pour cette classe":""].filter(Boolean);
+     return`<tr data-tpd="${esc(String(r.id))}"><td class="text-right num">${esc(String(e.numero??""))}</td><td class="whitespace-nowrap"><b>${esc(String(e.nom||"").toUpperCase())}</b> ${esc(e.prenoms||"")}</td><td>${esc(nomT(r))}${c?" · "+esc(c.nom)+" ("+esc(TPR_CAT[K.C[c.id]]||"")+")":""}${r.sujet?`<span class="block text-xs text-muted">${esc(r.sujet)}</span>`:""}${pb.length?`<span class="block text-xs" style="color:var(--bad)">⚠️ ${esc(pb.join(" · "))}</span>`:""}</td><td class="text-xs text-muted whitespace-nowrap">${r.demande_le?esc(fmtDate(String(r.demande_le).slice(0,10),{day:"numeric",month:"short"})):""}</td>
+     <td class="whitespace-nowrap">${pf?'<button type="button" class="btn btn-sm" data-tpd-ok>Valider</button> <button type="button" class="linkbtn text-bad" data-tpd-non>Refuser…</button>':""}</td></tr>`}).join("")}</tbody></table>`).join("")}`).join("")||'<p class="text-sm text-muted">Aucune demande en attente.</p>'}</div>
+   <div class="flex justify-end"><button type="button" class="btn btn-ghost" data-tpd-f>Fermer</button></div></div>`;
+  document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();d.querySelector("[data-tpd-f]").onclick=()=>d.close();
+  const R=b=>D.find(r=>String(r.id)===b.closest("[data-tpd]").dataset.tpd),maj=async(r,v,msg)=>{const{data:y,error:e}=await sb.from("travaux_tp").update({...v,modifie_par:state.profil&&state.profil.email||""}).eq("id",r.id).select().single();if(e){toast("Non enregistré",errText(e),"bad");return}const h=TPD.parEtu[r.etudiant_id]||[],k=h.findIndex(z=>z.id===y.id);k>=0&&(h[k]=y);toast(msg,"");d.close();tpDemandesDlg()};
+  d.querySelectorAll("[data-tpd-ok]").forEach(b=>b.onclick=()=>{const r=R(b),c=cours(r.demande_cours),an=Number(r.annee);
+    if(faits(r)&&!confirm(Ei[r.etudiant_id].nom+" a déjà fait un TP avec "+profName(r.demande_directeur)+". Valider quand même ?"))return;
+    if(r.case_tp==="matiere"&&charge(r.demande_directeur,an)>=TPR_MAX&&!confirm(`${profName(r.demande_directeur)} a déjà ${charge(r.demande_directeur,an)} TP en ${anLabel(an)} (au plus ${TPR_MAX}). Autoriser ce dépassement ?`))return;
+    maj(r,{directeur_id:r.demande_directeur,directeur:profName(r.demande_directeur),...(c?{matiere:K.C[c.id],matiere_nom:c.nom}:{}),demande_directeur:null,demande_cours:null,demande_le:null,demande_refus:null},"Demande validée")});
+  d.querySelectorAll("[data-tpd-non]").forEach(b=>b.onclick=()=>{const r=R(b),m=(prompt("Motif du refus (l’étudiant le verra) :")||"").trim();if(m.length<3){m&&toast("Motif trop court","","warn");return}
+    maj(r,{demande_directeur:null,demande_cours:null,demande_le:null,demande_refus:m.slice(0,200)},"Demande refusée")})}
+document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#tpDemandes")&&tpDemandesDlg()});

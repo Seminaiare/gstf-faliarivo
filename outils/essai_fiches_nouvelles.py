@@ -19,6 +19,9 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
   1 sexies. (v912) Répartition par cours : classement des cours proposé (non validé signalé) ; le cours donne le directeur
      (professeur du cours) et la catégorie ; un seul TP par professeur pour un étudiant ; 12 au plus par professeur et
      par classe ; impression par cours ; le secrétariat ne change pas un directeur déjà donné.
+  1 septies. (v913) Demandes de directeur : l’étudiant choisit un cours (enseignant déjà fait grisé avec « va voir le Père
+     Préfet », cours complet grisé, plus de choix direct du directeur) ; la demande attend ; le secrétariat la voit sans la
+     valider ; les demandes sont rangées par professeur puis par année ; la validation du Préfet donne le directeur.
   2. (v895) Économat › « Factures émises » (table economat_documents imitée, avec les règles du SQL 279 : numéro donné
      par la base dans l’ordre, jamais redonné ; un document émis ne se modifie plus). Remplissage par les pensions
      d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
@@ -297,6 +300,53 @@ def essai_repart(pg, nom):
         pb.append(f"[{nom}] répartition : le secrétariat peut changer un directeur déjà donné")
     pg.evaluate("document.querySelector('dialog [data-tpr=\"fermer\"]').click()")
 
+def essai_demandes(pg, nom):
+    # l’étudiant 713 (3e année) : un compte rendu déjà fait avec P. Henri ; saint Marc (P. Solo) a déjà 12 TP en 3e année
+    pg.evaluate("""() => { window.__DB.travaux_tp.push({id: 3501, etudiant_id: 713, annee: 3, annee_academique: ANNEE, case_tp: 'cr', directeur_id: 'henri', directeur: 'P. Henri Joseph RAMASIHARISON', etat: 'en_cours'});
+        const r0 = window.__rpc0 || sb.rpc.bind(sb); window.__rpcD = r0; sb.rpc = (n, a) => n === 'tp_places' ? Promise.resolve({data: {solo: {'3': 12}, ralison: {'3': 1}}, error: null}) : r0(n, a); TPD.parEtu = {}; }""")
+    pg.evaluate("async () => { const p0 = state.profil; window.__P0 = p0; state.profil = {type: 'etudiant', id: 713, annee: 3, nom: 'GAMMA', prenoms: 'Essai'}; const z = document.createElement('div'); z.id = 'zDem'; document.body.appendChild(z); await chargerMorceau('portail'); await renderStuTpCases(z); }")
+    pg.wait_for_timeout(700)
+    o = pg.evaluate("[...document.querySelectorAll('#zDem [data-stp^=\"m\"] [data-stp-choix] option')].map(o => [o.value, o.disabled, o.textContent])")
+    d = {v: (dis, tx) for v, dis, tx in o if v}
+    if not d:
+        pb.append(f"[{nom}] demandes : l’étudiant n’a pas de choix de cours pour son TP de matière")
+    else:
+        if d.get("3PNE", (True, ""))[0]:
+            pb.append(f"[{nom}] demandes : Pneumatologie n’est pas proposée à l’étudiant")
+        if not d.get("3MC", (False, ""))[0] or "complet" not in d.get("3MC", (False, ""))[1]:
+            pb.append(f"[{nom}] demandes : le cours complet (12) n’est pas grisé avec son message : {d.get('3MC')}")
+        pat = d.get("3PAT") or d.get("2PAT")
+        if not pat or not pat[0] or "tu as déjà fait un TP avec cet enseignant : va voir le Père Préfet" not in pat[1]:
+            pb.append(f"[{nom}] demandes : l’enseignant déjà fait n’est pas grisé avec le message (option 2) : {pat}")
+        if pg.evaluate("!!document.querySelector('#zDem [data-f=\"directeur_id\"]')"):
+            pb.append(f"[{nom}] demandes : l’étudiant peut encore choisir son directeur lui-même")
+        pg.evaluate("() => { const b = document.querySelector('#zDem [data-stp^=\"m\"]'); b.querySelector('[data-stp-choix]').value = '3PNE'; b.querySelector('[data-stp-dem]').click(); }")
+        pg.wait_for_timeout(700)
+        r = pg.evaluate("window.__DB.travaux_tp.filter(r => r.etudiant_id === 713 && r.case_tp === 'matiere').map(r => [r.demande_directeur, r.demande_cours, r.directeur_id || null])")
+        if r != [["ralison", "3PNE", None]]:
+            pb.append(f"[{nom}] demandes : la demande de l’étudiant est mal enregistrée : {r}")
+        if "en attente de la validation du Père Préfet" not in pg.evaluate("document.querySelector('#zDem').textContent"):
+            pb.append(f"[{nom}] demandes : l’étudiant ne voit pas que sa demande attend le Père Préfet")
+    pg.evaluate("() => { state.profil = window.__P0; document.querySelector('#zDem').remove(); TPD.parEtu = {}; }")
+    # le secrétariat voit la demande, sans pouvoir la valider
+    pg.evaluate("() => { state.profil = {type: 'enseignant', role: 'secretariat', id: 4, email: 's@exemple.invalid', nom: 'ESSAI', prenoms: 'Secrétaire'}; tpDemandesDlg(); }")
+    pg.wait_for_timeout(900)
+    if not pg.evaluate("!!document.querySelector('dialog [data-tpd]')") or pg.evaluate("!!document.querySelector('dialog [data-tpd-ok]')"):
+        pb.append(f"[{nom}] demandes : le secrétariat ne voit pas la demande, ou peut la valider")
+    pg.evaluate("document.querySelector('dialog [data-tpd-f]').click()")
+    # le Préfet valide : le directeur est donné, la demande s’efface
+    pg.evaluate("() => { state.profil = {type: 'enseignant', role: 'prefet', id: 1, email: 'prefet@exemple.invalid', nom: 'ESSAI', prenoms: 'Préfet'}; tpDemandesDlg(); }")
+    pg.wait_for_timeout(900)
+    tx = pg.evaluate("(() => { const d = [...document.querySelectorAll('dialog')].pop(); return d ? d.textContent : ''; })()")
+    if "P. Jean Désiré RALISON" not in tx or "3e année" not in tx:
+        pb.append(f"[{nom}] demandes : demandes mal rangées (professeur, année) : {tx[:160]}")
+    pg.evaluate("document.querySelector('dialog [data-tpd-ok]').click()")
+    pg.wait_for_timeout(800)
+    r = pg.evaluate("window.__DB.travaux_tp.filter(r => r.etudiant_id === 713 && r.case_tp === 'matiere').map(r => [r.directeur_id, r.matiere, r.matiere_nom, r.demande_directeur])")
+    if r != [["ralison", "dogmatique", "Pneumatologie", None]]:
+        pb.append(f"[{nom}] demandes : la validation du Préfet est fausse : {r}")
+    pg.evaluate("() => { const d = document.querySelector('dialog [data-tpd-f]'); d && d.click(); sb.rpc = window.__rpcD; }")
+
 DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
   const q = () => { const o = {f: [], eq(k, v) { o.f.push([k, v]); return o; }, order() { return o; }, select() { return o; },
       then(r, j) { const d = T.rangs.filter((x) => o.f.every(([k, v]) => x[k] === v)).sort((a, b) => b.numero - a.numero); return Promise.resolve({data: d, error: null}).then(r, j); }}; return o; };
@@ -518,6 +568,8 @@ def essai(largeur, nom):
         essai_directeur(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_repart(pg, nom)
+        essai_demandes(pg, nom)
+        pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_factures(pg, nom, invites)
         essai_commandes(pg, nom, invites)
@@ -534,7 +586,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fiches ajoutées le 9 décembre", ""]
-lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; consignes (fiche, étudiant, retard) ; saisie groupée des notes (seuls ses étudiants, 0 à 20, validé ou à refaire) ; le directeur note dans son portail ; répartition par cours (directeur, catégorie, 12 au plus, un TP par professeur) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; consignes (fiche, étudiant, retard) ; saisie groupée des notes (seuls ses étudiants, 0 à 20, validé ou à refaire) ; le directeur note dans son portail ; répartition par cours (directeur, catégorie, 12 au plus, un TP par professeur) ; demandes des étudiants validées par le Préfet seul ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

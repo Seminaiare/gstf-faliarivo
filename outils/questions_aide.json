@@ -7248,13 +7248,62 @@
   {
    "role": "a",
    "q": "classement des cours en dogmatique et écriture sainte",
-   "attendu": "Répartition des TP par cours (le cours donne le directeur) et classement des cours",
-   "ref": "juste"
+   "attendu": "Répartition des TP par cours (le cours donne le directeur) et classement des cours"
   },
   {
    "role": "s",
    "q": "tableau des travaux pratiques par cours",
    "attendu": "Répartition des TP par cours (le cours donne le directeur) et classement des cours"
+  },
+  {
+   "role": "e",
+   "q": "comment choisir mon directeur de TP ?",
+   "attendu": "Choisir le cours ou le directeur de mon TP (faire une demande)"
+  },
+  {
+   "role": "e",
+   "q": "je veux faire mon TP en Trinité",
+   "attendu": "Choisir le cours ou le directeur de mon TP (faire une demande)"
+  },
+  {
+   "role": "e",
+   "q": "pourquoi ce professeur est grisé pour mon TP",
+   "attendu": "Choisir le cours ou le directeur de mon TP (faire une demande)"
+  },
+  {
+   "role": "e",
+   "q": "je veux changer de directeur de TP",
+   "attendu": "Choisir le cours ou le directeur de mon TP (faire une demande)"
+  },
+  {
+   "role": "e",
+   "q": "avec qui faire mon prochain TP",
+   "attendu": "Choisir le cours ou le directeur de mon TP (faire une demande)"
+  },
+  {
+   "role": "a",
+   "q": "valider les demandes de directeur de TP",
+   "attendu": "Demandes de directeur de TP : les valider ou les refuser"
+  },
+  {
+   "role": "a",
+   "q": "demandes des étudiants pour les TP",
+   "attendu": "Demandes de directeur de TP : les valider ou les refuser"
+  },
+  {
+   "role": "s",
+   "q": "où voir les demandes de TP",
+   "attendu": "Demandes de directeur de TP : les valider ou les refuser"
+  },
+  {
+   "role": "a",
+   "q": "refuser une demande de directeur",
+   "attendu": "Demandes de directeur de TP : les valider ou les refuser"
+  },
+  {
+   "role": "s",
+   "q": "qui valide le choix du directeur de TP ?",
+   "attendu": "Demandes de directeur de TP : les valider ou les refuser"
   }
  ],
  "detresse": [
