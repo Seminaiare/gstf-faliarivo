@@ -7449,6 +7449,21 @@
    "role": "e",
    "q": "c'est quoi les signes de décrochage",
    "attendu": "« Ce que voit le Père Préfet » : les signes de décrochage"
+  },
+  {
+   "role": "s",
+   "q": "comment chercher une page dans le menu de l’administration ?",
+   "attendu": "Trouver une page de l’Administration : la recherche du menu (une question, un nom)"
+  },
+  {
+   "role": "a",
+   "q": "je ne trouve pas une rubrique dans le menu de l’administration",
+   "attendu": "Trouver une page de l’Administration : la recherche du menu (une question, un nom)"
+  },
+  {
+   "role": "s",
+   "q": "à quoi sert la barre de recherche du menu ?",
+   "attendu": "Trouver une page de l’Administration : la recherche du menu (une question, un nom)"
   }
  ],
  "detresse": [

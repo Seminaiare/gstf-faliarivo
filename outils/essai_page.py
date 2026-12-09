@@ -93,6 +93,11 @@ _mo = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__fi
 print(_mo.stdout.strip())
 if _mo.returncode:
     problemes.append("app.js coupé en deux : voir le détail ci-dessus")
+# v928 : la recherche du menu de l’Administration (questions de la secrétaire, personnes), même étape du garde-fou
+_mr = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai_menu_recherche.py"), RACINE], capture_output=True, text=True)
+print(_mr.stdout.strip())
+if _mr.returncode:
+    problemes.append("recherche du menu de l’Administration : voir le détail ci-dessus")
 
 texte = "## Essai dans un navigateur\n\n" + ("\n".join(f"- ❌ {x}" for x in problemes) if problemes else "- ✅ Accueil et Master II s'ouvrent sans erreur (ordinateur et téléphone). Captures dans l'artefact « captures ».")
 print(texte)
