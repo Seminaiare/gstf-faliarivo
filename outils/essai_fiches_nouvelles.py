@@ -7,6 +7,8 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
      la classe et le travail, on coche ses étudiants : le directeur est enregistré sur leur relevé (travaux_tp), ils sont
      cochés la fois suivante, et décocher le retire. La fiche ne liste que ses étudiants, avec son nom et sa signature,
      traits du tableau imposés ; notes vides, ou celles du relevé.
+  1 bis. (v907) Suivi des travaux pratiques : une ligne par étudiant de la classe, une colonne par travail, l’état de
+     chaque case (rien, sans directeur, directeur, sujet, déposé, noté, validé, à refaire), chiffres par travail, filtres.
   2. (v895) Économat › « Factures émises » (table economat_documents imitée, avec les règles du SQL 279 : numéro donné
      par la base dans l’ordre, jamais redonné ; un document émis ne se modifie plus). Remplissage par les pensions
      d’un diocèse (versements déjà reçus déduits), total et montant en toutes lettres, refus d’un total nul ou d’une
@@ -120,6 +122,32 @@ def essai_tp(pg, nom):
     if r["l"] != [["4", "RAKOTO Jean", "Ouvrage d’essai sur la grâce", "", "", "14,5"]]:
         pb.append(f"[{nom}] TP : fiche du compte rendu avec les notes fausse : {r['l']}")
     pg.evaluate("document.querySelector('dialog [data-tpf=\"fermer\"]').click()")
+
+
+def essai_suivi(pg, nom):
+    pg.evaluate("""() => { const D = window.__DB.travaux_tp;
+        D.push({id: 2001, etudiant_id: 702, annee: 1, annee_academique: '2026-2027', case_tp: 'cr', directeur: 'P. LIVRE', sujet: 'Un livre', fichier: 'tp/x.pdf', etat: 'rendu'});
+        D.push({id: 2002, etudiant_id: 701, annee: 1, annee_academique: '2026-2027', case_tp: 'symposium', directeur: null, etat: 'en_cours'});
+        D.push({id: 2003, etudiant_id: 702, annee: 1, annee_academique: '2026-2027', case_tp: 'matiere', numero: 2, directeur: 'P. LIVRE', note: 7, etat: 'a_refaire'}); TPD.parEtu = {}; }""")
+    pg.evaluate("tpSuiviDlg()")
+    pg.wait_for_timeout(800)
+    if not pg.evaluate("!!document.querySelector('dialog [data-tps=\"grille\"] table')"):
+        pb.append(f"[{nom}] suivi : le tableau ne s’affiche pas")
+        return
+    g = pg.evaluate("Object.fromEntries([...document.querySelectorAll('dialog [data-tps-e]')].map(t => [t.dataset.tpsE, [...t.querySelectorAll('[data-tps-c]')].map(c => c.dataset.tpsC)]))")
+    cols = pg.evaluate("[...document.querySelectorAll('dialog [data-tps=\"grille\"] thead th')].slice(2).map(t => t.textContent)")
+    if sorted(g) != ["701", "702"] or cols[:2] != ["Symposium", "Compte rendu"]:
+        pb.append(f"[{nom}] suivi : lignes ou colonnes fausses : {sorted(g)} {cols}")
+    else:
+        if g["701"][0] != "sansdir" or g["701"][1] != "valide" or g["702"][1] != "depose" or g["702"][3] != "refaire":
+            pb.append(f"[{nom}] suivi : états faux : {g}")
+    st = pg.evaluate("document.querySelector('dialog [data-tps=\"stats\"]').textContent")
+    if "Compte rendu : 0 sans directeur · 1 déposé(s) · 1 noté(s)" not in st:
+        pb.append(f"[{nom}] suivi : chiffres faux : {st[:200]}")
+    pg.evaluate("() => { const s = document.querySelector('dialog [data-tps=\"etat\"]'); s.value = 'refaire'; s.dispatchEvent(new Event('change')); }")
+    if pg.evaluate("[...document.querySelectorAll('dialog [data-tps-e]')].map(t => t.dataset.tpsE).join()") != "702":
+        pb.append(f"[{nom}] suivi : filtre par état faux")
+    pg.evaluate("document.querySelector('dialog [data-tps=\"fermer\"]').click()")
 
 
 DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
@@ -338,6 +366,7 @@ def essai(largeur, nom):
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); await chargerMorceau('membre'); }", PREFET)
         pg.evaluate(DONNEES)
         essai_tp(pg, nom)
+        essai_suivi(pg, nom)
         essai_factures(pg, nom, invites)
         essai_commandes(pg, nom, invites)
         essai_pv(pg, nom)
@@ -353,7 +382,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fiches ajoutées le 9 décembre", ""]
-lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)

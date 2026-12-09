@@ -7147,6 +7147,34 @@
    "q": "fiche de notes pour un directeur de TP et ses étudiants",
    "attendu": "Fiche de notes d’un travail pratique (TP de matière, symposium, compte rendu de lecture)",
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "suivi des TP de la 1re année",
+   "attendu": "Suivi des travaux pratiques : qui a un directeur, qui a déposé, qui est noté",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "qui n'a pas encore rendu son TP ?",
+   "attendu": "Suivi des travaux pratiques : qui a un directeur, qui a déposé, qui est noté"
+  },
+  {
+   "role": "s",
+   "q": "tableau des travaux pratiques rendus et notés",
+   "attendu": "Suivi des travaux pratiques : qui a un directeur, qui a déposé, qui est noté",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "quels étudiants n'ont pas de directeur de TP",
+   "attendu": "Suivi des travaux pratiques : qui a un directeur, qui a déposé, qui est noté"
+  },
+  {
+   "role": "s",
+   "q": "avancement des tp",
+   "attendu": "Suivi des travaux pratiques : qui a un directeur, qui a déposé, qui est noté",
+   "ref": "juste"
   }
  ],
  "detresse": [
