@@ -126,6 +126,11 @@ _ev = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__fi
 print(_ev.stdout.strip() or _ev.stderr.strip()[-600:])
 if _ev.returncode:
     pb.append("enveloppes au nom du destinataire : voir le détail ci-dessus")
+# v938 : enveloppes, partie B (code de réponse, carte par email, réponse du visiteur)
+_rp = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai_reponses.py"), RACINE], capture_output=True, text=True)
+print(_rp.stdout.strip() or _rp.stderr.strip()[-600:])
+if _rp.returncode:
+    pb.append("enveloppes, partie B : voir le détail ci-dessus")
 # v894 : les fiches ajoutées le 9 décembre (fiche de notes des TP, puis les suivantes), même étape du garde-fou
 _fn = _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai_fiches_nouvelles.py"), RACINE], capture_output=True, text=True)
 print(_fn.stdout.strip() or _fn.stderr.strip()[-600:])

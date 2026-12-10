@@ -7479,6 +7479,26 @@
    "role": "p",
    "q": "mes enregistrements ont été refusés, lesquels ?",
    "attendu": "Le badge orange « ⚠️ » en bas de l’écran : quels enregistrements ont échoué ?"
+  },
+  {
+   "role": "v",
+   "q": "Comment répondre à l’invitation de la fête patronale ?",
+   "attendu": "Répondre à l’invitation à la fête patronale avec le code de la carte"
+  },
+  {
+   "role": "v",
+   "q": "J’ai reçu une carte avec un code, comment confirmer ma venue ?",
+   "attendu": "Répondre à l’invitation à la fête patronale avec le code de la carte"
+  },
+  {
+   "role": "v",
+   "q": "Je ne pourrai pas venir à la fête, comment le dire ?",
+   "attendu": "Répondre à l’invitation à la fête patronale avec le code de la carte"
+  },
+  {
+   "role": "a",
+   "q": "où l’invité tape-t-il le code de sa carte ?",
+   "attendu": "Répondre à l’invitation à la fête patronale avec le code de la carte"
   }
  ],
  "detresse": [

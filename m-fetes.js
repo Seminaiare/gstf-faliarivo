@@ -1105,6 +1105,7 @@ ${logo(146, 14, 16)}
   ${plein(R.fp_note) ? `<p class="text-sm text-muted mt-2">${esc(R.fp_note)}</p>` : ""}
   ${R.fp_carte === "oui" ? `<div class="mt-4" data-fn-quoi="fete">${vitrine(mapFete(R), "Invitation : " + [R.fp_titre_carte, R.fp_saint].filter(plein).join(", "))}
   <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-print-f>🖨 Imprimer (A4, 2 cartes)</button> <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-env-print-f>✉ Imprimer l’enveloppe (C6)</button>${CONSEIL_IMPR}${boutonsDiffuser(false, true)}</div>` : ""}
+  <p class="mt-4"><button type="button" class="btn btn-sm" data-fn-repondre>✉️ Répondre à l’invitation (code sur votre carte)</button></p>
 </div>`);
     }
     app.innerHTML = morceaux.join("") || '<p class="text-muted">Aucune fête n’est annoncée pour le moment.</p>';
@@ -1118,6 +1119,114 @@ ${logo(146, 14, 16)}
     const bef = app.querySelector("[data-fn-env-print-f]");
     if (bef) bef.onclick = () => imprimerEnveloppe(mapFete(R));
     brancherDiffuser(app, () => R);
+    const rp = app.querySelector("[data-fn-repondre]");
+    if (rp) rp.onclick = () => ouvrirReponse("");
+  }
+
+  /* ---------- v938 · enveloppes, partie B (SQL 295) : un code par invité, imprimé sur sa carte ; il sert SEULEMENT à répondre
+     (je viendrai / je ne pourrai pas venir, combien, un mot). La carte part aussi par email (fonction « inviter » v80).
+     Le visiteur ne lit jamais la table : deux fonctions de la base, avec le code. ---------- */
+  const CODE_LETTRES = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const codeNet = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const codeLisible = (c) => { const x = codeNet(c); return x.length === 8 ? x.slice(0, 4) + " " + x.slice(4) : x; };
+  function codeNeuf() { const a = new Uint32Array(8); crypto.getRandomValues(a); return [...a].map((n) => CODE_LETTRES[n % CODE_LETTRES.length]).join(""); }
+  function destBLigne(d) {
+    if (!("code" in d)) return "";
+    if (DEST.fete !== "patronale") return d.email ? `<span class="block text-xs">${esc(d.email)}${d.email_envoye_le ? " (carte envoyée)" : ""}</span>` : "";
+    const r = d.reponse === "oui" ? `<span style="color:var(--ok)">✓ viendra${d.personnes > 1 ? ` (${Number(d.personnes)} personnes)` : ""}</span>` : d.reponse === "non" ? '<span style="color:var(--bad)">✗ ne viendra pas</span>' : '<span class="text-muted">pas encore de réponse</span>';
+    return `<span class="block text-xs">${d.code ? `Code <b class="font-mono">${esc(codeLisible(d.code))}</b> · ` : ""}${d.email ? `${esc(d.email)}${d.email_envoye_le ? " (carte envoyée)" : ""} · ` : ""}${r}${d.mot ? ` · « ${esc(d.mot)} »` : ""}</span>`;
+  }
+  function destBHtml(L) {
+    if (!L.length || !("code" in L[0])) return L.length && DEST.fete === "patronale" ? '<p class="text-xs text-muted mb-2">Codes de réponse et envoi par email : exécutez d’abord 295_fetes_reponses.sql dans Supabase.</p>' : "";
+    const sans = L.filter((d) => !d.code).length, aEnv = L.filter((d) => d.email && !d.email_envoye_le).length, oui = L.filter((d) => d.reponse === "oui"), non = L.filter((d) => d.reponse === "non").length, pers = oui.reduce((s, d) => s + (Number(d.personnes) || 1), 0);
+    if (DEST.fete !== "patronale") return `<div class="cadre-info text-sm mb-3"><button type="button" class="btn btn-ghost btn-sm" data-destb-email${aEnv ? "" : " disabled"}>📧 Envoyer la carte par email (${aEnv})</button><p class="text-xs text-muted mt-2">Chaque destinataire qui a un email reçoit la carte une seule fois.</p></div>`;
+    return `<div class="cadre-info text-sm mb-3"><p><b>Réponses :</b> ${oui.length} ${oui.length > 1 ? "viendront" : "viendra"} (${pers} personne${pers > 1 ? "s" : ""}), ${non} ${non > 1 ? "ne viendront pas" : "ne viendra pas"}, ${L.length - oui.length - non} sans réponse.</p>
+      <div class="flex flex-wrap gap-2 mt-2">${sans ? `<button type="button" class="btn btn-sm" data-destb-codes>🔑 Donner un code à chacun (${sans})</button>` : ""}<button type="button" class="btn btn-ghost btn-sm" data-destb-email${aEnv ? "" : " disabled"}>📧 Envoyer la carte par email (${aEnv})</button><button type="button" class="btn btn-ghost btn-sm" data-destb-copier>📋 Copier les réponses</button></div>
+      <p class="text-xs text-muted mt-2">Le code, imprimé sur la carte au nom, sert seulement à répondre sur le site (onglet « Fêtes » › « Répondre à l’invitation »). L’email part une seule fois par personne, avec la carte et le code.</p></div>`;
+  }
+  function destBBrancher(z, R, ligne) {
+    z.querySelectorAll("[data-dest-email]").forEach((b) => b.onclick = async () => {
+      const d = ligne(b), v = prompt(`Email de ${destNom(d)} (vide pour l’effacer) :`, d.email || "");
+      if (v == null) return;
+      const em = v.trim();
+      if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast("Email non valable", em, "warn"); return; }
+      const { error } = await sb.from("fetes_destinataires").update({ email: em || null, email_envoye_le: null }).eq("id", d.id);
+      if (error) { toast("Non enregistré", /email|column|schema cache/i.test(error.message || "") ? "Exécutez d’abord 295_fetes_reponses.sql dans Supabase." : errText(error), "bad"); return; }
+      destRender(R);
+    });
+    const c = z.querySelector("[data-destb-codes]");
+    if (c) c.onclick = async () => {
+      c.disabled = true; let n = 0;
+      for (const d of DEST.liste.filter((x) => !x.code)) {
+        for (let essai = 0; essai < 4; essai++) { const { error } = await sb.from("fetes_destinataires").update({ code: codeNeuf() }).eq("id", d.id).is("code", null); if (!error) { n++; break; } if (!/duplicate|unique/i.test(error.message || "")) { toast("Codes interrompus", errText(error), "bad"); essai = 9; } }
+      }
+      toast("Codes donnés", `${n} code(s) ; imprimez les cartes au nom pour qu’ils y figurent.`); destRender(R);
+    };
+    const e = z.querySelector("[data-destb-email]");
+    if (e) e.onclick = async () => {
+      const aEnv = DEST.liste.filter((d) => d.email && !d.email_envoye_le).length;
+      if (!aEnv || !confirm(`Envoyer la carte par email à ${aEnv} destinataire(s) ? Chacun la reçoit une seule fois, avec son code de réponse.`)) return;
+      e.disabled = true; e.textContent = "📧 Préparation de la carte…";
+      try {
+        const R2 = DEST.fete === "noel" ? R : mapFete(R), f = await fichiers(R2, "telephone");
+        const images = await Promise.all(f.slice(0, 2).map((x) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok({ nom: x.name, b64: String(r.result).split(",")[1] }); r.onerror = ko; r.readAsDataURL(x); })));
+        const objet = DEST.fete === "patronale" ? [R.fp_titre_carte || "Invitation", R.fp_saint].filter(plein).join(" · ") : "Joyeux Noël";
+        let envoyes = 0, restants = aEnv, tour = 0; const erreurs = [];
+        while (restants > 0 && tour++ < 30) {
+          e.textContent = `📧 Envoi… ${envoyes}/${aEnv}`;
+          const { data, error } = await sb.functions.invoke("inviter", { body: { action: "fetes_cartes_email", fete: DEST.fete, annee: DEST.annee, images, objet, texte: texteVoeux(R2), limite: 20 } });
+          if (error || !data || !data.ok) { toast("Envoi interrompu", (data && data.erreur) || (error && /action inconnue/i.test(String(error.message || "")) ? "Déployez d’abord la fonction « inviter » v80." : errText(error)), "bad"); break; }
+          envoyes += data.envoyes; restants = data.restants; (data.erreurs || []).forEach((x) => erreurs.push(x));
+          if (!data.envoyes) break;
+        }
+        toast(envoyes ? "Cartes envoyées" : "Aucune carte envoyée", `${envoyes} email(s)${erreurs.length ? " ; refusés : " + erreurs.slice(0, 3).join(" ; ") : ""}`, erreurs.length ? "warn" : undefined);
+      } catch (x) { toast("Carte non préparée", String(x && x.message || x), "bad"); }
+      destRender(R);
+    };
+    const k = z.querySelector("[data-destb-copier]");
+    if (k) k.onclick = () => {
+      const t = ["N°\tDestinataire\tRéponse\tPersonnes\tMot"].concat(DEST.liste.map((d) => [d.identifiant, destNom(d), d.reponse === "oui" ? "viendra" : d.reponse === "non" ? "ne viendra pas" : "", d.reponse === "oui" ? d.personnes || 1 : "", d.mot || ""].join("\t"))).join("\n");
+      navigator.clipboard && navigator.clipboard.writeText(t).then(() => toast("Copié", "Collez dans Excel ou Word."), () => toast("Copie impossible", "", "warn"));
+    };
+  }
+  async function ouvrirReponse(code0) {
+    let d = document.getElementById("fnRepDlg");
+    if (!d) { document.body.insertAdjacentHTML("beforeend", '<dialog id="fnRepDlg" class="fond-dlg" aria-labelledby="fnRepT" style="width:min(94vw,520px)"></dialog>'); d = document.getElementById("fnRepDlg"); }
+    const etape1 = (msg) => {
+      d.innerHTML = `<h2 id="fnRepT" class="h2 mb-2">Répondre à l’invitation</h2><p class="text-sm text-muted mb-3">Le code est imprimé sur votre carte (8 lettres et chiffres).</p>
+        <form data-rep-f class="flex flex-col gap-2"><label class="text-sm"><span class="block font-semibold mb-1">Votre code</span><input class="field font-mono" data-rep-code autocomplete="off" autocapitalize="characters" maxlength="12" required value="${esc(codeLisible(code0))}"></label>
+        ${msg ? `<p class="text-sm" style="color:var(--bad)" role="alert">${esc(msg)}</p>` : ""}<p class="flex gap-2 mt-2"><button class="btn btn-sm">Continuer</button><button type="button" class="btn btn-ghost btn-sm" data-rep-x>Fermer</button></p></form>`;
+      d.querySelector("[data-rep-x]").onclick = () => d.close();
+      d.querySelector("[data-rep-f]").onsubmit = async (ev) => { ev.preventDefault(); code0 = codeNet(d.querySelector("[data-rep-code]").value); await lireCode(); };
+    };
+    const lireCode = async () => {
+      if (codeNet(code0).length !== 8) return etape1("Le code a 8 lettres et chiffres.");
+      if (!sb) return etape1("Connexion au site impossible pour le moment.");
+      const { data, error } = await sb.rpc("fetes_reponse_lire", { p_code: codeNet(code0) });
+      if (error) return etape1(/fetes_reponse_lire|function|schema cache/i.test(error.message || "") ? "La réponse en ligne n’est pas encore ouverte. Vous pouvez répondre au secrétariat : +261 38 21 220 21." : "Réponse impossible pour le moment. Réessayez plus tard.");
+      if (!data) return etape1("Ce code n’est pas reconnu. Vérifiez-le sur votre carte.");
+      const dejaNon = data.reponse === "non", nom = [data.formule, data.prenoms, String(data.nom || "").toUpperCase()].filter((x) => String(x || "").trim()).join(" ");
+      d.innerHTML = `<h2 id="fnRepT" class="h2 mb-1">Répondre à l’invitation</h2><p class="text-sm mb-3">Pour : <b>${esc(nom)}</b>${data.repondu_le ? ` · réponse déjà donnée le ${esc(new Date(data.repondu_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }))}, vous pouvez la changer` : ""}</p>
+        <form data-rep-f2 class="flex flex-col gap-3"><fieldset class="flex flex-col gap-1"><legend class="font-semibold text-sm mb-1">Votre réponse</legend>
+          <label class="flex items-center gap-2"><input type="radio" name="rep" value="oui"${dejaNon ? "" : " checked"}> Je viendrai</label>
+          <label class="flex items-center gap-2"><input type="radio" name="rep" value="non"${dejaNon ? " checked" : ""}> Je ne pourrai pas venir</label></fieldset>
+          <label class="text-sm" data-rep-nb><span class="block font-semibold mb-1">Nombre de personnes (vous compris)</span><input type="number" class="field" min="1" max="20" value="${Number(data.personnes) || 1}" data-rep-pers></label>
+          <label class="text-sm"><span class="block font-semibold mb-1">Un mot (facultatif)</span><textarea class="field" rows="3" maxlength="500" data-rep-mot>${esc(data.mot || "")}</textarea></label>
+          <p class="flex gap-2"><button class="btn btn-sm">Envoyer ma réponse</button><button type="button" class="btn btn-ghost btn-sm" data-rep-x>Fermer</button></p></form>`;
+      const nb = d.querySelector("[data-rep-nb]"), maj = () => { nb.hidden = d.querySelector("input[name=rep]:checked").value !== "oui"; };
+      d.querySelectorAll("input[name=rep]").forEach((r) => r.onchange = maj); maj();
+      d.querySelector("[data-rep-x]").onclick = () => d.close();
+      d.querySelector("[data-rep-f2]").onsubmit = async (ev) => {
+        ev.preventDefault();
+        const rep = d.querySelector("input[name=rep]:checked").value;
+        const { data: r, error: x } = await sb.rpc("fetes_repondre", { p_code: codeNet(code0), p_reponse: rep, p_personnes: Number(d.querySelector("[data-rep-pers]").value) || 1, p_mot: d.querySelector("[data-rep-mot]").value });
+        if (x || !r || !r.ok) { toast("Réponse non envoyée", "Réessayez dans un moment, ou appelez le secrétariat : +261 38 21 220 21.", "bad"); return; }
+        d.innerHTML = `<h2 id="fnRepT" class="h2 mb-2">Merci</h2><p>${rep === "oui" ? "Votre venue est notée. Nous nous réjouissons de vous accueillir." : "Votre réponse est notée. Nous vous remercions de nous avoir prévenus."}</p><p class="text-sm text-muted mt-2">Vous pouvez changer votre réponse plus tard avec le même code.</p><p class="mt-3"><button type="button" class="btn btn-sm" data-rep-x>Fermer</button></p>`;
+        d.querySelector("[data-rep-x]").onclick = () => d.close();
+      };
+    };
+    if (codeNet(code0).length === 8) { d.innerHTML = '<p class="text-muted">Recherche du code…</p>'; d.open || d.showModal(); await lireCode(); } else etape1("");
+    d.open || d.showModal();
   }
 
   /* ---------- Administration › Fêtes ---------- */
@@ -1298,7 +1407,7 @@ ${logo(146, 14, 16)}
     DEST.liste = error ? [] : data || [];
   }
   /* collage depuis Excel : une ligne par personne, colonnes séparées par des tabulations (ou des points-virgules) :
-     formule, nom, prénoms, ligne 1, ligne 2, groupe */
+     formule, nom, prénoms, ligne 1, ligne 2, groupe, email (facultatif, v938) */
   const DEST_ABREV = { "mgr": "Son Excellence Monseigneur", "monseigneur": "Son Excellence Monseigneur", "s e": "Son Excellence Monseigneur", "son excellence": "Son Excellence Monseigneur",
     "p": "Révérend Père", "pere": "Révérend Père", "r p": "Révérend Père", "rp": "Révérend Père", "reverend pere": "Révérend Père",
     "sr": "Révérende Sœur", "soeur": "Révérende Sœur", "reverende soeur": "Révérende Sœur", "mere": "Révérende Mère", "reverende mere": "Révérende Mère",
@@ -1316,7 +1425,9 @@ ${logo(146, 14, 16)}
       if (!f) return refus.push(`ligne ${i + 1} : formule « ${c[0] || "vide"} » inconnue`);
       if (!c[1]) return refus.push(`ligne ${i + 1} : nom vide`);
       if (g == null) return refus.push(`ligne ${i + 1} : groupe « ${c[5]} » inconnu`);
-      bons.push({ formule: f, nom: c[1].slice(0, 120), prenoms: (c[2] || "").slice(0, 120), ligne1: (c[3] || "").slice(0, 120), ligne2: (c[4] || "").slice(0, 120), groupe: g });
+      const em = String(c[6] || "").trim();
+      if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return refus.push(`ligne ${i + 1} : email « ${em} » non valable`);
+      bons.push({ formule: f, nom: c[1].slice(0, 120), prenoms: (c[2] || "").slice(0, 120), ligne1: (c[3] || "").slice(0, 120), ligne2: (c[4] || "").slice(0, 120), groupe: g, ...(em ? { email: em.slice(0, 160) } : {}) });
     });
     return { bons, refus };
   }
@@ -1339,14 +1450,14 @@ ${logo(146, 14, 16)}
   function destHtml(R) {
     if (!DEST.ok) return `<p class="text-sm" style="color:var(--bad)">${/fetes_destinataires|schema cache|relation|42P01/i.test(String(DEST.erreur && (DEST.erreur.message || DEST.erreur.code) || "")) ? "Exécutez d’abord 278_fetes_destinataires.sql dans Supabase, puis rechargez la page." : "Liste indisponible : " + esc(errText(DEST.erreur))}</p>`;
     const L = DEST.liste, gr = [...new Set(L.map((d) => d.groupe))];
-    return `<p class="text-sm mb-2"><b>${L.length}</b> destinataire(s) · ${L.filter((d) => d.remis_le).length} remis ou envoyé(s).</p>
+    return `<p class="text-sm mb-2"><b>${L.length}</b> destinataire(s) · ${L.filter((d) => d.remis_le).length} remis ou envoyé(s).</p>${destBHtml(L)}
       <div class="flex flex-wrap gap-2 mb-3"><button type="button" class="btn btn-sm" data-dest-tout>✉ Imprimer toutes les enveloppes (${L.length})</button>
         ${gr.length > 1 ? `<label class="text-sm flex items-center gap-1">Un groupe : <select class="field py-1" data-dest-gsel>${gr.map((g) => `<option value="${esc(g)}">${esc(destGroupe(g))} (${L.filter((d) => d.groupe === g).length})</option>`).join("")}</select></label><button type="button" class="btn btn-ghost btn-sm" data-dest-groupe>✉ Imprimer ce groupe</button>` : ""}
         <button type="button" class="btn btn-ghost btn-sm" data-dest-vierge>✉ Enveloppe vierge</button></div>
       <div class="overflow-x-auto"><table class="text-sm"><thead><tr><th>N°</th><th>Destinataire</th><th>Groupe</th><th>Remise</th><th><span class="vh-in">Actions</span></th></tr></thead><tbody>
-      ${L.map((d) => `<tr data-dest-id="${d.id}"><td class="font-mono text-xs whitespace-nowrap">${esc(d.identifiant)}</td><td><b>${esc(destNom(d))}</b>${d.ligne1 || d.ligne2 ? `<span class="block text-xs text-muted">${esc([d.ligne1, d.ligne2].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="text-xs">${esc(destGroupe(d.groupe))}</td>
+      ${L.map((d) => `<tr data-dest-id="${d.id}"><td class="font-mono text-xs whitespace-nowrap">${esc(d.identifiant)}</td><td><b>${esc(destNom(d))}</b>${d.ligne1 || d.ligne2 ? `<span class="block text-xs text-muted">${esc([d.ligne1, d.ligne2].filter(Boolean).join(" · "))}</span>` : ""}${destBLigne(d)}</td><td class="text-xs">${esc(destGroupe(d.groupe))}</td>
         <td><label class="text-xs flex items-center gap-1"><input type="checkbox" data-dest-remis${d.remis_le ? " checked" : ""}> ${d.remis_le ? esc(new Date(d.remis_le).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })) : "non"}</label></td>
-        <td class="whitespace-nowrap"><button type="button" class="linkbtn text-xs" data-dest-voir>👁 Aperçu</button> · <button type="button" class="linkbtn text-xs" data-dest-un>✉ Imprimer</button>${DEST.carte ? ' · <button type="button" class="linkbtn text-xs" data-dest-carte>🖨 Carte au nom</button>' : ""} · <button type="button" class="linkbtn text-xs" data-dest-retirer style="color:var(--bad)">Retirer</button></td></tr>`).join("") || '<tr><td colspan="5" class="text-muted text-center py-4">Aucun destinataire pour cette fête.</td></tr>'}
+        <td class="whitespace-nowrap"><button type="button" class="linkbtn text-xs" data-dest-voir>👁 Aperçu</button> · <button type="button" class="linkbtn text-xs" data-dest-un>✉ Imprimer</button>${DEST.carte ? ' · <button type="button" class="linkbtn text-xs" data-dest-carte>🖨 Carte au nom</button>' : ""} · <button type="button" class="linkbtn text-xs" data-dest-email>✎ Email</button> · <button type="button" class="linkbtn text-xs" data-dest-retirer style="color:var(--bad)">Retirer</button></td></tr>`).join("") || '<tr><td colspan="5" class="text-muted text-center py-4">Aucun destinataire pour cette fête.</td></tr>'}
       </tbody></table></div>`;
   }
   async function destRender(R) {
@@ -1373,6 +1484,7 @@ ${logo(146, 14, 16)}
       toast("Retiré", `${d.identifiant} : données effacées.`);
       destRender(R);
     });
+    destBBrancher(z, R, ligne);
     z.querySelectorAll("[data-dest-remis]").forEach((c) => c.onchange = async () => {
       const d = ligne(c), { error } = await sb.from("fetes_destinataires").update({ remis_le: c.checked ? new Date().toISOString() : null }).eq("id", d.id);
       if (error) { toast("Non enregistré", errText(error), "bad"); c.checked = !c.checked; return; }
@@ -1440,7 +1552,7 @@ ${logo(146, 14, 16)}
   /* ---------- v890 : nom dans la carte (option), étiquettes d’adresse A4, liste de contrôle ---------- */
   const destSalut = (d) => `${[d.formule, String(d.prenoms || "").trim() || String(d.nom || "").toUpperCase()].filter(Boolean).join(" ")},`;
   /* la ligne d’adresse est le premier paragraphe du texte de l’intérieur (les vœux, ou le texte de l’invitation) */
-  const carteAuNom = (R, d) => ({ ...R, noel_voeux: `${destSalut(d)}\n\n${R.noel_voeux || ""}`.trim(), fp_invitation: plein(R.fp_invitation) ? `${destSalut(d)}\n\n${R.fp_invitation}` : R.fp_invitation });
+  const carteAuNom = (R, d) => ({ ...R, noel_voeux: `${destSalut(d)}\n\n${R.noel_voeux || ""}`.trim(), fp_invitation: plein(R.fp_invitation) ? `${destSalut(d)}\n\n${R.fp_invitation}${d.code ? `\n\nPour répondre : ${location.host || "gstf-faliarivo.ovh"}, code ${codeLisible(d.code)}` : ""}` : R.fp_invitation });
   const ETIQ_DEF = { col: 3, lig: 8, l: 70, h: 37, haut: 0, gauche: 0, ecH: 0, ecV: 0 };
   function etiqReglages() { try { return { ...ETIQ_DEF, ...JSON.parse(localStorage.getItem("gstf-etiquettes") || "{}") }; } catch (e) { return { ...ETIQ_DEF }; } }
   function imprimerEtiquettes(liste, g) {
@@ -1487,6 +1599,6 @@ ${logo(146, 14, 16)}
     if (c) { c.checked = !!DEST.carte; c.onchange = () => { DEST.carte = c.checked; destRender(R()); }; }
   }
 
-  window.FETES = { public: publicRender, admin: adminRender, DEFAUT, invitation: (R) => faces(mapFete({ ...DEFAUT, ...(R || {}) })).concat([["Enveloppe", enveloppeT(mapFete({ ...DEFAUT, ...(R || {}) }))]]), faces: (R) => faces({ ...DEFAUT, ...(R || {}) }), enveloppe: (R, D) => enveloppeT({ ...DEFAUT, ...(R || {}) }, D), images: (R, f) => fichiers({ ...DEFAUT, ...(R || {}) }, f || "telephone") };
+  window.FETES = { public: publicRender, admin: adminRender, DEFAUT, repondre: ouvrirReponse, invitation: (R) => faces(mapFete({ ...DEFAUT, ...(R || {}) })).concat([["Enveloppe", enveloppeT(mapFete({ ...DEFAUT, ...(R || {}) }))]]), faces: (R) => faces({ ...DEFAUT, ...(R || {}) }), enveloppe: (R, D) => enveloppeT({ ...DEFAUT, ...(R || {}) }, D), images: (R, f) => fichiers({ ...DEFAUT, ...(R || {}) }, f || "telephone") };
   window.__M_fetes = 1;
 })();
