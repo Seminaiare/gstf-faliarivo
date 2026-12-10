@@ -116,6 +116,7 @@ plagiat_decisions
 plagiat_exclusions
 plagiat_notice
 plagiat_recours
+plagiat_tp_attente
 plagiat_versions
 presences
 prets
