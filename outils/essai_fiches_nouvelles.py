@@ -598,6 +598,42 @@ v949 : l’Aide (administration) et un document pour une personne nommée : choi
         pb.append(f"[{nom}] Aide, document pour une personne : la fiche de notes ne s’ouvre pas avec le directeur choisi : {x[:120]!r}")
     _ctx.close()
 
+def essai_repart_tous(pg, nom):
+    """v951 : répartition, « Toutes les classes » : chaque étudiant avec sa classe et son TP manquant ; enregistré dans le bon TP et la bonne classe."""
+    # deux Richard : le n° 78 en L1, le n° 34 en L3 ; ces numéros existent aussi dans l’autre classe
+    r = pg.evaluate("""() => { const L = [{id: 11, nom: 'RAKOTO', prenoms: 'Richard', numero: 78, annee: 1}, {id: 12, nom: 'RABE', prenoms: 'Richard', numero: 34, annee: 3},
+          {id: 13, nom: 'RANDRIA', prenoms: 'Paul', numero: 34, annee: 1}, {id: 14, nom: 'RAZAKA', prenoms: 'Jean', numero: 78, annee: 3}];
+        return ['78 – Richard', '34 – Richard', 'Richard', '34 – Paul'].map(t => { const x = tprTrouverEtu(t, L); return [x.etat, x.e ? x.e.id : null]; }); }""")
+    if r[:2] != [["ok", 11], ["ok", 12]] or r[2][0] != "doute" or r[3] != ["ok", 13]:
+        pb.append(f"[{nom}] répartition, toutes les classes : deux Richard mal distingués par leur numéro : {r}")
+    pg.evaluate("""() => { const E = window.__DB.etudiants, T = window.__DB.travaux_tp;
+        [[761, 'DELTA', 1, 41], [762, 'EPSILON', 2, 42], [763, 'ZETA', 2, 43], [764, 'ETA', 3, 44], [765, 'THETA', 3, 45]].forEach(([id, n, a, k]) => E.push({id, nom: n, prenoms: 'Essai', annee: a, actif: true, numero: k}));
+        T.push({id: 3761, etudiant_id: 763, annee: 2, annee_academique: ANNEE, case_tp: 'matiere', numero: 3, directeur_id: 'ralison', directeur: 'P. Jean Désiré RALISON', matiere: 'dogmatique', matiere_nom: 'Trinité', etat: 'en_cours'},
+          {id: 3762, etudiant_id: 764, annee: 3, annee_academique: ANNEE, case_tp: 'matiere', numero: 5, directeur_id: 'ralison', directeur: 'P. Jean Désiré RALISON', matiere: 'dogmatique', matiere_nom: 'Pneumatologie', etat: 'en_cours'},
+          {id: 3763, etudiant_id: 765, annee: 1, annee_academique: '2025-2026', case_tp: 'matiere', numero: 2, directeur_id: 'herve', directeur: 'P. Hervé', matiere: 'ecriture', matiere_nom: 'X', etat: 'a_refaire'},
+          {id: 3764, etudiant_id: 765, annee: 3, annee_academique: ANNEE, case_tp: 'matiere', numero: 5, directeur_id: 'ralison', directeur: 'P. Jean Désiré RALISON', matiere: 'dogmatique', matiere_nom: 'Pneumatologie', etat: 'en_cours'});
+        TPD.parEtu = {}; }""")
+    pg.evaluate("tpRepartDlg()")
+    pg.wait_for_timeout(1000)
+    pg.evaluate("() => { const s = document.querySelector('dialog [data-tpr=\"an\"]'); s.value = '0'; s.dispatchEvent(new Event('change')); }")
+    pg.wait_for_timeout(500)
+    r = pg.evaluate("""(() => { const t = id => { const tr = document.querySelector(`dialog [data-tpr-e="${id}"], dialog [data-tpr-sans="${id}"]`); return tr ? tr.innerText.replace(/\\s+/g, ' ') : null; };
+        return {d: t(761), e: t(762), z: t(763), h: t(764), th: t(765), tr: document.querySelector('dialog [data-tpr="tr"]').disabled}; })()""")
+    att = {"d": "1re année · TP n° 1", "e": "2e année · TP n° 3", "z": "2e année · TP n° 4", "h": "Tous ses TP de matière ont déjà un directeur", "th": "TP n° 2 (en retard)"}
+    for k, v in att.items():
+        if not r.get(k) or v not in r[k]:
+            pb.append(f"[{nom}] répartition, toutes les classes : ligne « {k} » fausse : {r.get(k)!r} (attendu {v!r})")
+    if not r["tr"]:
+        pb.append(f"[{nom}] répartition, toutes les classes : le menu « Travail » devrait être remplacé par le TP manquant de chacun")
+    pg.evaluate("""() => { ['761', '762'].forEach(id => { const s = document.querySelector(`dialog [data-tpr-e="${id}"] [data-tpr-c]`); s.value = [...s.options].find(o => o.value).value; });
+        document.querySelector('dialog [data-tpr="ok"]').click(); }""")
+    pg.wait_for_timeout(1000)
+    r = pg.evaluate("window.__DB.travaux_tp.filter(r => [761, 762].includes(r.etudiant_id) && r.case_tp === 'matiere').map(r => [r.etudiant_id, r.numero, r.annee]).sort()")
+    if r != [[761, 1, 1], [762, 3, 2]]:
+        pb.append(f"[{nom}] répartition, toutes les classes : enregistrement dans le mauvais TP ou la mauvaise classe : {r}")
+    pg.evaluate("""() => { document.querySelector('dialog [data-tpr="fermer"]').click(); window.__DB.etudiants = window.__DB.etudiants.filter(e => !(e.id >= 761 && e.id <= 765));
+        window.__DB.travaux_tp = window.__DB.travaux_tp.filter(r => !(r.etudiant_id >= 761 && r.etudiant_id <= 765)); TPD.parEtu = {}; }""")
+
 def essai_afaire(pg, nom):
     """v917 : « À faire » réunit devoirs non remis, TP (date limite), demande en attente, examens à 15 jours, livres."""
     r = pg.evaluate("""async () => { const D = window.__DB, j = n => iso(new Date(Date.now() + n * 864e5));
@@ -980,6 +1016,7 @@ def essai(largeur, nom):
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_feuille(pg, nom)
         essai_toutes_feuilles(pg, nom)
+        essai_repart_tous(pg, nom)
         essai_liste_ens(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
