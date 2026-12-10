@@ -42,6 +42,22 @@ with sync_playwright() as p:
         pg.wait_for_timeout(900)
     b.close()
 print("## Règle de sécurité stricte (CSP sans « unsafe-inline »)\n")
+# v940 : chaque bibliothèque chargée à la demande (LIBS_IMPORT d’app.js), et le moteur de lecture des photos que Tesseract charge
+# lui-même dans son « ouvrier » (workerPath, corePath), doit être autorisée par script-src ; sinon le navigateur la bloque et
+# le site affiche « Connexion à Internet impossible » (photo des fiches de TP, 10 décembre 2026).
+_csp = re.search(r'Content-Security-Policy" content="([^"]*)"', INDEX)
+_src = re.search(r"script-src ([^;]*)", _csp.group(1)).group(1).split() if _csp else []
+_app = open(os.path.join(RACINE, "app.js"), encoding="utf-8").read()
+_libs = re.search(r"LIBS_IMPORT=\{([^}]*)\}", _app)
+for k, u in re.findall(r'(\w+):"(https://[^"]+)"', _libs.group(1) if _libs else ""):
+    u = u if re.search(r"\.(js|mjs|wasm|json|css)$", u) else u.rstrip("/") + "/"
+    if not any(u.startswith(x) for x in _src if x.startswith("https://")):
+        viol.append(f"Content Security Policy : LIBS_IMPORT.{k} ({u}) n’est pas autorisé par script-src d’index.html")
+for f in ("espace.js", "m-membre.js"):
+    _s = open(os.path.join(RACINE, f), encoding="utf-8").read()
+    for m in re.finditer(r"Tesseract\.createWorker\(([^)]{0,200})", _s):
+        if "workerPath:LIBS_IMPORT.tesseractWorker" not in m.group(1) or "corePath:LIBS_IMPORT.tesseractCore" not in m.group(1):
+            viol.append(f"Content Security Policy : {f} lance Tesseract sans workerPath et corePath fixés (adresses non autorisées par défaut)")
 viol = list(dict.fromkeys(viol))
 if viol:
     for v in viol[:20]:
