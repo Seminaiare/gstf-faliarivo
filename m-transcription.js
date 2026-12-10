@@ -98,13 +98,12 @@
 
   function brancher() {
     const f = $t("#trFichiers");
-    f.addEventListener("change", () => { S.fichiers = [...f.files]; majChoisis(); });
+    f.addEventListener("change", async () => { S.fichiers = []; await ajouter([...f.files]); });
     $t("#trPhoto").addEventListener("change", (e) => {
       const p = [...e.target.files];
       if (!p.length) return;
-      S.fichiers = S.fichiers.concat(p);
       e.target.value = "";
-      majChoisis();
+      ajouter(p);
     });
     $t("#trMicro").addEventListener("click", micro);
     $t("#trLancer").addEventListener("click", lancer);
@@ -127,6 +126,24 @@
       const fichierTest = new File(["x"], "x.pdf", { type: "application/pdf" });
       $t("#trPartager").hidden = !(navigator.canShare && navigator.canShare({ files: [fichierTest] }));
     } catch (e) { /* partage de fichiers absent */ }
+  }
+
+  /* v951 : une photo déjà dans la liste (même fichier envoyé deux fois) n’est pas ajoutée une seconde fois. */
+  async function empreinte(fi) {
+    try { const b = await fi.slice(0, 262144).arrayBuffer(), h = new Uint8Array(await crypto.subtle.digest("SHA-256", b)); return fi.size + ":" + [...h.slice(0, 12)].join("."); }
+    catch (e) { return fi.size + ":" + nomDe(fi); }
+  }
+  async function ajouter(liste) {
+    const vus = new Set();
+    for (const fi of S.fichiers) vus.add(fi.__emp || (fi.__emp = await empreinte(fi)));
+    let doubles = 0;
+    for (const fi of liste) {
+      fi.__emp = await empreinte(fi);
+      if (vus.has(fi.__emp)) { doubles++; continue; }
+      vus.add(fi.__emp); S.fichiers.push(fi);
+    }
+    if (doubles) toast(doubles > 1 ? `${doubles} fichiers en double écartés` : "Fichier en double écarté", "Ce fichier est déjà dans la liste : il ne sera lu qu’une fois.", "warn");
+    majChoisis();
   }
 
   function genre(fi) {
@@ -309,7 +326,8 @@
     }
   }
 
-  /* Netteté : variance du laplacien sur l’image ramenée à 800 points (essais du 10 décembre : page floue 649, photos nettes 1 700 à 2 100). */
+  /* Netteté : variance du laplacien sur l’image ramenée à 800 points. Plus utilisée depuis la v951 (fausse alerte sur une
+     feuille presque blanche) ; gardée pour mémoire. */
   function nettete(bmp) {
     const k = Math.min(1, 800 / Math.max(bmp.width, bmp.height)), w = Math.max(3, Math.round(bmp.width * k)), h = Math.max(3, Math.round(bmp.height * k));
     const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -332,10 +350,6 @@
     let bmp = await imageDe(src);
     const L = Math.max(bmp.width, bmp.height);
     if (L > 3200) { const k = 3200 / L; bmp = await createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * k), resizeHeight: Math.round(bmp.height * k), resizeQuality: "high" }); }
-    if (!(src instanceof HTMLCanvasElement) && nettete(bmp) < 900) {
-      S.flou = true;
-      toast("Photo floue", "Le texte sera approximatif. Pour un bon résultat : reprenez la photo nette, de face, bien éclairée, ou passez par une appli de scan (Google Drive › Scanner, Microsoft Lens…). Une photo reçue par WhatsApp est réduite : prenez l’originale.", "warn");
-    }
     if (!S.lecteur) {
       try { S.lecteur = new Worker("/lecture-ouvrier.js?v=" + (((window.GSTF_EMP || {})["lecture-ouvrier.js"]) || (window.GSTF_V || "")), { type: "module" }); }
       catch (e) { throw new Error("Ce navigateur ne permet pas la lecture des images sur l’appareil. Essayez avec Chrome, Edge ou Safari à jour."); }
@@ -355,9 +369,17 @@
       };
       w.postMessage({ type: "lire", id, image: bmp }, [bmp]);
     });
+    // v951 : la photo est jugée floue d’après la lecture elle-même (plus d’un mot sur cinq peu sûr), et non plus d’après
+    // la netteté de toute l’image, qui accusait à tort une feuille presque blanche à petit texte (feuille TAONA FAHAROA)
+    const tousMots = [].concat(...(r.tableau || []).map((g) => [].concat(...g.map((c) => [].concat(...c.map((l) => l.mots || []))))), ...(r.lignes || []).map((g) => [].concat(...g.map((l) => l.mots || []))));
+    if (tousMots.length >= 20 && tousMots.filter((m) => m.c < DOUTE).length > 0.2 * tousMots.length && !S.flou) {
+      S.flou = true;
+      toast("Photo floue ou trop petite", "Beaucoup de mots sont mal lus. Pour un bon résultat : reprenez la photo nette, de face, bien éclairée, ou passez par une appli de scan (Google Drive › Scanner, Microsoft Lens…). Une photo reçue par WhatsApp est réduite : prenez l’originale.", "warn");
+    }
     if (r.rotation) toast("Page couchée", "La photo a été redressée d’un quart de tour pour la lecture.", "info");
     if (r.tableau) return r.tableau.map((rang) => rang.map((cel) => cel.map(ligneEnTexte).join(" ").replace(/\t/g, " ")).join("\t").replace(/\t+$/, "")).join("\n");
-    return (r.lignes || []).map((rang, i) => (i && r.sauts && r.sauts[i] ? "\n" : "") + rang.map(ligneEnTexte).join("   ")).join("\n");
+    // v951 : les rangées d’un tableau à deux colonnes ou plus (« Nom | Numéro ») sont séparées par une tabulation : le Word et le PDF en font un tableau
+    return (r.lignes || []).map((rang, i) => (i && r.sauts && r.sauts[i] && !(r.tabs && r.tabs[i] && r.tabs[i - 1]) ? "\n" : "") + rang.map(ligneEnTexte).join(r.tabs && r.tabs[i] ? "\t" : "   ")).join("\n");
   }
 
   const lirePhoto = (fi, prog) => lireImage(fi, prog);
