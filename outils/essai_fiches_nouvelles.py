@@ -634,6 +634,48 @@ def essai_repart_tous(pg, nom):
     pg.evaluate("""() => { document.querySelector('dialog [data-tpr="fermer"]').click(); window.__DB.etudiants = window.__DB.etudiants.filter(e => !(e.id >= 761 && e.id <= 765));
         window.__DB.travaux_tp = window.__DB.travaux_tp.filter(r => !(r.etudiant_id >= 761 && r.etudiant_id <= 765)); TPD.parEtu = {}; }""")
 
+def essai_repart_limite(pg, nom):
+    """v953 : la limite de 12 ne joue qu’au moment où l’on donne un TP : 13 TP déjà enregistrés chez un professeur ne sont plus signalés ;
+    un nouveau choix au-delà l’est, une fois."""
+    cid = pg.evaluate("async () => { const K = await tprClassement(); const c = (COURS || []).find(c => Number(c.an) === 1 && c.prof && PROFS[c.prof] && K.C[c.id] && K.C[c.id] !== 'aucun'); return c ? String(c.id) : null; }")
+    if not cid:
+        pb.append(f"[{nom}] répartition, limite de 12 : pas de cours à choisir en 1re année")
+        return
+    pg.evaluate("""(cid) => { const c = COURS.find(x => String(x.id) === cid), E = window.__DB.etudiants, T = window.__DB.travaux_tp;
+        for (let i = 0; i < 14; i++) { E.push({id: 781 + i, nom: 'LIMITE' + i, prenoms: 'Essai', annee: 1, actif: true, numero: 60 + i});
+          i < 13 && T.push({id: 3781 + i, etudiant_id: 781 + i, annee: 1, annee_academique: ANNEE, case_tp: 'matiere', numero: 1, directeur_id: c.prof, directeur: profName(c.prof), matiere: 'dogmatique', matiere_nom: c.nom, etat: 'en_cours'}); }
+        TPD.parEtu = {}; }""", cid)
+    pg.evaluate("tpRepartDlg()")
+    pg.wait_for_timeout(1000)
+    pg.evaluate("() => { const s = document.querySelector('dialog [data-tpr=\"an\"]'); s.value = '1'; s.dispatchEvent(new Event('change')); }")
+    pg.wait_for_timeout(500)
+    a = pg.evaluate("document.querySelector('dialog [data-tpr=\"info\"]').textContent")
+    if "12" in a and "au-delà" in a or "Plus de" in a:
+        pb.append(f"[{nom}] répartition, limite de 12 : les TP déjà enregistrés (acceptés) sont encore signalés : {a[:120]!r}")
+    pg.evaluate("(cid) => { const s = document.querySelector('dialog [data-tpr-e=\"794\"] [data-tpr-c]'); s.value = cid; s.dispatchEvent(new Event('change', {bubbles: true})); }", cid)
+    pg.wait_for_timeout(300)
+    a = pg.evaluate("document.querySelector('dialog [data-tpr=\"info\"]').textContent")
+    if "Nouveaux choix au-delà de 12" not in a or "(14 avec ce choix)" not in a:
+        pb.append(f"[{nom}] répartition, limite de 12 : un nouveau choix au-delà n’est pas signalé : {a[:160]!r}")
+    pg.evaluate("""() => { document.querySelector('dialog [data-tpr="fermer"]').click(); window.__DB.etudiants = window.__DB.etudiants.filter(e => !(e.id >= 781 && e.id <= 794));
+        window.__DB.travaux_tp = window.__DB.travaux_tp.filter(r => !(r.etudiant_id >= 781 && r.etudiant_id <= 794)); TPD.parEtu = {}; }""")
+
+def essai_remarques(pg, nom):
+    """v954 : les remarques de « Lire une feuille », comme sur les transcriptions faites à la main."""
+    r = pg.evaluate("""() => { const E = [{id: 1, nom: 'RAKOTO', prenoms: 'Lala Herman', numero: 77, annee: 2}, {id: 2, nom: 'RABE', prenoms: 'Willbert', numero: 78, annee: 2},
+          {id: 3, nom: 'RANDRIA', prenoms: 'Rolland Paul', numero: 29, annee: 2}, {id: 4, nom: 'RAZAKA', prenoms: 'Faly', numero: 70, annee: 2}, {id: 5, nom: 'RAMANA', prenoms: 'Bertrand', numero: 74, annee: 2},
+          {id: 6, nom: 'RASOA', prenoms: 'Absent', numero: 5, annee: 2}];
+        const cols = [{lu: 'P. DESIRE'}, {lu: 'P. HERVE'}, {lu: 'P. CESARE'}], L = [{txt: '77 – Rakoto Lala Herman', col: 0, e: E[0]}, {txt: '77 – Rabe Willbert', col: 1, e: E[1]},
+          {txt: '29 – Randria Rolland P.', col: 0, e: E[2]}, {txt: '29 – Randria Rolland', col: 2, e: E[2]}, {txt: '70 ? – Razaka Faly', col: 0, e: E[3]}, {txt: '74 – Ramana Bertrand*', col: 1, e: E[4]}, {txt: '12 – Faly', col: 2, e: E[3]}];
+        const C = tprRemarques(L, cols, E); return {rem: L.map(x => x.rem.join(' / ')), lignes: C.lignes}; }""")
+    att = [("Numéro 77 deux fois", 0), ("Le n° 77 est celui de RAKOTO", 1), ("Inscrit deux fois : « Randria Rolland P. » (P. DESIRE) et « Randria Rolland » (P. CESARE)", 2),
+           ("Numéro douteux", 4), ("Astérisque sur la feuille", 5), ("Aucun étudiant n° 12", 6), ("Prénom seul sur la feuille (« Faly »)", 6)]
+    for t, i in att:
+        if t not in r["rem"][i]:
+            pb.append(f"[{nom}] remarques de lecture : « {t} » manque sur la ligne {i} : {r['rem'][i][:160]!r}")
+    if not any("Numéros lus deux fois : 77" in l for l in r["lignes"]) or not any("absents de la feuille (1) : 5 · RASOA Absent" in l for l in r["lignes"]):
+        pb.append(f"[{nom}] remarques de lecture : contrôles faux : {r['lignes']}")
+
 def essai_afaire(pg, nom):
     """v917 : « À faire » réunit devoirs non remis, TP (date limite), demande en attente, examens à 15 jours, livres."""
     r = pg.evaluate("""async () => { const D = window.__DB, j = n => iso(new Date(Date.now() + n * 864e5));
@@ -1017,6 +1059,8 @@ def essai(largeur, nom):
         essai_feuille(pg, nom)
         essai_toutes_feuilles(pg, nom)
         essai_repart_tous(pg, nom)
+        essai_repart_limite(pg, nom)
+        essai_remarques(pg, nom)
         essai_liste_ens(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
