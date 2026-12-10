@@ -293,16 +293,21 @@ def essai_repart(pg, nom):
     choix = pg.evaluate("[...document.querySelector('dialog [data-tpr-e=\"711\"] [data-tpr-c]').options].map(o => o.textContent).filter(Boolean)")
     if any(o.startswith("Latin") for o in choix) or not any(o.startswith("Pneumatologie · Dogmatique") for o in choix):
         pb.append(f"[{nom}] répartition : liste des cours fausse (cours sans TP, catégorie) : {choix[:4]}")
-    # 711 → Pneumatologie ; 712 → Pneumatologie refusé (déjà un TP avec ce professeur) ; 713 → saint Marc refusé (12 déjà)
+    # v945 : le site propose sans bloquer. 711 → Pneumatologie ; 712 → Pneumatologie enregistré, avec « à vérifier » (déjà un TP de matière avec ce professeur) ; 713 → saint Marc enregistré (13e), avec avertissement
     pg.evaluate("""() => { const v = (id, c) => { const s = document.querySelector(`dialog [data-tpr-e="${id}"] [data-tpr-c]`); s.value = c; }; v(711, '3PNE'); v(712, '3PNE'); document.querySelector('dialog [data-tpr="ok"]').click(); }""")
     pg.wait_for_timeout(800)
     r = pg.evaluate("window.__DB.travaux_tp.filter(r => [711, 712].includes(r.etudiant_id) && r.case_tp === 'matiere' && r.annee_academique === ANNEE).map(r => [r.etudiant_id, r.directeur_id, r.matiere, r.matiere_nom])")
-    if r != [[711, "ralison", "dogmatique", "Pneumatologie"]]:
-        pb.append(f"[{nom}] répartition : enregistrement faux (directeur = professeur du cours, un seul TP par professeur) : {r}")
+    if sorted(r) != [[711, "ralison", "dogmatique", "Pneumatologie"], [712, "ralison", "dogmatique", "Pneumatologie"]]:
+        pb.append(f"[{nom}] répartition : enregistrement faux (directeur = professeur du cours ; v945 : on enregistre, sans bloquer) : {r}")
+    if "déjà un TP de matière avec ce professeur" not in pg.evaluate("document.querySelector('dialog [data-tpr-e=\"712\"]').textContent"):
+        pb.append(f"[{nom}] répartition : le TP déjà fait avec ce professeur n’est pas signalé « à vérifier » sur la ligne")
     pg.evaluate("""() => { const s = document.querySelector('dialog [data-tpr-e="713"] [data-tpr-c]'); s.value = '3MC'; document.querySelector('dialog [data-tpr="ok"]').click(); }""")
     pg.wait_for_timeout(600)
-    if pg.evaluate("window.__DB.travaux_tp.some(r => r.etudiant_id === 713)"):
-        pb.append(f"[{nom}] répartition : un 13e TP a été donné au même professeur dans la classe")
+    if not pg.evaluate("window.__DB.travaux_tp.some(r => r.etudiant_id === 713)"):
+        pb.append(f"[{nom}] répartition : le 13e TP du même professeur a été bloqué (v945 : enregistrer, puis avertir)")
+    if "À vérifier" not in pg.evaluate("document.body.textContent"):
+        pb.append(f"[{nom}] répartition : le dépassement (13e TP) n’est pas signalé après l’enregistrement")
+    pg.evaluate("() => { const D = window.__DB.travaux_tp; for (let i = D.length - 1; i >= 0; i--) if (D[i].etudiant_id === 713 && D[i].annee_academique === ANNEE) D.splice(i, 1); TPD.parEtu[713] = []; }")
     # impression : une colonne par cours, numéros et noms
     pg.evaluate("() => { window.__IMPR = []; document.querySelector('dialog [data-tpr=\"imp\"]').click(); }")
     pg.wait_for_timeout(300)
@@ -426,6 +431,10 @@ def essai_toutes_feuilles(pg, nom):
     r = pg.evaluate("() => { const g = {sympo_limite: {2: 40}}; return [tpDirDesigne(g, 3, 5, 'symposium'), tpDirDesigne(g, 2, 40, 'symposium'), tpDirDesigne(g, 2, 41, 'symposium'), tpDirDesigne(g, 1, 2, 'symposium'), tpDirDesigne(g, 2, null, 'symposium'), tpDirDesigne({}, 2, 3, 'symposium'), tpDirDesigne(g, 3, 1, 'cr'), tpDirDesigne(g, 2, 1, 'matiere')]; }")
     if r != ["rafidison", "rafidison", "rodolphe", "rodolphe", None, None, "rodolphe", None]:
         pb.append(f"[{nom}] directeurs du symposium et du compte rendu mal donnés : {r}")
+    # v946 : le numéro et un seul mot juste (nom ou prénom) suffisent pour « sûr » ; « 60 – Faly » (Faly n’est pas le n° 60) reste « à vérifier »
+    r = pg.evaluate("(L) => ['Tjiosoa Jan Michl 49', '49 – Mikel Tjiosoa', 'N°53 Fulgense', '60 – Faly'].map(t => { const x = tprTrouverEtu(t, L); return [x.etat, x.e ? x.e.id : null]; })", pg.evaluate("() => " + L))
+    if r[:3] != [["ok", 3], ["ok", 3], ["ok", 6]] or r[3][0] != "doute":
+        pb.append(f"[{nom}] toutes feuilles : numéro + un mot juste ne suffit pas pour « sûr » : {r}")
     # v943 : un seul mot qui n’est que le début d’un prénom (« Thie » pour Thierry) reste « à vérifier » ; un prénom entier reste « sûr »
     r = pg.evaluate("(L) => ['Fulg', 'Olivier', 'Fulgence'].map(t => { const x = tprTrouverEtu(t, L); return [x.etat, x.e ? x.e.id : null]; })", pg.evaluate("() => " + L))
     if r != [["doute", 6], ["ok", 5], ["ok", 6]]:
