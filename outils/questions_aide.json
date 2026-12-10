@@ -7539,6 +7539,35 @@
    "q": "le modele de la voix n'a pas pu etre telecharge",
    "attendu": "Transcription : aucun texte, texte faux ou enregistrement qui ne se lit pas",
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "fais ici une liste des enseignants en Word",
+   "attendu": [
+    "Faire la liste des enseignants en Word (à imprimer ou envoyer)",
+    "@re:📄 Liste des enseignants en Word"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "télécharger la liste des professeurs en Word",
+   "attendu": [
+    "Faire la liste des enseignants en Word (à imprimer ou envoyer)",
+    "@re:📄 Liste des enseignants en Word"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "je veux la liste des enseignants dans un fichier Word",
+   "attendu": [
+    "Faire la liste des enseignants en Word (à imprimer ou envoyer)",
+    "@re:📄 Liste des enseignants en Word"
+   ]
+  },
+  {
+   "role": "v",
+   "q": "liste des enseignants",
+   "attendu": "Voir le corps enseignant et ses matières"
   }
  ],
  "detresse": [

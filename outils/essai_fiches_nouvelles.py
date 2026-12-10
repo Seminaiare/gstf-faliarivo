@@ -529,6 +529,75 @@ def essai_toutes_feuilles(pg, nom):
         pb.append(f"[{nom}] toutes feuilles : la liste ne continue pas sur la page suivante : {r['cols']} {r['lignes']}")
     pg.evaluate("() => { window.tprOcrMots = window.__tprOcr0; [...document.querySelectorAll('dialog')].pop().querySelector('[data-tl=\"f\"]').click(); document.querySelector('dialog [data-tpr=\"fermer\"]').click(); }")
 
+def essai_liste_ens(pg, nom):
+    """v948 : Administration › Enseignants › « 📄 Liste des enseignants (Word) » : actifs seulement, ordre du nom de famille, matières (classe)."""
+    pg.evaluate("""() => { window.__ENS = null; window.__cmDocx0 = window.cmDocx; window.__cmWordDoc0 = window.cmWordDoc; window.__tel0 = window.telecharger;
+        window.cmDocx = async () => ({Packer: {toBlob: async () => new Blob(['x'])}}); window.cmWordDoc = (D, o) => { window.__ENS = o; return {}; }; window.telecharger = (n) => { window.__ENSF = n; };
+        state.adminProfs = [{id: 'ralison', nom: 'P. Jean Désiré RALISON', role: 'enseignant', email: 'r@gstf-faliarivo.ovh', email_perso: 'jd@exemple.invalid', telephone: '034', actif: true},
+          {id: 'herve', nom: 'P. Hervé SOLOFOARIMANANA', role: 'enseignant', email: 'h@gstf-faliarivo.ovh', actif: true}, {id: 'zz', nom: 'Mme Ancienne RETIREE', role: 'enseignant', actif: false},
+          {id: 'sec', nom: 'Mme Secrétaire ESSAI', role: 'secretariat', actif: true}]; }""")
+    if not pg.evaluate("!!document.querySelector('#ensWord')"):
+        pb.append(f"[{nom}] liste des enseignants (Word) : le bouton manque dans Administration › Enseignants")
+    pg.evaluate("async () => { await ensListeWord(); }")
+    r = pg.evaluate("window.__ENS ? {r: window.__ENS.rangs.map(x => [x[1], x[2], x[3]]), f: window.__ENSF} : null")
+    pg.evaluate("() => { window.cmDocx = window.__cmDocx0; window.cmWordDoc = window.__cmWordDoc0; window.telecharger = window.__tel0; try { state.adminProfs = null; } catch (e) { window.__ENSLOC = location.href; } }")
+    if pg.evaluate("window.__ENSLOC || ''"):
+        pb.append(f"[{nom}] liste des enseignants (Word) : la page a été rechargée ({pg.evaluate('window.__ENSLOC')})")
+    if not r or [x[0] for x in r["r"]] != ["P. Jean Désiré RALISON", "P. Hervé SOLOFOARIMANANA"] or "(2e année)" not in r["r"][0][1] or r["r"][0][2] != "jd@exemple.invalid" or not str(r["f"]).endswith(".docx"):
+        pb.append(f"[{nom}] liste des enseignants (Word) fausse : {r}")
+
+def essai_aide_doc(pg0, nom):
+    """Page neuve (les essais précédents de la même page laissent un état qui peut la recharger).
+v949 : l’Aide (administration) et un document pour une personne nommée : choix si plusieurs portent ce nom,
+    « pas un étudiant » pour un professeur, archives pour un ancien, fiche de notes du directeur déjà choisi."""
+    _ctx = pg0.context.browser.new_context(viewport=pg0.viewport_size, service_workers="block")
+    pg = _ctx.new_page()
+    pg.add_init_script(FAUSSE)
+    pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
+    pg.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
+    pg.wait_for_timeout(1800)
+    pg.evaluate(DONNEES)
+    pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); await chargerEspace(); }", PREFET)
+    pg.evaluate("""()=>{window.__DB.etudiants.push({id:9901,nom:'RAZAFINIARIVO',prenoms:'Onjaniaina',annee:1,actif:true,numero:12});
+      (window.__DB.archives_bulletins=window.__DB.archives_bulletins||[]).push({id:99,etudiant_id:8801,nom:'RAKOTOVAO',prenoms:'Ancien Désiré',annee:3,annee_academique:'2024-2025',donnees:{}});state.adminStudents=null;
+      document.querySelectorAll('.visite-fond').forEach(x=>x.remove());const b=document.querySelector('#aideBtn');b&&b.click()}""")
+
+    def q(t):
+        for _ in range(3):
+            if pg.evaluate("!!document.querySelector('#aideQ')"):
+                break
+            pg.evaluate("()=>{document.querySelectorAll('.visite-fond').forEach(x=>x.remove());window.scrollTo(0,0)}")
+            try:
+                pg.click("#aideBtn", force=True, timeout=5000)
+            except Exception:
+                pass
+            pg.wait_for_timeout(2500)
+        if not pg.evaluate("!!document.querySelector('#aideQ')"):
+            pb.append(f"[{nom}] Aide, document pour une personne : la fenêtre de l’Aide ne s’ouvre pas")
+            return ''
+        pg.evaluate("(q)=>{const p=document.querySelector('#aidePanel');p&&(p.hidden=false);document.querySelector('#aideQ').value=q;document.querySelector('#aideForm').requestSubmit()}", t)
+        pg.wait_for_timeout(1500)
+        return pg.evaluate("([...document.querySelectorAll('#aideRes [data-aide-agir]')].pop()||{}).innerText||''")
+    x = q("envoie-moi ici le bulletin de notes de Razafiniarivo Onjaniaina")
+    if "de laquelle" not in x or "RAZAFINIARIVO Onjaniaina" not in x or "Préfet des études" not in x:
+        pb.append(f"[{nom}] Aide, document pour une personne : pas de choix entre l’étudiant et le Préfet : {x[:160]!r}")
+    pg.evaluate("()=>{const b=[...document.querySelectorAll('#aideRes [data-aide-dp]')].find(x=>/étudiant/.test(x.textContent));b&&b.click()}")
+    pg.wait_for_timeout(2500)
+    if pg.evaluate("(document.querySelector('#rlCherEtu')||{}).value||''") != "RAZAFINIARIVO":
+        pb.append(f"[{nom}] Aide, document pour une personne : le relevé de l’étudiant choisi ne s’ouvre pas")
+    x = q("envoie-moi le bulletin de P. Rodolphe")
+    if "n’est pas un étudiant" not in x:
+        pb.append(f"[{nom}] Aide, document pour une personne : un professeur n’est pas dit « pas un étudiant » : {x[:120]!r}")
+    x = q("bulletin de Rakotovao")
+    pg.wait_for_timeout(1500)
+    if "Bulletins archivés de RAKOTOVAO" not in x or pg.evaluate("(document.querySelector('#arcSearch')||{}).value||''") != "RAKOTOVAO":
+        pb.append(f"[{nom}] Aide, document pour une personne : l’ancien n’est pas cherché dans les archives : {x[:120]!r}")
+    x = q("fais ici une fiche de TP pour P. Jean Désiré")
+    pg.wait_for_timeout(2500)
+    if pg.evaluate("(()=>{const s=document.querySelector('dialog [data-tpf=\"dir\"]');return s?s.value:''})()") != "ralison":
+        pb.append(f"[{nom}] Aide, document pour une personne : la fiche de notes ne s’ouvre pas avec le directeur choisi : {x[:120]!r}")
+    _ctx.close()
+
 def essai_afaire(pg, nom):
     """v917 : « À faire » réunit devoirs non remis, TP (date limite), demande en attente, examens à 15 jours, livres."""
     r = pg.evaluate("""async () => { const D = window.__DB, j = n => iso(new Date(Date.now() + n * 864e5));
@@ -911,12 +980,15 @@ def essai(largeur, nom):
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_feuille(pg, nom)
         essai_toutes_feuilles(pg, nom)
+        essai_liste_ens(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_factures(pg, nom, invites)
         essai_commandes(pg, nom, invites)
         essai_pv(pg, nom)
         essai_sortie(pg, nom)
+        # en dernier : une autre page au premier plan fait masquer l’écran de l’administration (la page principale se vide)
+        essai_aide_doc(pg, nom)
         for x in err:
             pb.append(f"[{nom}] erreur JavaScript : {x[:160]}")
         b.close()
