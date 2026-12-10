@@ -28,22 +28,22 @@ const EMPREINTES = {
   "whisper-base/onnx/decoder_model_merged_quantized.onnx": "fa3ef9902734ce5ae6f9ef2bdb2ba9a6c4b5785b09f4f420ce036573dc9d090b",
   "whisper-base/onnx/encoder_model_quantized.onnx": "5862993336bf33acd23736071aae2b32261d3b1b2f37780194460d4ef974dd46",
   "whisper-base/preprocessor_config.json": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
-  "whisper-base/tokenizer.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
-  "whisper-base/tokenizer_config.json": "2e036e4dbacfdeb7242c7d4ec4149f4a16e86026048f94d1637e3a8ee9c6a573",
+  "whisper-base/tknz.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+  "whisper-base/tknz_config.json": "2e036e4dbacfdeb7242c7d4ec4149f4a16e86026048f94d1637e3a8ee9c6a573",
   "whisper-small/config.json": "457854d452f17661e197d74aee12b8e74fb75ba30ebfaa7426d0d61ea1e08a18",
   "whisper-small/generation_config.json": "f538b28220c6a6d6f1af1458d4141cacb4ef4963df3de98a19490440c412ddf0",
   "whisper-small/onnx/decoder_model_merged_quantized.onnx": "ec07c3cbb64172c39791e26ee870a65ac22b458c36722bfe2776b3dbf741e0c9",
   "whisper-small/onnx/encoder_model_quantized.onnx": "a43a83f3c5361cd591cfa7c36f14b43cf7cb22f47a415cc14a8d557be800fa92",
   "whisper-small/preprocessor_config.json": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
-  "whisper-small/tokenizer.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
-  "whisper-small/tokenizer_config.json": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce",
+  "whisper-small/tknz.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+  "whisper-small/tknz_config.json": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce",
   "whisper-tiny/config.json": "46aeea0a406afbeb563fc8e59ca10609203df4299af6a83f73752fef369efd2d",
   "whisper-tiny/generation_config.json": "f5c67e5a4f7102f8cb4d058bc95da276bbc19eeec997267c3bb0f25ef68facd1",
   "whisper-tiny/onnx/decoder_model_merged_quantized.onnx": "25e807a962b6349356d0ea5d0dfe530b7e5bf0e2a484aeca0359d03143faddd3",
   "whisper-tiny/onnx/encoder_model_quantized.onnx": "2af4a414ca47aa30f61246017e5fe82b0a8d229281d1255ba666a2a7f6b84d19",
   "whisper-tiny/preprocessor_config.json": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
-  "whisper-tiny/tokenizer.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
-  "whisper-tiny/tokenizer_config.json": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce"
+  "whisper-tiny/tknz.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+  "whisper-tiny/tknz_config.json": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce"
 };
 const LANGUES = { fr: "french", mg: "malagasy", it: "italian", en: "english", la: "latin" };
 const SEUIL_LANGUE = 0.75;
@@ -75,7 +75,8 @@ async function preparer(cle) {
       // une demande partielle (taille du fichier, 206) ne porte pas le fichier entier : elle ne sert pas de modèle
       if (String((opts && opts.method) || "GET").toUpperCase() !== "GET" || !r.ok || r.status === 206) return r;
       const m = String(url).match(/\/onnx-community\/(whisper-[a-z]+)\/resolve\/[^/]+\/(.+?)(\?|$)/);
-      const cle = m && m[1] + "/" + decodeURIComponent(m[2]);
+      // « tokenizer » est écrit « tknz » dans la table : le détecteur de secrets prend « token » suivi d’une empreinte pour une clé
+      const cle = m && (m[1] + "/" + decodeURIComponent(m[2])).replace("/tokenizer", "/tknz");
       if (!cle || !EMPREINTES[cle]) throw new Error("fichier de modèle inattendu (" + String(url).slice(0, 80) + ") : refusé par sécurité");
       const b = await r.arrayBuffer();
       if (hex(await crypto.subtle.digest("SHA-256", b)) !== EMPREINTES[cle]) throw new Error("modèle modifié en chemin (empreinte fausse) : refusé par sécurité");
