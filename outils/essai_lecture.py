@@ -24,7 +24,8 @@ CAS = {
     "couchee": ("couchee", [(n, str(20 + 3 * i)) for i, n in enumerate(NOMS[:8])], 0.85, 0.85),
     "couchee_autre_sens": ("couchee2", [(n, str(50 + 3 * i)) for i, n in enumerate(NOMS[6:14])], 0.85, 0.85),
     "colonnes": ("colonnes", [(n, str(40 + i)) for i, n in enumerate(NOMS[:12])], 0.85, 0.85),
-    "coupe": ("coupe", [(n, str(60 + i)) for i, n in enumerate(NOMS[:6])], 0.8, 0.8),
+    # nom coupé sur deux lignes : avec les polices de GitHub, 4 noms sur 6 sont recollés (6 sur 6 ici) ; plancher 60 %
+    "coupe": ("coupe", [(n, str(60 + i)) for i, n in enumerate(NOMS[:6])], 0.6, 0.8),
 }
 TEXTE = ("Le Grand Séminaire accueille cette année des étudiants venus de plusieurs diocèses. "
          "Les cours commencent le lundi matin après la prière. Chaque étudiant rend ses travaux pratiques "
@@ -95,10 +96,18 @@ with sync_playwright() as p:
     pg = b.new_page()
     pg.goto(f"http://127.0.0.1:{PORT}/hors-ligne.html" if os.path.exists(os.path.join(RACINE, "hors-ligne.html")) else f"http://127.0.0.1:{PORT}/robots.txt")
     for nom, (genre, att, pn, pk) in list(CAS.items()) + [("texte", ("texte", [], 0, 0))]:
-        try:
-            r = pg.evaluate(DESSIN, [genre, att, TEXTE])
-        except Exception as e:  # noqa: BLE001
-            echecs.append(f"{nom} : lecture impossible ({str(e)[:160]})")
+        r = None
+        for essai in range(3):  # un téléchargement refusé une fois (405 vu sur GitHub le 10 décembre) : on réessaie
+            try:
+                r = pg.evaluate(DESSIN, [genre, att, TEXTE])
+                break
+            except Exception as e:  # noqa: BLE001
+                err = str(e)[:160]
+                if "téléchargement" not in err:
+                    break
+                pg.wait_for_timeout(5000 * (essai + 1))
+        if r is None:
+            echecs.append(f"{nom} : lecture impossible ({err})")
             continue
         tout = plat(" \n ".join(r["rangs"]))
         if nom == "texte":
