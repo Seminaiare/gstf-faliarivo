@@ -422,6 +422,10 @@ def essai_toutes_feuilles(pg, nom):
     r = pg.evaluate("(L) => ['60 – Sidoni', '70 ? – Faly', 'Sidoni (60)', 'Faly 70', '61', 'Etienne 36-', '60 – Faly', 'n° 49', 'Bertrand*'].map(t => { const x = tprTrouverEtu(t, L); return [x.etat, x.e ? x.e.id : null]; })", pg.evaluate("() => " + L))
     if r != [["ok", 1], ["doute", 2], ["ok", 1], ["ok", 2], ["ok", 5], ["absent", None], ["doute", 1], ["ok", 3], ["absent", None]]:
         pb.append(f"[{nom}] toutes feuilles : numéros mal lus : {r}")
+    # v943 : un seul mot qui n’est que le début d’un prénom (« Thie » pour Thierry) reste « à vérifier » ; un prénom entier reste « sûr »
+    r = pg.evaluate("(L) => ['Fulg', 'Olivier', 'Fulgence'].map(t => { const x = tprTrouverEtu(t, L); return [x.etat, x.e ? x.e.id : null]; })", pg.evaluate("() => " + L))
+    if r != [["doute", 6], ["ok", 5], ["ok", 6]]:
+        pb.append(f"[{nom}] toutes feuilles : début de prénom seul mal classé : {r}")
     r = pg.evaluate("(L) => tprRecoller(['49 – Tjiosoa Jean', 'Michel', '61 – Olivier', 'Fulgence', 'To] 1', '|'].map(t => ({cours: {id: 'X'}, ent: {lu: 'P. ESSAI'}, txt: t})), L).map(x => x.txt)", pg.evaluate("() => " + L))
     if r != ["49 – Tjiosoa Jean Michel", "61 – Olivier", "Fulgence"]:
         pb.append(f"[{nom}] toutes feuilles : recollage faux : {r}")
