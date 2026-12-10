@@ -7509,8 +7509,7 @@
   {
    "role": "e",
    "q": "je voudrais transcrire l'enregistrement du cours",
-   "attendu": "Transcrire en texte un audio, une lettre, un PDF, un Word ou une photo",
-   "ref": "juste"
+   "attendu": "Transcrire en texte un audio, une lettre, un PDF, un Word ou une photo"
   },
   {
    "role": "a",
@@ -7521,8 +7520,7 @@
   {
    "role": "v",
    "q": "transcrire une lettre manuscrite en word",
-   "attendu": "Transcrire en texte un audio, une lettre, un PDF, un Word ou une photo",
-   "ref": "juste"
+   "attendu": "Transcrire en texte un audio, une lettre, un PDF, un Word ou une photo"
   },
   {
    "role": "v",
