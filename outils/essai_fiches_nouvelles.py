@@ -25,6 +25,9 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
   1 octies. (v916) Lire une feuille de répartition : cours reconnus dans l’en-tête (même coupé), noms rapprochés des
      étudiants (numéro, prénoms, deux homonymes « à vérifier »), lecture en lignes (Excel, Word, CSV) et par positions
      (PDF, photo) ; un CSV lu de bout en bout remplit la répartition sans rien enregistrer.
+  1 octies bis. (v939) Toutes les formes de feuilles : en-tête par cours ou par directeur (« P. DESIRE », « Père Hervé »,
+     « RALISON »), en colonnes, en lignes, en liste ou une ligne par étudiant ; « 60 – Sidoni », « Sidoni (60) », « 70 ? »
+     à vérifier ; nom coupé recollé ; classe écrite sur la feuille ; photo couchée tournée toute seule ; une colonne par menu.
   1 nonies. (v917) « À faire » en tête du Portail Étudiant : devoirs non remis (et en retard), TP de l’année avec leur
      date limite, examens dans les 15 jours, livres à rendre ; le plus urgent en tête, rien de remis ni de lointain.
   1 decies. (v918) Cloche « Nouveau pour moi » : notes publiées, devoir corrigé, rendez-vous, convocation ; la première
@@ -404,6 +407,111 @@ def essai_feuille(pg, nom):
         pb.append(f"[{nom}] feuille : la lecture a enregistré sans « Enregistrer »")
     pg.evaluate("document.querySelector('dialog [data-tpr=\"fermer\"]').click()")
 
+def essai_toutes_feuilles(pg, nom):
+    """v939 : toutes les formes de feuilles (en-têtes par directeur, lignes, liste, une ligne par étudiant ; numéros ; recollage ; classe lue ; rotation)."""
+    r = pg.evaluate("""() => { const C = (COURS || []).filter(c => c.prof && PROFS[c.prof]), f = (t, an) => { const e = tprTrouverEntete(t, C, an || 2); return e ? [e.c.prof, e.sur] : null; };
+        return {desire: f('P. DESIRE'), herve: f('Père Hervé'), nom: f('RALISON'), point: f('P.HERVE'), virgule: f('P, CESARE'), etu: f('37 – Frédéric'), titre: f('TP TAONA FAHAROA'), prenom: f('Frédéric'), cours: f('Trinité')}; }""")
+    att = {"desire": ["ralison", True], "herve": ["herve", True], "nom": ["ralison", True], "point": ["herve", True], "virgule": ["bussechi", True], "etu": None, "titre": None, "prenom": None}
+    for k, v in att.items():
+        if (r.get(k) or None) != v and not (k in ("desire", "herve", "nom", "point", "virgule") and r.get(k) and r[k][0] == v[0]):
+            pb.append(f"[{nom}] toutes feuilles : en-tête « {k} » mal reconnu : {r.get(k)} (attendu {v})")
+    if not r.get("cours"):
+        pb.append(f"[{nom}] toutes feuilles : le cours « Trinité » n’est plus reconnu")
+    L = """[{id: 1, nom: 'ESSAI', prenoms: 'Sidoni', numero: 60}, {id: 2, nom: 'ESSAI', prenoms: 'Faly', numero: 70}, {id: 3, nom: 'ESSAI', prenoms: 'Tjiosoa Jean Michel', numero: 49},
+             {id: 4, nom: 'ESSAI', prenoms: 'Jean Michel', numero: 39}, {id: 5, nom: 'ESSAI', prenoms: 'Olivier', numero: 61}, {id: 6, nom: 'ESSAI', prenoms: 'Fulgence', numero: 53}]"""
+    r = pg.evaluate("(L) => ['60 – Sidoni', '70 ? – Faly', 'Sidoni (60)', 'Faly 70', '61', 'Etienne 36-', '60 – Faly', 'n° 49', 'Bertrand*'].map(t => { const x = tprTrouverEtu(t, L); return [x.etat, x.e ? x.e.id : null]; })", pg.evaluate("() => " + L))
+    if r != [["ok", 1], ["doute", 2], ["ok", 1], ["ok", 2], ["ok", 5], ["absent", None], ["doute", 1], ["ok", 3], ["absent", None]]:
+        pb.append(f"[{nom}] toutes feuilles : numéros mal lus : {r}")
+    r = pg.evaluate("(L) => tprRecoller(['49 – Tjiosoa Jean', 'Michel', '61 – Olivier', 'Fulgence', 'To] 1', '|'].map(t => ({cours: {id: 'X'}, ent: {lu: 'P. ESSAI'}, txt: t})), L).map(x => x.txt)", pg.evaluate("() => " + L))
+    if r != ["49 – Tjiosoa Jean Michel", "61 – Olivier", "Fulgence"]:
+        pb.append(f"[{nom}] toutes feuilles : recollage faux : {r}")
+    r = pg.evaluate("['TP TAONA FAHAROA', 'TRAVAUX PRATIQUES AIII', 'Répartition 1re année', 'Classe L2', 'Liste des TP'].map(tprClasseLue)")
+    if r != [2, 3, 1, 2, 0]:
+        pb.append(f"[{nom}] toutes feuilles : classe lue fausse : {r}")
+    r = pg.evaluate("""() => { const C = (COURS || []).filter(c => c.prof && PROFS[c.prof]), v = (rows) => tprGrilleLignes(rows, C, 2).map(x => (x.cours ? PROFS[x.cours.prof].n.split(' ').pop() : '?') + ' : ' + x.txt);
+        return {lignes: v([['P. Hervé', '1 – Toky', '2 – Gabriel'], ['RALISON', '3 – Nestor']]), liste: v([['TP n° 3'], ['P. Hervé'], ['Toky'], ['Gabriel'], [''], ['RALISON'], ['Nestor']]),
+          paires: v([['N°', 'Nom', 'Directeur'], ['1', 'Toky', 'P. Hervé'], ['2', 'Gabriel', 'RALISON']]), colonnes: v([['P. Hervé', 'Colonne inconnue', 'RALISON'], ['Toky', 'Paul', 'Gabriel']])}; }""")
+    att = {"lignes": ["SOLOFOARIMANANA : 1 – Toky", "SOLOFOARIMANANA : 2 – Gabriel", "RALISON : 3 – Nestor"], "liste": ["SOLOFOARIMANANA : Toky", "SOLOFOARIMANANA : Gabriel", "RALISON : Nestor"],
+           "paires": ["SOLOFOARIMANANA : 1 Toky", "RALISON : 2 Gabriel"], "colonnes": ["SOLOFOARIMANANA : Toky", "? : Paul", "RALISON : Gabriel"]}
+    for k, v in att.items():
+        if r[k] != v:
+            pb.append(f"[{nom}] toutes feuilles : forme « {k} » mal lue : {r[k]}")
+    # photo : en-têtes « P. » plus petits que le nom, une colonne non reconnue, traits du tableau, numéros
+    r = pg.evaluate("""() => { const C = (COURS || []).filter(c => c.prof && PROFS[c.prof]), m = (t, x, y, h) => ({t, x, y, w: t.length * 7, h: h || 12});
+        const it = [m('TP', 300, 10), m('TAONA', 320, 10), m('FAHAROA', 370, 10), m('P.', 20, 52, 10), m('DESIRE', 36, 44, 22), m('|', 140, 40, 40), m('P.', 220, 50), m('HERVE', 236, 50), m('Xyzw', 420, 50),
+          m('60', 20, 80), m('–', 38, 80), m('Sidoni', 48, 80), m('34', 220, 80), m('–', 238, 80), m('Toky', 248, 80), m('7', 420, 80), m('Paul', 436, 80), m('49', 20, 100), m('Tjiosoa', 40, 100), m('Jean', 95, 100), m('Michel', 40, 116)];
+        return tprGrillePlacee(it, C, 2).map(x => (x.cours ? PROFS[x.cours.prof].n.split(' ').pop() : '?') + ' : ' + x.txt); }""")
+    if r != ["RALISON : 60 Sidoni", "RALISON : 49 Tjiosoa Jean", "RALISON : Michel", "SOLOFOARIMANANA : 34 Toky", "? : 7 Paul"]:
+        pb.append(f"[{nom}] toutes feuilles : photo mal lue : {r}")
+    # en-têtes serrés lus en une case, un en-tête illisible (colonne « sans titre lu »), une lettre mal lue (« Frinité »)
+    r = pg.evaluate("""() => { const C = (COURS || []).filter(c => !/latin/i.test(c.nom)), m = (t, x, y) => ({t, x, y, w: t.length * 6, h: 10});
+        const it = [m('Patrologi', 10, 30), m('Eucharisti', 70, 30), m('Pneumatologi', 135, 30), m('Mariologie', 300, 30), m('Pentateuque', 500, 30), m('Synoptique', 600, 30),
+          m('Toky', 12, 60), m('Sassa', 72, 60), m('Fabien', 137, 60), m('Jean', 302, 60), m('Gabriel', 420, 60), m('Harijaona', 502, 60), m('Ihaja', 602, 60)];
+        return [tprGrillePlacee(it, C, 3).map(x => (x.cours ? x.cours.nom : x.ent.lu) + ' : ' + x.txt), (tprTrouverCours('Frinité', C, 3) || {}).nom]; }""")
+    if r[0] != ["Patrologie II : Toky", "Eucharistie : Sassa", "Pneumatologie : Fabien", "Mariologie : Jean", "colonne sans titre lu : Gabriel", "Pentateuque : Harijaona", "Évangiles synoptiques : Ihaja"] or r[1] != "Trinité":
+        pb.append(f"[{nom}] toutes feuilles : en-têtes serrés ou illisibles mal lus : {r}")
+    # de bout en bout : photo couchée (rien à 0°, lue au quart de tour), classe écrite différente, colonnes à vérifier, rien d’enregistré
+    pg.evaluate("""() => { const m = (t, x, y) => ({t, x, y, w: t.length * 7, h: 12});
+        window.__ROTS = []; window.__tprOcr0 = window.tprOcrMots;
+        window.tprOcrMots = async (src, rot) => { window.__ROTS.push(rot); return rot === 270 ? [m('TP', 100, 5), m('1re', 120, 5), m('année', 145, 5), m('RALISON', 10, 30), m('P.', 200, 30), m('Hervé', 216, 30), m('31', 10, 60), m('–', 26, 60), m('Toky', 36, 60), m('Gabriel', 200, 60), m('32', 260, 60)] : [m('xx', 5, 5)]; }; TPD.parEtu = {}; }""")
+    pg.evaluate("tpRepartDlg()")
+    pg.wait_for_timeout(900)
+    pg.evaluate("() => { const s = document.querySelector('dialog [data-tpr=\"an\"]'); s.value = '3'; s.dispatchEvent(new Event('change')); }")
+    pg.set_input_files("dialog [data-tpr='lire']", files=[{"name": "feuille.jpg", "mimeType": "image/jpeg", "buffer": b"\xff\xd8\xff\xd9"}])
+    pg.wait_for_timeout(500)
+    pg.evaluate("[...document.querySelectorAll('dialog')].pop().querySelector('[data-tl=\"go\"]').click()")
+    pg.wait_for_timeout(1200)
+    r = pg.evaluate("""(() => { const d = [...document.querySelectorAll('dialog')].pop(); return {rots: window.__ROTS, alerte: (d.querySelector('[role=alert]') || {}).textContent || '', cols: [...d.querySelectorAll('[data-tl-col]')].map(s => s.selectedOptions[0].textContent),
+        lignes: [...d.querySelectorAll('[data-tl-l]')].map(tr => tr.querySelector('select').value)}; })()""")
+    if r["rots"] != [0, 270]:
+        pb.append(f"[{nom}] toutes feuilles : la photo couchée n’est pas tournée toute seule : {r['rots']}")
+    if "1re année" not in r["alerte"]:
+        pb.append(f"[{nom}] toutes feuilles : pas d’alerte pour une feuille d’une autre classe : {r['alerte'][:80]!r}")
+    if len(r["cols"]) != 2 or "RALISON" not in r["cols"][0] or "SOLOFOARIMANANA" not in r["cols"][1] or r["lignes"] != ["741", "742"]:
+        pb.append(f"[{nom}] toutes feuilles : colonnes ou étudiants mal proposés : {r}")
+    pg.evaluate("() => { const d = [...document.querySelectorAll('dialog')].pop(); d.querySelector('[data-tl-col=\"1\"]').value = ''; d.querySelector('[data-tl=\"ok\"]').click(); }")
+    pg.wait_for_timeout(400)
+    v = pg.evaluate("[document.querySelector('dialog [data-tpr-e=\"741\"] [data-tpr-c]').value, document.querySelector('dialog [data-tpr-e=\"742\"] [data-tpr-c]').value]")
+    if not v[0] or v[1]:
+        pb.append(f"[{nom}] toutes feuilles : une colonne « ne pas placer » a quand même été placée, ou l’autre non : {v}")
+    if pg.evaluate("window.__DB.travaux_tp.some(r => r.etudiant_id === 741 && r.annee_academique === ANNEE && r.case_tp === 'matiere')"):
+        pb.append(f"[{nom}] toutes feuilles : la lecture a enregistré sans « Enregistrer »")
+    pg.evaluate("() => { window.tprOcrMots = window.__tprOcr0; document.querySelector('dialog [data-tpr=\"fermer\"]').click(); }")
+    # listes : un titre par cours, puis un tableau « Noms et prénoms | Numéros » ; nom coupé en morceaux ; nom de famille d’un professeur
+    r = pg.evaluate("""() => { const C = (COURS || []).filter(c => c.prof && PROFS[c.prof]), L = [{id: 1, nom: 'RAFANOMEZANTSOA', prenoms: 'Jean José', numero: 25}, {id: 2, nom: 'ANDRY', prenoms: 'Lovatiana Jean Romain', numero: 5},
+          {id: 3, nom: 'RAKOTO', prenoms: 'Toky', numero: 1}, {id: 4, nom: 'RABE', prenoms: 'Gabriel', numero: 9}];
+        TPR_NOMS_CLASSE = new Set(L.map(e => tprN(e.nom)));
+        try { const rows = [['T. P sur la Patrologie'], ['Noms et prénoms', 'Numéros'], ['Rakoto Toky', '1'], ['Rafanomezantsoa', 'Jean José', '25'], ['T. P (Trinité)'], ['Noms et Prénoms', 'Numéros'], ['Andry Lovatiana', 'Jean Romain', '5'], ['Toky'], ['Rabe Gabriel']];
+          const g = tprGrilleLignes(rows, C, 3);
+          return [g.map(x => x.cours.nom + ' : ' + x.txt), tprRecoller(g, L).map(x => x.cours.nom + ' : ' + x.txt), (tprTrouverEntete('Rakotoarimanana Christian', C, 3) || {}).lu || null]; }
+        finally { TPR_NOMS_CLASSE = new Set(); } }""")
+    if r[0] != ["Patrologie II : Rakoto Toky 1", "Patrologie II : Rafanomezantsoa", "Patrologie II : Jean José", "Patrologie II : 25", "Trinité : Andry Lovatiana", "Trinité : Jean Romain", "Trinité : 5", "Trinité : Toky", "Trinité : Rabe Gabriel"]:
+        pb.append(f"[{nom}] toutes feuilles : listes sous un titre mal lues : {r[0]}")
+    if r[1] != ["Patrologie II : Rakoto Toky 1", "Patrologie II : Rafanomezantsoa Jean José 25", "Trinité : Andry Lovatiana Jean Romain 5", "Trinité : Toky", "Trinité : Rabe Gabriel"]:
+        pb.append(f"[{nom}] toutes feuilles : morceaux de noms mal réunis : {r[1]}")
+    if r[2]:
+        pb.append(f"[{nom}] toutes feuilles : un nom d’étudiant pris pour un cours : {r[2]}")
+    # plusieurs photos : une liste continue sur la page suivante, une page envoyée deux fois est ignorée
+    pg.evaluate("""() => { const m = (t, x, y) => ({t, x, y, w: t.length * 7, h: 12}), P1 = [m('T.', 10, 10), m('P', 26, 10), m('sur', 40, 10), m('la', 66, 10), m('Patrologie', 84, 10),
+          m('Noms', 10, 40), m('et', 48, 40), m('prénoms', 66, 40), m('Numéros', 300, 40), m('Rakotonirina', 10, 70), m('Toky', 104, 70), m('31', 300, 70),
+          m('Liste', 10, 200), m('établie', 50, 200), m('secrétariat', 110, 200), m('général', 200, 200), m('séminaire', 260, 200)],
+          P2 = [m('Razaka', 10, 10), m('Gabriel', 64, 10), m('32', 300, 10), m('T.', 10, 50), m('P', 26, 50), m('(Trinité)', 40, 50)];
+        window.__ROTS = []; window.__tprOcr0 = window.tprOcrMots; window.tprOcrMots = async (src, rot) => { window.__ROTS.push(src.name + ':' + rot); return src.name === 'p2.jpg' ? P2 : P1; }; TPD.parEtu = {}; }""")
+    pg.evaluate("tpRepartDlg()")
+    pg.wait_for_timeout(900)
+    pg.evaluate("() => { const s = document.querySelector('dialog [data-tpr=\"an\"]'); s.value = '3'; s.dispatchEvent(new Event('change')); }")
+    pg.set_input_files("dialog [data-tpr='lire']", files=[{"name": n, "mimeType": "image/jpeg", "buffer": b"\xff\xd8\xff\xd9"} for n in ("p1.jpg", "p2.jpg", "p1-bis.jpg")])
+    pg.wait_for_timeout(500)
+    pg.evaluate("[...document.querySelectorAll('dialog')].pop().querySelector('[data-tl=\"go\"]').click()")
+    pg.wait_for_timeout(1200)
+    r = pg.evaluate("""(() => { const d = [...document.querySelectorAll('dialog')].pop(); return {rots: window.__ROTS, tx: d.querySelector('[data-tl=\"corps\"]').textContent.replace(/\\s+/g, ' ').slice(0, 300),
+        cols: [...d.querySelectorAll('[data-tl-col]')].map(s => s.selectedOptions[0].textContent.split(' · ')[0]), lignes: [...d.querySelectorAll('[data-tl-l]')].map(tr => tr.children[0].textContent + '|' + tr.querySelector('select').value)}; })()""")
+    if r["rots"] != ["p1.jpg:0", "p2.jpg:0", "p1-bis.jpg:0"] or "1 page(s) en double ignorée(s)" not in r["tx"]:
+        pb.append(f"[{nom}] toutes feuilles : pages lues ou page en double mal traitées : {r['rots']} {r['tx'][:120]!r}")
+    if r["cols"] != ["Patrologie II"] or r["lignes"] != ["T. P sur la Patrologie|741", "T. P sur la Patrologie|742"]:
+        pb.append(f"[{nom}] toutes feuilles : la liste ne continue pas sur la page suivante : {r['cols']} {r['lignes']}")
+    pg.evaluate("() => { window.tprOcrMots = window.__tprOcr0; [...document.querySelectorAll('dialog')].pop().querySelector('[data-tl=\"f\"]').click(); document.querySelector('dialog [data-tpr=\"fermer\"]').click(); }")
+
 def essai_afaire(pg, nom):
     """v917 : « À faire » réunit devoirs non remis, TP (date limite), demande en attente, examens à 15 jours, livres."""
     r = pg.evaluate("""async () => { const D = window.__DB, j = n => iso(new Date(Date.now() + n * 864e5));
@@ -577,7 +685,10 @@ DOCS = r"""() => { const T = window.__DOCS = {rangs: [], cpt: {}, id: 0};
 def essai_factures(pg, nom, invites):
     pg.evaluate(DOCS)
     pg.evaluate("async () => { document.querySelector('#ecoApp').closest('section, div').hidden = false; dessinerEconomat(); }")
-    pg.wait_for_timeout(700)
+    try:
+        pg.wait_for_function("!!document.querySelector('#ecoOnglets [data-ong=\"emises\"]')", timeout=4000)
+    except Exception:
+        pass
     if not pg.evaluate("!!document.querySelector('#ecoOnglets [data-ong=\"emises\"]')"):
         pb.append(f"[{nom}] factures : pas d’onglet « Factures émises » dans l’économat")
         return
@@ -782,6 +893,7 @@ def essai(largeur, nom):
         essai_demandes(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_feuille(pg, nom)
+        essai_toutes_feuilles(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         essai_factures(pg, nom, invites)
