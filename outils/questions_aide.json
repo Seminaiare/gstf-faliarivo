@@ -7568,6 +7568,44 @@
    "role": "v",
    "q": "liste des enseignants",
    "attendu": "Voir le corps enseignant et ses matières"
+  },
+  {
+   "role": "a",
+   "q": "faire le calendrier des examens",
+   "attendu": "Proposer un calendrier d’examens : le site place les examens du semestre"
+  },
+  {
+   "role": "a",
+   "q": "proposer un planning des examens du semestre",
+   "attendu": "Proposer un calendrier d’examens : le site place les examens du semestre"
+  },
+  {
+   "role": "a",
+   "q": "le site peut proposer les dates des examens ?",
+   "attendu": "Proposer un calendrier d’examens : le site place les examens du semestre"
+  },
+  {
+   "role": "a",
+   "q": "le site peut-il répartir les examens automatiquement",
+   "attendu": "Proposer un calendrier d’examens : le site place les examens du semestre"
+  },
+  {
+   "role": "a",
+   "q": "proposer automatiquement la répartition des TP",
+   "attendu": "Répartition des TP par cours (le cours donne le directeur) et classement des cours"
+  },
+  {
+   "role": "a",
+   "q": "répartir les TP automatiquement entre les professeurs",
+   "attendu": "Répartition des TP par cours (le cours donne le directeur) et classement des cours"
+  },
+  {
+   "role": "a",
+   "q": "qui n'a pas droit à l'examen à cause des absences",
+   "attendu": [
+    "Absences par étudiant et par cours (tableau, Excel, impression)",
+    "Qui a plus de N absences ? Les absences d’un séminariste (liste nommée)"
+   ]
   }
  ],
  "detresse": [

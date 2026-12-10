@@ -676,6 +676,111 @@ def essai_remarques(pg, nom):
     if not any("Numéros lus deux fois : 77" in l for l in r["lignes"]) or not any("absents de la feuille (1) : 5 · RASOA Absent" in l for l in r["lignes"]):
         pb.append(f"[{nom}] remarques de lecture : contrôles faux : {r['lignes']}")
 
+def essai_repart_prop(pg, nom):
+    """v955 : « 🪄 Proposer une répartition » : un cours pour chaque étudiant sans cours, sans professeur déjà vu, catégories respectées,
+    12 au plus par professeur et par classe, rien d’enregistré avant « Enregistrer »."""
+    info = pg.evaluate("""async () => { const K = await tprClassement(); const c1 = (COURS || []).filter(c => Number(c.an) === 1 && c.prof && PROFS[c.prof] && K.C[c.id] && K.C[c.id] !== 'aucun');
+        const dog = c1.filter(c => K.C[c.id] === 'dogmatique'), E = window.__DB.etudiants, T = window.__DB.travaux_tp;
+        for (let i = 0; i < 14; i++) E.push({id: 801 + i, nom: 'PROP' + i, prenoms: 'Essai', annee: 1, actif: true, numero: 80 + i});
+        const p0 = c1[0];
+        T.push({id: 3801, etudiant_id: 801, annee: 1, annee_academique: '2025-2026', case_tp: 'matiere', numero: 9, directeur_id: p0.prof, directeur: profName(p0.prof), matiere: K.C[p0.id], matiere_nom: p0.nom, etat: 'valide'});
+        T.push({id: 3802, etudiant_id: 802, annee: 1, annee_academique: '2025-2026', case_tp: 'matiere', numero: 8, directeur_id: 'zz1', directeur: 'X', matiere: 'dogmatique', matiere_nom: 'X', etat: 'valide'},
+               {id: 3803, etudiant_id: 802, annee: 1, annee_academique: '2025-2026', case_tp: 'matiere', numero: 7, directeur_id: 'zz2', directeur: 'Y', matiere: 'dogmatique', matiere_nom: 'Y', etat: 'valide'});
+        TPD.parEtu = {}; const n0 = T.length; return {p0: p0.prof, n0, cats: Object.fromEntries(c1.map(c => [c.id, K.C[c.id]])), profs: Object.fromEntries(c1.map(c => [c.id, c.prof]))}; }""")
+    pg.evaluate("tpRepartDlg()")
+    pg.wait_for_timeout(1000)
+    pg.evaluate("() => { const s = document.querySelector('dialog [data-tpr=\"an\"]'); s.value = '1'; s.dispatchEvent(new Event('change')); }")
+    pg.wait_for_timeout(500)
+    pg.evaluate("document.querySelector('dialog [data-tpr=\"prop\"]').click()")
+    pg.wait_for_timeout(500)
+    r = pg.evaluate("Object.fromEntries([...document.querySelectorAll('dialog [data-tpr-e]')].filter(tr => Number(tr.dataset.tprE) >= 801 && Number(tr.dataset.tprE) <= 814).map(tr => [tr.dataset.tprE, tr.querySelector('[data-tpr-c]').value]))")
+    vides = [k for k, v in r.items() if not v]
+    if len(r) != 14 or vides:
+        pb.append(f"[{nom}] proposition de répartition : des étudiants restent sans cours : {vides} (sur {len(r)})")
+    cid801 = r.get("801")
+    if cid801 and info["profs"].get(cid801) == info["p0"]:
+        pb.append(f"[{nom}] proposition de répartition : un étudiant retrouve un professeur avec qui il a déjà un TP")
+    if r.get("802") and info["cats"].get(r["802"]) == "dogmatique":
+        pb.append(f"[{nom}] proposition de répartition : un 3e TP de dogmatique est proposé")
+    from collections import Counter
+    trop = [p for p, k in Counter(info["profs"].get(v) for v in r.values() if v).items() if k > 12]
+    if trop:
+        pb.append(f"[{nom}] proposition de répartition : plus de 12 étudiants proposés pour {trop}")
+    if pg.evaluate("window.__DB.travaux_tp.length") != info["n0"]:
+        pb.append(f"[{nom}] proposition de répartition : quelque chose a été enregistré sans « Enregistrer »")
+    pg.evaluate("""() => { document.querySelector('dialog [data-tpr="fermer"]').click(); window.__DB.etudiants = window.__DB.etudiants.filter(e => !(e.id >= 801 && e.id <= 814));
+        window.__DB.travaux_tp = window.__DB.travaux_tp.filter(r => !(r.etudiant_id >= 801 && r.etudiant_id <= 814)); TPD.parEtu = {}; }""")
+
+def essai_exn_prop(pg, nom):
+    """v956 : calendrier d’examens proposé : jours ouvrés, un examen par classe et par jour, jamais un professeur à deux endroits,
+    cours déjà au calendrier laissés, ce qui ne rentre pas rendu à part ; la fenêtre calcule et n’enregistre rien sans « Enregistrer »."""
+    r = pg.evaluate("""() => { const J = exnJours('2027-01-08', '2027-01-12', false, ['2027-01-11']);
+        const cr = exnCreneaux('8h-10h, 10:30-12:30; 14h30-16h30');
+        const L = [1,2,3].flatMap(a => Array.from({length: 4}, (_, i) => ({id: 'Z' + a + i, nom: 'Cours ' + a + i, an: a, h: 30, prof: i < 2 ? 'pA' : 'pB'})));
+        const deja = [{classe: 1, cours_id: 'Z10', jour: '2027-01-08', heure_debut: '08:00:00', intitule: 'Cours 10'}];
+        const R = exnProposer(L, deja, {du: '2027-01-04', au: '2027-01-15', creneaux: cr, parJour: 1});
+        const serre = exnProposer(L, [], {du: '2027-01-04', au: '2027-01-05', creneaux: [['08:00', '10:00']], parJour: 1});
+        const conf = exnConflits([{classe: 1, jour: '2027-01-04', heure_debut: '08:00', prof: 'pA', intitule: 'A'}, {classe: 2, jour: '2027-01-04', heure_debut: '08:00', prof: 'pA', intitule: 'B'}], 1);
+        return {J, cr, R, serre: {n: serre.props.length, r: serre.reste.length}, conf}; }""")
+    if r["J"] != ["2027-01-08", "2027-01-12"]:
+        pb.append(f"[{nom}] calendrier d’examens : jours ouvrés faux {r['J']}")
+    if r["cr"] != [["08:00", "10:00"], ["10:30", "12:30"], ["14:30", "16:30"]]:
+        pb.append(f"[{nom}] calendrier d’examens : créneaux mal lus {r['cr']}")
+    P = r["R"]["props"]
+    if len(P) != 11 or r["R"]["reste"] or any(x["cours_id"] == "Z10" for x in P):
+        pb.append(f"[{nom}] calendrier d’examens : {len(P)} proposés (11 attendus), restes {len(r['R']['reste'])}, ou un cours déjà au calendrier reproposé")
+    from collections import Counter
+    if any(k > 1 for k in Counter((x["classe"], x["jour"]) for x in P).values()) or any((x["classe"], x["jour"]) == (1, "2027-01-08") for x in P):
+        pb.append(f"[{nom}] calendrier d’examens : deux examens le même jour pour une classe")
+    if any(k > 1 for k in Counter((x["prof"], x["jour"], x["heure_debut"]) for x in P).values()):
+        pb.append(f"[{nom}] calendrier d’examens : un professeur à deux examens au même moment")
+    if any(x["jour"] in ("2027-01-09", "2027-01-10") for x in P):
+        pb.append(f"[{nom}] calendrier d’examens : examen proposé un samedi ou un dimanche")
+    if r["serre"] != {"n": 4, "r": 8}:  # 2 jours × 1 créneau × 2 professeurs
+        pb.append(f"[{nom}] calendrier d’examens : période trop courte mal rendue {r['serre']}")
+    if len(r["conf"]) != 1:
+        pb.append(f"[{nom}] calendrier d’examens : conflit de professeur non signalé {r['conf']}")
+    pg.evaluate("exnPropDlg([], [])")
+    pg.wait_for_timeout(400)
+    pg.evaluate("""() => { const d = [...document.querySelectorAll('dialog')].find(x => x.querySelector('[data-xp]')); const q = k => d.querySelector('[data-xp="' + k + '"]');
+        q('du').value = '2027-01-04'; q('au').value = '2027-01-29'; q('calc').click(); }""")
+    pg.wait_for_timeout(300)
+    n = pg.evaluate("document.querySelectorAll('dialog [data-xp-i]').length")
+    al = pg.evaluate("(document.querySelector('dialog [data-xp-al]') || {}).textContent || ''")
+    if n < 1 or "Aucun conflit" not in al:
+        pb.append(f"[{nom}] calendrier d’examens : la fenêtre ne propose rien ({n}) ou signale un conflit : {al[:200]}")
+    pg.evaluate("document.querySelector('dialog [data-xp=\"fermer\"]').click()")
+
+def essai_exn_admission(pg, nom):
+    """v958 : admission aux examens d’après l’appel : plus de 4 h d’absence sur 30 h, pas d’examen ; 4 h, à la limite ;
+    une absence excusée (E) ne compte pas."""
+    r = pg.evaluate("""async () => { const c = COURS.find(x => Number(x.an) === 1 && Number(x.sem) === 1 && !/^dogmatique sp/i.test(x.nom));
+        const old = state.adminStudents; state.adminStudents = [{id: 901, nom: 'ADMA', prenoms: 'Un', annee: 1, numero: 1, actif: true}, {id: 902, nom: 'ADMB', prenoms: 'Deux', annee: 1, numero: 2, actif: true}, {id: 903, nom: 'ADMC', prenoms: 'Trois', annee: 1, numero: 3, actif: true}];
+        const D = window.__DB; D.seances = (D.seances || []).concat(['2026-11-02', '2026-11-03', '2026-11-04'].map(j => ({cours_id: c.id, date_seance: j, duree: 2})));
+        D.presences = (D.presences || []).concat([['2026-11-02', 901, 'A'], ['2026-11-03', 901, 'A'], ['2026-11-04', 901, 'A'], ['2026-11-02', 902, 'A'], ['2026-11-03', 902, 'A'], ['2026-11-02', 903, 'E'], ['2026-11-03', 903, 'E'], ['2026-11-04', 903, 'E']].map(([j, e, st]) => ({cours_id: c.id, date_seance: j, etudiant_id: e, statut: st})));
+        const R = await exnAdmissionCalc([c]), E = exnAdmissionParEtu(R);
+        state.adminStudents = old; return {err: R[0].err || '', E: E.map(x => [x.t.id, x.non.length, x.lim.length])}; }""")
+    if r["err"] or r["E"] != [[901, 1, 0], [902, 0, 1]]:
+        pb.append(f"[{nom}] admission aux examens : résultat faux {r}")
+    pg.evaluate("exnAdmissionDlg([])")
+    pg.wait_for_timeout(500)
+    pg.evaluate("""() => { const d = [...document.querySelectorAll('dialog')].find(x => x.querySelector('[data-xa]')); d.querySelector('[data-xa="calc"]').click(); }""")
+    pg.wait_for_timeout(1500)
+    t = pg.evaluate("""() => { const d = [...document.querySelectorAll('dialog')].find(x => x.querySelector('[data-xa]')); const t = d.querySelector('[data-xa="res"]').textContent; d.querySelector('[data-xa="fermer"]').click(); return t; }""")
+    if "cours lus" not in t:
+        pb.append(f"[{nom}] admission aux examens : la fenêtre ne calcule pas : {t[:200]}")
+
+def essai_ens_charge(pg, nom):
+    """v959 : charge des professeurs : heures par semestre, TP dirigés, cours sans professeur, professeur à deux endroits."""
+    r = pg.evaluate("""() => { const p = Object.keys(PROFS)[0], j = new Date(parseIso(TODAY).getTime() + 3 * 864e5).toISOString().slice(0, 10);
+        const L = [{id: 'K1', nom: 'Un', an: 1, sem: 1, h: 30, prof: p}, {id: 'K2', nom: 'Deux', an: 2, sem: 2, h: 20, prof: p}, {id: 'K3', nom: 'Trois', an: 3, sem: 1, h: 30, prof: ''}];
+        L.forEach(c => C[c.id] = c); const old = EDT[j]; EDT[j] = {y: {1: ['K1'], 2: ['K2'], 3: []}};
+        const R = ensChargeCalc(L, [{directeur_id: p}, {directeur_id: p}], {K1: true, K2: false, K3: false});
+        old ? EDT[j] = old : delete EDT[j]; ['K1', 'K2', 'K3'].forEach(k => delete C[k]);
+        const x = R.P[0]; return {autres: R.conf.filter(c => c.j !== j).map(c => c.j + ' ' + c.i + ' ' + c.l.map(y => y.c.id + '@' + y.a).join('+')), s1: x.s1, s2: x.s2, tp: x.tp, syl: x.sansSyl.map(c => c.id), sans: R.sans.map(c => c.id), conf: R.conf.filter(c => c.j === j).length, msg: ensChargeMessage(x)}; }""")
+    if (r["s1"], r["s2"], r["tp"], r["syl"], r["sans"], r["conf"]) != (30, 20, 2, ["K2"], ["K3"], 1) or "Deux" not in r["msg"]:
+        pb.append(f"[{nom}] charge des professeurs : résultat faux {r}")
+
 def essai_afaire(pg, nom):
     """v917 : « À faire » réunit devoirs non remis, TP (date limite), demande en attente, examens à 15 jours, livres."""
     r = pg.evaluate("""async () => { const D = window.__DB, j = n => iso(new Date(Date.now() + n * 864e5));
@@ -1061,6 +1166,10 @@ def essai(largeur, nom):
         essai_repart_tous(pg, nom)
         essai_repart_limite(pg, nom)
         essai_remarques(pg, nom)
+        essai_repart_prop(pg, nom)
+        essai_exn_prop(pg, nom)
+        essai_exn_admission(pg, nom)
+        essai_ens_charge(pg, nom)
         essai_liste_ens(pg, nom)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", PREFET)
