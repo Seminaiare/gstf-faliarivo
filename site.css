@@ -209,3 +209,5 @@ html.acc-visiteur #panel-accueil>#accPlus{order:11}
 html.acc-visiteur:not(.acc-banniere) #panel-accueil>:is(#accRapide,#accMarial,#accMarialTuiles,#accBandeau,#heroBanner,#accHeroBar,#accIntentions,#annoncesAccueil,#accDates,#egliseAcc,#meditationAcc,#videosAcc,#accParoleCompte,#galerieAccueil,#videosAccueil,#accVie,#accStudium,#deviseBloc,#accRecteur,#accSemBtn,#accContact){display:none!important}
 /* v935 · l’Aide montre la case du menu */
 .adm-montre{outline:3px solid var(--gold);outline-offset:2px;animation:admMontre 1s ease-in-out 3}@keyframes admMontre{50%{background:color-mix(in srgb,var(--gold) 30%,transparent)}}@media (prefers-reduced-motion:reduce){.adm-montre{animation:none}}
+
+/* v946 : messages devant les fenêtres */.toast-hote[popover]{inset:auto;margin:0;border:0;padding:0;background:transparent;overflow:visible;width:auto;max-width:none;height:auto;max-height:none;color:inherit}.toast-hote[popover]{bottom:calc(80px + env(safe-area-inset-bottom))!important}body.chapelle .toast-hote{display:none!important}
