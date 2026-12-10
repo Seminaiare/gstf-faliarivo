@@ -3,7 +3,7 @@
    une lettre en photo ou scannée, un PDF ou un document Word, puis copier, télécharger en Word ou en PDF,
    partager (WhatsApp, email) et enregistrer le texte.
    - Tout se lit sur l’appareil : le fichier n’est envoyé à personne.
-       · photo et PDF scanné : Tesseract (LIBS_IMPORT, comme « Lire une feuille ») ;
+       · photo et PDF scanné : PaddleOCR dans lecture-ouvrier.js (v949 ; avant : Tesseract, trop faible sur les vraies photos) ;
        · PDF avec texte : pdf.js ; Word (.docx) : mammoth ;
        · audio et vidéo : Whisper (Transformers.js) dans l’ouvrier transcription-ouvrier.js. Le modèle se télécharge
          une seule fois (40, 80 ou 250 Mo selon la qualité choisie), puis il est gardé par le navigateur.
@@ -17,7 +17,6 @@
   const MAX_AUDIO_MO = 150;
   const BLOC_S = 28; // la fenêtre d’écoute de Whisper est de 30 secondes : des morceaux de 28 s au plus, coupés sur un silence
   const LANGUES = [["fr", "Français"], ["mg", "Malagasy"], ["it", "Italien"], ["en", "Anglais"], ["la", "Latin"]];
-  const OCR_LANGUE = { fr: "fra", mg: "fra", it: "ita", en: "eng", la: "lat" };
   const QUALITES = [["rapide", "Rapide (téléchargement de 40 Mo la première fois)"], ["equilibre", "Équilibrée (80 Mo la première fois)"], ["precis", "Précise, plus lente (250 Mo la première fois)"]];
   const LIB_DOCX = "https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js";
   const LIB_PDF = "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";
@@ -221,7 +220,7 @@
     const tx = $t("#trTexte");
     const morceaux = [];
     const genres = new Set();
-    let ocr = null;
+    S.flou = false;
     try {
       for (let i = 0; i < S.fichiers.length && !S.arret; i++) {
         const fi = S.fichiers[i], g = genre(fi);
@@ -230,8 +229,8 @@
         genres.add(g);
         let t = "";
         if (g === "audio") t = await lireAudio(fi, langue, qualite, prog);
-        else if (g === "photo") { ocr = ocr || await ouvrirOcr(langue, prog); t = await lirePhoto(fi, ocr, prog); }
-        else if (g === "pdf") t = await lirePdf(fi, langue, prog, () => ocr || ouvrirOcr(langue, prog).then((w) => (ocr = w)));
+        else if (g === "photo") t = await lirePhoto(fi, prog);
+        else if (g === "pdf") t = await lirePdf(fi, prog);
         else if (g === "word") { prog(null, "Lecture du document Word…"); await chargerScript(LIBS_IMPORT.mammoth); t = (await mammoth.extractRawText({ arrayBuffer: await fi.arrayBuffer() })).value; }
         else if (g === "texte") t = await fi.text();
         else if (g === "ancienword") throw new Error(`« ${nomDe(fi)} » est un ancien fichier Word (.doc) : ouvrez-le dans Word et faites « Enregistrer sous » au format .docx, ou faites-en une photo ou un PDF.`);
@@ -247,18 +246,18 @@
         return;
       }
       tx.value = tx.value.trim() ? tx.value.trimEnd() + "\n\n" + texte : texte;
+      const douteux = (texte.match(/\[\?\]/g) || []).length;
       S.source = [...genres].filter(Boolean).join("+") || "texte";
       if (!$t("#trTitre").value.trim()) $t("#trTitre").value = titreDepuis(S.fichiers[0]);
       majBoutons();
-      avance(100, "✓ Terminé. Relisez le texte et corrigez-le si besoin.");
-      toast("Transcription terminée", "Relisez le texte, puis copiez, téléchargez, partagez ou enregistrez-le.");
+      avance(100, "✓ Terminé. Relisez le texte et corrigez-le si besoin." + (douteux ? ` ${douteux} mot(s) mal lu(s) sont suivis de [?] : vérifiez-les, puis effacez les [?].` : "") + (S.flou ? " La photo est floue : le texte est approximatif ; reprenez-la nette, ou passez par une appli de scan." : ""));
+      toast("Transcription terminée", douteux ? `${douteux} mot(s) à vérifier sont suivis de [?].` : "Relisez le texte, puis copiez, téléchargez, partagez ou enregistrez-le.", douteux || S.flou ? "warn" : "ok");
       tx.scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (e) {
       const m = String((e && e.message) || e || "");
       avance(0, "⚠️ " + m);
       toast("Transcription impossible", /fetch|network|internet|import/i.test(m) && !navigator.onLine ? "Il faut Internet la première fois, pour télécharger le moteur de lecture." : m, "bad");
     } finally {
-      if (ocr) { try { await ocr.terminate(); } catch (e) { /* déjà fermé */ } }
       S.enCours = false;
       $t("#trArreter").hidden = true;
       majChoisis();
@@ -268,6 +267,7 @@
   function arreter() {
     S.arret = true;
     if (S.ouvrier) { S.ouvrier.terminate(); S.ouvrier = null; }
+    if (S.lecteur) { S.lecteur.terminate(); S.lecteur = null; }
     if (S.rejeter) { S.rejeter(new Error("Transcription arrêtée.")); S.rejeter = null; }
     avance(0, "Arrêté.");
   }
@@ -280,8 +280,9 @@
 
   /* Remet les lignes coupées en paragraphes : une ligne qui ne finit pas une phrase, suivie d’une ligne en minuscule, continue la même phrase. */
   function paragraphes(t) {
-    const blocs = String(t || "").replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").split(/\n\s*\n+/);
+    const blocs = String(t || "").replace(/\r/g, "").replace(/ +\n/g, "\n").split(/\n\s*\n+/);
     return blocs.map((b) => {
+      if (/\t/.test(b)) return b.split("\n").filter((x) => x.trim()).join("\n"); // tableau : lignes gardées telles quelles
       const l = b.split("\n").map((x) => x.trim()).filter(Boolean);
       let s = "";
       l.forEach((x, i) => {
@@ -294,49 +295,75 @@
     }).filter((b) => b.trim()).join("\n\n").trim();
   }
 
-  /* ---------- Photos (Tesseract) ---------- */
-  async function ouvrirOcr(langue, prog) {
-    prog(null, "Préparation de la lecture des images (la première fois, cela peut prendre une minute)…");
-    await chargerScript(LIBS_IMPORT.tesseract);
-    const w = await Tesseract.createWorker(OCR_LANGUE[langue] || "fra", 1, {
-      workerPath: LIBS_IMPORT.tesseractWorker,
-      corePath: LIBS_IMPORT.tesseractCore,
-      logger: (a) => { if (a.status === "recognizing text" && w.__prog) w.__prog(Math.round(a.progress * 100)); },
-    });
-    await w.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "1" });
-    return w;
-  }
-
-  async function imageNette(src) {
-    let bmp;
-    if (src instanceof HTMLCanvasElement) bmp = src;
-    else {
-      try { bmp = await createImageBitmap(src, { imageOrientation: "from-image" }); } catch (e) {
-        try { bmp = await createImageBitmap(src); } catch (e2) {
-          throw new Error(/hei[cf]/i.test(src.name || src.type || "") ? "Photo au format HEIC : ce navigateur ne sait pas l’ouvrir. Sur iPhone, réglez l’appareil photo sur « Le plus compatible », ou envoyez la photo en JPG." : `« ${nomDe(src, "image")} » ne s’ouvre pas comme une image.`);
-        }
+  /* ---------- Photos et pages scannées (PaddleOCR, dans l’ouvrier lecture-ouvrier.js) ----------
+     v949 : remplace Tesseract, qui lisait très mal les vraies photos (feuille de TP couchée, page de livret floue).
+     Les mots lus avec peu d’assurance (moins de 0,6) sont suivis de « [?] » ; un tableau est rendu ligne par ligne,
+     cellules séparées par une tabulation (le Word et le PDF en refont un tableau). */
+  const DOUTE = 0.6;
+  async function imageDe(src) {
+    if (src instanceof HTMLCanvasElement) return await createImageBitmap(src);
+    try { return await createImageBitmap(src, { imageOrientation: "from-image" }); } catch (e) {
+      try { return await createImageBitmap(src); } catch (e2) {
+        throw new Error(/hei[cf]/i.test(nomDe(src) + (src.type || "")) ? "Photo au format HEIC : ce navigateur ne sait pas l’ouvrir. Sur iPhone, réglez l’appareil photo sur « Le plus compatible », ou envoyez la photo en JPG." : `« ${nomDe(src, "image")} » ne s’ouvre pas comme une image.`);
       }
     }
-    const L = Math.max(bmp.width, bmp.height);
-    const k = Math.min(3, Math.max(1, 2400 / L), 3600 / L);
-    const c = document.createElement("canvas");
-    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    const x = c.getContext("2d");
-    try { x.filter = "grayscale(1) contrast(1.25)"; } catch (e) { /* filtre absent */ }
-    x.drawImage(bmp, 0, 0, c.width, c.height);
-    return c;
   }
 
-  async function lirePhoto(src, w, prog, nom) {
-    prog(null, `Lecture ${nom || "de la photo"}…`);
-    w.__prog = (p) => prog(p, `Lecture ${nom || "de la photo"}… ${p} %`);
-    const c = await imageNette(src);
-    const { data } = await w.recognize(c);
-    return String((data && data.text) || "");
+  /* Netteté : variance du laplacien sur l’image ramenée à 800 points (essais du 10 décembre : page floue 649, photos nettes 1 700 à 2 100). */
+  function nettete(bmp) {
+    const k = Math.min(1, 800 / Math.max(bmp.width, bmp.height)), w = Math.max(3, Math.round(bmp.width * k)), h = Math.max(3, Math.round(bmp.height * k));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(bmp, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    let s = 0, s2 = 0, n = 0;
+    for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++) {
+      const i = yy * w + xx, l = g[i - 1] + g[i + 1] + g[i - w] + g[i + w] - 4 * g[i];
+      s += l; s2 += l * l; n++;
+    }
+    return n ? s2 / n - (s / n) ** 2 : 0;
   }
+
+  const numero = (t) => t.replace(/^(?:[NMHKk]|N\()[°º]/, "N°"); // « M°21 », « Nº 4 », « N(°30 » : le N° écrit à la main
+  const motsEnTexte = (mots) => mots.map((m) => (m.c < DOUTE ? numero(m.t) + "[?]" : numero(m.t))).join(" ");
+  const ligneEnTexte = (l) => motsEnTexte(l.mots || []);
+
+  async function lireImage(src, prog, nom) {
+    let bmp = await imageDe(src);
+    const L = Math.max(bmp.width, bmp.height);
+    if (L > 3200) { const k = 3200 / L; bmp = await createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * k), resizeHeight: Math.round(bmp.height * k), resizeQuality: "high" }); }
+    if (!(src instanceof HTMLCanvasElement) && nettete(bmp) < 900) {
+      S.flou = true;
+      toast("Photo floue", "Le texte sera approximatif. Pour un bon résultat : reprenez la photo nette, de face, bien éclairée, ou passez par une appli de scan (Google Drive › Scanner, Microsoft Lens…). Une photo reçue par WhatsApp est réduite : prenez l’originale.", "warn");
+    }
+    if (!S.lecteur) {
+      try { S.lecteur = new Worker("/lecture-ouvrier.js?v=" + (((window.GSTF_EMP || {})["lecture-ouvrier.js"]) || (window.GSTF_V || "")), { type: "module" }); }
+      catch (e) { throw new Error("Ce navigateur ne permet pas la lecture des images sur l’appareil. Essayez avec Chrome, Edge ou Safari à jour."); }
+    }
+    const w = S.lecteur, id = Date.now() + Math.random();
+    prog(null, `Lecture ${nom || "de la photo"}…`);
+    const r = await new Promise((ok, ko) => {
+      S.rejeter = ko;
+      w.onerror = (e) => { S.rejeter = null; if (S.lecteur) { S.lecteur.terminate(); S.lecteur = null; } ko(new Error("La lecture n’a pas pu démarrer (" + ((e && e.message) || "moteur indisponible") + "). Vérifiez la connexion Internet, puis réessayez.")); };
+      w.onmessage = (ev) => {
+        const m = ev.data || {};
+        if (m.type === "chargement") prog(Math.round(m.charge / m.total * 100), `Téléchargement du lecteur d’images (une seule fois, 10 Mo) : ${Math.round(m.charge / 1048576)} Mo…`);
+        else if (m.id !== id) return;
+        else if (m.type === "avance") prog(Math.round(m.p * 100), `Lecture ${nom || "de la photo"}… ${Math.round(m.p * 100)} %`);
+        else if (m.type === "lu") { S.rejeter = null; ok(m); }
+        else if (m.type === "erreur") { S.rejeter = null; ko(new Error(/fetch|network|load|téléchargement/i.test(m.message) ? "Le lecteur d’images n’a pas pu être téléchargé. Vérifiez la connexion Internet, puis réessayez." : "Lecture impossible : " + m.message)); }
+      };
+      w.postMessage({ type: "lire", id, image: bmp }, [bmp]);
+    });
+    if (r.rotation) toast("Page couchée", "La photo a été redressée d’un quart de tour pour la lecture.", "info");
+    if (r.tableau) return r.tableau.map((rang) => rang.map((cel) => cel.map(ligneEnTexte).join(" ").replace(/\t/g, " ")).join("\t").replace(/\t+$/, "")).join("\n");
+    return (r.lignes || []).map((rang, i) => (i && r.sauts && r.sauts[i] ? "\n" : "") + rang.map(ligneEnTexte).join("   ")).join("\n");
+  }
+
+  const lirePhoto = (fi, prog) => lireImage(fi, prog);
 
   /* ---------- PDF ---------- */
-  async function lirePdf(fi, langue, prog, ocr) {
+  async function lirePdf(fi, prog) {
     prog(null, "Lecture du PDF…");
     await chargerScript(LIBS_IMPORT.pdf);
     pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS_IMPORT.pdfWorker;
@@ -355,7 +382,7 @@
       const x = c.getContext("2d");
       x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
       await pg.render({ canvasContext: x, viewport: vp }).promise;
-      pages.push(await lirePhoto(c, await ocr(), prog, `de la page ${i} (scannée)`));
+      pages.push(await lireImage(c, prog, `de la page ${i} (scannée)`));
     }
     if (doc.numPages > n) toast("PDF long", `Seules les ${n} premières pages ont été lues.`, "warn");
     return pages.join("\n\n");
@@ -481,17 +508,39 @@
     catch (e) { toast("Fichier non créé", navigator.onLine === false ? "Il faut Internet la première fois, pour préparer ce type de fichier." : String((e && e.message) || e), "bad"); }
   }
 
+  /* Le texte en blocs : les lignes qui contiennent des tabulations (au moins deux à la suite) forment un tableau. */
+  function blocs(t) {
+    const out = [];
+    t.split(/\n\s*\n/).forEach((p) => {
+      p.split("\n").forEach((l) => {
+        const d = out[out.length - 1], tab = /\t/.test(l);
+        if (tab) { if (d && d.tableau && !d.fini) d.rangs.push(l.split("\t")); else out.push({ tableau: true, rangs: [l.split("\t")] }); }
+        else if (d && !d.tableau && !d.fini) d.lignes.push(l);
+        else out.push({ lignes: [l] });
+      });
+      if (out.length) out[out.length - 1].fini = true;
+    });
+    return out.map((b) => {
+      if (b.tableau && b.rangs.length < 2) return { lignes: [b.rangs[0].join("   ")] };
+      if (b.tableau) { const n = Math.max(...b.rangs.map((r) => r.length)); b.rangs = b.rangs.map((r) => r.concat(Array(n - r.length).fill("")).map((x) => x.trim())); b.n = n; }
+      return b;
+    });
+  }
+
   async function versWord() {
     await chargerScript(LIB_DOCX);
     const D = window.docx, t = texteActuel();
     const run = (s, o) => new D.TextRun({ text: s, font: "Calibri", size: 24, ...(o || {}) });
     const enfants = [new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [run(titreActuel(), { bold: true, size: 32 })], spacing: { after: 240 } })];
-    t.split(/\n\s*\n/).forEach((p) => {
-      const l = p.split("\n");
-      enfants.push(new D.Paragraph({ spacing: { after: 160 }, children: l.map((x, i) => run(x, i ? { break: 1 } : {})) }));
+    const B = blocs(t), large = B.some((b) => b.tableau && b.n >= 5);
+    B.forEach((b) => {
+      if (!b.tableau) { enfants.push(new D.Paragraph({ spacing: { after: 160 }, children: b.lignes.map((x, i) => run(x, i ? { break: 1 } : {})) })); return; }
+      enfants.push(new D.Table({ width: { size: 100, type: D.WidthType.PERCENTAGE }, rows: b.rangs.map((r) => new D.TableRow({ children: r.map((c) => new D.TableCell({ children: [new D.Paragraph({ children: [run(c, { size: 20 })] })] })) })) }));
+      enfants.push(new D.Paragraph({ children: [] }));
     });
     enfants.push(new D.Paragraph({ spacing: { before: 360 }, children: [run(mention(), { italics: true, size: 18, color: "777777" })] }));
-    const doc = new D.Document({ creator: "Grand Séminaire de Faliarivo", title: titreActuel(), sections: [{ properties: {}, children: enfants }] });
+    const proprietes = large ? { page: { size: { orientation: D.PageOrientation.LANDSCAPE } } } : {};
+    const doc = new D.Document({ creator: "Grand Séminaire de Faliarivo", title: titreActuel(), sections: [{ properties: proprietes, children: enfants }] });
     return [nomFichier() + ".docx", await D.Packer.toBlob(doc)];
   }
 
@@ -504,21 +553,23 @@
     doc.setTitle(titreActuel()); doc.setCreator("Grand Séminaire de Faliarivo");
     const f = await doc.embedFont(StandardFonts.TimesRoman), fg = await doc.embedFont(StandardFonts.TimesRomanBold), fi = await doc.embedFont(StandardFonts.TimesRomanItalic);
     const sur = (police, s) => [...String(s)].map((ch) => { try { police.widthOfTextAtSize(ch, 10); return ch; } catch (e) { return ch === "\t" ? " " : "?"; } }).join("");
-    const W = 595.28, H = 841.89, M = 62, L = W - 2 * M;
+    const B = blocs(texteActuel()), large = B.some((b) => b.tableau && b.n >= 5);
+    const W = large ? 841.89 : 595.28, H = large ? 595.28 : 841.89, M = large ? 40 : 62, L = W - 2 * M;
     let page = doc.addPage([W, H]), y = H - M;
     const ligne = (s, police, taille, ecart) => {
       if (y - taille < M + 20) { page = doc.addPage([W, H]); y = H - M; }
       page.drawText(s, { x: M, y: y - taille, size: taille, font: police, color: rgb(0.1, 0.1, 0.1) });
       y -= ecart;
     };
-    const coupe = (s, police, taille) => {
+    const coupe = (s, police, taille, larg) => {
+      const Lc = larg || L;
       const mots = sur(police, s).split(/ +/), out = [];
       let c = "";
       mots.forEach((m) => {
         const essai = c ? c + " " + m : m;
-        if (police.widthOfTextAtSize(essai, taille) <= L) { c = essai; return; }
+        if (police.widthOfTextAtSize(essai, taille) <= Lc) { c = essai; return; }
         if (c) out.push(c);
-        while (police.widthOfTextAtSize(m, taille) > L) { let k = m.length; while (k > 1 && police.widthOfTextAtSize(m.slice(0, k), taille) > L) k--; out.push(m.slice(0, k)); m = m.slice(k); }
+        while (police.widthOfTextAtSize(m, taille) > Lc) { let k = m.length; while (k > 1 && police.widthOfTextAtSize(m.slice(0, k), taille) > Lc) k--; out.push(m.slice(0, k)); m = m.slice(k); }
         c = m;
       });
       out.push(c);
@@ -526,9 +577,20 @@
     };
     coupe(titreActuel(), fg, 16).forEach((s) => ligne(s, fg, 16, 21));
     y -= 10;
-    texteActuel().split(/\n\s*\n/).forEach((p) => {
-      p.split("\n").forEach((l) => coupe(l, f, 11.5).forEach((s) => ligne(s, f, 11.5, 16)));
-      y -= 8;
+    B.forEach((b) => {
+      if (!b.tableau) { b.lignes.forEach((l) => coupe(l, f, 11.5).forEach((s) => ligne(s, f, 11.5, 16))); y -= 8; return; }
+      const lc = L / b.n, T = 9.5, E = 12, P = 4;
+      b.rangs.forEach((r) => {
+        const cel = r.map((c) => (c ? coupe(c, f, T, lc - 2 * P) : [""]));
+        const hr = Math.max(...cel.map((x) => x.length)) * E + 2 * P;
+        if (y - hr < M + 20) { page = doc.addPage([W, H]); y = H - M; }
+        cel.forEach((ls, j) => {
+          page.drawRectangle({ x: M + j * lc, y: y - hr, width: lc, height: hr, borderColor: rgb(0.6, 0.6, 0.6), borderWidth: 0.5 });
+          ls.forEach((s, k) => { if (s) page.drawText(s, { x: M + j * lc + P, y: y - P - (k + 1) * E + 3, size: T, font: f, color: rgb(0.1, 0.1, 0.1) }); });
+        });
+        y -= hr;
+      });
+      y -= 12;
     });
     y -= 10;
     coupe(mention(), fi, 9).forEach((s) => ligne(s, fi, 9, 12));

@@ -70,6 +70,7 @@ m-membre.js
 m-visiteur.js
 m-transcription.js
 transcription-ouvrier.js
+lecture-ouvrier.js
 
 # --- Mise en forme et application installable
 site.css
