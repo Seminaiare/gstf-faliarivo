@@ -7499,6 +7499,48 @@
    "role": "a",
    "q": "où l’invité tape-t-il le code de sa carte ?",
    "attendu": "Répondre à l’invitation à la fête patronale avec le code de la carte"
+  },
+  {
+   "role": "v",
+   "q": "comment mettre un message vocal en texte ?",
+   "attendu": "Transcrire en texte un audio, une lettre, un PDF, un Word ou une photo",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "je voudrais transcrire l'enregistrement du cours",
+   "attendu": "Transcrire en texte un audio, une lettre, un PDF, un Word ou une photo",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "taper le texte d'une lettre scannée en pdf",
+   "attendu": "Transcrire en texte un audio, une lettre, un PDF, un Word ou une photo",
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "transcrire une lettre manuscrite en word",
+   "attendu": "Transcrire en texte un audio, une lettre, un PDF, un Word ou une photo",
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "la transcription ne trouve aucun texte sur ma photo",
+   "attendu": "Transcription : aucun texte, texte faux ou enregistrement qui ne se lit pas",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "mon audio ne se lit pas dans la transcription",
+   "attendu": "Transcription : aucun texte, texte faux ou enregistrement qui ne se lit pas",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "le modele de la voix n'a pas pu etre telecharge",
+   "attendu": "Transcription : aucun texte, texte faux ou enregistrement qui ne se lit pas",
+   "ref": "juste"
   }
  ],
  "detresse": [

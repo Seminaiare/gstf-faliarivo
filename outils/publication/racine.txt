@@ -68,6 +68,8 @@ m-portail.js
 m-references.js
 m-membre.js
 m-visiteur.js
+m-transcription.js
+transcription-ouvrier.js
 
 # --- Mise en forme et application installable
 site.css

@@ -261,6 +261,14 @@
   "adm-tableau": {
    "but": "Le tableau de bord : ce qui attend aujourd’hui, les demandes, les messages et les chiffres du jour.",
    "qui": "Administration"
+  },
+  "tab-transcription": {
+   "but": "Mettre en texte un audio, une lettre, un PDF, un document Word ou une photo, puis le copier, le télécharger (Word, PDF), le partager ou l’enregistrer.",
+   "qui": "Tout le monde",
+   "fichiers": [
+    "Audio ou vidéo : 150 Mo au plus.",
+    "PDF : les 150 premières pages."
+   ]
   }
  },
  "lexique": [

@@ -7,7 +7,7 @@
   "G1 (pas de fonction sans Aide) : chaque onglet et chaque rubrique doit avoir sa case « faire » à « ok » ; un onglet ou une rubrique ajouté au site sans fiche de l’Aide bloque la version.",
   "D2 (tout document) : « modeles » est l’inventaire des modèles du site ; chacun a son « ⚙ Générer » (gen = clé du bouton dans l’Aide). essai_couverture.py échoue si un modèle n’a plus de générateur."
  ],
- "plancher_ok": 199,
+ "plancher_ok": 201,
  "entrees": {
   "tab-accueil": {
    "nom": "Accueil",
@@ -1267,6 +1267,21 @@
     ],
     "reparer": [
      "perso:d4_tableau_reparer"
+    ]
+   }
+  },
+  "tab-transcription": {
+   "nom": "Transcription",
+   "faire": "ok",
+   "donnees": "sans_objet",
+   "documents": "sans_objet",
+   "reparer": "ok",
+   "refs": {
+    "faire": [
+     "Transcrire en texte un audio, une lettre, un PDF, un Word ou une photo"
+    ],
+    "reparer": [
+     "Transcription : aucun texte, texte faux ou enregistrement qui ne se lit pas"
     ]
    }
   }
