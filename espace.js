@@ -1410,7 +1410,7 @@ async function renderAdminAnnee(){const e=$("#adm-annee");e.innerHTML='<p class=
           <label class="text-sm"><span class="block font-semibold mb-1">Redoublant ou arrivé en cours de cursus</span><select class="field" id="tpR_redoublant"><option value="garder">Ses TP déjà validés sont gardés</option><option value="refaire">Il refait les TP de l’année</option></select></label>
         </div>
         <button type="button" class="btn btn-sm mt-3" id="tpRegSave">Enregistrer les réglages des TP</button> <span class="text-xs text-muted" id="tpRegEtat"></span>
-        <p class="text-sm mt-4"><button type="button" class="btn btn-ghost btn-sm" id="tpFicheNotes">🖨 Fiche de notes d’un directeur (TP, symposium, compte rendu)</button> <span class="text-xs text-muted">Un directeur, ses étudiants : il note et signe.</span> <button type="button" class="btn btn-ghost btn-sm" id="tpSuivi">📊 Suivi des travaux pratiques</button> <button type="button" class="btn btn-ghost btn-sm" id="tpConsignes">📝 Consignes des travaux</button> <button type="button" class="btn btn-ghost btn-sm" id="tpRepart">🗂 Répartition par cours</button> <button type="button" class="btn btn-ghost btn-sm" id="tpDemandes">✅ Demandes de directeur</button></p>
+        <p class="text-sm mt-4"><button type="button" class="btn btn-ghost btn-sm" id="tpFicheNotes">🖨 Fiche de notes d’un directeur (TP, symposium, compte rendu)</button> <span class="text-xs text-muted">Un directeur, ses étudiants : il note et signe.</span> <button type="button" class="btn btn-ghost btn-sm" id="tpSuivi">📊 Suivi des travaux pratiques</button> <button type="button" class="btn btn-ghost btn-sm" id="tpConsignes">📝 Consignes des travaux</button> <button type="button" class="btn btn-ghost btn-sm" id="tpRepart">🗂 Répartition par cours</button> <button type="button" class="btn btn-ghost btn-sm" id="tpDemandes">✅ Demandes de directeur</button> <button type="button" class="btn btn-ghost btn-sm" id="tpDirSympo">👥 Directeurs du symposium et du compte rendu</button></p>
       </section>
 
       <section class="bg-surface border border-line rounded-lg p-5">
@@ -4931,7 +4931,7 @@ async function tpRepartDlg(){if(!isAdmin()){toast("Réservé à l’administrati
    coursDe=r=>r&&r.matiere_nom&&r.directeur_id?coursOk.find(c=>c.nom===r.matiere_nom&&c.prof===r.directeur_id)||null:r&&r.demande_cours&&!r.directeur_id?coursOk.find(c=>c.id===r.demande_cours)||null:null,
    classeDe=an=>(E||[]).filter(e=>Number(e.annee)===an).sort(ordreFeuille),
    compteProf=(an,prof,sauf)=>classeDe(an).reduce((n,e)=>n+(TPD.parEtu[e.id]||[]).filter(r=>r.case_tp==="matiere"&&r.directeur_id===prof&&r.annee_academique===ANNEE&&!(sauf&&r.etudiant_id===sauf)).length,0),
-   dejaProf=(e,prof,Tx)=>(TPD.parEtu[e.id]||[]).some(r=>r.directeur_id===prof&&tpCleRow(r)!==tpCle(Tx));
+   dejaProf=(e,prof,Tx)=>(TPD.parEtu[e.id]||[]).some(r=>r.case_tp==="matiere"&&r.directeur_id===prof&&tpCleRow(r)!==tpCle(Tx));
   q("clas").innerHTML=K.valide?`Classement des cours validé par ${esc(K.par||"le Père Préfet")} · <button type="button" class="linkbtn" data-tpr-k>voir</button>`:`⚠️ Classement des cours <b>proposé par le site, pas encore validé</b> par le Père Préfet · <button type="button" class="linkbtn" data-tpr-k>${pf?"le vérifier et le valider":"le voir"}</button>`;
   d.querySelector("[data-tpr-k]").onclick=()=>tprClassementDlg(async()=>{d.close();tpRepartDlg()});
   const liste=()=>{const an=Number(q("an").value),Tx=T(),s=sans(q("cherche").value).toLowerCase().trim();if(!Tx){q("liste").innerHTML='<p class="p-3 text-sm text-muted">Pas de TP de matière pour cette classe cette année.</p>';return}
@@ -4978,7 +4978,7 @@ async function tpDemandesDlg(){if(!isAdmin()){toast("Réservé à l’administra
   const K=await tprClassement(),pf=estPrefetTp(),Ei=Object.fromEntries((E||[]).map(e=>[e.id,e])),cours=id=>(COURS||[]).find(c=>c.id===id)||null;
   const D=Object.values(TPD.parEtu).flat().filter(r=>r.demande_directeur&&!r.directeur_id&&Ei[r.etudiant_id]);
   const nomT=r=>r.case_tp==="symposium"?"Symposium":r.case_tp==="cr"?"Compte rendu de lecture":"TP n° "+r.numero,
-   faits=(r)=>(TPD.parEtu[r.etudiant_id]||[]).some(y=>y.id!==r.id&&y.directeur_id===r.demande_directeur),
+   faits=(r)=>r.case_tp==="matiere"&&(TPD.parEtu[r.etudiant_id]||[]).some(y=>y.id!==r.id&&y.case_tp==="matiere"&&y.directeur_id===r.demande_directeur),
    charge=(prof,an)=>Object.values(TPD.parEtu).flat().filter(y=>y.case_tp==="matiere"&&y.annee_academique===ANNEE&&Number(y.annee)===an&&y.directeur_id===prof).length;
   const G={};D.forEach(r=>{(G[r.demande_directeur]||(G[r.demande_directeur]={}))[r.annee]=(G[r.demande_directeur][r.annee]||[]).concat([r])});
   const profs=Object.keys(G).sort((a,b)=>profName(a).replace(/^P\. /,"").localeCompare(profName(b).replace(/^P\. /,""),"fr"));
@@ -4997,6 +4997,40 @@ async function tpDemandesDlg(){if(!isAdmin()){toast("Réservé à l’administra
   d.querySelectorAll("[data-tpd-non]").forEach(b=>b.onclick=()=>{const r=R(b),m=(prompt("Motif du refus (l’étudiant le verra) :")||"").trim();if(m.length<3){m&&toast("Motif trop court","","warn");return}
     maj(r,{demande_directeur:null,demande_cours:null,demande_le:null,demande_refus:m.slice(0,200)},"Demande refusée")})}
 document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#tpDemandes")&&tpDemandesDlg()});
+
+/* v944 : « Donner les directeurs du symposium et du compte rendu » (décision du 10 décembre 2026). Le site remplit travaux_tp
+   d’après la règle (tpDirDesigne d’app.js), sans jamais changer un directeur déjà donné, avec un aperçu avant de confirmer.
+   La limite des L2 (dernier numéro de classe pour le P. Abdon) est gardée dans tp_reglages (sympo_limite), pour l’affichage
+   côté étudiant. Seul le compte du Père Préfet enregistre (la base le vérifie aussi, fichier 285). */
+function tpDirMoitie(L2){const n=L2.filter(e=>e.numero!=null&&e.numero!=="").map(e=>Number(e.numero)).filter(x=>!isNaN(x)).sort((a,b)=>a-b);return n.length?n[Math.ceil(n.length/2)-1]:null}
+function tpDirPlan(E,reg){const P=[];E.forEach(e=>{const an=Number(e.annee);if(!(an>=1&&an<=3))return;(tpCasesTout(reg,e)[an]||[]).filter(c=>c.k==="symposium"||c.k==="cr").forEach(c=>{const r=(TPD.parEtu[e.id]||[]).find(x=>x.case_tp===c.k&&Number(x.annee)===an&&x.annee_academique===ANNEE)||null,k=tpDirDesigne(reg,an,e.numero,c.k);P.push({e,an,k:c.k,r,prof:k,etat:r&&r.directeur_id?r.directeur_id===k?"deja":"autre":k?"donner":"sans"})})});return P}
+async function tpDirSympoDlg(){if(!isAdmin()){toast("Réservé à l’administration","","warn");return}
+  const pf=estPrefetTp(),reg0=await tpReglages(!0),ok=await tpCharger();if(!ok){toast("Travaux pratiques indisponibles","","bad");return}
+  const{data:E0,error:x}=await sb.from("etudiants").select("id, nom, prenoms, annee, numero, actif").eq("actif",!0);if(x){toast("Étudiants indisponibles",errText(x),"bad");return}
+  const E=(E0||[]).slice().sort((a,b)=>a.annee-b.annee||(Number(a.numero)||999)-(Number(b.numero)||999)),L2=E.filter(e=>Number(e.annee)===2),lim0=Number((reg0.sympo_limite||{})[2])||tpDirMoitie(L2)||"";
+  const d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(60rem,calc(100vw - 16px))";
+  d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">👥 Directeurs du symposium et du compte rendu · ${esc(ANNEE)}</h2>
+   <p class="text-sm">Symposium : <b>${esc(profName(TP_DIR_DEF.sympo[3]))}</b> pour les L3 et la première moitié des L2, <b>${esc(profName(TP_DIR_DEF.sympo[1]))}</b> pour l’autre moitié des L2 et les L1. Compte rendu de lecture : <b>${esc(profName(TP_DIR_DEF.cr))}</b>. Un directeur déjà donné n’est jamais changé.</p>
+   <label class="text-sm">L2, première moitié jusqu’au numéro de classe <input class="field py-1" style="width:6rem;display:inline-block" type="number" min="1" data-tdd-lim value="${esc(String(lim0))}"> inclus <span class="text-xs text-muted">(${L2.length} étudiant(s) en L2 ; proposé : la moitié, par numéro)</span></label>
+   <div data-tdd-res></div>
+   <div class="flex flex-wrap justify-end gap-2"><button type="button" class="btn btn-ghost" data-tdd-f>Fermer</button>${pf?'<button type="button" class="btn" data-tdd-ok>Donner les directeurs</button>':""}</div>${pf?"":'<p class="text-xs text-muted text-right">Seul le Père Préfet enregistre ; vous voyez l’aperçu.</p>'}</div>`;
+  document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();d.querySelector("[data-tdd-f]").onclick=()=>d.close();
+  const q=s=>d.querySelector(s),reg=()=>({...reg0,sympo_limite:{...(reg0.sympo_limite||{}),2:Number(q("[data-tdd-lim]").value)||null}});let P=[];
+  const voir=()=>{P=tpDirPlan(E,reg());const nb=k=>P.filter(p=>p.etat===k).length,T={symposium:"Symposium",cr:"Compte rendu"},cpt={};P.filter(p=>p.etat==="donner"||p.etat==="deja").forEach(p=>{const c=p.k+"|"+p.an+"|"+p.prof;cpt[c]=(cpt[c]||0)+1});
+    q("[data-tdd-res]").innerHTML=`<p class="text-sm"><b style="color:var(--ok)">${nb("donner")} à donner</b> · ${nb("deja")} déjà donné(s) · ${nb("autre")?`<b style="color:#b7791f">${nb("autre")} déjà donné(s) à un autre enseignant (gardé)</b> · `:""}${nb("sans")?`<b style="color:var(--bad)">${nb("sans")} sans numéro de classe ou sans limite : à donner à la main</b>`:"aucun cas à part"}</p>
+     <table class="text-sm mb-2"><tbody>${Object.keys(cpt).sort().map(c=>{const[k,an,p]=c.split("|");return`<tr><td>${esc(T[k])}</td><td>${esc(anLabel(Number(an)))}</td><td>${esc(profName(p))}</td><td class="text-right">${cpt[c]}</td></tr>`}).join("")}</tbody></table>
+     <div style="max-height:44vh;overflow:auto"><table class="text-sm" style="width:100%"><thead><tr><th>Classe</th><th>N°</th><th>Étudiant</th><th>Travail</th><th>Directeur</th></tr></thead><tbody>${P.map(p=>`<tr><td>${esc(anLabel(p.an))}</td><td class="text-right num">${esc(String(p.e.numero??""))}</td><td class="whitespace-nowrap"><b>${esc(String(p.e.nom||"").toUpperCase())}</b> ${esc(p.e.prenoms||"")}</td><td>${esc(T[p.k])}</td><td>${p.etat==="donner"?esc(profName(p.prof)):p.etat==="deja"?`<span class="text-muted">${esc(profName(p.prof))} (déjà donné)</span>`:p.etat==="autre"?`<span style="color:#b7791f">${esc(p.r.directeur||profName(p.r.directeur_id))} (déjà donné, gardé)</span>`:'<span style="color:var(--bad)">à donner à la main</span>'}</td></tr>`).join("")}</tbody></table></div>`};
+  voir();q("[data-tdd-lim]").addEventListener("input",voir);
+  pf&&(q("[data-tdd-ok]").onclick=async ev=>{const A=P.filter(p=>p.etat==="donner");if(!A.length)return toast("Rien à donner","Tous les directeurs sont déjà donnés.","ok");
+    if(!confirm(`Donner ${A.length} directeur(s) (symposium et compte rendu) ? Un directeur déjà donné ne change pas.`))return;
+    ev.target.disabled=!0;const qui=state.profil&&state.profil.email||"";let n=0,err=null;
+    for(const p of A){const v={directeur_id:p.prof,directeur:profName(p.prof),demande_directeur:null,demande_cours:null,demande_le:null,demande_refus:null,modifie_par:qui};
+      const res=p.r?await sb.from("travaux_tp").update(v).eq("id",p.r.id).select().single():await sb.from("travaux_tp").insert({etudiant_id:p.e.id,annee:p.an,annee_academique:ANNEE,case_tp:p.k,numero:null,etat:"en_cours",...v}).select().single();
+      if(res.error){err=res.error;break}n++;const h=TPD.parEtu[p.e.id]||(TPD.parEtu[p.e.id]=[]),k=h.findIndex(y=>y.id===res.data.id);k>=0?h[k]=res.data:h.push(res.data)}
+    const R=reg(),{error:e2}=await sb.from("reglages").upsert({cle:"tp_reglages",valeur:R,modifie_le:new Date().toISOString()});e2||(TPD.reg=R);
+    ev.target.disabled=!1;if(err)return toast("Non enregistré",`${n} donné(s) avant l’erreur : ${errText(err)}`,"bad");
+    toast("Directeurs donnés",`${n} directeur(s) enregistré(s).${e2?" La limite des L2 n’a pas été gardée : "+errText(e2):""}`,e2?"warn":"ok");voir()})}
+document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#tpDirSympo")&&tpDirSympoDlg()});
 
 /* v916 : lire une feuille de répartition (photo, scan, PDF, Word, Excel, CSV). Les colonnes sont les cours (repérés par leur nom
    dans l’en-tête), les noms dessous ; chaque nom est rapproché des étudiants de la classe (numéro, nom, prénoms, initiales).

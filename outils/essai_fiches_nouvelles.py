@@ -275,7 +275,7 @@ def essai_repart(pg, nom):
     if p != ["ecriture", "dogmatique", "aucun", "autre", "ecriture"]:
         pb.append(f"[{nom}] répartition : classement proposé faux : {p}")
     pg.evaluate("""() => { const E = window.__DB.etudiants; [[711, 'ALPHA', 3, 1], [712, 'BETA', 3, 2], [713, 'GAMMA', 3, 3]].forEach(([id, n, a, k]) => E.push({id, nom: n, prenoms: 'Essai', annee: a, actif: true, numero: k}));
-        const D = window.__DB.travaux_tp; D.push({id: 3001, etudiant_id: 712, annee: 2, annee_academique: '2025-2026', case_tp: 'cr', directeur_id: 'ralison', directeur: 'P. Jean Désiré RALISON', etat: 'valide', note: 13});
+        const D = window.__DB.travaux_tp; D.push({id: 3001, etudiant_id: 712, annee: 2, annee_academique: '2025-2026', case_tp: 'matiere', numero: 1, directeur_id: 'ralison', directeur: 'P. Jean Désiré RALISON', etat: 'valide', note: 13});
         for (let i = 0; i < 12; i++) { E.push({id: 900 + i, nom: 'PLEIN' + i, prenoms: 'X', annee: 3, actif: true, numero: 50 + i}); D.push({id: 3100 + i, etudiant_id: 900 + i, annee: 3, annee_academique: ANNEE, case_tp: 'matiere', numero: 8, directeur_id: 'solo', directeur: 'P. Soloniaina RAKOTONDRAMANANA', matiere: 'ecriture', matiere_nom: 'Théologie de saint Marc', etat: 'en_cours'}); }
         TPD.parEtu = {}; }""")
     pg.evaluate("tpRepartDlg()")
@@ -296,7 +296,7 @@ def essai_repart(pg, nom):
     # 711 → Pneumatologie ; 712 → Pneumatologie refusé (déjà un TP avec ce professeur) ; 713 → saint Marc refusé (12 déjà)
     pg.evaluate("""() => { const v = (id, c) => { const s = document.querySelector(`dialog [data-tpr-e="${id}"] [data-tpr-c]`); s.value = c; }; v(711, '3PNE'); v(712, '3PNE'); document.querySelector('dialog [data-tpr="ok"]').click(); }""")
     pg.wait_for_timeout(800)
-    r = pg.evaluate("window.__DB.travaux_tp.filter(r => [711, 712].includes(r.etudiant_id) && r.case_tp === 'matiere').map(r => [r.etudiant_id, r.directeur_id, r.matiere, r.matiere_nom])")
+    r = pg.evaluate("window.__DB.travaux_tp.filter(r => [711, 712].includes(r.etudiant_id) && r.case_tp === 'matiere' && r.annee_academique === ANNEE).map(r => [r.etudiant_id, r.directeur_id, r.matiere, r.matiere_nom])")
     if r != [[711, "ralison", "dogmatique", "Pneumatologie"]]:
         pb.append(f"[{nom}] répartition : enregistrement faux (directeur = professeur du cours, un seul TP par professeur) : {r}")
     pg.evaluate("""() => { const s = document.querySelector('dialog [data-tpr-e="713"] [data-tpr-c]'); s.value = '3MC'; document.querySelector('dialog [data-tpr="ok"]').click(); }""")
@@ -319,8 +319,8 @@ def essai_repart(pg, nom):
     pg.evaluate("document.querySelector('dialog [data-tpr=\"fermer\"]').click()")
 
 def essai_demandes(pg, nom):
-    # l’étudiant 713 (3e année) : un compte rendu déjà fait avec P. Henri ; saint Marc (P. Solo) a déjà 12 TP en 3e année
-    pg.evaluate("""() => { window.__DB.travaux_tp.push({id: 3501, etudiant_id: 713, annee: 3, annee_academique: ANNEE, case_tp: 'cr', directeur_id: 'henri', directeur: 'P. Henri Joseph RAMASIHARISON', etat: 'en_cours'});
+    # l’étudiant 713 (3e année) : un TP de matière déjà fait avec P. Henri (v944 : le symposium et le compte rendu ne comptent plus) ; saint Marc (P. Solo) a déjà 12 TP en 3e année
+    pg.evaluate("""() => { window.__DB.travaux_tp.push({id: 3501, etudiant_id: 713, annee: 2, annee_academique: '2025-2026', case_tp: 'matiere', numero: 1, directeur_id: 'henri', directeur: 'P. Henri Joseph RAMASIHARISON', etat: 'en_cours'});
         const r0 = window.__rpc0 || sb.rpc.bind(sb); window.__rpcD = r0; sb.rpc = (n, a) => n === 'tp_places' ? Promise.resolve({data: {solo: {'3': 12}, ralison: {'3': 1}}, error: null}) : r0(n, a); TPD.parEtu = {}; }""")
     pg.evaluate("async () => { const p0 = state.profil; window.__P0 = p0; state.profil = {type: 'etudiant', id: 713, annee: 3, nom: 'GAMMA', prenoms: 'Essai'}; const z = document.createElement('div'); z.id = 'zDem'; document.body.appendChild(z); await chargerMorceau('portail'); await renderStuTpCases(z); }")
     pg.wait_for_timeout(700)
@@ -340,7 +340,7 @@ def essai_demandes(pg, nom):
             pb.append(f"[{nom}] demandes : l’étudiant peut encore choisir son directeur lui-même")
         pg.evaluate("() => { const b = document.querySelector('#zDem [data-stp^=\"m\"]'); b.querySelector('[data-stp-choix]').value = '3PNE'; b.querySelector('[data-stp-dem]').click(); }")
         pg.wait_for_timeout(700)
-        r = pg.evaluate("window.__DB.travaux_tp.filter(r => r.etudiant_id === 713 && r.case_tp === 'matiere').map(r => [r.demande_directeur, r.demande_cours, r.directeur_id || null])")
+        r = pg.evaluate("window.__DB.travaux_tp.filter(r => r.etudiant_id === 713 && r.case_tp === 'matiere' && r.annee_academique === ANNEE).map(r => [r.demande_directeur, r.demande_cours, r.directeur_id || null])")
         if r != [["ralison", "3PNE", None]]:
             pb.append(f"[{nom}] demandes : la demande de l’étudiant est mal enregistrée : {r}")
         if "en attente de la validation du Père Préfet" not in pg.evaluate("document.querySelector('#zDem').textContent"):
@@ -360,7 +360,7 @@ def essai_demandes(pg, nom):
         pb.append(f"[{nom}] demandes : demandes mal rangées (professeur, année) : {tx[:160]}")
     pg.evaluate("document.querySelector('dialog [data-tpd-ok]').click()")
     pg.wait_for_timeout(800)
-    r = pg.evaluate("window.__DB.travaux_tp.filter(r => r.etudiant_id === 713 && r.case_tp === 'matiere').map(r => [r.directeur_id, r.matiere, r.matiere_nom, r.demande_directeur])")
+    r = pg.evaluate("window.__DB.travaux_tp.filter(r => r.etudiant_id === 713 && r.case_tp === 'matiere' && r.annee_academique === ANNEE).map(r => [r.directeur_id, r.matiere, r.matiere_nom, r.demande_directeur])")
     if r != [["ralison", "dogmatique", "Pneumatologie", None]]:
         pb.append(f"[{nom}] demandes : la validation du Préfet est fausse : {r}")
     pg.evaluate("() => { const d = document.querySelector('dialog [data-tpd-f]'); d && d.click(); sb.rpc = window.__rpcD; }")
@@ -422,6 +422,10 @@ def essai_toutes_feuilles(pg, nom):
     r = pg.evaluate("(L) => ['60 – Sidoni', '70 ? – Faly', 'Sidoni (60)', 'Faly 70', '61', 'Etienne 36-', '60 – Faly', 'n° 49', 'Bertrand*'].map(t => { const x = tprTrouverEtu(t, L); return [x.etat, x.e ? x.e.id : null]; })", pg.evaluate("() => " + L))
     if r != [["ok", 1], ["doute", 2], ["ok", 1], ["ok", 2], ["ok", 5], ["absent", None], ["doute", 1], ["ok", 3], ["absent", None]]:
         pb.append(f"[{nom}] toutes feuilles : numéros mal lus : {r}")
+    # v944 : directeurs du symposium et du compte rendu d’après la règle du 10 décembre 2026
+    r = pg.evaluate("() => { const g = {sympo_limite: {2: 40}}; return [tpDirDesigne(g, 3, 5, 'symposium'), tpDirDesigne(g, 2, 40, 'symposium'), tpDirDesigne(g, 2, 41, 'symposium'), tpDirDesigne(g, 1, 2, 'symposium'), tpDirDesigne(g, 2, null, 'symposium'), tpDirDesigne({}, 2, 3, 'symposium'), tpDirDesigne(g, 3, 1, 'cr'), tpDirDesigne(g, 2, 1, 'matiere')]; }")
+    if r != ["rafidison", "rafidison", "rodolphe", "rodolphe", None, None, "rodolphe", None]:
+        pb.append(f"[{nom}] directeurs du symposium et du compte rendu mal donnés : {r}")
     # v943 : un seul mot qui n’est que le début d’un prénom (« Thie » pour Thierry) reste « à vérifier » ; un prénom entier reste « sûr »
     r = pg.evaluate("(L) => ['Fulg', 'Olivier', 'Fulgence'].map(t => { const x = tprTrouverEtu(t, L); return [x.etat, x.e ? x.e.id : null]; })", pg.evaluate("() => " + L))
     if r != [["doute", 6], ["ok", 5], ["ok", 6]]:
