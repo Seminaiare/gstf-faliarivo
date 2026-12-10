@@ -16,17 +16,30 @@
    Messages envoyés : {type:"chargement", charge, total} · {type:"avance", id, p} ·
                       {type:"lu", id, lignes:[{texte, mots:[{t,c}], c}], tableau:[[cellule…]…]|null, rotation} ·
                       {type:"erreur", id, message} */
-const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.bundle.min.mjs";
-const ORT_WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+// v955 : comme les bibliothèques du site (SRI), le moteur ONNX et les modèles sont comparés à leur empreinte SHA-256
+// (relevée le 10 décembre 2026) avant de servir, même quand ils viennent du cache ; un fichier modifié est refusé.
+const ORT = { url: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.bundle.min.mjs", sha: "e53392ea5f0e654acf1866c16564b340661ed5d238f692c3c2bd40b940f924a2" };
+const ORT_MJS = { url: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort-wasm-simd-threaded.mjs", sha: "30dd851d9c00622940500f71ddd2ff8820c5cb65270816080175b958705385a8" };
+const ORT_WASM = { url: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort-wasm-simd-threaded.wasm", sha: "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4" };
 const DEPOT = "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/";
-const FICHIERS = { det: DEPOT + "detection/v3/det.onnx", rec: DEPOT + "languages/latin/rec.onnx", cles: DEPOT + "languages/latin/dict.txt" };
+const FICHIERS = {
+  det: { url: DEPOT + "detection/v3/det.onnx", sha: "ee40e80071ba3a320d4efda75f3e22047a7d049e9bf7bcaaf9daea23fc21b935" },
+  rec: { url: DEPOT + "languages/latin/rec.onnx", sha: "614ffc2d6d3902d360fad7f1b0dd455ee45e877069d14c4e51a99dc4ef144409" },
+  cles: { url: DEPOT + "languages/latin/dict.txt", sha: "3c0a8a79b612653c25f765271714f71281e4e955962c153e272b7b8c1d2b13ff" },
+};
 const COTE_DET = 1600, H_REC = 48;
 let ort = null, det = null, rec = null, CLES = null, pret = null;
 
-async function telecharger(url, suivi) {
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+const conforme = async (b, sha) => hex(await crypto.subtle.digest("SHA-256", b)) === sha;
+
+async function telecharger(f, suivi) {
   let cache = null;
-  try { cache = await caches.open("gstf-lecture-v1"); const r = await cache.match(url); if (r) return new Uint8Array(await r.arrayBuffer()); } catch (e) { cache = null; }
-  const r = await fetch(url);
+  try {
+    cache = await caches.open("gstf-lecture-v1"); const r = await cache.match(f.url);
+    if (r) { const b = new Uint8Array(await r.arrayBuffer()); if (await conforme(b, f.sha)) return b; await cache.delete(f.url); }
+  } catch (e) { cache = null; }
+  const r = await fetch(f.url);
   if (!r.ok) throw new Error("téléchargement impossible (" + r.status + ")");
   const total = Number(r.headers.get("content-length")) || 0, parts = [];
   let n = 0;
@@ -35,18 +48,22 @@ async function telecharger(url, suivi) {
     for (;;) { const { done, value } = await lec.read(); if (done) break; parts.push(value); n += value.length; suivi(n, total); }
   } else { const b = new Uint8Array(await r.arrayBuffer()); parts.push(b); n = b.length; }
   const out = new Uint8Array(n); let o = 0; parts.forEach((p) => { out.set(p, o); o += p.length; });
-  if (cache) { try { await cache.put(url, new Response(out.slice())); } catch (e) { /* cache plein : tant pis */ } }
+  if (!(await conforme(out, f.sha))) throw new Error("fichier modifié en chemin (empreinte fausse) : refusé par sécurité");
+  if (cache) { try { await cache.put(f.url, new Response(out.slice())); } catch (e) { /* cache plein : tant pis */ } }
   return out;
 }
 
 function preparer() {
   if (pret) return pret;
   pret = (async () => {
-    ort = await import(ORT);
-    ort.env.wasm.wasmPaths = ORT_WASM;
-    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
     const charge = {};
-    const suivi = (k) => (c, t) => { charge[k] = [c, t || c]; const s = Object.values(charge).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]); self.postMessage({ type: "chargement", charge: s[0], total: Math.max(s[1], 10.3e6) }); };
+    const suivi = (k) => (c, t) => { charge[k] = [c, t || c]; const s = Object.values(charge).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]); self.postMessage({ type: "chargement", charge: s[0], total: Math.max(s[1], 21.5e6) }); };
+    const mjs = await telecharger(ORT, suivi("o"));
+    const u = URL.createObjectURL(new Blob([mjs], { type: "text/javascript" }));
+    try { ort = await import(u); } finally { URL.revokeObjectURL(u); }
+    const [fab, bin] = await Promise.all([telecharger(ORT_MJS, suivi("m")), telecharger(ORT_WASM, suivi("w"))]);
+    ort.env.wasm.wasmPaths = { mjs: URL.createObjectURL(new Blob([fab], { type: "text/javascript" })), wasm: URL.createObjectURL(new Blob([bin], { type: "application/wasm" })) };
+    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
     const [d, r, k] = await Promise.all([telecharger(FICHIERS.det, suivi("d")), telecharger(FICHIERS.rec, suivi("r")), telecharger(FICHIERS.cles, suivi("k"))]);
     det = await ort.InferenceSession.create(d, { executionProviders: ["wasm"] });
     rec = await ort.InferenceSession.create(r, { executionProviders: ["wasm"] });
@@ -234,7 +251,11 @@ async function lirePage(src, id, debut, part, boites) {
   // et, feuille trouvée ou non : un petit morceau collé au bord de la photo (4 %) est presque toujours hors de la feuille
   const W = src.width, H = src.height;
   boites = boites.filter((b) => b.w > 0.15 * W || (b.cx > 0.04 * W && b.cx < 0.96 * W && b.cy > 0.025 * H && b.cy < 0.975 * H));
+  // v955 : on juge sur les lignes longues seulement ; les petits blocs (« N° 20 », un chiffre) sont toujours mis à l’horizontale
+  // et faisaient croire à une page droite (feuille couchée avec une colonne de numéros : essai_lecture.py, cas « couchee »)
+  const longues = boites.filter((b) => b.w >= 2.5 * b.h);
   if (boites.length >= 5 && boites.filter((b) => b.vert).length > 0.6 * boites.length) return { couchee: true };
+  if (longues.length >= 4 && longues.filter((b) => b.vert).length > 0.6 * longues.length) return { couchee: true };
   // interligne : écart vertical entre une ligne et la suivante DANS LA MÊME COLONNE (elles se chevauchent en largeur)
   const gaps = [];
   boites.forEach((b) => {

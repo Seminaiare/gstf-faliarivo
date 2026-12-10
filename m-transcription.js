@@ -9,19 +9,79 @@
          une seule fois (40, 80 ou 250 Mo selon la qualité choisie), puis il est gardé par le navigateur.
    - Enregistrer : avec un compte, dans la table « transcriptions » (SQL 297 : chacun ne voit que les siennes) ;
      sans compte, ou si la table n’existe pas encore, sur cet appareil seulement (localStorage « gstf-transcriptions »).
-   - Rien n’est enregistré sans le bouton « Enregistrer ». */
+   - Rien n’est enregistré sans le bouton « Enregistrer ».
+   v955 :
+   - Langue « Détecter toute seule » (par défaut). Audio : l’ouvrier dit la langue entendue ; s’il n’est pas sûr
+     (moins de 75 %), il s’arrête et l’on demande de choisir. Texte, PDF, Word, photo : la langue du texte obtenu
+     est reconnue ici (mots outils et orthographe), et affichée sous le choix de la langue.
+   - Malagasy parlé : la reconnaissance de la voix ne le connaît pas (essais du 10 décembre 2026 : presque tous les mots
+     faux, même en « Précise ») ; on le dit et on ne lance pas une écoute inutile.
+   - Téléphone prêté (PAS_A_MOI) : rien n’est gardé dans l’appareil, seulement jusqu’à la fermeture de l’onglet.
+     Avec un compte, la copie de secours sur l’appareil a sa propre clé, effacée à la déconnexion (oublierAppareil).
+   - « ＋ Nouveau texte » demande une confirmation (deux touches) si le texte n’est pas enregistré.
+   - Mots mal lus : surlignés en jaune dans le Word et le PDF (le [?] disparaît) ; « Télécharger en Excel » pour les tableaux,
+     avec une note sur chaque case à vérifier ; feuille de travaux pratiques reconnue : l’administration l’ouvre
+     directement dans la répartition des TP.
+   - Petits téléphones (4 Go de mémoire ou moins) : images réduites à 2400 points, qualité « Précise » retirée. */
 (() => {
   "use strict";
   const CLE_LOCAL = "gstf-transcriptions";
   const MAX_LOCAL = 30;
   const MAX_AUDIO_MO = 150;
   const BLOC_S = 28; // la fenêtre d’écoute de Whisper est de 30 secondes : des morceaux de 28 s au plus, coupés sur un silence
-  const LANGUES = [["fr", "Français"], ["mg", "Malagasy"], ["it", "Italien"], ["en", "Anglais"], ["la", "Latin"]];
-  const QUALITES = [["rapide", "Rapide (téléchargement de 40 Mo la première fois)"], ["equilibre", "Équilibrée (80 Mo la première fois)"], ["precis", "Précise, plus lente (250 Mo la première fois)"]];
+  const CLE_COMPTE = "gstf-transcriptions-compte"; // copie de secours d’un membre (sans Internet) : effacée à la déconnexion
+  const LANGUES = [["auto", "Détecter toute seule"], ["fr", "Français"], ["mg", "Malagasy"], ["it", "Italien"], ["en", "Anglais"], ["la", "Latin"]];
+  const QUALITES = [["rapide", "Rapide (40 Mo)"], ["equilibre", "Équilibrée (80 Mo)"], ["precis", "Précise (250 Mo, plus lente)"]];
+  const NOMS_LANGUES = { fr: "français", mg: "malgache", it: "italien", en: "anglais", la: "latin" };
+  const petitAppareil = () => { try { return Number(navigator.deviceMemory || 8) <= 4; } catch (e) { return false; } };
+  const pasAMoi = () => { try { return typeof PAS_A_MOI === "function" && PAS_A_MOI(); } catch (e) { return false; } };
+  const admin = () => { try { return typeof isAdmin === "function" && isAdmin(); } catch (e) { return false; } };
+  const MG_AUDIO = "La reconnaissance de la voix ne connaît pas encore le malagasy : le texte serait presque entièrement faux (essais du 10 décembre 2026, même en qualité « Précise »). Pour un audio en malagasy, écrivez le texte vous-même dans la zone « Texte ». Les lettres, PDF, Word et photos en malagasy se lisent bien.";
   const LIB_DOCX = "https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js";
   const LIB_PDF = "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";
 
-  const S = { fichiers: [], enCours: false, ouvrier: null, arret: false, enreg: null, idBase: null, idLocal: null, source: "" };
+  const S = { fichiers: [], enCours: false, ouvrier: null, arret: false, enreg: null, idBase: null, idLocal: null, source: "", modifie: false, lues: [] };
+
+  /* ---------- Langue d’un texte (v955) : mots outils et orthographe ; essais : 16 textes sur 16 bien reconnus ---------- */
+  const MOTS_OUTILS = {
+    fr: "le la les de des du un une et est en que qui dans pour pas sur au aux il elle nous vous ils ce cette se sont par plus avec son sa ses mais ou comme tout être a été leur leurs on ne",
+    mg: "ny sy dia amin ary izay fa ho no an tsy ireo io ity koa izy mba hoe ka nefa raha efa satria mbola tamin ao eto aho isika ianao azy rehetra tokoa manao misy ihany avy",
+    it: "il lo la gli le di del della dei delle un una e è che per non con sono come più anche ma questo questa nel nella al alla ci si da dal dalla",
+    en: "the of and to in is that it for was on are with as be this by at from or an have not they which you his her we",
+    la: "et in est ad cum non sed ut qui quae quod per sunt esse enim autem nos vos sicut ab ex de super eius eorum atque deus dei domini",
+  };
+  const ENS_OUTILS = Object.fromEntries(Object.entries(MOTS_OUTILS).map(([k, v]) => [k, new Set(v.split(" "))]));
+  function langueDe(texte) {
+    const t = String(texte || "").toLowerCase().replace(/\[\?\]/g, " ");
+    const mots = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z']+/).flatMap((m) => m.split("'")).filter((m) => m.length > 0);
+    if (mots.length < 4) return null;
+    const sc = {}; for (const k in ENS_OUTILS) sc[k] = 0;
+    mots.forEach((m) => { for (const k in ENS_OUTILS) if (ENS_OUTILS[k].has(m)) sc[k] += 1; });
+    // le malgache n’a ni c, q, u, w, x ; « an’ », « ny », finales -ana, -ina, -tra, -dra, -tsy
+    const lettres = t.replace(/[^a-z]/g, ""), n = Math.max(1, lettres.length), sans = (lettres.match(/[cquwx]/g) || []).length / n;
+    sc.mg += mots.length * (sans < 0.004 ? 0.12 : 0) + (t.match(/\b(an'|amin'|ho an'|ny)\b/g) || []).length * 0.5 + (t.match(/(ana|ina|tra|dra|tsy|ts[aeio])\b/g) || []).length * 0.05;
+    sc.fr += (t.match(/[éèêàç]|\bqu|eau|oux|\bl'|\bd'/g) || []).length * 0.2;
+    sc.it += (t.match(/\b(della|degli|zione|zioni|gli|chi|che)\b|zion/g) || []).length * 0.4;
+    sc.en += (t.match(/\b(the|th\w+|ing)\b|ing\b/g) || []).length * 0.3;
+    sc.la += (t.match(/(orum|arum|ibus|ae\b|um\b|tur\b|que\b)/g) || []).length * 0.25;
+    const tri = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+    if (tri[0][1] < 1) return null;
+    return { code: tri[0][0], sur: tri[0][1] >= 2 * Math.max(tri[1][1], 0.5) && tri[0][1] >= 3 };
+  }
+  /* Les langues d’un texte : la principale, puis celles d’au moins un paragraphe sur cinq. */
+  function languesDuTexte(t) {
+    const g = langueDe(t);
+    if (!g) return null;
+    const par = String(t).split(/\n\s*\n/).map(langueDe).filter((x) => x && x.sur), compte = {};
+    par.forEach((x) => { compte[x.code] = (compte[x.code] || 0) + 1; });
+    const autres = Object.keys(compte).filter((k) => k !== g.code && compte[k] >= Math.max(1, par.length / 5));
+    return { code: g.code, sur: g.sur, autres };
+  }
+  function montrerLangue(txt) {
+    const z = $t("#trLangueVue");
+    if (!z) return;
+    z.textContent = txt || ""; z.hidden = !txt;
+  }
   const $t = (sel) => document.querySelector("#trApp " + sel);
   /* Nom d’un fichier, pour les messages : ils passent par toast() (qui protège avec esc) ou par textContent, jamais dans le HTML. */
   const nomDe = (fi, defaut) => String((fi && fi["name"]) || defaut || "enregistrement");
@@ -52,9 +112,11 @@
               <select class="field" id="trLangue">${LANGUES.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select>
             </label>
             <label class="text-sm">Qualité de l’écoute (audio)
-              <select class="field" id="trQualite">${QUALITES.map(([v, l]) => `<option value="${v}"${v === "equilibre" ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
+              <select class="field" id="trQualite">${QUALITES.filter(([v]) => !(v === "precis" && petitAppareil())).map(([v, l]) => `<option value="${v}"${v === (petitAppareil() ? "rapide" : "equilibre") ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
             </label>
           </div>
+          <p class="text-xs mt-2 tr-langue-vue" id="trLangueVue" role="status" hidden></p>
+          ${petitAppareil() ? `<p class="text-xs text-muted mt-1">Sur ce téléphone, la qualité « Précise » est retirée : elle demande trop de mémoire.</p>` : ""}
           <div class="tr-boutons mt-4">
             <button type="button" class="btn" id="trLancer" disabled>▶ Transcrire</button>
             <button type="button" class="btn btn-ghost btn-sm" id="trArreter" hidden>■ Arrêter</button>
@@ -78,6 +140,7 @@
             <button type="button" class="btn btn-sm" id="trCopier">📋 Copier</button>
             <button type="button" class="btn btn-sm" id="trWord">📄 Télécharger en Word</button>
             <button type="button" class="btn btn-sm" id="trPdf">📕 Télécharger en PDF</button>
+            <button type="button" class="btn btn-sm" id="trExcel" hidden>📊 Télécharger en Excel</button>
             <button type="button" class="btn btn-ghost btn-sm" id="trWhatsapp">💬 WhatsApp</button>
             <button type="button" class="btn btn-ghost btn-sm" id="trEmail">✉️ Email</button>
             <button type="button" class="btn btn-ghost btn-sm" id="trPartager" hidden>📤 Partager le PDF</button>
@@ -85,6 +148,7 @@
             <button type="button" class="btn btn-ghost btn-sm" id="trNouveau">＋ Nouveau texte</button>
           </div>
           <p class="text-xs text-muted mt-2" id="trOuEnreg"></p>
+          <div class="tr-tp mt-3" id="trTp" hidden></div>
         </div>
       </div>
       <div class="tr-carte mt-6">
@@ -109,18 +173,27 @@
     $t("#trLancer").addEventListener("click", lancer);
     $t("#trArreter").addEventListener("click", arreter);
     const tx = $t("#trTexte");
-    tx.addEventListener("input", majBoutons);
-    $t("#trTitre").addEventListener("input", majBoutons);
+    tx.addEventListener("input", () => { S.modifie = true; majBoutons(); });
+    $t("#trTitre").addEventListener("input", () => { S.modifie = true; majBoutons(); });
     $t("#trCopier").addEventListener("click", copier);
     $t("#trWord").addEventListener("click", () => sortir(versWord));
     $t("#trPdf").addEventListener("click", () => sortir(versPdf));
+    $t("#trExcel").addEventListener("click", () => sortir(versExcel));
     $t("#trWhatsapp").addEventListener("click", whatsapp);
     $t("#trEmail").addEventListener("click", email);
     $t("#trPartager").addEventListener("click", partager);
     $t("#trEnregistrer").addEventListener("click", enregistrer);
-    $t("#trNouveau").addEventListener("click", () => {
-      tx.value = ""; $t("#trTitre").value = ""; S.idBase = null; S.idLocal = null; S.source = "";
-      S.fichiers = []; f.value = ""; majChoisis(); majBoutons(); tx.focus();
+    $t("#trNouveau").addEventListener("click", (e) => {
+      const b = e.currentTarget;
+      // v955 : un texte pas encore enregistré ne s’efface pas d’une seule touche
+      if (S.modifie && texteActuel() && !b.dataset.sur) {
+        b.dataset.sur = "1"; b.textContent = "Effacer sans enregistrer ?"; b.classList.add("text-bad");
+        setTimeout(() => { if (b.isConnected) { delete b.dataset.sur; b.textContent = "＋ Nouveau texte"; b.classList.remove("text-bad"); } }, 6000);
+        return;
+      }
+      delete b.dataset.sur; b.textContent = "＋ Nouveau texte"; b.classList.remove("text-bad");
+      tx.value = ""; $t("#trTitre").value = ""; S.idBase = null; S.idLocal = null; S.source = ""; S.modifie = false; S.lues = [];
+      S.fichiers = []; f.value = ""; montrerLangue(""); $t("#trTp").hidden = true; majChoisis(); majBoutons(); tx.focus();
     });
     try {
       const fichierTest = new File(["x"], "x.pdf", { type: "application/pdf" });
@@ -176,8 +249,10 @@
     const c = $t("#trCompte");
     if (c) c.textContent = n + (n > 1 ? " mots" : " mot") + (t ? " · " + t.length.toLocaleString("fr-FR") + " caractères" : "");
     document.querySelectorAll("#trSorties button").forEach((b) => { if (b.id !== "trNouveau") b.disabled = !t.trim(); });
+    const xl = $t("#trExcel");
+    if (xl) xl.hidden = !blocs(t).some((b) => b.tableau);
     const o = $t("#trOuEnreg");
-    if (o) o.textContent = membre() ? "« Enregistrer » garde le texte dans votre compte : vous seul le voyez, sur tous vos appareils." : "Sans compte, « Enregistrer » garde le texte sur cet appareil seulement.";
+    if (o) o.textContent = membre() ? "« Enregistrer » garde le texte dans votre compte : vous seul le voyez, sur tous vos appareils." : pasAMoi() ? "Téléphone prêté : « Enregistrer » garde le texte seulement jusqu’à la fermeture de cet onglet. Téléchargez-le en Word ou en PDF pour le garder." : "Sans compte, « Enregistrer » garde le texte sur cet appareil seulement.";
   }
 
   function avance(p, txt) {
@@ -232,7 +307,16 @@
   async function lancer() {
     if (S.enCours || !S.fichiers.length) return;
     const langue = $t("#trLangue").value, qualite = $t("#trQualite").value;
+    if (langue === "mg" && S.fichiers.some((fi) => genre(fi) === "audio")) {
+      montrerLangue("⚠️ " + MG_AUDIO);
+      avance(0, "⚠️ Audio en malagasy : écoute non lancée.");
+      toast("Audio en malagasy", MG_AUDIO, "warn");
+      return;
+    }
     S.enCours = true; S.arret = false;
+    montrerLangue("");
+    S.langueAudio = null;
+    const lues = [];
     $t("#trLancer").disabled = true; $t("#trArreter").hidden = false;
     const tx = $t("#trTexte");
     const morceaux = [];
@@ -253,6 +337,7 @@
         else if (g === "ancienword") throw new Error(`« ${nomDe(fi)} » est un ancien fichier Word (.doc) : ouvrez-le dans Word et faites « Enregistrer sous » au format .docx, ou faites-en une photo ou un PDF.`);
         else throw new Error(`« ${nomDe(fi)} » : format non reconnu. Choisissez un audio, une vidéo, une photo, un PDF ou un fichier Word (.docx).`);
         t = paragraphes(t);
+        if (g === "photo" || g === "pdf") lues.push(fi);
         if (t) morceaux.push(S.fichiers.length > 1 && g !== "photo" ? `— ${nomDe(fi)} —\n\n${t}` : t);
       }
       if (S.arret) { avance(0, "Arrêté."); return; }
@@ -263,6 +348,14 @@
         return;
       }
       tx.value = tx.value.trim() ? tx.value.trimEnd() + "\n\n" + texte : texte;
+      S.modifie = true;
+      S.lues = lues;
+      // la langue : celle entendue pour un audio, sinon celle du texte obtenu
+      const lg = languesDuTexte(texte);
+      if (S.langueAudio && genres.size === 1) montrerLangue(`Langue entendue : ${NOMS_LANGUES[S.langueAudio.code] || S.langueAudio.code} (sûr à ${Math.round(S.langueAudio.p * 100)} %).`);
+      else if (lg && !lg.sur) montrerLangue(`Langue : pas nette (surtout des noms, ou un texte court) ; peut-être du ${NOMS_LANGUES[lg.code]}.`);
+      else if (lg) montrerLangue(`Langue détectée : ${NOMS_LANGUES[lg.code]}${lg.autres.length ? ", avec un peu de " + lg.autres.map((k) => NOMS_LANGUES[k]).join(" et de ") : ""}.`);
+      feuilleTp(texte, lues);
       const douteux = (texte.match(/\[\?\]/g) || []).length;
       S.source = [...genres].filter(Boolean).join("+") || "texte";
       if (!$t("#trTitre").value.trim()) $t("#trTitre").value = titreDepuis(S.fichiers[0]);
@@ -349,7 +442,8 @@
   async function lireImage(src, prog, nom) {
     let bmp = await imageDe(src);
     const L = Math.max(bmp.width, bmp.height);
-    if (L > 3200) { const k = 3200 / L; bmp = await createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * k), resizeHeight: Math.round(bmp.height * k), resizeQuality: "high" }); }
+    const COTE = petitAppareil() ? 2400 : 3200; // v955 : moins de mémoire sur les petits téléphones
+    if (L > COTE) { const k = COTE / L; bmp = await createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * k), resizeHeight: Math.round(bmp.height * k), resizeQuality: "high" }); }
     if (!S.lecteur) {
       try { S.lecteur = new Worker("/lecture-ouvrier.js?v=" + (((window.GSTF_EMP || {})["lecture-ouvrier.js"]) || (window.GSTF_V || "")), { type: "module" }); }
       catch (e) { throw new Error("Ce navigateur ne permet pas la lecture des images sur l’appareil. Essayez avec Chrome, Edge ou Safari à jour."); }
@@ -488,6 +582,15 @@
           if (m.total) fichiers[m.fichier] = [m.charge, m.total];
           const t = Object.values(fichiers).reduce((a, [c, n]) => [a[0] + c, a[1] + n], [0, 0]);
           if (t[1] > 2e6) prog(Math.round(t[0] / t[1] * 100), `Téléchargement du modèle de la voix (une seule fois) : ${Math.round(t[0] / 1048576)} Mo sur ${Math.round(t[1] / 1048576)} Mo…`);
+        } else if (m.type === "langue") {
+          S.langueAudio = { code: m.code, p: m.p };
+          prog(0, `Langue entendue : ${NOMS_LANGUES[m.code] || m.code} (${Math.round(m.p * 100)} %). Écoute du son de ${min} min…`);
+        } else if (m.type === "langue_incertaine") {
+          S.rejeter = null;
+          const p = m.probs || {}, deux = Object.keys(p).filter((k) => k !== "mg").sort((a, b) => p[b] - p[a]).slice(0, 2);
+          const txt = `La langue de « ${nomDe(fi)} » n’est pas reconnue avec assez d’assurance (peut-être ${deux.map((k) => NOMS_LANGUES[k] + " " + Math.round(p[k] * 100) + " %").join(", ")}, ou du malgache). Choisissez la langue dans « Langue du document », puis touchez « Transcrire ».`;
+          montrerLangue("⚠️ " + txt + " Si c’est du malagasy : " + MG_AUDIO);
+          ko(new Error(txt));
         } else if (m.type === "pret") {
           ecoute = Date.now();
           prog(0, `Écoute du son de ${min} min… (cela prend souvent autant de temps que le son lui-même ; gardez cette page ouverte)`);
@@ -549,21 +652,89 @@
     });
   }
 
+  /* v955 : un texte en morceaux [texte, douteux] : « mot[?] » devient « mot » surligné en jaune */
+  const DOUTEUX = /(\S+?)\[\?\]/g;
+  function morceauxDe(s) {
+    const out = []; let i = 0, m;
+    DOUTEUX.lastIndex = 0;
+    while ((m = DOUTEUX.exec(s))) { if (m.index > i) out.push([s.slice(i, m.index), false]); out.push([m[1], true]); i = m.index + m[0].length; }
+    if (i < s.length) out.push([s.slice(i), false]);
+    return out;
+  }
+  const aDouteux = (t) => /\S\[\?\]/.test(t);
+  const LEGENDE = "Les mots surlignés en jaune ont été mal lus : vérifiez-les sur l’original.";
+
   async function versWord() {
     await chargerScript(LIB_DOCX);
     const D = window.docx, t = texteActuel();
-    const run = (s, o) => new D.TextRun({ text: s, font: "Calibri", size: 24, ...(o || {}) });
-    const enfants = [new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [run(titreActuel(), { bold: true, size: 32 })], spacing: { after: 240 } })];
+    const run1 = (s, o) => new D.TextRun({ text: s, font: "Calibri", size: 24, ...(o || {}) });
+    // une ligne du texte peut donner plusieurs morceaux (mots surlignés) : le saut de ligne va sur le premier
+    const run = (s, o) => { const mc = morceauxDe(String(s)); if (mc.length < 2 && !(mc[0] && mc[0][1])) return run1(s, o); return mc.map(([x, d], k) => run1(x, { ...(o || {}), ...(k && o && o.break ? { break: 0 } : {}), ...(d ? { highlight: "yellow" } : {}) })); };
+    const runs = (l) => [].concat(...l);
+    const enfants = [new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [run1(titreActuel(), { bold: true, size: 32 })], spacing: { after: 240 } })];
     const B = blocs(t), large = B.some((b) => b.tableau && b.n >= 5);
     B.forEach((b) => {
-      if (!b.tableau) { enfants.push(new D.Paragraph({ spacing: { after: 160 }, children: b.lignes.map((x, i) => run(x, i ? { break: 1 } : {})) })); return; }
-      enfants.push(new D.Table({ width: { size: 100, type: D.WidthType.PERCENTAGE }, rows: b.rangs.map((r) => new D.TableRow({ children: r.map((c) => new D.TableCell({ children: [new D.Paragraph({ children: [run(c, { size: 20 })] })] })) })) }));
+      if (!b.tableau) { enfants.push(new D.Paragraph({ spacing: { after: 160 }, children: runs(b.lignes.map((x, i) => run(x, i ? { break: 1 } : {}))) })); return; }
+      enfants.push(new D.Table({ width: { size: 100, type: D.WidthType.PERCENTAGE }, rows: b.rangs.map((r) => new D.TableRow({ children: r.map((c) => new D.TableCell({ children: [new D.Paragraph({ children: runs([run(c, { size: 20 })]) })] })) })) }));
       enfants.push(new D.Paragraph({ children: [] }));
     });
-    enfants.push(new D.Paragraph({ spacing: { before: 360 }, children: [run(mention(), { italics: true, size: 18, color: "777777" })] }));
+    if (aDouteux(t)) enfants.push(new D.Paragraph({ spacing: { before: 240 }, children: [run1(LEGENDE, { size: 18, highlight: "yellow" })] }));
+    enfants.push(new D.Paragraph({ spacing: { before: 360 }, children: [run1(mention(), { italics: true, size: 18, color: "777777" })] }));
     const proprietes = large ? { page: { size: { orientation: D.PageOrientation.LANDSCAPE } } } : {};
     const doc = new D.Document({ creator: "Grand Séminaire de Faliarivo", title: titreActuel(), sections: [{ properties: proprietes, children: enfants }] });
     return [nomFichier() + ".docx", await D.Packer.toBlob(doc)];
+  }
+
+  /* v955 : les tableaux en Excel, une feuille par tableau ; une case mal lue porte une note « à vérifier » */
+  async function versExcel() {
+    await chargerScript(LIBS_IMPORT.xlsx);
+    const B = blocs(texteActuel()).filter((b) => b.tableau);
+    if (!B.length) throw new Error("Aucun tableau dans le texte.");
+    const wb = XLSX.utils.book_new();
+    B.forEach((b, i) => {
+      const ws = XLSX.utils.aoa_to_sheet(b.rangs.map((r) => r.map((c) => c.replace(/\[\?\]/g, ""))));
+      b.rangs.forEach((r, y) => r.forEach((c, x) => {
+        if (!aDouteux(c)) return;
+        const cel = ws[XLSX.utils.encode_cell({ r: y, c: x })];
+        if (cel) { cel.c = [{ a: "GSTF", t: "Mal lu : à vérifier sur l’original (" + c.match(DOUTEUX).map((m) => m.replace("[?]", "")).join(", ") + ")." }]; cel.c.hidden = true; }
+      }));
+      ws["!cols"] = Array.from({ length: b.n }, (_, x) => ({ wch: Math.min(45, Math.max(6, ...b.rangs.map((r) => (r[x] || "").length + 2))) }));
+      XLSX.utils.book_append_sheet(wb, ws, B.length > 1 ? "Tableau " + (i + 1) : "Tableau");
+    });
+    const sortie = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    return [nomFichier() + ".xlsx", new Blob([sortie], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })];
+  }
+
+  /* v955 : une feuille de travaux pratiques (T.P., numéros) : l’administration l’ouvre dans la répartition des TP. */
+  function feuilleTp(texte, lues) {
+    const z = $t("#trTp");
+    if (!z) return;
+    const nums = (texte.match(/(?:^|\s)N?°?\s?\d{1,3}(?=\s|$)/gm) || []).length;
+    const tp = /\bT\.?\s?P\.?\b|travaux\s+pratiques/i.test(texte) && nums >= 5 && lues.length > 0;
+    z.hidden = !tp;
+    if (!tp) return;
+    if (admin()) {
+      z.innerHTML = `<p class="text-sm">Cette feuille ressemble à une liste de travaux pratiques.</p><button type="button" class="btn btn-sm mt-2" id="trVersTp">📋 Ouvrir dans la répartition des TP</button>`;
+      z.querySelector("#trVersTp").addEventListener("click", () => versTp(lues));
+    } else {
+      z.innerHTML = `<p class="text-sm text-muted">Cette feuille ressemble à une liste de travaux pratiques. L’administration peut la lire directement dans Administration › Année › Travaux pratiques, avec « Lire une feuille ».</p>`;
+    }
+  }
+  async function versTp(lues) {
+    try {
+      if (typeof chargerEspace === "function") await chargerEspace();
+      if (typeof tpRepartDlg !== "function") throw new Error("La répartition des TP n’est pas disponible.");
+      await tpRepartDlg();
+      let champ = null;
+      for (let k = 0; k < 50 && !champ; k++) { champ = document.querySelector('input[data-tpr="lire"]'); if (!champ) await new Promise((r) => setTimeout(r, 100)); }
+      if (!champ) return;
+      const dt = new DataTransfer();
+      lues.forEach((fi) => dt.items.add(fi));
+      champ.files = dt.files;
+      champ.dispatchEvent(new Event("change", { bubbles: true }));
+    } catch (e) {
+      toast("Répartition des TP", "Ouvrez Administration › Année › Travaux pratiques, puis « Lire une feuille » avec la même photo.", "warn");
+    }
   }
 
   const mention = () => `Transcription du ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}, faite sur le site du Grand Séminaire de Faliarivo. À relire avant tout usage.`;
@@ -578,9 +749,19 @@
     const B = blocs(texteActuel()), large = B.some((b) => b.tableau && b.n >= 5);
     const W = large ? 841.89 : 595.28, H = large ? 595.28 : 841.89, M = large ? 40 : 62, L = W - 2 * M;
     let page = doc.addPage([W, H]), y = H - M;
+    // v955 : un mot mal lu (« mot[?] ») est écrit sans [?], sur un fond jaune
+    const ecrire = (s, x0, y0, taille, police) => {
+      let x = x0;
+      morceauxDe(s).forEach(([m, d]) => {
+        const l = police.widthOfTextAtSize(m, taille);
+        if (d) page.drawRectangle({ x: x - 0.5, y: y0 - taille * 0.22, width: l + 1, height: taille * 1.12, color: rgb(1, 0.93, 0.3) });
+        page.drawText(m, { x, y: y0, size: taille, font: police, color: rgb(0.1, 0.1, 0.1) });
+        x += l;
+      });
+    };
     const ligne = (s, police, taille, ecart) => {
       if (y - taille < M + 20) { page = doc.addPage([W, H]); y = H - M; }
-      page.drawText(s, { x: M, y: y - taille, size: taille, font: police, color: rgb(0.1, 0.1, 0.1) });
+      ecrire(s, M, y - taille, taille, police);
       y -= ecart;
     };
     const coupe = (s, police, taille, larg) => {
@@ -608,13 +789,14 @@
         if (y - hr < M + 20) { page = doc.addPage([W, H]); y = H - M; }
         cel.forEach((ls, j) => {
           page.drawRectangle({ x: M + j * lc, y: y - hr, width: lc, height: hr, borderColor: rgb(0.6, 0.6, 0.6), borderWidth: 0.5 });
-          ls.forEach((s, k) => { if (s) page.drawText(s, { x: M + j * lc + P, y: y - P - (k + 1) * E + 3, size: T, font: f, color: rgb(0.1, 0.1, 0.1) }); });
+          ls.forEach((s, k) => { if (s) ecrire(s, M + j * lc + P, y - P - (k + 1) * E + 3, T, f); });
         });
         y -= hr;
       });
       y -= 12;
     });
     y -= 10;
+    if (aDouteux(texteActuel())) { const yl = y; coupe(LEGENDE, f, 9).forEach((s) => ligne(s, f, 9, 12)); page.drawRectangle({ x: M - 2, y: y + 1, width: 4, height: yl - y - 2, color: rgb(1, 0.85, 0.1) }); y -= 4; }
     coupe(mention(), fi, 9).forEach((s) => ligne(s, fi, 9, 12));
     const pages = doc.getPages();
     pages.forEach((p, i) => { if (pages.length > 1) p.drawText(`${i + 1} / ${pages.length}`, { x: W / 2 - 10, y: M / 2, size: 9, font: f, color: rgb(0.45, 0.45, 0.45) }); });
@@ -647,21 +829,25 @@
   }
 
   /* ---------- Enregistrer ---------- */
-  function lireLocal() { try { const l = JSON.parse(localStorage.getItem(CLE_LOCAL) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
-  function ecrireLocal(l) { localStorage.setItem(CLE_LOCAL, JSON.stringify(l.slice(0, MAX_LOCAL))); }
+  // v955 : sur un téléphone prêté, rien ne reste dans l’appareil (sessionStorage : effacé à la fermeture de l’onglet)
+  const magasin = () => (pasAMoi() ? sessionStorage : localStorage);
+  function lireCle(k) { try { const l = JSON.parse(magasin().getItem(k) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function ecrireCle(k, l) { magasin().setItem(k, JSON.stringify(l.slice(0, MAX_LOCAL))); }
+  const cleLocale = () => (membre() ? CLE_COMPTE : CLE_LOCAL);
+  function lireLocal() { return (membre() ? [CLE_COMPTE, CLE_LOCAL] : [CLE_LOCAL]).flatMap((k) => lireCle(k).map((x) => ({ ...x, __k: k }))); }
 
   function enregistrerLocal(pourquoi) {
-    const l = lireLocal(), id = S.idLocal || "l" + Date.now();
+    const k = cleLocale(), l = lireCle(k), id = S.idLocal || "l" + Date.now();
     const e = { id, titre: titreActuel(), texte: texteActuel(), source: S.source || "texte", le: new Date().toISOString() };
     const i = l.findIndex((x) => x.id === id);
     if (i >= 0) l.splice(i, 1);
     l.unshift(e);
-    try { ecrireLocal(l); } catch (x) {
+    try { ecrireCle(k, l); } catch (x) {
       toast("Appareil plein", "Ce texte est trop long pour être gardé sur l’appareil : téléchargez-le en Word ou en PDF.", "bad");
       return;
     }
-    S.idLocal = id;
-    toast("Enregistré sur cet appareil", pourquoi || "Retrouvez-le plus bas, dans « Mes transcriptions ».");
+    S.idLocal = id; S.modifie = false;
+    toast(pasAMoi() ? "Gardé jusqu’à la fermeture de l’onglet" : "Enregistré sur cet appareil", (pasAMoi() ? "Téléphone prêté : rien ne reste dans l’appareil. Téléchargez le texte en Word ou en PDF pour le garder. " : "") + (pourquoi || "Retrouvez-le plus bas, dans « Mes transcriptions »."));
     listeMes();
   }
 
@@ -676,7 +862,7 @@
         ? await sb.from("transcriptions").update({ ...ligne, modifie_le: new Date().toISOString() }).eq("id", S.idBase).select("id").single()
         : await sb.from("transcriptions").insert(ligne).select("id").single();
       if (r.error) throw r.error;
-      S.idBase = r.data && r.data.id;
+      S.idBase = r.data && r.data.id; S.modifie = false;
       toast("Enregistré dans votre compte", "Vous seul le voyez. Retrouvez-le dans « Mes transcriptions », sur tous vos appareils.");
       listeMes();
     } catch (e) {
@@ -724,14 +910,14 @@
     }
     if (!x) return;
     $t("#trTitre").value = x.titre || ""; $t("#trTexte").value = x.texte || "";
-    S.source = x.source || ""; S.idBase = ou === "b" ? x.id : null; S.idLocal = ou === "l" ? x.id : null;
+    S.source = x.source || ""; S.idBase = ou === "b" ? x.id : null; S.idLocal = ou === "l" ? x.id : null; S.modifie = false;
     majBoutons();
     $t("#trTexte").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   async function supprimerMa(cle) {
     const [ou, id] = [cle.slice(0, 1), cle.slice(2)];
-    if (ou === "l") { ecrireLocal(lireLocal().filter((e) => e.id !== id)); if (S.idLocal === id) S.idLocal = null; }
+    if (ou === "l") { [CLE_COMPTE, CLE_LOCAL].forEach((k) => { const l = lireCle(k); if (l.some((e) => e.id === id)) ecrireCle(k, l.filter((e) => e.id !== id)); }); if (S.idLocal === id) S.idLocal = null; }
     else {
       const r = await sb.from("transcriptions").delete().eq("id", id);
       if (r.error) { toast("Non supprimé", typeof errText === "function" ? errText(r.error) : String(r.error.message || r.error), "bad"); return; }
@@ -741,6 +927,6 @@
     listeMes();
   }
 
-  window.TRANSCRIPTION = { ouvrir: rendre, _decouper: decouper, _paragraphes: paragraphes, _pdf: versPdf, _word: versWord, _genre: genre };
+  window.TRANSCRIPTION = { ouvrir: rendre, _decouper: decouper, _paragraphes: paragraphes, _pdf: versPdf, _word: versWord, _excel: versExcel, _genre: genre, _langue: languesDuTexte };
   window.__M_transcription = 1;
 })();
