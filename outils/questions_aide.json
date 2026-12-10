@@ -7568,6 +7568,62 @@
    "role": "v",
    "q": "liste des enseignants",
    "attendu": "Voir le corps enseignant et ses matières"
+  },
+  {
+   "role": "v",
+   "q": "comment donner de l'argent au séminaire",
+   "attendu": [
+    "Faire un don au Séminaire"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "je voudrais soutenir le séminaire",
+   "attendu": [
+    "Faire un don au Séminaire"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "quelqu'un m'a envoyé un sms pour donner de l'argent au séminaire",
+   "attendu": [
+    "@re:arnaque"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "un inconnu demande un don pour le séminaire sur whatsapp",
+   "attendu": [
+    "@re:arnaque"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "je veu une atestation de scolarite",
+   "attendu": [
+    "Demander une attestation de scolarité"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "donné un devoir",
+   "attendu": [
+    "Donner un devoir à mes étudiants"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "qui est le père Donné",
+   "attendu": [
+    "@re:RABENOHERY"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
