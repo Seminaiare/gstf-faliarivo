@@ -11,13 +11,15 @@ Le site est servi en local avec la FAUSSE base (noms inventés) ; rien n'est lu 
      pratiques » de l'Administration (un seul code pour les deux).
   D. Chaque bouton d'outil ouvre sa fenêtre (demandes, répartition, lire une feuille, fiche de notes, consignes,
      directeurs du symposium).
+     Même fichier déposé à plusieurs places (empreintes, sinon taille) : le dépôt le plus récent fait foi. Un compte désactivé
+     n’entre dans aucun chiffre.
   E. Symposium : sujet, directeur, dépôt, note ; étudiants sans sujet listés à part.
   G. Plagiat des TP : les TP déposés du plus récent au plus ancien, l’engagement signé ou son absence ; les rapports
      classés (à examiner, avertissement ou plus, rien à signaler) ; « 🔍 Analyser » ouvre le rapport du bon TP, dont le
      résultat est gardé (plagiat_tp_resultat) ; « Tout analyser » verse les empreintes prises au dépôt.
   F. Affichage sur téléphone (390 px) et ordinateur (1280 px) : la page ne déborde pas en largeur.
 Usage : python3 outils/essai_prefet.py [dossier du dépôt]"""
-import functools, http.server, os, sys, threading
+import datetime, functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
 
 RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
@@ -51,22 +53,32 @@ DONNEES = r"""() => {
     {id: 2, etudiant_id: 702, case_tp: 'symposium', annee: 1, annee_academique: A, demande_directeur: 'P. Essai'},
     {id: 3, etudiant_id: 702, case_tp: 'matiere', numero: 1, annee: 1, annee_academique: A, directeur_id: d, fichier: 'tp/702/3.pdf', remis_le: '2026-12-01', note: 9, etat: 'a_refaire'},
     {id: 4, etudiant_id: 703, case_tp: 'matiere', numero: 1, annee: 1, annee_academique: A, directeur_id: d, fichier: 'tp/703/4.pdf', remis_le: '2026-12-20', etat: 'rendu'},
-    {id: 5, etudiant_id: 801, case_tp: 'symposium', annee: 2, annee_academique: A, directeur_id: d, sujet: 'Marie, mère de l’Église', fichier: 'tp/801/5.pdf', remis_le: '2026-11-30', note: 15, etat: 'valide'}];
+    {id: 5, etudiant_id: 801, case_tp: 'symposium', annee: 2, annee_academique: A, directeur_id: d, sujet: 'Marie, mère de l’Église', fichier: 'tp/801/5.pdf', remis_le: '2026-11-30', note: 15, etat: 'valide'},
+    {id: 6, etudiant_id: 704, case_tp: 'symposium', annee: 1, annee_academique: A, sujet: 'La foi et la raison', fichier: 'tp/704/1796464800000.pdf', remis_le: '2026-12-05', etat: 'rendu'},
+    {id: 7, etudiant_id: 704, case_tp: 'cr', annee: 1, annee_academique: A, sujet: 'La foi et la raison', fichier: 'tp/704/1796479200000.pdf', remis_le: '2026-12-05', etat: 'rendu'},
+    {id: 8, etudiant_id: 703, case_tp: 'symposium', annee: 1, annee_academique: A, fichier: 'tp/703/8.pdf', remis_le: '2026-12-09', etat: 'rendu'},
+    {id: 9, etudiant_id: 705, case_tp: 'cr', annee: 1, annee_academique: A, sujet: 'Compte d’essai', fichier: 'tp/705/9.pdf', remis_le: TODAY, etat: 'rendu'}];
+  // un compte d’essai désactivé (actif = false) : il n’entre dans aucun chiffre
+  window.__DB.etudiants.push({id: 705, nom: 'COMPTEESSAI', prenoms: 'Inactif', annee: 1, actif: false, numero: null});
+  // même fichier : 704 par les empreintes prises au dépôt (6 et 7), 703 par la taille dans le stockage (4 et 8)
+  const st = sb.storage.from; sb.storage.from = (b) => { const x = st(b); x.list = async (dossier) => ({data: dossier === 'tp/703' ? [{name: '4.pdf', metadata: {size: 52341}}, {name: '8.pdf', metadata: {size: 52341}}] : dossier === 'tp/705' ? [{name: '9.pdf', metadata: {size: 52341}}] : [], error: null}); return x; };
   window.__DB.reglages = (window.__DB.reglages || []).filter((r) => !/^tp_/.test(r.cle || ''));
   window.__DB.reglages.push({cle: 'tp_consignes_' + A, valeur: {'1:m1': {limite: '2026-12-10', pages: '12 à 15'}}});
-  window.__DB.plagiat_tp_attente = [{tp_id: 1, hashes: [1, 2, 3, 4, 5, 6], hashes2: [], nb: 900, engagement: 'Je certifie…', traite_le: null}];
+  window.__DB.plagiat_tp_attente = [{tp_id: 1, hashes: [1, 2, 3, 4, 5, 6], hashes2: [], nb: 900, engagement: 'Je certifie…', traite_le: null},
+    {tp_id: 6, hashes: [7, 8, 9, 10, 11, 12], hashes2: [], nb: 800, traite_le: null}, {tp_id: 7, hashes: [7, 8, 9, 10, 11, 12], hashes2: [], nb: 800, traite_le: null}];
   window.__DB.plagiat_tp_resultats = [{tp_id: 3, pct: 32, pct2: 10}, {tp_id: 4, pct: 4, pct2: 2}];
   window.__DB.plagiat_decisions = [{id: 9, tp_id: 5, etudiant_id: 801, decision: 'avertissement', decide_le: '2026-12-02T10:00:00'}];
   TPD.reg = null; try { TPC = null; } catch (e) {}
   return TODAY;
 }"""
 
-ATTENDU = {1: {"aujourdhui": 1, "retard": 1, "sansdir": 12, "demande": 1, "depose": 2, "refaire": 1, "plagiat": 1},
-           2: {"aujourdhui": 0, "retard": 0, "sansdir": 3, "demande": 0, "depose": 0, "refaire": 0, "plagiat": 0},
-           3: {"aujourdhui": 0, "retard": 0, "sansdir": 0, "demande": 0, "depose": 0, "refaire": 0, "plagiat": 0}}
-DEPOTS = {1: None, 3: "2026-12-01", 4: "2026-12-20", 5: "2026-11-30"}  # date de dépôt (None : aujourd’hui)
-LIGNES = {(1, "retard"): [703], (1, "aujourdhui"): [701], (1, "demande"): [702], (1, "depose"): [701, 703], (1, "refaire"): [702],
-          (1, "sansdir"): [701, 702, 703, 704], (2, "sansdir"): [801]}
+# des étudiants (v971) ; « sansdirc » : sans directeur pour un travail en cours (ici le TP 1, date limite passée)
+ATTENDU = {1: {"aujourdhui": 1, "retard": 1, "sansdirc": 2, "demande": 1, "depose": 3, "refaire": 1, "plagiat": 1, "nonanalyse": 3, "doublon": 2},
+           2: {"aujourdhui": 0, "retard": 0, "sansdirc": 0, "demande": 0, "depose": 0, "refaire": 0, "plagiat": 0, "nonanalyse": 0, "doublon": 0},
+           3: {"aujourdhui": 0, "retard": 0, "sansdirc": 0, "demande": 0, "depose": 0, "refaire": 0, "plagiat": 0, "nonanalyse": 0, "doublon": 0}}
+LIGNES = {(1, "retard"): [703], (1, "aujourdhui"): [701], (1, "demande"): [702], (1, "depose"): [701, 703, 704], (1, "refaire"): [702],
+          (1, "sansdirc"): [701, 704]}
+DEPOTS = {1: None, 3: "2026-12-01", 4: "2026-12-20", 5: "2026-11-30", 6: 1796464800000, 7: 1796479200000, 8: "2026-12-09"}  # instant (nom du fichier) ou jour  # date de dépôt (None : aujourd’hui)
 
 
 def attendre(pg, f, arg=None, timeout=8000):
@@ -117,7 +129,7 @@ def essai_qui(pg):
 
 def essai_chiffres(pg):
     r = pg.evaluate("""() => { const o = {}; document.querySelectorAll('#pfChiffres [data-pf-ligne]').forEach((tr) => {
-        tr.querySelectorAll('td').forEach((td, i) => { if (i >= 1 && i <= 3) { (o[i] = o[i] || {})[tr.dataset.pfLigne] = Number(td.innerText.trim()); } }); }); return o; }""")
+        tr.querySelectorAll('td').forEach((td, i) => { if (i >= 1 && i <= 3) { (o[i] = o[i] || {})[tr.dataset.pfLigne] = Number(((td.querySelector('button') || td).innerText.trim().split(/\\s/)[0])); } }); }); return o; }""")
     for an, att in ATTENDU.items():
         lu = r.get(str(an)) or {}
         for k, v in att.items():
@@ -132,6 +144,13 @@ def essai_chiffres(pg):
         if ok != sorted(ids):
             pb.append(f"B. chiffre « {k} » ({an}) touché : étudiants {ok} au lieu de {sorted(ids)}")
     vus.append(f"{len(LIGNES)} chiffres touchés : bons étudiants dans le tableau")
+    r = pg.evaluate("() => ({pale: document.querySelectorAll('#pfSuivi [data-tps-pale]').length, vives: document.querySelectorAll('#pfSuivi td[data-tps-c]:not([data-tps-pale])').length, avenir: (document.querySelector('[data-pf-avenir]') || {}).innerText || '', titre: document.querySelector('#profH1').innerText})")
+    if not r["pale"] or r["vives"] != 2:
+        pb.append(f"B. après « sans directeur » : {r['vives']} case(s) en couleur au lieu de 2 ({r['pale']} pâlies)")
+    if ": 10 case(s)" not in r["avenir"]:
+        pb.append(f"B. travaux pas encore commencés : « {r['avenir'][:120]} » (attendu 10 cases)")
+    if r["titre"] != "Préfet des études":
+        pb.append(f"B. titre de la page : « {r['titre']} »")
 
 
 def essai_meme_tableau(pg):
@@ -176,17 +195,20 @@ def essai_outils(pg):
 
 
 def essai_symposium(pg):
-    r = pg.evaluate("""() => ({l1: document.querySelector('#pfSympoCorps [data-pf-sympo="1"] summary').innerText,
-        sans1: (document.querySelector('#pfSympoCorps [data-pf-sans="1"]') || {}).innerText || '',
-        sujet: (document.querySelector('#pfSympoCorps [data-pf-sympo-e="701"]') || {}).innerText || '',
-        l2: (document.querySelector('#pfSympoCorps [data-pf-sympo-e="801"]') || {}).textContent || '',
-        sans2: !!document.querySelector('#pfSympoCorps [data-pf-sans="2"]')})""")
-    if "1 sujet(s) sur 4" not in r["l1"] or "3 sans sujet" not in r["l1"]:
+    r = pg.evaluate("""() => { const t = (s) => (document.querySelector('#pfSympoCorps ' + s) || {}).textContent || '';
+        return {l1: t('[data-pf-sympo="1"] p'), sans1: t('[data-pf-sans="1"]'), sujet: t('[data-pf-sympo-e="701"]'), sans_sujet: t('[data-pf-sympo-e="703"]'),
+          lignes1: [...document.querySelectorAll('#pfSympoCorps [data-pf-sympo="1"] [data-pf-sympo-e]')].map((x) => Number(x.dataset.pfSympoE)),
+          l2: t('[data-pf-sympo-e="801"]'), sans2: !!document.querySelector('#pfSympoCorps [data-pf-sans="2"]')}; }""")
+    if "2 sujet(s) sur 4" not in r["l1"] or "1 déposé(s) sans sujet" not in r["l1"]:
         pb.append(f"E. symposium 1re année : « {r['l1']} »")
-    if not all(n in r["sans1"] for n in ("ANDRIAESSAI", "RABEESSAI", "SOAESSAI")) or "RAKOTOESSAI" in r["sans1"]:
+    if sorted(r["lignes1"]) != [701, 703, 704]:
+        pb.append(f"E. tableau du symposium : étudiants {r['lignes1']} au lieu de [701, 703, 704] (sujet, dépôt ou note seulement)")
+    if not all(n in r["sans1"] for n in ("ANDRIAESSAI", "RABEESSAI")) or "RAKOTOESSAI" in r["sans1"] or "SOAESSAI" in r["sans1"]:
         pb.append(f"E. liste des sans sujet fausse : « {r['sans1']} »")
     if "La grâce chez saint Augustin" not in r["sujet"] or "Ouvrir" not in r["sujet"]:
         pb.append(f"E. ligne de l’étudiant 701 : « {r['sujet']} »")
+    if "déposé sans sujet" not in r["sans_sujet"]:
+        pb.append(f"E. dépôt sans sujet non signalé : « {r['sans_sujet']} »")
     if "15" not in r["l2"] or r["sans2"]:
         pb.append(f"E. 2e année : « {r['l2']} », liste des sans sujet {r['sans2']}")
     vus.append(f"symposium : {r['l1'].strip()}")
@@ -195,12 +217,19 @@ def essai_symposium(pg):
 def essai_plagiat(pg, today):
     r = pg.evaluate("""() => ({ordre: [...document.querySelectorAll('#pfPlagCorps [data-pf-depot]')].map((x) => Number(x.dataset.pfDepot)),
         groupes: Object.fromEntries([...document.querySelectorAll('#pfPlagCorps [data-pf-groupe]')].map((g) => [g.dataset.pfGroupe, [...g.querySelectorAll('[data-pf-rapport]')].map((x) => Number(x.dataset.pfRapport))])),
-        eng1: (document.querySelector('#pfPlagCorps [data-pf-depot="1"]') || {}).innerText || '', eng4: (document.querySelector('#pfPlagCorps [data-pf-depot="4"]') || {}).innerText || ''})""")
-    att = [k for k, _ in sorted(DEPOTS.items(), key=lambda x: (x[1] or today, x[0]), reverse=True)]
+        eng1: (document.querySelector('#pfPlagCorps [data-pf-depot="1"]') || {}).innerText || '', eng4: (document.querySelector('#pfPlagCorps [data-pf-depot="4"]') || {}).innerText || '',
+        eng8: (document.querySelector('#pfPlagCorps [data-pf-depot="8"]') || {}).innerText || '',
+        doub: Object.fromEntries([...document.querySelectorAll('#pfPlagCorps [data-pf-doublon]')].map((x) => [x.closest('[data-pf-depot]').dataset.pfDepot, x.dataset.pfDoublon]))})""")
+    jour = lambda d: d if isinstance(d, int) else int(datetime.datetime.fromisoformat((d or today) + "T12:00:00+00:00").timestamp() * 1000)
+    att = [k for k, _ in sorted(DEPOTS.items(), key=lambda x: (jour(x[1]), x[0]), reverse=True)]
     if r["ordre"] != att:
         pb.append(f"G. TP déposés dans l’ordre {r['ordre']} au lieu de {att}")
     if r["groupes"] != {"examiner": [3], "avert": [5], "rien": [4]}:
         pb.append(f"G. rapports mal classés : {r['groupes']}")
+    if "avant le contrôle" not in r["eng8"] or "sans empreinte" in r["eng8"]:
+        pb.append(f"G. TP déposé avant le contrôle (9 décembre) : « {r['eng8'][:100]} »")
+    if r["doub"] != {"4": "foi", "8": "remplace", "6": "remplace", "7": "foi"}:
+        pb.append(f"G. même fichier à plusieurs places : {r['doub']} (attendu : 4 et 7 font foi, 8 et 6 remplacés)")
     if "accepté" not in r["eng1"] or "sans empreinte" not in r["eng4"]:
         pb.append(f"G. engagement : TP 1 « {r['eng1'][:80]} », TP 4 « {r['eng4'][:80]} »")
     vus.append(f"plagiat : ordre {r['ordre']}, classement {r['groupes']}")

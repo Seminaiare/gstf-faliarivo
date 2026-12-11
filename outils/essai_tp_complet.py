@@ -18,7 +18,10 @@ Les lecteurs Word et PDF du site (mammoth 1.8.0, pdf.js 3.11.174) sont pris sur 
   C. Dépôt d'un TP par l'étudiant (Portail Étudiant) :
        - un PDF sans texte (scanné) est refusé, rien n'est envoyé ;
        - un PDF normal : l'engagement est montré, puis le fichier part et l'empreinte (plagiat_tp_depot) avec
-         l'engagement ; refuser l'engagement n'envoie rien.
+         l'engagement ; refuser l'engagement n'envoie rien ;
+       - (v971) le même fichier pour un autre travail de l'année : l'étudiant le confirme avant l'envoi ; « non » n'envoie rien.
+  E. (v971) Même étudiant, deux travaux : sa propre source est hors du pourcentage (« reprise de son propre dépôt ») ;
+     la même source d'un autre étudiant compte. Les métadonnées du fichier sont un indice, pas une ruse, hors de la gravité.
   D. Plagiat : deux textes dont l'un recopie l'autre (même maquillé : lettres cyrilliques, caractères invisibles)
      partagent leurs empreintes ; deux textes différents n'en partagent presque pas ; signaux des métadonnées du PDF.
 Usage : python3 outils/essai_tp_complet.py [dossier du dépôt]"""
@@ -227,7 +230,8 @@ def essai_depot(pg, ctx):
         pb.append("C. Portail Étudiant : pas de bouton « Déposer mon TP (PDF) »")
         return
     reponse = {"v": True}
-    pg.on("dialog", lambda dl: dl.accept() if reponse["v"] else dl.dismiss())
+    messages = []
+    pg.on("dialog", lambda dl: (messages.append(dl.message), dl.accept() if reponse["v"] else dl.dismiss()))
 
     def deposer(b, nom):
         pg.evaluate("() => { window.__appels = []; window.__T = []; }")
@@ -252,6 +256,25 @@ def essai_depot(pg, ctx):
     elif len(dep[0].get("p_hashes") or []) < 5 or "certifie" not in (dep[0].get("p_engagement") or "") or not dep[0].get("p_tp"):
         pb.append(f"C. empreinte envoyée incomplète : {len(dep[0].get('p_hashes') or [])} nombres, engagement {'oui' if 'certifie' in (dep[0].get('p_engagement') or '') else 'non'}, TP {dep[0].get('p_tp')}")
     vus.append(f"dépôt : scanné refusé, engagement refusé → rien, accepté → TP déposé ({r['tp']}) et empreinte ({len(dep[0].get('p_hashes') or []) if dep else 0} nombres)")
+    # v971 : le même fichier déposé pour un autre travail de l’année → l’étudiant confirme d’abord (« le dernier dépôt fait foi »)
+    pg.evaluate("""(n) => { const st = sb.storage.from; sb.storage.from = (b) => { const x = st(b); x.list = async () => ({data: (window.__DB.travaux_tp || [])
+        .filter((r) => r.etudiant_id === 801 && r.fichier).map((r) => ({name: r.fichier.split('/').pop(), metadata: {size: n}})), error: null}); return x; }; }""", len(normal))
+    pg.evaluate("async () => { await renderStuTpCases(document.querySelector('#stpEssai')); }")
+    pg.wait_for_timeout(700)
+    messages.clear()
+    reponse["v"] = False
+    pg.evaluate("() => { window.__appels = []; window.__T = []; }")
+    avant = pg.evaluate("(window.__DB.travaux_tp || []).filter(r => r.etudiant_id === 801 && r.fichier).length")
+    pg.set_input_files("#stpEssai [data-stp-f] >> nth=1", files=[{"name": "tp.pdf", "mimeType": "application/pdf", "buffer": normal}])
+    pg.wait_for_timeout(3500)
+    apres = pg.evaluate("(window.__DB.travaux_tp || []).filter(r => r.etudiant_id === 801 && r.fichier).length")
+    if not any("déjà déposé pour" in m and "Continuer" in m for m in messages):
+        pb.append(f"C. même fichier pour un autre travail : pas de question à l’étudiant (messages {[m[:60] for m in messages]})")
+    elif apres != avant:
+        pb.append("C. même fichier, l’étudiant répond non : le TP est quand même parti")
+    else:
+        vus.append("dépôt du même fichier pour un autre travail : « " + next(m for m in messages if "déjà déposé" in m).split("\n")[0] + " » ; non → rien n’est envoyé")
+    reponse["v"] = True
 
 
 def essai_plagiat(pg):
@@ -271,6 +294,30 @@ def essai_plagiat(pg):
     vus.append(f"empreintes : copie {r['copie']} %, cyrillique {r['cyr']} %, invisibles {r['inv']} %, texte personnel {r['propre']} %")
 
 
+def essai_propre(pg):
+    # E (v971). Même étudiant, deux travaux : sa propre source ne compte pas ; une autre main compte. Métadonnées : indice, pas ruse.
+    r = pg.evaluate("""async () => { const sy = ['ba', 'ri', 'to', 'ma', 'lu', 'ne', 'so', 'fi', 'da', 'ke'], T = Array.from({length: 400}, (_, i) => sy[i % 10] + sy[Math.floor(i / 10) % 10] + sy[Math.floor(i / 100) % 10] + 'r').join(' ') + '.';  // 400 mots tous différents
+        const H = plagEmpreinte(T).hashes, un = async (auteur) => { window.__appels.length = 0;
+          window.__RPC = {plagiat_comparer2: [{source_id: 1, source: 'tp', titre: 'Symposium', auteur, annee: ANNEE, commun: H.length, communs: H, commun2: 0}]}; window.__RPC.plagiat_comparer = window.__RPC.plagiat_comparer2;
+          document.querySelectorAll('.plag-fond').forEach((x) => x.remove());
+          rapportPlagiat({texte: T, titre: 'TP n° 1', auteur: 'Luc RABEESSAI', etudiant: 703, tp: 4, propre: (g) => g.source === 'tp' && sans(String(g.auteur || '')).toLowerCase() === 'luc rabeessai'});
+          for (let i = 0; i < 50 && !window.__appels.some((x) => x.rpc === 'plagiat_tp_resultat'); i++) await new Promise((q) => setTimeout(q, 100));
+          const x = window.__appels.find((y) => y.rpc === 'plagiat_tp_resultat'), b = !!document.querySelector('.plag-fond [data-plag-propre]');
+          document.querySelectorAll('.plag-fond').forEach((y) => y.remove()); return {pct: x ? x.a.p_pct : null, avis: b}; };
+        const soi = await un('Luc RABEESSAI'), autre = await un('Paul RANDRIAESSAI'); window.__RPC = {};
+        const ev = plagEvaluer({pct: 0, pct2: 0, sources: [], parMot: new Uint8Array(400), nbHashes: 300, nbHashes2: 0, resWeb: null, sig: [], decs: [], etu: false, nbMots: 400, ruses: [],
+          meta: [['Auteur du fichier différent', 'x', []], ['Fichier ancien', 'y', []]]});
+        const ligne = (n) => (ev.types.find((y) => y.nom.startsWith(n)) || {});
+        return {soi, autre, g: ev.g, meta: ligne('Métadonnées').ok, ruse: ligne('Ruse').ok}; }""")
+    if r["soi"]["pct"] != 0 or not r["soi"]["avis"]:
+        pb.append(f"E. même étudiant, autre travail : {r['soi']['pct']} % au lieu de 0, avis « reprise de son propre dépôt » {'oui' if r['soi']['avis'] else 'absent'}")
+    if (r["autre"]["pct"] or 0) < 40 or r["autre"]["avis"]:
+        pb.append(f"E. autre étudiant : {r['autre']['pct']} % (attendu 40 % au moins), avis propre {r['autre']['avis']}")
+    if r["g"] != "aucun" or not r["meta"] or r["ruse"]:
+        pb.append(f"E. métadonnées seules : gravité {r['g']}, ligne métadonnées {r['meta']}, ligne ruse {r['ruse']} (attendu : aucun, oui, non)")
+    vus.append(f"même étudiant : {r['soi']['pct']} % (reprise de son propre dépôt) ; autre étudiant : {r['autre']['pct']} % ; métadonnées seules : gravité {r['g']}")
+
+
 def essai():
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -284,7 +331,7 @@ def essai():
         pg.wait_for_timeout(1800)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); await chargerMorceau('membre'); }", PREFET)
         pg.evaluate(DONNEES)
-        for f in (lambda: essai_fiches(pg, ctx), lambda: essai_lecture(pg, ctx), lambda: essai_plagiat(pg), lambda: essai_depot(pg, ctx)):
+        for f in (lambda: essai_fiches(pg, ctx), lambda: essai_lecture(pg, ctx), lambda: essai_plagiat(pg), lambda: essai_propre(pg), lambda: essai_depot(pg, ctx)):
             try:
                 f()
             except Exception as e:
