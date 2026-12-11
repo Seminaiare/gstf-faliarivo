@@ -4689,9 +4689,9 @@ const tpTravNom=T=>T.k==="symposium"?"Symposium":T.k==="cr"?"Compte rendu de lec
 /* Format de la fiche : papier, orientation, nombre de pages souhaité ; la hauteur des lignes se calcule pour tenir. */
 const TPF_PAP={A4:[210,297],A5:[148,210]};
 /* Mesure la fiche à la largeur du papier et resserre lignes et texte jusqu’à tenir dans le nombre de pages souhaité. */
-function tpFicheAjustee(o){const n=Number(o.pages_voulues)||0;if(!n)return tpFicheNotesHtml(o);const pap=TPF_PAP[o.papier]||TPF_PAP.A4,pays=o.orient!=="portrait",W=(pays?pap[1]:pap[0])-20,H=(pays?pap[0]:pap[1])-16,mm=96/25.4;
+function tpFicheAjustee(o){const n0=Number(o.pages_voulues)||0;/* v965 : sans nombre de pages choisi, la fiche tient sur une page si le texte reste lisible (80 % au moins), sinon elle garde sa taille sur plusieurs pages */if(!n0&&o.papier==="A5")return tpFicheNotesHtml(o);const n=n0||1;const pap=TPF_PAP[o.papier]||TPF_PAP.A4,pays=o.orient!=="portrait",W=(pays?pap[1]:pap[0])-20,H=(pays?pap[0]:pap[1])-16,mm=96/25.4;
   const z=document.createElement("div");z.style.cssText=`position:absolute;left:-10000px;top:0;width:${W}mm;visibility:hidden`;document.body.appendChild(z);let h="";
-  try{for(let k=1;k>=.45;k-=.05){h=tpFicheNotesHtml({...o,k});z.innerHTML=h;const haut=z.scrollHeight/mm;if(haut<=(n*H-(n-1)*2)*.86)break}}finally{z.remove()}return h}
+  try{for(let k=1;k>=(n0?.45:.8);k-=.05){h=tpFicheNotesHtml({...o,k});z.innerHTML=h;const haut=z.scrollHeight/mm;if(haut<=(n*H-(n-1)*2)*.86)return h}}finally{z.remove()}return n0?h:tpFicheNotesHtml(o)}
 function tpFicheNotesHtml(o){const an0=Number(String(ANNEE||"").slice(0,4))||new Date().getFullYear(),f=n=>String(Math.round(n*100)/100).replace(".",","),T=o.travail,
   pap=TPF_PAP[o.papier]||TPF_PAP.A4,pays=o.orient!=="portrait",W=pays?pap[1]:pap[0],H=pays?pap[0]:pap[1],a5=o.papier==="A5",K=o.k||1,fs=Math.max(7,Math.round((a5?9:11)*Math.min(1,.4+.6*K)*10)/10),
   nb=Math.max(1,o.lignes.length),pages=Math.max(1,Number(o.pages_voulues)||0),
