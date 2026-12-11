@@ -4934,12 +4934,12 @@ async function sortieDlg(){const{data:E,error:x}=await sb.from("etudiants").sele
    l’état de chaque case. Lecture seule : rien n’est écrit dans la base. */
 const TPS_ETATS=[["vide","Rien","—","#9aa0a6"],["sansdir","Sans directeur","?","#b7791f"],["demande","Demande en attente du Préfet","⧗","#805ad5"],["dir","Directeur choisi","D","#4a5568"],["sujet","Sujet déclaré","S","#2b6cb0"],["depose","Déposé","⬆","#6b46c1"],["note","Noté","N","#2c7a7b"],["valide","Validé","✓","#2f855a"],["refaire","À refaire","↺","#c53030"]];
 function tpsEtat(r){if(!r)return"vide";if(!r.directeur_id&&r.demande_directeur)return"demande";if(r.etat==="valide")return"valide";if(r.etat==="a_refaire")return"refaire";if(r.note!=null)return"note";if(r.fichier||r.etat==="rendu"||r.remis_le)return"depose";if(!r.directeur_id&&!r.directeur)return"sansdir";return r.sujet?"sujet":"dir"}
-async function tpSuiviDlg(){if(!isAdmin()){toast("Réservé à l’administration","","warn");return}
-  const reg=await tpReglages(),ok=await tpCharger();if(!ok){toast("Travaux pratiques indisponibles",TPD.manque?"Exécutez d’abord le fichier 178_travaux_pratiques.sql dans Supabase.":"La liste des travaux n’a pas pu être lue.","bad");return}
-  const{data:E,error:x}=await sb.from("etudiants").select("id, nom, prenoms, annee, numero, actif").eq("actif",!0);if(x){toast("Étudiants indisponibles",errText(x),"bad");return}
-  const CONS=await tpConsLire(!0);const d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(70rem,calc(100vw - 16px))";
-  d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">📊 Suivi des travaux pratiques · ${esc(ANNEE)}</h2>
-    <div class="flex flex-wrap gap-3 items-end"><label class="text-sm"><span class="block font-semibold mb-1">Classe</span><select class="field" data-tps="an">${[1,2,3].map(a=>`<option value="${a}">${anLabel(a)}</option>`).join("")}</select></label>
+/* v966 : le suivi des TP se dessine dans une zone donnée. La fenêtre de l’Administration et l’onglet « 🎓 Préfet des études »
+   l’utilisent tous les deux : le tableau n’est écrit qu’une fois. Lecture seule : rien n’est écrit dans la base. */
+async function tpSuiviDonnees(){const reg=await tpReglages(),ok=await tpCharger();if(!ok)return{err:["Travaux pratiques indisponibles",TPD.manque?"Exécutez d’abord le fichier 178_travaux_pratiques.sql dans Supabase.":"La liste des travaux n’a pas pu être lue."]};
+  const{data:E,error:x}=await sb.from("etudiants").select("id, nom, prenoms, annee, numero, actif").eq("actif",!0);if(x)return{err:["Étudiants indisponibles",errText(x)]};
+  const CONS=await tpConsLire(!0);return{reg,E,CONS}}
+function tpSuiviCorpsHtml(){return`<div class="flex flex-wrap gap-3 items-end"><label class="text-sm"><span class="block font-semibold mb-1">Classe</span><select class="field" data-tps="an">${[1,2,3].map(a=>`<option value="${a}">${anLabel(a)}</option>`).join("")}</select></label>
     <label class="text-sm"><span class="block font-semibold mb-1">Directeur</span><select class="field" data-tps="dir"><option value="">Tous</option></select></label>
     <label class="text-sm"><span class="block font-semibold mb-1">État</span><select class="field" data-tps="etat"><option value="">Tous</option>${TPS_ETATS.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("")}</select></label>
     <input class="field" data-tps="cherche" placeholder="Nom ou numéro" aria-label="Rechercher un étudiant" style="max-width:14rem"></div>
@@ -4947,9 +4947,8 @@ async function tpSuiviDlg(){if(!isAdmin()){toast("Réservé à l’administratio
     <div data-tps="stats" class="text-sm"></div>
     <div class="overflow-auto border border-line rounded-lg" style="max-height:58vh" data-tps="grille"></div>
     <details class="text-sm" data-tps="sansW"><summary class="cursor-pointer font-semibold">Étudiants sans directeur, par travail</summary><div data-tps="sans" class="mt-2 flex flex-col gap-2"></div></details>
-    <details class="text-sm"><summary class="cursor-pointer font-semibold">Charge des directeurs (toutes classes, ${esc(ANNEE)})</summary><div data-tps="charge" class="mt-2 overflow-x-auto"></div></details>
-    <div class="flex flex-wrap gap-2 justify-end"><button type="button" class="btn btn-ghost" data-tps="fermer">Fermer</button></div></div>`;
-  document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();const q=k=>d.querySelector(`[data-tps="${k}"]`);
+    <details class="text-sm"><summary class="cursor-pointer font-semibold">Charge des directeurs (toutes classes, ${esc(ANNEE)})</summary><div data-tps="charge" class="mt-2 overflow-x-auto"></div></details>`}
+function tpSuiviBrancher(z,{reg,E,CONS},o={}){const q=k=>z.querySelector(`[data-tps="${k}"]`);
   const ligne=(e,T)=>(TPD.parEtu[e.id]||[]).filter(r=>tpCleRow(r)===tpCle(T)).sort((a,b)=>(a.annee_academique===ANNEE)-(b.annee_academique===ANNEE)||a.id-b.id).pop()||null,
   nomDir=r=>r&&(r.directeur_id&&PROFS[r.directeur_id]&&PROFS[r.directeur_id].n||r.directeur)||"";
   const dessiner=()=>{const an=Number(q("an").value),Tr=tpTravauxDeClasse(reg,an),di=q("dir").value,et=q("etat").value,s=sans(q("cherche").value).toLowerCase().trim();
@@ -4964,12 +4963,21 @@ async function tpSuiviDlg(){if(!isAdmin()){toast("Réservé à l’administratio
       ${L.map(l=>`<tr data-tps-e="${Number(l.e.id)}"><td class="text-right num">${esc(String(l.e.numero??""))}</td><td class="whitespace-nowrap"><b>${esc(String(l.e.nom||"").toUpperCase())}</b> ${esc(l.e.prenoms||"")}</td>${l.c.map(c=>{const[,lib,sy,co]=st(c.etat);return`<td data-tps-c="${c.etat}" title="${esc(lib+(c.r&&c.r.sujet?" · "+c.r.sujet:""))}"><span style="color:${co};font-weight:bold">${sy}</span>${c.retard?' <span title="Déposé après la date limite" style="color:#c53030">⏰</span>':""} <span class="text-xs">${esc(c.dir)}${c.r&&c.r.note!=null?" · "+esc(String(c.r.note).replace(".",",")):""}</span></td>`}).join("")}</tr>`).join("")||`<tr><td colspan="${2+Tr.length}" class="text-muted">Aucun étudiant pour ce choix.</td></tr>`}</tbody></table>`};
   const annexes=()=>{const an=Number(q("an").value),Tr=tpTravauxDeClasse(reg,an),Lc=(E||[]).filter(e=>Number(e.annee)===an).sort(ordreFeuille);
     q("sans").innerHTML=Tr.map((T,i)=>{const S=Lc.filter(e=>{const r=ligne(e,T);return!r||!nomDir(r)});return`<div><b>${esc(tpTravNom(T))}</b> : ${S.length?`${S.length} étudiant(s) · <button type="button" class="linkbtn" data-tps-fiche="${i}">Choisir leur directeur…</button><span class="block text-xs text-muted">${S.map(e=>(e.numero!=null?"n° "+esc(String(e.numero))+" ":"")+esc(String(e.nom||"").toUpperCase())).join(" · ")}</span>`:"tous ont un directeur ✓"}</div>`}).join("");
-    q("sans").querySelectorAll("[data-tps-fiche]").forEach(b=>b.onclick=()=>{d.close();tpFicheNotesDlg({an,tr:Number(b.dataset.tpsFiche)})});
+    q("sans").querySelectorAll("[data-tps-fiche]").forEach(b=>b.onclick=()=>{o.avantFiche&&o.avantFiche();tpFicheNotesDlg({an,tr:Number(b.dataset.tpsFiche)})});
     const C={},cls={};(E||[]).forEach(e=>{const a=Number(e.annee);if(!(a>=1&&a<=3))return;tpTravauxDeClasse(reg,a).forEach(T=>{const r=ligne(e,T),n=nomDir(r);if(!n)return;const c=C[n]||(C[n]={t:0,1:0,2:0,3:0,noter:0});c.t++;c[a]++;r.note==null&&(r.fichier||r.etat==="rendu")&&c.noter++})});
     const D=Object.entries(C).sort((a,b)=>b[1].t-a[1].t||a[0].localeCompare(b[0],"fr"));
     q("charge").innerHTML=D.length?`<table class="text-sm"><thead><tr><th>Directeur</th><th class="text-right">Étudiants</th><th class="text-right">L1</th><th class="text-right">L2</th><th class="text-right">L3</th><th class="text-right">Déposés à noter</th></tr></thead><tbody>${D.map(([n,c])=>`<tr><td>${esc(n)}</td><td class="text-right num"><b>${c.t}</b></td><td class="text-right num">${c[1]}</td><td class="text-right num">${c[2]}</td><td class="text-right num">${c[3]}</td><td class="text-right num">${c.noter}</td></tr>`).join("")}</tbody></table>`:'<p class="text-muted">Aucun directeur enregistré pour cette année.</p>'};
   q("an").addEventListener("change",annexes);annexes();
-  ["an","dir","etat"].forEach(k=>q(k).onchange=dessiner);q("cherche").oninput=dessiner;q("fermer").onclick=()=>d.close();dessiner()}
+  ["an","dir","etat"].forEach(k=>q(k).onchange=dessiner);q("cherche").oninput=dessiner;dessiner();
+  return{dessiner,regler:v=>{["an","etat"].forEach(k=>{v[k]!=null&&(q(k).value=String(v[k]))});q("dir").value="";q("cherche").value="";v.an!=null&&annexes();dessiner()}}}
+async function tpSuiviDlg(){if(!isAdmin()){toast("Réservé à l’administration","","warn");return}
+  const D=await tpSuiviDonnees();if(D.err){toast(D.err[0],D.err[1],"bad");return}
+  const d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(70rem,calc(100vw - 16px))";
+  d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">📊 Suivi des travaux pratiques · ${esc(ANNEE)}</h2>
+    ${tpSuiviCorpsHtml()}
+    <div class="flex flex-wrap gap-2 justify-end"><button type="button" class="btn btn-ghost" data-tps="fermer">Fermer</button></div></div>`;
+  document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();d.querySelector('[data-tps="fermer"]').onclick=()=>d.close();
+  tpSuiviBrancher(d,D,{avantFiche:()=>d.close()})}
 document.addEventListener("click",e=>{e.target.closest&&e.target.closest("#tpSuivi")&&tpSuiviDlg()});
 
 /* v909 : consignes de chaque travail pour l’année (nombre de pages demandé, date limite de remise), par classe.
