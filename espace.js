@@ -2131,7 +2131,7 @@ async function plagTpsTout(a){let r=0,v=0,x=0;try{const{data:T,error:E}=await sb
 function plagQuestionsHTML(T,m,I,D,K){try{const runs=[];let a=-1;for(let k=0;k<=I.length;k++){if(k<I.length&&I[k]){a<0&&(a=k)}else if(a>=0){k-a>=12&&runs.push([a,k]);a=-1}}
   const sig=K&&K.types&&K.types.some(t=>t.ok&&/style/i.test(t.nom));if(!runs.length&&!sig)return"";runs.sort((x,y)=>y[1]-y[0]-(x[1]-x[0]));
   const lis=typeof pfMotsLisibles=="function"?pfMotsLisibles(T,m):null,ext=([x,y])=>{let t=lis?lis.W.slice(lis.idx[x],lis.idx[Math.min(y,lis.idx.length)-1]+1):m.mots.slice(x,y);t.length>25&&(t=t.slice(0,25).concat("…"));return t.join(" ")},
-    src=D&&D[0]&&D[0].titre?` (le site le rapproche de « ${D[0].titre}${D[0].auteur?", "+D[0].auteur:""} »)`:"",
+    src=D&&D[0]&&D[0].titre?" (le site le rapproche de « "+D[0].titre+(D[0].auteur?", "+D[0].auteur:"")+" »)":"",/* texte brut : chaque question passe par esc() à l’affichage */
     mots=runs.slice(0,3).flatMap(([x,y])=>(lis?lis.W.slice(lis.idx[x],lis.idx[Math.min(y,lis.idx.length)-1]+1):m.mots.slice(x,y)).map(w=>w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,""))).filter(w=>w.length>=9).sort((x,y)=>y.length-x.length),
     Q=[];
   runs[0]&&Q.push(`Vous écrivez : « ${ext(runs[0])} ». Expliquez cette idée avec vos propres mots, sans regarder votre travail.`);
