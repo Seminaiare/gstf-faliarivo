@@ -276,6 +276,30 @@ def essai_cote(pg):
         vus.append(f"côte à côte : 1 passage de {r['mots']} mots, même identifiant interne de PDF signalé, la source déposée la première")
 
 
+def essai_corriger(pg):
+    """v975 : « 📌 Garder ce dépôt ici » vide les autres cases du même fichier ; « ↪ Déplacer vers… » passe un dépôt dans une case vide.
+    Les fichiers restent ; chaque changement est noté (modifie_par)."""
+    g = pg.evaluate("""async () => { window.confirm = () => true; const b = document.querySelector('#pfPlagCorps [data-pf-garder="6"]'); if (!b) return 'pas de bouton';
+        b.click(); for (let i = 0; i < 40 && (window.__DB.travaux_tp.find((r) => r.id === 7) || {}).fichier; i++) await new Promise((r) => setTimeout(r, 100));
+        const r6 = window.__DB.travaux_tp.find((r) => r.id === 6), r7 = window.__DB.travaux_tp.find((r) => r.id === 7);
+        return {f6: r6.fichier, f7: r7.fichier, m7: r7.modifie_par || '', m6: r6.modifie_par || ''}; }""")
+    if not isinstance(g, dict) or not g["f6"] or g["f7"] or "fichier gardé : tp/704/1796479200000.pdf" not in g["m7"] or "fait foi" not in g["m6"]:
+        pb.append(f"H. « Garder ce dépôt ici » (TP 6 gardé, 7 vidé) : {g}")
+    else:
+        vus.append("garder ce dépôt ici : l’autre case vidée, fichier et trace gardés")
+    pg.wait_for_timeout(800)
+    d = pg.evaluate("""async () => { const b = document.querySelector('#pfPlagCorps [data-pf-deplacer="8"]'); if (!b) return 'pas de bouton';
+        b.click(); await new Promise((r) => setTimeout(r, 300)); const s = document.querySelector('dialog [data-pfd]'); if (!s) return 'pas de fenêtre';
+        const ops = [...s.options].map((o) => [o.value, o.disabled]); s.value = 'cr'; document.querySelector('dialog [data-pfd-ok]').click();
+        for (let i = 0; i < 40 && (window.__DB.travaux_tp.find((r) => r.id === 8) || {}).fichier; i++) await new Promise((r) => setTimeout(r, 100));
+        const r8 = window.__DB.travaux_tp.find((r) => r.id === 8), cr = window.__DB.travaux_tp.find((r) => r.etudiant_id === 703 && r.case_tp === 'cr');
+        return {ops, f8: r8.fichier, crf: cr && cr.fichier, crm: cr && cr.modifie_par || ''}; }""")
+    if not isinstance(d, dict) or d["f8"] or d["crf"] != "tp/703/8.pdf" or "déplacé depuis Symposium" not in d["crm"] or ["m1", True] not in d["ops"]:
+        pb.append(f"H. « Déplacer vers… » (TP 8 du symposium vers le compte rendu ; TP 1 déjà pris) : {d}")
+    else:
+        vus.append("déplacer vers : symposium → compte rendu, case d’origine vidée, case déjà prise refusée")
+
+
 def essai_largeur(ctx):
     for w, h in ((390, 844), (1280, 900)):
         pg = ctx.new_page()
@@ -313,7 +337,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_corriger(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()

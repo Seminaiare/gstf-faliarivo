@@ -31,7 +31,7 @@ function q(table){
   const st={table,op:"select",rows:null,single:false,maybe:false,filt:[]};
   const res=()=>{
     let d=(DB[table]||[]).slice();
-    st.filt.forEach(([k,v])=>{d=d.filter(r=>r[k]===v)});
+    st.filt.forEach(([k,v])=>{d=d.filter(r=>r[k]===v)});if(st.op!=="select")(st.dans||[]).forEach(([k,v])=>{d=d.filter(r=>v.includes(r[k]))});
     if(st.op!=="select"){window.__appels.push({table,op:st.op,rows:st.rows});
       if(st.op==="insert"){const arr=[].concat(st.rows).map((r,i)=>({id:"n"+Date.now()+i,etape:"inscrit",cree_le:new Date().toISOString(),...r}));(DB[table]=DB[table]||[]).unshift(...arr);d=arr;}
       if(st.op==="update"){d.forEach(r=>Object.assign(r,st.rows));}
@@ -40,7 +40,7 @@ function q(table){
     if(st.single||st.maybe) d=d[0]||null;
     return {data:d,error:null};
   };
-  const b={select(){return b},order(){return b},limit(){return b},in(){return b},lte(){return b},gte(){return b},lt(){return b},gt(){return b},range(){return b},neq(){return b},or(){return b},is(){return b},not(){return b},ilike(){return b},match(){return b},
+  const b={select(){return b},order(){return b},limit(){return b},in(k,v){(st.dans=st.dans||[]).push([k,v]);return b},lte(){return b},gte(){return b},lt(){return b},gt(){return b},range(){return b},neq(){return b},or(){return b},is(){return b},not(){return b},ilike(){return b},match(){return b},
     eq(k,v){st.filt.push([k,v]);return b},
     insert(r){st.op="insert";st.rows=r;return b},update(r){st.op="update";st.rows=r;return b},upsert(r){st.op="upsert";st.rows=r;return b},delete(){st.op="delete";return b},
     single(){st.single=true;return b},maybeSingle(){st.maybe=true;return b},

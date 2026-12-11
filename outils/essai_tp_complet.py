@@ -215,30 +215,40 @@ def essai_lecture(pg, ctx):
 
 
 def essai_depot(pg, ctx):
-    # C. Dépôt d'un TP : texte → engagement → envoi avec empreinte ; scanné → refus ; engagement refusé → rien
+    # C. Dépôt d'un TP (v956, v957, v975) : sujet d'abord ; scanné → refus ; la confirmation nomme le travail ; engagement refusé → rien ;
+    #    accepté → TP + empreinte ; même fichier pour un autre travail → refusé ; travaux pas encore ouverts → pas de bouton.
     texte = " ".join(["La théologie des religions cherche à comprendre la place des autres traditions dans le dessein de salut de Dieu."] * 40)
     normal = pdf_de(ctx, f"<div style='font-size:12pt'><p>{texte}</p></div>")
     scanne = pdf_de(ctx, "<div><svg width='600' height='800'><rect width='600' height='800' fill='#eee'/><circle cx='300' cy='300' r='120' fill='#999'/></svg></div>")
     pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); }", ETU)
-    pg.evaluate("""() => { window.__DB.etudiants.push({id: 801, nom: 'RAKOTOESSAI', prenoms: 'Jean', annee: 3, actif: true, numero: 41});
+    pg.evaluate("""(taille) => { window.__DB.etudiants.push({id: 801, nom: 'RAKOTOESSAI', prenoms: 'Jean', annee: 3, actif: true, numero: 41});
         window.__DB.travaux_tp = (window.__DB.travaux_tp || []).filter(r => r.etudiant_id !== 801); TPD.parEtu = {}; window.__appels = []; window.__T = [];
         const t = window.toast; window.toast = (a, b, c) => { window.__T.push(a); return t && t(a, b, c); };
-        const d = document.createElement('div'); d.id = 'stpEssai'; document.body.appendChild(d); }""")
+        const st = sb.storage.from; sb.storage.from = (b) => { const o = st.call(sb.storage, b); return {...o, list: async () => ({data: (window.__DB.travaux_tp || []).filter(r => r.fichier).map(r => ({name: String(r.fichier).split('/').pop(), metadata: {size: taille}})), error: null})}; };
+        const d = document.createElement('div'); d.id = 'stpEssai'; document.body.appendChild(d); }""", len(normal))
     pg.evaluate("async () => { await chargerMorceau('portail'); await renderStuTpCases(document.querySelector('#stpEssai')); }")
     pg.wait_for_timeout(900)
     if not pg.evaluate("!!document.querySelector('#stpEssai [data-stp-f]')"):
-        pb.append("C. Portail Étudiant : pas de bouton « Déposer mon TP (PDF) »")
+        pb.append("C. Portail Étudiant : pas de bouton « Déposer mon TP (PDF) » (aucune date fixée : tout doit rester ouvert)")
         return
     reponse = {"v": True}
-    messages = []
-    pg.on("dialog", lambda dl: (messages.append(dl.message), dl.accept() if reponse["v"] else dl.dismiss()))
+    questions = []
+    pg.on("dialog", lambda dl: (questions.append(dl.message), dl.accept() if reponse["v"] else dl.dismiss()))
 
-    def deposer(b, nom):
+    def deposer(b, nom, sujet="Le salut dans les religions", rang=0):
         pg.evaluate("() => { window.__appels = []; window.__T = []; }")
-        pg.set_input_files("#stpEssai [data-stp-f] >> nth=0", files=[{"name": nom, "mimeType": "application/pdf", "buffer": b}])
+        questions.clear()
+        if sujet is not None:
+            pg.fill(f"#stpEssai [data-stp] >> nth={rang} >> [data-f=\"sujet\"]", sujet)
+        pg.set_input_files(f"#stpEssai [data-stp] >> nth={rang} >> [data-stp-f]", files=[{"name": nom, "mimeType": "application/pdf", "buffer": b}])
         pg.wait_for_timeout(3500)
-        return pg.evaluate("({rpc: window.__appels.filter(a => a.rpc).map(a => [a.rpc, a.a]), toasts: window.__T, tp: (window.__DB.travaux_tp || []).filter(r => r.etudiant_id === 801 && r.fichier).length})")
+        r = pg.evaluate("({rpc: window.__appels.filter(a => a.rpc).map(a => [a.rpc, a.a]), toasts: window.__T, tp: (window.__DB.travaux_tp || []).filter(r => r.etudiant_id === 801 && r.fichier).length})")
+        r["q"] = list(questions)
+        return r
 
+    r = deposer(normal, "tp.pdf", sujet="")
+    if "Écrivez d’abord le sujet" not in r["toasts"] or r["tp"]:
+        pb.append(f"C. dépôt sans sujet : pas refusé (messages {r['toasts']}, TP déposés {r['tp']})")
     r = deposer(scanne, "scanne.pdf")
     if "PDF sans texte lisible" not in r["toasts"] or r["tp"]:
         pb.append(f"C. PDF scanné : pas refusé (messages {r['toasts']}, TP déposés {r['tp']})")
@@ -246,6 +256,8 @@ def essai_depot(pg, ctx):
     r = deposer(normal, "tp.pdf")
     if r["tp"] or any(x[0] == "plagiat_tp_depot" for x in r["rpc"]):
         pb.append("C. engagement refusé : le TP est quand même parti")
+    if not r["q"] or "Vous déposez « Le salut dans les religions »" not in r["q"][0] or "comme :" not in r["q"][0]:
+        pb.append(f"C. la confirmation ne nomme pas le sujet et le travail : {r['q'][:1]}")
     reponse["v"] = True
     r = deposer(normal, "tp.pdf")
     dep = [x[1] for x in r["rpc"] if x[0] == "plagiat_tp_depot"]
@@ -254,27 +266,26 @@ def essai_depot(pg, ctx):
     if not dep:
         pb.append("C. PDF normal : l’empreinte n’est pas envoyée (plagiat_tp_depot non appelé)")
     elif len(dep[0].get("p_hashes") or []) < 5 or "certifie" not in (dep[0].get("p_engagement") or "") or not dep[0].get("p_tp"):
-        pb.append(f"C. empreinte envoyée incomplète : {len(dep[0].get('p_hashes') or [])} nombres, engagement {'oui' if 'certifie' in (dep[0].get('p_engagement') or '') else 'non'}, TP {dep[0].get('p_tp')}")
-    vus.append(f"dépôt : scanné refusé, engagement refusé → rien, accepté → TP déposé ({r['tp']}) et empreinte ({len(dep[0].get('p_hashes') or []) if dep else 0} nombres)")
-    # v971 : le même fichier déposé pour un autre travail de l’année → l’étudiant confirme d’abord (« le dernier dépôt fait foi »)
-    pg.evaluate("""(n) => { const st = sb.storage.from; sb.storage.from = (b) => { const x = st(b); x.list = async () => ({data: (window.__DB.travaux_tp || [])
-        .filter((r) => r.etudiant_id === 801 && r.fichier).map((r) => ({name: r.fichier.split('/').pop(), metadata: {size: n}})), error: null}); return x; }; }""", len(normal))
-    pg.evaluate("async () => { await renderStuTpCases(document.querySelector('#stpEssai')); }")
-    pg.wait_for_timeout(700)
-    messages.clear()
-    reponse["v"] = False
-    pg.evaluate("() => { window.__appels = []; window.__T = []; }")
-    avant = pg.evaluate("(window.__DB.travaux_tp || []).filter(r => r.etudiant_id === 801 && r.fichier).length")
-    pg.set_input_files("#stpEssai [data-stp-f] >> nth=1", files=[{"name": "tp.pdf", "mimeType": "application/pdf", "buffer": normal}])
-    pg.wait_for_timeout(3500)
-    apres = pg.evaluate("(window.__DB.travaux_tp || []).filter(r => r.etudiant_id === 801 && r.fichier).length")
-    if not any("déjà déposé pour" in m and "Continuer" in m for m in messages):
-        pb.append(f"C. même fichier pour un autre travail : pas de question à l’étudiant (messages {[m[:60] for m in messages]})")
-    elif apres != avant:
-        pb.append("C. même fichier, l’étudiant répond non : le TP est quand même parti")
-    else:
-        vus.append("dépôt du même fichier pour un autre travail : « " + next(m for m in messages if "déjà déposé" in m).split("\n")[0] + " » ; non → rien n’est envoyé")
-    reponse["v"] = True
+        pb.append(f"C. empreinte envoyée incomplète : {len(dep[0].get('p_hashes') or [])} nombres")
+    # le même fichier pour un autre travail : refusé
+    n0 = r["tp"]
+    r = deposer(normal, "tp.pdf", rang=0)
+    if "Ce fichier est déjà déposé" not in r["toasts"] or r["tp"] != n0:
+        pb.append(f"C. même fichier pour un autre travail : pas refusé (messages {r['toasts']}, TP déposés {r['tp']} au lieu de {n0})")
+    vus.append(f"dépôt : sans sujet refusé, scanné refusé, confirmation nommée, engagement refusé → rien, accepté → TP et empreinte ({len(dep[0].get('p_hashes') or []) if dep else 0} nombres), même fichier ailleurs refusé")
+    # travaux pas encore ouverts : une date fixée pour un seul travail de la classe → seul lui garde le bouton
+    pg.evaluate("""async () => { const T = tpCasesTout(await tpReglages(), state.profil)[3] || []; window.__cles = T.map(tpCle);
+        window.__DB.reglages = (window.__DB.reglages || []).filter(r => !String(r.cle).startsWith('tp_consignes_'));
+        const v = {}; v['3:' + window.__cles[1]] = {limite: TODAY, pages: '12-15'}; v['3:' + window.__cles[2]] = {limite: '2030-05-10'};
+        window.__DB.reglages.push({cle: 'tp_consignes_' + ANNEE, valeur: v}); if (typeof REG_CACHE !== 'undefined' && REG_CACHE && REG_CACHE.clear) REG_CACHE.clear();
+        await renderStuTpCases(document.querySelector('#stpEssai')); }""")
+    pg.wait_for_timeout(900)
+    o = pg.evaluate("""() => [...document.querySelectorAll('#stpEssai [data-stp]')].map(d => [d.dataset.stp, !!d.querySelector('[data-stp-f]'), !!d.querySelector('[data-stp-ferme]')])""")
+    cles = pg.evaluate("window.__cles")
+    ouv = {k: f for k, f, _ in o}
+    if len(cles) > 2 and (ouv.get(cles[1]) is not True or ouv.get(cles[2]) is not False):
+        pb.append(f"C. travaux ouverts : attendu {cles[1]} ouvert, {cles[2]} fermé (date à plus de deux mois) ; vu {o}")
+    vus.append(f"travaux ouverts au dépôt : {[k for k, f, _ in o if f]} ; fermés : {[k for k, f, _ in o if not f]}")
 
 
 def essai_plagiat(pg):

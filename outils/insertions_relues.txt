@@ -155,3 +155,6 @@ m-fetes.js	t destCle = (d) => sans(`${d.nom || ""}	d.prenoms || ""	v889 : clé d
 m-fetes.js	-------- */ const destSalut = (d) => `	[d.formule, String(d.prenoms || "").trim() || String(d.nom || "").toUpperCase()].filter(Boolean).join(" ")	v890 : texte de la carte, échappé ensuite par esc() là où la carte l’affiche
 espace.js	oster||[]).find(y=>y.id===id);return r?`	String(r.nom||"").toUpperCase()	v892 : nom renvoyé par nm(), toujours passé à esc() à l’affichage, ou dans prompt()/confirm() (texte brut)
 espace.js	n r?`${String(r.nom||"").toUpperCase()}	r.prenoms||""	v892 : nom renvoyé par nm(), toujours passé à esc() à l’affichage, ou dans prompt()/confirm() (texte brut)
+espace.js	ù, fichier gardé). */ const pfTrace=t=>`	state.profil&&state.profil.email||"Préfet"	v975 : trace écrite dans modifie_par (texte en base), jamais insérée telle quelle dans la page
+espace.js	id);if(!A.length)return; if(!confirm(`	String(e.nom||"").toUpperCase()	v975 : nom dans confirm() (texte brut), pas dans la page
+espace.js	irm(`${String(e.nom||"").toUpperCase()}	e.prenoms||""	v975 : nom dans confirm() (texte brut), pas dans la page
