@@ -21,7 +21,7 @@ Les lecteurs Word et PDF du site (mammoth 1.8.0, pdf.js 3.11.174) sont pris sur 
          l'engagement ; refuser l'engagement n'envoie rien ;
        - (v971) le même fichier pour un autre travail de l'année : l'étudiant le confirme avant l'envoi ; « non » n'envoie rien.
   E. (v971) Même étudiant, deux travaux : sa propre source est hors du pourcentage (« reprise de son propre dépôt ») ;
-     la même source d'un autre étudiant compte. Les métadonnées du fichier sont un indice, pas une ruse, hors de la gravité.
+     la même source d'un autre étudiant compte, avec trois questions préparées pour l'entretien (v974). Les métadonnées du fichier sont un indice, pas une ruse, hors de la gravité.
   D. Plagiat : deux textes dont l'un recopie l'autre (même maquillé : lettres cyrilliques, caractères invisibles)
      partagent leurs empreintes ; deux textes différents n'en partagent presque pas ; signaux des métadonnées du PDF.
 Usage : python3 outils/essai_tp_complet.py [dossier du dépôt]"""
@@ -302,8 +302,8 @@ def essai_propre(pg):
           document.querySelectorAll('.plag-fond').forEach((x) => x.remove());
           rapportPlagiat({texte: T, titre: 'TP n° 1', auteur: 'Luc RABEESSAI', etudiant: 703, tp: 4, propre: (g) => g.source === 'tp' && sans(String(g.auteur || '')).toLowerCase() === 'luc rabeessai'});
           for (let i = 0; i < 50 && !window.__appels.some((x) => x.rpc === 'plagiat_tp_resultat'); i++) await new Promise((q) => setTimeout(q, 100));
-          const x = window.__appels.find((y) => y.rpc === 'plagiat_tp_resultat'), b = !!document.querySelector('.plag-fond [data-plag-propre]');
-          document.querySelectorAll('.plag-fond').forEach((y) => y.remove()); return {pct: x ? x.a.p_pct : null, avis: b}; };
+          const x = window.__appels.find((y) => y.rpc === 'plagiat_tp_resultat'), b = !!document.querySelector('.plag-fond [data-plag-propre]'), nq = document.querySelectorAll('.plag-fond [data-plag-questions] li').length, q1 = (document.querySelector('.plag-fond [data-plag-questions] li') || {}).textContent || '';
+          document.querySelectorAll('.plag-fond').forEach((y) => y.remove()); return {pct: x ? x.a.p_pct : null, avis: b, nq, q1}; };
         const soi = await un('Luc RABEESSAI'), autre = await un('Paul RANDRIAESSAI'); window.__RPC = {};
         const ev = plagEvaluer({pct: 0, pct2: 0, sources: [], parMot: new Uint8Array(400), nbHashes: 300, nbHashes2: 0, resWeb: null, sig: [], decs: [], etu: false, nbMots: 400, ruses: [],
           meta: [['Auteur du fichier différent', 'x', []], ['Fichier ancien', 'y', []]]});
@@ -313,6 +313,8 @@ def essai_propre(pg):
         pb.append(f"E. même étudiant, autre travail : {r['soi']['pct']} % au lieu de 0, avis « reprise de son propre dépôt » {'oui' if r['soi']['avis'] else 'absent'}")
     if (r["autre"]["pct"] or 0) < 40 or r["autre"]["avis"]:
         pb.append(f"E. autre étudiant : {r['autre']['pct']} % (attendu 40 % au moins), avis propre {r['autre']['avis']}")
+    if r["autre"]["nq"] != 3 or "Expliquez cette idée" not in r["autre"]["q1"] or r["soi"]["nq"]:
+        pb.append(f"E. questions d’entretien : {r['autre']['nq']} pour une copie (attendu 3, la 1re : « {r['autre']['q1'][:60]} »), {r['soi']['nq']} pour son propre dépôt (attendu 0)")
     if r["g"] != "aucun" or not r["meta"] or r["ruse"]:
         pb.append(f"E. métadonnées seules : gravité {r['g']}, ligne métadonnées {r['meta']}, ligne ruse {r['ruse']} (attendu : aucun, oui, non)")
     vus.append(f"même étudiant : {r['soi']['pct']} % (reprise de son propre dépôt) ; autre étudiant : {r['autre']['pct']} % ; métadonnées seules : gravité {r['g']}")
