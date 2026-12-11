@@ -69,6 +69,15 @@ LIGNES = {(1, "retard"): [703], (1, "aujourdhui"): [701], (1, "demande"): [702],
           (1, "sansdir"): [701, 702, 703, 704], (2, "sansdir"): [801]}
 
 
+def attendre(pg, f, arg=None, timeout=8000):
+    """Attend qu’une fonction de la page rende vrai (l’attente de Playwright par texte est refusée par la règle CSP du site)."""
+    for _ in range(timeout // 100):
+        if pg.evaluate(f, arg):
+            return True
+        pg.wait_for_timeout(100)
+    raise TimeoutError("attente trop longue : " + f[:80])
+
+
 OUV = {}
 
 
@@ -129,7 +138,7 @@ def essai_meme_tableau(pg):
     pg.evaluate("() => { const s = (k, v) => { const x = document.querySelector(`#pfSuivi [data-tps=${k}]`); x.value = v; x.dispatchEvent(new Event('change')); }; s('etat', ''); s('an', '1'); }")
     onglet = pg.evaluate("document.querySelector('#pfSuivi [data-tps=grille]').innerText")
     pg.evaluate("tpSuiviDlg()")
-    pg.wait_for_function("[...document.querySelectorAll('dialog[open]')].some((d) => d.querySelector('[data-tps=grille] table'))", timeout=8000)
+    attendre(pg, "() => [...document.querySelectorAll('dialog[open]')].some((d) => d.querySelector('[data-tps=grille] table'))")
     fen = pg.evaluate("(() => { const d = [...document.querySelectorAll('dialog[open]')].pop(); return d && d.querySelector('[data-tps=grille]') ? d.querySelector('[data-tps=grille]').innerText : null; })()")
     pg.evaluate("() => document.querySelectorAll('dialog[open]').forEach((d) => d.close())")
     pg.wait_for_timeout(500)
@@ -145,7 +154,7 @@ def essai_outils(pg):
     for k in ("demandes", "repart", "lire", "fiche", "consignes", "sympo"):
         avant = pg.evaluate("document.querySelectorAll('dialog[open]').length")
         pg.evaluate("(k) => document.querySelector(`#profPrefet [data-pf-outil=\"${k}\"]`).click()", k)
-        pg.wait_for_function("(n) => document.querySelectorAll('dialog[open]').length > n", arg=avant, timeout=8000)
+        attendre(pg, "(n) => document.querySelectorAll('dialog[open]').length > n", avant)
         pg.wait_for_timeout(300)
         t = pg.evaluate("(() => { const d = [...document.querySelectorAll('dialog[open]')].pop(); return d ? (d.querySelector('h2') || d).innerText.slice(0, 60) : null; })()")
         n = pg.evaluate("document.querySelectorAll('dialog[open]').length")
@@ -170,7 +179,7 @@ def essai_symposium(pg):
     r = pg.evaluate("""() => ({l1: document.querySelector('#pfSympoCorps [data-pf-sympo="1"] summary').innerText,
         sans1: (document.querySelector('#pfSympoCorps [data-pf-sans="1"]') || {}).innerText || '',
         sujet: (document.querySelector('#pfSympoCorps [data-pf-sympo-e="701"]') || {}).innerText || '',
-        l2: (document.querySelector('#pfSympoCorps [data-pf-sympo-e="801"]') || {}).innerText || '',
+        l2: (document.querySelector('#pfSympoCorps [data-pf-sympo-e="801"]') || {}).textContent || '',
         sans2: !!document.querySelector('#pfSympoCorps [data-pf-sans="2"]')})""")
     if "1 sujet(s) sur 4" not in r["l1"] or "3 sans sujet" not in r["l1"]:
         pb.append(f"E. symposium 1re année : « {r['l1']} »")
