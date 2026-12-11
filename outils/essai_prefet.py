@@ -17,6 +17,8 @@ Le site est servi en local avec la FAUSSE base (noms inventés) ; rien n'est lu 
   G. Plagiat des TP : les TP déposés du plus récent au plus ancien, l’engagement signé ou son absence ; les rapports
      classés (à examiner, avertissement ou plus, rien à signaler) ; « 🔍 Analyser » ouvre le rapport du bon TP, dont le
      résultat est gardé (plagiat_tp_resultat) ; « Tout analyser » verse les empreintes prises au dépôt.
+  H. (v973) Côte à côte : un passage commun entre deux TP est montré dans les deux textes, avec la date de chaque dépôt ;
+     le même identifiant interne de PDF (XMP DocumentID) est signalé.
   F. Affichage sur téléphone (390 px) et ordinateur (1280 px) : la page ne déborde pas en largeur.
 Usage : python3 outils/essai_prefet.py [dossier du dépôt]"""
 import datetime, functools, http.server, os, sys, threading
@@ -253,6 +255,27 @@ def essai_plagiat(pg, today):
         vus.append(f"« Tout analyser » : empreintes versées {v}")
 
 
+def essai_cote(pg):
+    # H (v973). Côte à côte : le TP 4 (RABEESSAI) reprend 40 mots du TP 3 (ANDRIAESSAI), PDF tirés du même document (même XMP DocumentID)
+    r = pg.evaluate("""async () => { const sy = ['ba', 'ri', 'to', 'ma', 'lu', 'ne', 'so', 'fi', 'da', 'ke'], m = (n, k) => Array.from({length: n}, (_, i) => sy[(i + k) % 10] + sy[Math.floor((i + k) / 10) % 10] + sy[Math.floor((i + k) / 100) % 10] + 'q').join(' ');
+        const commun = m(40, 500), A = m(120, 0) + ' ' + commun + ' ' + m(80, 200), B = m(60, 700) + ' ' + commun + ' ' + m(60, 800);
+        const f = window.pfTexteTp; window.pfTexteTp = async (r) => ({texte: r.id === 4 ? A : B, meta: {info: {docId: 'uuid:essai-meme-document'}}});
+        window.__DB.plagiat_empreintes = [{id: 11, cle: 'tp:3', tp_id: 3}]; window.__RPC = {plagiat_comparer2: [{source_id: 11, source: 'tp', auteur: 'Marc ANDRIAESSAI', titre: 'TP n° 1', commun: 30}]};
+        const b = document.querySelector('#pfPlagCorps [data-pf-cac="4"]'); if (!b) { window.pfTexteTp = f; return {bouton: false}; } b.click();
+        for (let i = 0; i < 60 && !document.querySelector('dialog[open] [data-cac-source]'); i++) await new Promise((q) => setTimeout(q, 100));
+        const d = [...document.querySelectorAll('dialog[open]')].pop(), s = d && d.querySelector('[data-cac-source="3"]'), p = s ? [...s.querySelectorAll('[data-cac-passage]')] : [];
+        const res = {bouton: true, source: !!s, passages: p.length, mots: p.length ? p[0].querySelector('td').innerText.split(' ').length : 0, docid: !!(s && s.querySelector('[data-cac-docid]')),
+          ordre: s ? s.innerText.includes('la source a été déposée la première') : false};
+        d && d.close(); window.pfTexteTp = f; window.__RPC = {}; return res; }""")
+    if not r.get("bouton"):
+        pb.append("H. « ↔️ Côte à côte » absent pour un TP analysé")
+        return
+    if not r["source"] or r["passages"] != 1 or r["mots"] < 40 or not r["docid"] or not r["ordre"]:
+        pb.append(f"H. côte à côte : {r}")
+    else:
+        vus.append(f"côte à côte : 1 passage de {r['mots']} mots, même identifiant interne de PDF signalé, la source déposée la première")
+
+
 def essai_largeur(ctx):
     for w, h in ((390, 844), (1280, 900)):
         pg = ctx.new_page()
@@ -290,7 +313,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"])),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
