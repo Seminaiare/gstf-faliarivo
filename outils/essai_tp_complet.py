@@ -22,6 +22,7 @@ Les lecteurs Word et PDF du site (mammoth 1.8.0, pdf.js 3.11.174) sont pris sur 
        - (v971) le même fichier pour un autre travail de l'année : l'étudiant le confirme avant l'envoi ; « non » n'envoie rien.
   E. (v971) Même étudiant, deux travaux : sa propre source est hors du pourcentage (« reprise de son propre dépôt ») ;
      la même source d'un autre étudiant compte, avec trois questions préparées pour l'entretien (v974). Les métadonnées du fichier sont un indice, pas une ruse, hors de la gravité.
+  F. (v983) Recherche internet : les phrases du paragraphe au style différent d'abord ; une phrase trouvée en ligne → ses phrases voisines.
   D. Plagiat : deux textes dont l'un recopie l'autre (même maquillé : lettres cyrilliques, caractères invisibles)
      partagent leurs empreintes ; deux textes différents n'en partagent presque pas ; signaux des métadonnées du PDF.
 Usage : python3 outils/essai_tp_complet.py [dossier du dépôt]"""
@@ -331,6 +332,24 @@ def essai_propre(pg):
     vus.append(f"même étudiant : {r['soi']['pct']} % (reprise de son propre dépôt) ; autre étudiant : {r['autre']['pct']} % ; métadonnées seules : gravité {r['g']}")
 
 
+def essai_web(pg):
+    # F (v983, C2). Recherche internet : d’abord les phrases du paragraphe au style différent ; une phrase trouvée → ses voisines cherchées aussi
+    r = pg.evaluate("""async () => { const court = (k) => Array.from({length: 6}, (_, j) => `Le pere dit que la foi de mon pays est une vie simple et bonne pour tous ${k} ${j} et nous la vivons chaque jour.`).join(' ');
+        const long = 'Considerablement transformationnelle, ' + Array.from({length: 6}, (_, j) => `La problematisation epistemologique contemporaine reconsidere fondamentalement linterpretation hermeneutique traditionnelle numero ${j} concernant lincommensurabilite ontologique.`).join(' ');
+        const T = [court(1), court(2), court(3), long, court(4), court(5), court(6)].join('\\n\\n'), P = plagPhrasesWeb(T);
+        const vus = []; const inv = sb.functions.invoke; sb.functions.invoke = async (n, {body}) => { vus.push(...body.phrases); return {data: {ok: true, resultats: body.phrases.map((phrase) => ({phrase, resultats: [{site: 'exemple.org', lien: 'https://exemple.org', titre: 'x'}]}))}}; };
+        const Q = plagPhrasesDe(T), k = Q.findIndex((q) => /numero 2/.test(q)), cible = plagPhraseCourte(Q[k]);
+        const R = await plagWebVoisines(T, {ok: true, resultats: [{phrase: cible, resultats: [{site: 'exemple.org'}]}, {phrase: plagPhraseCourte(Q[0]), resultats: []}]});
+        sb.functions.invoke = inv;
+        return {premiere: P[0] || '', n: P.length, voisins: vus, attendus: [plagPhraseCourte(Q[k - 1]), plagPhraseCourte(Q[k + 1])], total: R.length, marquees: R.filter((x) => x.voisine).length}; }""")
+    if "epistemologique" not in r["premiere"] or r["n"] > 12:
+        pb.append(f"F. recherche internet : la première phrase cherchée n’est pas celle du paragraphe au style différent (« {r['premiere'][:60]} », {r['n']} phrases)")
+    if sorted(r["voisins"]) != sorted(r["attendus"]) or r["total"] != 4 or r["marquees"] != 2:
+        pb.append(f"F. phrases voisines : cherchées {len(r['voisins'])} (attendu les 2 voisines), résultat {r['total']} lignes dont {r['marquees']} voisines")
+    else:
+        vus.append(f"recherche internet : paragraphe au style différent cherché d’abord ; une phrase trouvée → ses 2 voisines cherchées et marquées")
+
+
 def essai():
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -344,7 +363,7 @@ def essai():
         pg.wait_for_timeout(1800)
         pg.evaluate("async (p) => { state.profil = eval('(' + p + ')'); await chargerMorceau('membre'); }", PREFET)
         pg.evaluate(DONNEES)
-        for f in (lambda: essai_fiches(pg, ctx), lambda: essai_lecture(pg, ctx), lambda: essai_plagiat(pg), lambda: essai_propre(pg), lambda: essai_depot(pg, ctx)):
+        for f in (lambda: essai_fiches(pg, ctx), lambda: essai_lecture(pg, ctx), lambda: essai_plagiat(pg), lambda: essai_propre(pg), lambda: essai_web(pg), lambda: essai_depot(pg, ctx)):
             try:
                 f()
             except Exception as e:
