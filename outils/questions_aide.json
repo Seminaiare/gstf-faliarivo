@@ -7606,6 +7606,26 @@
     "Absences par étudiant et par cours (tableau, Excel, impression)",
     "Qui a plus de N absences ? Les absences d’un séminariste (liste nommée)"
    ]
+  },
+  {
+   "role": "a",
+   "q": "ou est l onglet du prefet des etudes",
+   "attendu": "Onglet « 🎓 Préfet des études » : suivre les TP, le symposium et le plagiat"
+  },
+  {
+   "role": "a",
+   "q": "tableau de bord des tp pour le prefet, combien de tp deposes aujourd hui",
+   "attendu": "Onglet « 🎓 Préfet des études » : suivre les TP, le symposium et le plagiat"
+  },
+  {
+   "role": "a",
+   "q": "comment voir les rapports de plagiat des tp a examiner",
+   "attendu": "Onglet « 🎓 Préfet des études » : suivre les TP, le symposium et le plagiat"
+  },
+  {
+   "role": "a",
+   "q": "liste des etudiants sans sujet de symposium",
+   "attendu": "Onglet « 🎓 Préfet des études » : suivre les TP, le symposium et le plagiat"
   }
  ],
  "detresse": [

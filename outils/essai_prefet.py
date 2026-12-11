@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""GSTF · Garde-fou : onglet « 🎓 Préfet des études » du Portail Professeur (11 décembre 2026, v967).
+
+Le site est servi en local avec la FAUSSE base (noms inventés) ; rien n'est lu ni écrit dans la vraie base.
+
+  A. Qui le voit : un professeur pour qui est_prefet() ne répond pas oui n'a ni le bouton ni le contenu
+     (même s'il était resté sur cet onglet) ; le Préfet a le bouton et le contenu.
+  B. Tableau de bord : sur une classe inventée, chaque chiffre est juste (déposés aujourd'hui, en retard, sans
+     directeur, demandes, à noter, à refaire) ; un chiffre touché montre les bons étudiants dans le tableau.
+  C. Le tableau des travaux pratiques de l'onglet donne les mêmes cases que la fenêtre « 📊 Suivi des travaux
+     pratiques » de l'Administration (un seul code pour les deux).
+  D. Chaque bouton d'outil ouvre sa fenêtre (demandes, répartition, lire une feuille, fiche de notes, consignes,
+     directeurs du symposium).
+  E. Symposium : sujet, directeur, dépôt, note ; étudiants sans sujet listés à part.
+  G. Plagiat des TP : les TP déposés du plus récent au plus ancien, l’engagement signé ou son absence ; les rapports
+     classés (à examiner, avertissement ou plus, rien à signaler) ; « 🔍 Analyser » ouvre le rapport du bon TP, dont le
+     résultat est gardé (plagiat_tp_resultat) ; « Tout analyser » verse les empreintes prises au dépôt.
+  F. Affichage sur téléphone (390 px) et ordinateur (1280 px) : la page ne déborde pas en largeur.
+Usage : python3 outils/essai_prefet.py [dossier du dépôt]"""
+import functools, http.server, os, sys, threading
+from playwright.sync_api import sync_playwright
+
+RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+FAUSSE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fausse_base_essai.js"), encoding="utf-8").read()
+pb, vus = [], []
+
+
+class Silence(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Silence, directory=RACINE))
+PORT = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+PREFET = "{type:'enseignant',role:'prefet',id:'pf',email:'prefet@exemple.invalid',nom:'ESSAI',prenoms:'Préfet'}"
+PROF = "{type:'enseignant',role:'enseignant',id:'pr',email:'prof@exemple.invalid',nom:'ESSAI',prenoms:'Professeur'}"
+
+# Classe inventée, règles des TP par défaut (le compte rendu dans chaque classe cette année) : 1re année : symposium, compte rendu,
+# TP 1, TP 2 ; 2e année : symposium, compte rendu, TP 3, TP 4. Date limite du TP 1 : 10 décembre.
+DONNEES = r"""() => {
+  const d = Object.keys(PROFS).find((k) => k !== 'nc' && PROFS[k] && PROFS[k].n), A = ANNEE;
+  window.__DB.etudiants = [
+    {id: 701, nom: 'RAKOTOESSAI', prenoms: 'Jean', annee: 1, actif: true, numero: 1},
+    {id: 702, nom: 'ANDRIAESSAI', prenoms: 'Marc', annee: 1, actif: true, numero: 2},
+    {id: 703, nom: 'RABEESSAI', prenoms: 'Luc', annee: 1, actif: true, numero: 3},
+    {id: 704, nom: 'SOAESSAI', prenoms: 'Paul', annee: 1, actif: true, numero: 4},
+    {id: 801, nom: 'HERYESSAI', prenoms: 'Pierre', annee: 2, actif: true, numero: 1}];
+  window.__DB.travaux_tp = [
+    {id: 1, etudiant_id: 701, case_tp: 'symposium', annee: 1, annee_academique: A, directeur_id: d, sujet: 'La grâce chez saint Augustin', fichier: 'tp/701/1.pdf', remis_le: TODAY, etat: 'rendu'},
+    {id: 2, etudiant_id: 702, case_tp: 'symposium', annee: 1, annee_academique: A, demande_directeur: 'P. Essai'},
+    {id: 3, etudiant_id: 702, case_tp: 'matiere', numero: 1, annee: 1, annee_academique: A, directeur_id: d, fichier: 'tp/702/3.pdf', remis_le: '2026-12-01', note: 9, etat: 'a_refaire'},
+    {id: 4, etudiant_id: 703, case_tp: 'matiere', numero: 1, annee: 1, annee_academique: A, directeur_id: d, fichier: 'tp/703/4.pdf', remis_le: '2026-12-20', etat: 'rendu'},
+    {id: 5, etudiant_id: 801, case_tp: 'symposium', annee: 2, annee_academique: A, directeur_id: d, sujet: 'Marie, mère de l’Église', fichier: 'tp/801/5.pdf', remis_le: '2026-11-30', note: 15, etat: 'valide'}];
+  window.__DB.reglages = (window.__DB.reglages || []).filter((r) => !/^tp_/.test(r.cle || ''));
+  window.__DB.reglages.push({cle: 'tp_consignes_' + A, valeur: {'1:m1': {limite: '2026-12-10', pages: '12 à 15'}}});
+  window.__DB.plagiat_tp_attente = [{tp_id: 1, hashes: [1, 2, 3, 4, 5, 6], hashes2: [], nb: 900, engagement: 'Je certifie…', traite_le: null}];
+  window.__DB.plagiat_tp_resultats = [{tp_id: 3, pct: 32, pct2: 10}, {tp_id: 4, pct: 4, pct2: 2}];
+  window.__DB.plagiat_decisions = [{id: 9, tp_id: 5, etudiant_id: 801, decision: 'avertissement', decide_le: '2026-12-02T10:00:00'}];
+  TPD.reg = null; try { TPC = null; } catch (e) {}
+  return TODAY;
+}"""
+
+ATTENDU = {1: {"aujourdhui": 1, "retard": 1, "sansdir": 12, "demande": 1, "depose": 2, "refaire": 1, "plagiat": 1},
+           2: {"aujourdhui": 0, "retard": 0, "sansdir": 3, "demande": 0, "depose": 0, "refaire": 0, "plagiat": 0},
+           3: {"aujourdhui": 0, "retard": 0, "sansdir": 0, "demande": 0, "depose": 0, "refaire": 0, "plagiat": 0}}
+DEPOTS = {1: None, 3: "2026-12-01", 4: "2026-12-20", 5: "2026-11-30"}  # date de dépôt (None : aujourd’hui)
+LIGNES = {(1, "retard"): [703], (1, "aujourdhui"): [701], (1, "demande"): [702], (1, "depose"): [701, 703], (1, "refaire"): [702],
+          (1, "sansdir"): [701, 702, 703, 704], (2, "sansdir"): [801]}
+
+
+OUV = {}
+
+
+def ouvrir(pg, profil, rpc):
+    pg.evaluate("async (x) => { window.__RPC = x.rpc; state.profil = eval('(' + x.p + ')'); await chargerEspace(); }", {"p": profil, "rpc": rpc})
+    OUV["today"] = pg.evaluate(DONNEES)
+    pg.evaluate("async () => { try { renderSessionChip() } catch (e) {} showTab('professeur'); await renderProfPrefet(); }")
+    pg.wait_for_timeout(500)
+
+
+def essai_qui(pg):
+    # un professeur ordinaire, resté sur l'onglet « prefet » (session précédente) : rien ne s'affiche, il revient aux notes
+    pg.evaluate("() => { try { sessionStorage.setItem('gstf-prof-og', 'prefet') } catch (e) {} PROF_OG = 'prefet'; }")
+    for nom, rpc in (("est_prefet() = non", {"est_prefet": False}), ("est_prefet() sans réponse", {"est_prefet": None})):
+        ouvrir(pg, PROF, rpc)
+        r = pg.evaluate("() => ({btn: document.querySelector('#ogPrefet').hidden, html: document.querySelector('#profPrefet').innerHTML.trim().length, og: PROF_OG})")
+        if not r["btn"] or r["html"] or r["og"] == "prefet":
+            pb.append(f"A. professeur ({nom}) : bouton caché {r['btn']}, contenu {r['html']} caractères, onglet {r['og']}")
+        vus.append(f"professeur ({nom}) : bouton caché, rien d’affiché, onglet {r['og']}")
+    ouvrir(pg, PREFET, {})
+    if pg.evaluate("document.querySelector('#ogPrefet').hidden"):
+        pb.append("A. Préfet : le bouton « 🎓 Préfet des études » reste caché")
+        return False
+    pg.evaluate("document.querySelector('#ogPrefet').click()")  # la visite guidée peut couvrir l’écran : clic direct
+    try:
+        pg.wait_for_selector("#profPrefet #pfChiffres table", state="attached", timeout=8000)
+    except Exception:
+        pass
+    if not pg.evaluate("!!document.querySelector('#profPrefet #pfChiffres table')"):
+        pb.append("A. Préfet : l’onglet s’ouvre sans tableau de bord")
+        return False
+    if not pg.evaluate("getComputedStyle(document.querySelector('#profPrefet')).display !== 'none' && getComputedStyle(document.querySelector('#profPlagiat')).display === 'none'"):
+        pb.append("A. Préfet : l’onglet n’est pas seul à l’écran (zones des autres rubriques visibles)")
+    vus.append("Préfet : bouton visible, onglet ouvert")
+    return True
+
+
+def essai_chiffres(pg):
+    r = pg.evaluate("""() => { const o = {}; document.querySelectorAll('#pfChiffres [data-pf-ligne]').forEach((tr) => {
+        tr.querySelectorAll('td').forEach((td, i) => { if (i >= 1 && i <= 3) { (o[i] = o[i] || {})[tr.dataset.pfLigne] = Number(td.innerText.trim()); } }); }); return o; }""")
+    for an, att in ATTENDU.items():
+        lu = r.get(str(an)) or {}
+        for k, v in att.items():
+            if lu.get(k) != v:
+                pb.append(f"B. {an}re/e année, « {k} » : {lu.get(k)} au lieu de {v}")
+    vus.append("chiffres 1re année : " + ", ".join(f"{k} {v}" for k, v in (r.get("1") or {}).items()))
+    for (an, k), ids in LIGNES.items():
+        if k == "plagiat":
+            continue
+        ok = pg.evaluate("""(x) => { const b = document.querySelector(`#pfChiffres [data-pf-an="${x.an}"][data-pf-et="${x.k}"]`); if (!b) return null; b.click();
+            return [...document.querySelectorAll('#pfSuivi [data-tps-e]')].map((t) => Number(t.dataset.tpsE)).sort(); }""", {"an": an, "k": k})
+        if ok != sorted(ids):
+            pb.append(f"B. chiffre « {k} » ({an}) touché : étudiants {ok} au lieu de {sorted(ids)}")
+    vus.append(f"{len(LIGNES)} chiffres touchés : bons étudiants dans le tableau")
+
+
+def essai_meme_tableau(pg):
+    pg.evaluate("() => { const s = (k, v) => { const x = document.querySelector(`#pfSuivi [data-tps=${k}]`); x.value = v; x.dispatchEvent(new Event('change')); }; s('etat', ''); s('an', '1'); }")
+    onglet = pg.evaluate("document.querySelector('#pfSuivi [data-tps=grille]').innerText")
+    pg.evaluate("tpSuiviDlg()")
+    pg.wait_for_function("[...document.querySelectorAll('dialog[open]')].some((d) => d.querySelector('[data-tps=grille] table'))", timeout=8000)
+    fen = pg.evaluate("(() => { const d = [...document.querySelectorAll('dialog[open]')].pop(); return d && d.querySelector('[data-tps=grille]') ? d.querySelector('[data-tps=grille]').innerText : null; })()")
+    pg.evaluate("() => document.querySelectorAll('dialog[open]').forEach((d) => d.close())")
+    pg.wait_for_timeout(500)
+    if not fen:
+        pb.append("C. la fenêtre « Suivi des travaux pratiques » ne s’ouvre plus")
+    elif fen != onglet:
+        pb.append("C. l’onglet et la fenêtre de l’Administration ne montrent pas les mêmes cases")
+    else:
+        vus.append(f"onglet et fenêtre de l’Administration : mêmes cases ({onglet.count(chr(10)) + 1} lignes)")
+
+
+def essai_outils(pg):
+    for k in ("demandes", "repart", "lire", "fiche", "consignes", "sympo"):
+        avant = pg.evaluate("document.querySelectorAll('dialog[open]').length")
+        pg.evaluate("(k) => document.querySelector(`#profPrefet [data-pf-outil=\"${k}\"]`).click()", k)
+        pg.wait_for_function("(n) => document.querySelectorAll('dialog[open]').length > n", arg=avant, timeout=8000)
+        pg.wait_for_timeout(300)
+        t = pg.evaluate("(() => { const d = [...document.querySelectorAll('dialog[open]')].pop(); return d ? (d.querySelector('h2') || d).innerText.slice(0, 60) : null; })()")
+        n = pg.evaluate("document.querySelectorAll('dialog[open]').length")
+        if not t or n <= avant:
+            pb.append(f"D. bouton « {k} » : aucune fenêtre ouverte")
+        else:
+            vus.append(f"bouton « {k} » → {t}")
+        if k == "lire":
+            try:
+                pg.wait_for_selector("dialog[open] label[data-pf-ici]", state="attached", timeout=5000)
+            except Exception:
+                pass
+        if k == "lire" and not pg.evaluate("!!document.querySelector('dialog[open] label[data-pf-ici] input[data-tpr=\"lire\"]')"):
+            pb.append("D. « Lire une feuille » : le champ du fichier n’est pas prêt")
+        pg.evaluate("() => document.querySelectorAll('dialog[open]').forEach((d) => d.close())")
+        pg.wait_for_timeout(900)
+    if not pg.evaluate("!!document.querySelector('#profPrefet #pfChiffres table')"):
+        pb.append("D. après la fermeture des fenêtres, l’onglet n’est plus affiché")
+
+
+def essai_symposium(pg):
+    r = pg.evaluate("""() => ({l1: document.querySelector('#pfSympoCorps [data-pf-sympo="1"] summary').innerText,
+        sans1: (document.querySelector('#pfSympoCorps [data-pf-sans="1"]') || {}).innerText || '',
+        sujet: (document.querySelector('#pfSympoCorps [data-pf-sympo-e="701"]') || {}).innerText || '',
+        l2: (document.querySelector('#pfSympoCorps [data-pf-sympo-e="801"]') || {}).innerText || '',
+        sans2: !!document.querySelector('#pfSympoCorps [data-pf-sans="2"]')})""")
+    if "1 sujet(s) sur 4" not in r["l1"] or "3 sans sujet" not in r["l1"]:
+        pb.append(f"E. symposium 1re année : « {r['l1']} »")
+    if not all(n in r["sans1"] for n in ("ANDRIAESSAI", "RABEESSAI", "SOAESSAI")) or "RAKOTOESSAI" in r["sans1"]:
+        pb.append(f"E. liste des sans sujet fausse : « {r['sans1']} »")
+    if "La grâce chez saint Augustin" not in r["sujet"] or "Ouvrir" not in r["sujet"]:
+        pb.append(f"E. ligne de l’étudiant 701 : « {r['sujet']} »")
+    if "15" not in r["l2"] or r["sans2"]:
+        pb.append(f"E. 2e année : « {r['l2']} », liste des sans sujet {r['sans2']}")
+    vus.append(f"symposium : {r['l1'].strip()}")
+
+
+def essai_plagiat(pg, today):
+    r = pg.evaluate("""() => ({ordre: [...document.querySelectorAll('#pfPlagCorps [data-pf-depot]')].map((x) => Number(x.dataset.pfDepot)),
+        groupes: Object.fromEntries([...document.querySelectorAll('#pfPlagCorps [data-pf-groupe]')].map((g) => [g.dataset.pfGroupe, [...g.querySelectorAll('[data-pf-rapport]')].map((x) => Number(x.dataset.pfRapport))])),
+        eng1: (document.querySelector('#pfPlagCorps [data-pf-depot="1"]') || {}).innerText || '', eng4: (document.querySelector('#pfPlagCorps [data-pf-depot="4"]') || {}).innerText || ''})""")
+    att = [k for k, _ in sorted(DEPOTS.items(), key=lambda x: (x[1] or today, x[0]), reverse=True)]
+    if r["ordre"] != att:
+        pb.append(f"G. TP déposés dans l’ordre {r['ordre']} au lieu de {att}")
+    if r["groupes"] != {"examiner": [3], "avert": [5], "rien": [4]}:
+        pb.append(f"G. rapports mal classés : {r['groupes']}")
+    if "accepté" not in r["eng1"] or "sans empreinte" not in r["eng4"]:
+        pb.append(f"G. engagement : TP 1 « {r['eng1'][:80]} », TP 4 « {r['eng4'][:80]} »")
+    vus.append(f"plagiat : ordre {r['ordre']}, classement {r['groupes']}")
+    a = pg.evaluate("""() => { const f = window.plagiatTp; let vu = null; window.plagiatTp = (o, e) => { vu = [o.id, e.id]; };
+        document.querySelector('#pfPlagCorps [data-pf-analyser="3"]').click(); window.plagiatTp = f; return vu; }""")
+    if a != [3, 702]:
+        pb.append(f"G. « 🔍 Analyser » du TP 3 ouvre {a}")
+    g = pg.evaluate("""async () => { window.__appels.length = 0; window.__RPC = {}; rapportPlagiat({texte: 'Un texte d’essai assez long pour être découpé en suites de mots. '.repeat(30), titre: 'TP n° 1', auteur: 'Luc RABEESSAI', etudiant: 703, tp: 4});
+        for (let i = 0; i < 40 && !window.__appels.some((x) => x.rpc === 'plagiat_tp_resultat'); i++) await new Promise((r) => setTimeout(r, 100));
+        document.querySelectorAll('.plag-fond').forEach((x) => x.remove()); const x = window.__appels.find((y) => y.rpc === 'plagiat_tp_resultat'); return x ? x.a : null; }""")
+    if not g or g.get("p_tp") != 4 or g.get("p_pct") is None:
+        pb.append(f"G. le résultat de l’analyse n’est pas gardé (plagiat_tp_resultat : {g})")
+    else:
+        vus.append(f"analyse gardée : TP {g['p_tp']}, {g['p_pct']} %")
+    v = pg.evaluate("""async () => { window.__appels.length = 0; document.querySelector('#pfPlagCorps [data-pf-plag="tout"]').click();
+        for (let i = 0; i < 60 && !/TP ajouté/.test((document.querySelector('#pfPlagEtat') || {}).textContent || ''); i++) await new Promise((r) => setTimeout(r, 100));
+        return window.__appels.filter((x) => x.rpc === 'plagiat_ajouter').map((x) => x.a.p_cle); }""")
+    if "tp:1" not in (v or []):
+        pb.append(f"G. « Tout analyser » n’a pas versé l’empreinte du TP 1 ({v})")
+    else:
+        vus.append(f"« Tout analyser » : empreintes versées {v}")
+
+
+def essai_largeur(ctx):
+    for w, h in ((390, 844), (1280, 900)):
+        pg = ctx.new_page()
+        pg.set_viewport_size({"width": w, "height": h})
+        err = []
+        pg.on("pageerror", lambda e: err.append(str(e)))
+        prep(pg)
+        ouvrir(pg, PREFET, {})
+        pg.evaluate("() => { profOnglet('prefet'); return pfCharger(true); }")
+        pg.wait_for_selector("#pfChiffres table", state="attached", timeout=8000)
+        r = pg.evaluate("({sw: document.documentElement.scrollWidth, iw: innerWidth, vu: !!document.querySelector('#pfChiffres table')})")
+        if not r["vu"] or r["sw"] > r["iw"] + 1:
+            pb.append(f"F. {w} px : tableau de bord {'affiché' if r['vu'] else 'absent'}, largeur de la page {r['sw']} px pour un écran de {r['iw']} px")
+        else:
+            vus.append(f"{w} px : la page tient en largeur ({r['sw']} px)")
+        if os.environ.get("PREFET_CAPTURES"):
+            pg.locator("#profPrefet").screenshot(path=f"prefet_{w}.png")
+        for x in err:
+            pb.append(f"erreur JavaScript ({w} px) : {x[:160]}")
+        pg.close()
+
+
+def prep(pg):
+    pg.add_init_script(FAUSSE)
+    pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
+    pg.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
+    pg.wait_for_timeout(1800)
+
+
+def essai():
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        ctx = b.new_context(viewport={"width": 1280, "height": 900}, service_workers="block")
+        pg = ctx.new_page()
+        err = []
+        pg.on("pageerror", lambda e: err.append(str(e)))
+        prep(pg)
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"])),
+                  lambda: essai_largeur(ctx)):
+            try:
+                f()
+            except Exception as e:
+                pb.append(f"essai interrompu : {str(e)[:200]}")
+        for x in err:
+            pb.append(f"erreur JavaScript : {x[:160]}")
+        b.close()
+
+
+try:
+    essai()
+finally:
+    srv.shutdown()
+lignes = ["## Onglet « 🎓 Préfet des études » (qui le voit, chiffres, tableau, outils, symposium, plagiat, téléphone)", ""]
+lignes.append("- ✅ tout est en ordre" if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes += [f"  - {x}" for x in pb]
+lignes += ["", "<details><summary>Cas essayés</summary>", ""] + [f"- {x}" for x in vus] + ["", "</details>"]
+texte = "\n".join(lignes)
+print(texte)
+if os.environ.get("GITHUB_STEP_SUMMARY"):
+    open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(texte + "\n")
+sys.exit(1 if pb else 0)
