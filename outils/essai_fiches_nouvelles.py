@@ -879,8 +879,19 @@ def essai_pas_a_moi(pg, nom):
         GSTF_STOCK.setItem('gstf-essai-session', 'x'); o.session = [sessionStorage.getItem('gstf-essai-session'), localStorage.getItem('gstf-essai-session')];
         localStorage.removeItem('gstf-profil-hl'); hlProfilGarder('u-essai', {type: 'etudiant', nom: 'PRETE'}); o.profil = localStorage.getItem('gstf-profil-hl');
         localStorage.setItem('gstf-ma-carte', '{}'); localStorage.setItem('gstf-cloche-791', '[]'); localStorage.setItem('gstf-hl-u1-notes', '{}');
-        oublierAppareil(); o.reste = ['gstf-ma-carte', 'gstf-cloche-791', 'gstf-hl-u1-notes'].filter(k => localStorage.getItem(k) != null); o.drapeau = sessionStorage.getItem('gstf-pas-a-moi');
+        const PERSO = ['gstf-aide-perso-admin,prof,tous', 'gstf-lecteur', 'gstf-former-p@gstf-faliarivo.ovh', 'gstf-docs-recents-p@gstf-faliarivo.ovh', 'gstf-c3-p@gstf-faliarivo.ovh-etudiants', 'gstf-articles-lus', 'gstf_tel', 'gstf-transcriptions'];
+        PERSO.forEach(k => localStorage.setItem(k, '1')); localStorage.setItem('gstf-roster-attente', '[1]');
+        oublierAppareil(); o.reste = ['gstf-ma-carte', 'gstf-cloche-791', 'gstf-hl-u1-notes', ...PERSO].filter(k => localStorage.getItem(k) != null); o.drapeau = sessionStorage.getItem('gstf-pas-a-moi');
+        o.notes = localStorage.getItem('gstf-roster-attente'); localStorage.removeItem('gstf-roster-attente');
+        /* v956 : sur son propre appareil, la déconnexion efface les fiches réservées de l’Aide mais garde les réglages du compte */
+        localStorage.setItem('gstf-aide-perso-admin', '1'); localStorage.setItem('gstf-former-p@gstf-faliarivo.ovh', '1');
+        oublierAppareil(); o.propre = [localStorage.getItem('gstf-aide-perso-admin'), localStorage.getItem('gstf-former-p@gstf-faliarivo.ovh')];
+        localStorage.removeItem('gstf-former-p@gstf-faliarivo.ovh');
         GSTF_STOCK.removeItem('gstf-essai-session'); return o; }""")
+    if r["notes"] != "[1]":
+        pb.append(f"[{nom}] appareil prêté : des notes en attente d’envoi ont été effacées sans confirmation")
+    if r["propre"] != [None, "1"]:
+        pb.append(f"[{nom}] propre appareil : la déconnexion doit effacer les fiches réservées et garder les réglages : {r['propre']}")
     if not r["case"]:
         pb.append(f"[{nom}] appareil prêté : la case manque sur l’écran de connexion")
     if r["session"] != ["x", None]:
