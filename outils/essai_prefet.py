@@ -19,6 +19,7 @@ Le site est servi en local avec la FAUSSE base (noms inventés) ; rien n'est lu 
      résultat est gardé (plagiat_tp_resultat) ; « Tout analyser » verse les empreintes prises au dépôt.
   H. (v973) Côte à côte : un passage commun entre deux TP est montré dans les deux textes, avec la date de chaque dépôt ;
      le même identifiant interne de PDF (XMP DocumentID) est signalé.
+  I. (v977) Mesure 5 ou 7 mots : une paraphrase (un mot changé sur six) passe le seuil avec 5 mots, pas avec 7 ; rien n’est écrit.
   F. Affichage sur téléphone (390 px) et ordinateur (1280 px) : la page ne déborde pas en largeur.
 Usage : python3 outils/essai_prefet.py [dossier du dépôt]"""
 import datetime, functools, http.server, os, sys, threading
@@ -300,6 +301,23 @@ def essai_corriger(pg):
         vus.append("déplacer vers : symposium → compte rendu, case d’origine vidée, case déjà prise refusée")
 
 
+def essai_mesure5(pg):
+    # I (v977). Mesure 5 ou 7 mots : le TP 4 reprend le TP 3 en changeant un mot sur six (paraphrase) : invisible avec 7 mots, vue avec 5
+    r = pg.evaluate("""async () => { const sy = ['ba', 'ri', 'to', 'ma', 'lu', 'ne', 'so', 'fi', 'da', 'ke'], w = (i) => sy[i % 10] + sy[Math.floor(i / 10) % 10] + sy[Math.floor(i / 100) % 10] + 'v';
+        const base = Array.from({length: 300}, (_, i) => w(i)), para = base.map((x, i) => i % 6 === 5 ? 'zz' + w(i) : x), propre = (k) => Array.from({length: 300}, (_, i) => w(i) + 'x' + k).join(' ');
+        const f = window.pfTexteTp; window.pfTexteTp = async (r) => ({texte: r.id === 3 ? base.join(' ') : r.id === 4 ? para.join(' ') : propre(r.id), meta: null});
+        document.querySelector('#pfPlagCorps [data-pf-plag="mesure5"]').click();
+        for (let i = 0; i < 80 && !document.querySelector('dialog[open] [data-m5-table]'); i++) await new Promise((q) => setTimeout(q, 100));
+        const d = [...document.querySelectorAll('dialog[open]')].pop(), l = (id) => { const tr = d && d.querySelector(`[data-m5-tp="${id}"]`); return tr ? [...tr.querySelectorAll('td')].map((x) => x.textContent) : null; };
+        const res = {t4: l(4), t9: l(9), lignes: d ? d.querySelectorAll('[data-m5-tp]').length : 0, orange: !!(d && d.querySelector('[data-m5-tp="4"] td[style*="warn"]'))};
+        d && d.close(); window.pfTexteTp = f; return res; }""")
+    n = lambda s: float(s.replace("%", "").replace(",", ".").strip())
+    if not r["t4"] or n(r["t4"][2]) >= 10 or n(r["t4"][3]) < 10 or not r["orange"] or r["t9"] or r["lignes"] != 7 or "ANDRIAESSAI" not in r["t4"][4]:
+        pb.append(f"I. mesure 5 ou 7 mots : {r}")
+    else:
+        vus.append(f"mesure : paraphrase du TP 3 dans le TP 4 → 7 mots {r['t4'][2]}, 5 mots {r['t4'][3]} (signalée) ; compte inactif absent ; {r['lignes']} TP")
+
+
 def essai_largeur(ctx):
     for w, h in ((390, 844), (1280, 900)):
         pg = ctx.new_page()
@@ -337,7 +355,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_corriger(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_corriger(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
