@@ -7685,6 +7685,27 @@
     "@re:RABENOHERY"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "la recherche des anciens ne trouve rien",
+   "attendu": [
+    "Anciens : la recherche ne trouve rien, ou ajouter un prêtre à la liste des anciens"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "pourquoi la liste des anciens est vide",
+   "attendu": [
+    "Anciens : la recherche ne trouve rien, ou ajouter un prêtre à la liste des anciens"
+   ]
+  },
+  {
+   "role": "a",
+   "q": "ajouter un pretre a la liste des anciens",
+   "attendu": [
+    "Anciens : la recherche ne trouve rien, ou ajouter un prêtre à la liste des anciens"
+   ]
   }
  ],
  "detresse": [
