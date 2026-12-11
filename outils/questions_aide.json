@@ -7610,17 +7610,20 @@
   {
    "role": "a",
    "q": "ou est l onglet du prefet des etudes",
-   "attendu": "Onglet « 🎓 Préfet des études » : suivre les TP, le symposium et le plagiat"
+   "attendu": "Onglet « 🎓 Préfet des études » : suivre les TP, le symposium et le plagiat",
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "tableau de bord des tp pour le prefet, combien de tp deposes aujourd hui",
-   "attendu": "Onglet « 🎓 Préfet des études » : suivre les TP, le symposium et le plagiat"
+   "attendu": "Onglet « 🎓 Préfet des études » : suivre les TP, le symposium et le plagiat",
+   "ref": "juste"
   },
   {
    "role": "a",
    "q": "comment voir les rapports de plagiat des tp a examiner",
-   "attendu": "Onglet « 🎓 Préfet des études » : suivre les TP, le symposium et le plagiat"
+   "attendu": "Onglet « 🎓 Préfet des études » : suivre les TP, le symposium et le plagiat",
+   "ref": "juste"
   },
   {
    "role": "a",
