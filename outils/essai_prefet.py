@@ -483,6 +483,50 @@ def essai_auto(pg):
         vus.append("contrôle automatique : hors normes (base 3, internet 1, PDF illisible 7) ouvert, rien à signaler fermé, liens internet sûrs, outils à la main repliés")
 
 
+def essai_chacun(pg):
+    """v1003 : « 📧 Envoyer à chacun » : chaque destinataire reçoit son propre message (email + téléphone), après vérification et un clic"""
+    r = pg.evaluate("""async () => { const inv = sb.functions.invoke, vus = [];
+      sb.functions.invoke = async (n, {body}) => { vus.push(JSON.parse(JSON.stringify(body)));
+        if (body.action !== 'prefet_message') return inv(n, {body});
+        return {data: {ok: true, verifier: !!body.verifier, resultats: body.envois.map((e, i) => ({i, email: e.etudiant_id === 703 ? 'absent' : (body.verifier ? 'oui' : 'envoye'), telephone: e.etudiant_id === 702 ? 1 : 0, portail: true}))}, error: null} };
+      const dest = [{nom: 'RAKOTO Jean', tel: '', etu: 701}, {nom: 'RABE Paul', tel: '0340000000', etu: 702}, {nom: 'RANDRIA Luc', tel: '', etu: 703}];
+      const texte = 'Rappel du Père Préfet des études.\\n\\nCompte rendu : la remise est fixée au ……… . Ne l’ont pas encore déposé :\\n• RAKOTO Jean\\n• RABE Paul\\n• RANDRIA Luc\\n\\nMerci de le déposer.';
+      pfMessageDlg('Rappel · Compte rendu', texte, dest); const d = document.querySelector('dialog.sig-dlg'), b = d.querySelector('[data-pfm-bilan]');
+      const attendre = async (f) => { for (let i = 0; i < 50 && !f(); i++) await new Promise((r) => setTimeout(r, 100)); };
+      d.querySelector('[data-pfm-mail]').click(); await attendre(() => /Complétez/.test(b.textContent)); const bloque = /Complétez/.test(b.textContent) && vus.length === 0;
+      const t = d.querySelector('[data-pfm]'); t.value = t.value.replace('………', '11 janvier'); d.querySelector('[data-pfm-mail]').click();
+      await attendre(() => b.querySelector('[data-pfm-oui]')); const bilan = b.innerText, apercu = (b.querySelector('[data-pfm-apercu]') || {}).textContent || '';
+      const verif = vus.find((v) => v.verifier); b.querySelector('[data-pfm-oui]').click(); await attendre(() => b.querySelector('[data-pfm-fait]'));
+      const envoi = vus.filter((v) => v.action === 'prefet_message' && !v.verifier), fin = b.innerText; d.close(); sb.functions.invoke = inv;
+      return {bloque, bilan, apercu, verifN: verif ? verif.envois.length : 0, envoi: envoi.map((v) => v.envois.map((e) => [e.etudiant_id, e.texte])), titre: envoi[0] && envoi[0].titre, fin} }""")
+    if not r["bloque"]:
+        pb.append("K. « Envoyer à chacun » doit refuser un message avec « ……… » à remplir")
+    elif "3 destinataire" not in r["bilan"] or "RANDRIA Luc" not in r["bilan"] or "Envoyer maintenant à 3" not in r["bilan"] or "portail" not in r["bilan"]:
+        pb.append(f"K. vérification : « {r['bilan'][:300]} »")
+    elif not r["envoi"] or [e[0] for e in r["envoi"][0]] != [701, 702, 703]:
+        pb.append(f"K. envoyés : {r['envoi']} (attendu : 701, 702 et 703, qui l’aura dans son portail)")
+    elif any(("RAKOTO" in t) != (i == 701) or ("RABE" in t) != (i == 702) or ("RANDRIA" in t) != (i == 703) or "Vous ne l’avez pas encore déposé" not in t or "11 janvier" not in t for i, t in r["envoi"][0]):
+        pb.append(f"K. chacun doit recevoir SA ligne seulement : {r['envoi'][0]}")
+    elif "Envoyé : 2 email(s), 1 notification(s), 3 dans le portail" not in r["fin"] or "RANDRIA Luc" not in r["fin"] or "Message du Père Préfet" not in (r["titre"] or ""):
+        pb.append(f"K. fin : « {r['fin'][:300]} », objet « {r['titre']} »")
+    else:
+        vus.append("envoyer à chacun : « ……… » bloque, vérification (3 dont 1 sans adresse), chacun reçoit sa seule ligne, email + téléphone + portail")
+    m = pg.evaluate("""async () => { const moi = state.profil.id;
+      window.__DB.messages_personnels = [{id: 1, enseignant_id: moi, titre: 'Message du Père Préfet · essai', texte: 'Bonjour,\\nvenez me voir <b>demain</b>.', de: 'Le Père Préfet des études', envoye_le: '2026-12-12T18:00:00Z', lu_le: null},
+        {id: 2, etudiant_id: 701, titre: 'Rappel · CR', texte: 'x', envoye_le: '2026-12-12T19:00:00Z', lu_le: '2026-12-12T20:00:00Z'}, {id: 3, etudiant_id: 702, titre: 'Rappel · CR', texte: 'y', envoye_le: '2026-12-12T19:00:10Z', lu_le: null}];
+      window.__RPC = Object.assign(window.__RPC || {}, {message_lu: null});
+      await messagesPerso('enseignant'); const z = document.getElementById('profMessagesPerso'), avant = z ? z.querySelectorAll('[data-msg-perso]').length : -1, gras = z && !!z.querySelector('[data-msg-perso] b');
+      const avantAnn = z && z.nextElementSibling && z.nextElementSibling.id; z.querySelector('[data-msg-lu]').click(); await new Promise((r) => setTimeout(r, 300)); const apres = z.querySelectorAll('[data-msg-perso]').length;
+      await pfMsgLus(); const l = document.getElementById('pfMsgLus'), t = l ? l.textContent : '', lignes = l ? l.querySelectorAll('[data-pf-msglus]').length : 0;
+      delete window.__DB.messages_personnels; l && l.remove(); z.remove(); return {avant, apres, gras, avantAnn, t, lignes} }""")
+    if m["avant"] != 1 or m["apres"] != 0 or m["gras"] or m["avantAnn"] != "profAnnonces":
+        pb.append(f"K. message dans le portail : {m}")
+    elif m["lignes"] != 2 or "lu par 1 sur 2" not in m["t"] or "Pas encore lu" not in m["t"]:
+        pb.append(f"K. « qui a lu » : {m['lignes']} ligne(s), « {m['t'][:300]} »")
+    else:
+        vus.append("message dans le portail (au-dessus des annonces, texte protégé), « J’ai lu » le retire ; « qui a lu » : lu par 1 sur 2")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -498,7 +542,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
