@@ -7987,6 +7987,104 @@
    ],
    "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "quelles absences dois-je décider",
+   "attendu": "Motifs d’absence : décider des demandes aux foyers (absences à décider)",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "envoyer la demande de motif au responsable du foyer",
+   "attendu": "Motifs d’absence : décider des demandes aux foyers (absences à décider)",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "excuser une absence pour une ordination sans écrire au foyer",
+   "attendu": "Motifs d’absence : décider des demandes aux foyers (absences à décider)",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "relancer le responsable du foyer pour un motif d'absence",
+   "attendu": "Motifs d’absence : décider des demandes aux foyers (absences à décider)",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "fixer la date de lancement des motifs d'absence",
+   "attendu": "Motifs d’absence : date de lancement, classe entière excusée, décisions d’examen",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "excuser toute la classe pour la retraite",
+   "attendu": "Motifs d’absence : date de lancement, classe entière excusée, décisions d’examen",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "quels étudiants sont autorisés à l'examen grâce à un motif du foyer",
+   "attendu": "Motifs d’absence : date de lancement, classe entière excusée, décisions d’examen",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "d",
+   "q": "donner le motif d'une absence de mon étudiant",
+   "attendu": "Motifs d’absence à donner (responsable de foyer)",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "d",
+   "q": "le préfet me demande le motif d'une absence",
+   "attendu": "Motifs d’absence à donner (responsable de foyer)",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "d",
+   "q": "répondre sans motif pour une absence",
+   "attendu": "Motifs d’absence à donner (responsable de foyer)",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "lire la fiche de présence en photo",
+   "attendu": "Lire en photo la fiche de présence (📷 Lire la fiche)",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "photographier la fiche signée pour faire l'appel",
+   "attendu": "Lire en photo la fiche de présence (📷 Lire la fiche)",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "prendre la fiche de présence en photo pour noter les absents",
+   "attendu": "Lire en photo la fiche de présence (📷 Lire la fiche)",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "lire une photo de la fiche de présence signée",
+   "attendu": "Lire en photo la fiche de présence (📷 Lire la fiche)",
+   "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
+   "ref": "juste"
   }
  ],
  "detresse": [
