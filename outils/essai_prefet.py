@@ -100,6 +100,8 @@ OUV = {}
 def ouvrir(pg, profil, rpc):
     pg.evaluate("async (x) => { window.__RPC = x.rpc; state.profil = eval('(' + x.p + ')'); await chargerEspace(); }", {"p": profil, "rpc": rpc})
     OUV["today"] = pg.evaluate(DONNEES)
+    # v997 : les rubriques longues sont repliées par défaut ; les essais qui cliquent dedans les ouvrent d’abord (essai_replier vérifie le repli)
+    pg.evaluate("() => { try { sessionStorage.setItem('gstf-pf-ouvertes', JSON.stringify(['pfTp','pfSympo','pfPlag','pfBilan'])) } catch (e) {} }")
     pg.evaluate("async () => { try { renderSessionChip() } catch (e) {} showTab('professeur'); await renderProfPrefet(); }")
     pg.wait_for_timeout(500)
 
@@ -398,6 +400,22 @@ def essai_largeur(ctx):
         pg.close()
 
 
+def essai_replier(pg):
+    """v997 : rubriques repliées par défaut, une barre les ouvre, le menu les rouvre ; « 🕘 Absences » est dans le menu"""
+    pg.evaluate("() => { try { sessionStorage.removeItem('gstf-pf-ouvertes') } catch (e) {} PF.D = null; return pfCharger(true); }")
+    pg.wait_for_selector("#pfChiffres table", state="attached", timeout=8000)
+    r = pg.evaluate("""() => { const st = (id) => document.getElementById(id).hidden;
+      const av = ['pfTp','pfSympo','pfPlag','pfBilan'].map(st);
+      document.querySelector('[data-pf-aller="pfPlag"]').click(); const apres = st('pfPlag');
+      document.querySelector('[data-pf-rub="pfTp"]').click(); const tp = st('pfTp');
+      return { av, apres, tp, barres: document.querySelectorAll('[data-pf-rub]').length, menu: !!document.querySelector('[data-pf-aller="profMotifs"]'),
+               bord: !st('pfBord') && !document.getElementById('pfDecider').hidden } }""")
+    if r["av"] != [True, True, True, True] or r["apres"] or r["tp"] or r["barres"] != 4 or not r["menu"] or not r["bord"]:
+        pb.append(f"G. rubriques repliées : {r}")
+    else:
+        vus.append("rubriques longues repliées par défaut ; le menu et la barre les ouvrent ; « 🕘 Absences » dans le menu")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -413,7 +431,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
