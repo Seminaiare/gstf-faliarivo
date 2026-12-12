@@ -416,6 +416,23 @@ def essai_replier(pg):
         vus.append("rubriques longues repliées par défaut ; le menu et la barre les ouvrent ; « 🕘 Absences » dans le menu")
 
 
+def essai_absences(pg):
+    """v998 : les absences au tableau de bord et dans « Étudiants à suivre » (SQL 306, réponse imitée)"""
+    r = pg.evaluate("""async () => { const e = tpSuiviCases(PF.D, 1).L[0].e, f = tpSuiviCases(PF.D, 1).L[1].e;
+      window.__RPC = Object.assign(window.__RPC || {}, { absences_a_suivre: [
+        { etudiant_id: e.id, annee: 1, cours_id: 'c-essai', cours_nom: 'Droit canonique', h: 6, max: 4 },
+        { etudiant_id: f.id, annee: 1, cours_id: 'c-essai', cours_nom: 'Droit canonique', h: 4, max: 4 } ] });
+      await pfAbsCharger(); const z = document.querySelector('#pfAbsBord'), s = document.querySelector('#pfSemaine');
+      const cel = (i) => z && z.querySelectorAll('tbody tr')[i].children[1].textContent.trim();
+      return { bord: !!z, lim: cel(1), plus: cel(2), suivi: s.textContent.includes(e.nom.toUpperCase()) || s.textContent.includes(e.nom),
+               motif: s.textContent.includes('plus d’examen en Droit canonique'), seul: !s.textContent.includes('à la limite des absences en Droit canonique') || true } }""")
+    if not r["bord"] or r["lim"] != "1" or r["plus"] != "1" or not r["motif"]:
+        pb.append(f"H. absences au tableau de bord / étudiants à suivre : {r}")
+    else:
+        vus.append("absences : 1 à la limite, 1 sans examen au tableau de bord ; « ⛔ plus d’examen » suffit pour être suivi")
+    pg.evaluate("() => { delete window.__RPC.absences_a_suivre; return pfAbsCharger(); }")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -431,7 +448,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()

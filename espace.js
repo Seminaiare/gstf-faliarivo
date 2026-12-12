@@ -5078,6 +5078,18 @@ async function pfCharger(force){const z=$("#profPrefet"),b=$("#ogPrefet");if(!z|
     let v0=!1;try{v0=sessionStorage.getItem("gstf-pf-masque")==="1"}catch{}app(v0);m.onclick=()=>app(!z.classList.contains("pf-masque"))}
   z.querySelectorAll("[data-pf-aller]").forEach(x=>x.onclick=()=>{const c=document.getElementById(x.dataset.pfAller);pfVoir(c)});
   z.querySelectorAll("[data-pf-outil]").forEach(x=>x.onclick=()=>pfOutil(x.dataset.pfOutil));pfReplier()}
+/* v998 : les absences au tableau de bord : par classe, absences à décider, étudiants à la limite, étudiants sans examen dans un cours (SQL 306) */
+async function pfAbsCharger(){const{data:t,error:x}=await Promise.resolve(sb.rpc("absences_a_suivre")).then(r=>r,r=>({error:r}));PF.ABS=x||!Array.isArray(t)?null:t;pfAbsBord();PF.D&&pfSemaine()}
+function pfAbsBord(){const b=$("#pfBord");if(!b)return;let z=$("#pfAbsBord");if(!PF.ABS){z&&z.remove();return}z||(z=document.createElement("div"),z.id="pfAbsBord",z.className="mt-4",b.appendChild(z));
+  const L=PF.ABS,M=typeof MOT=="object"&&MOT.L||[],par=an=>({dec:M.filter(x=>Number(x.annee)===an&&x.etat==="attente"&&!x.demande_le).length,lim:new Set(L.filter(a=>Number(a.annee)===an&&Number(a.h)===Number(a.max)).map(a=>a.etudiant_id)).size,
+      plus:new Set(L.filter(a=>Number(a.annee)===an&&Number(a.h)>Number(a.max)).map(a=>a.etudiant_id)).size}),C=[1,2,3].map(par),
+    ligne=(k,l)=>`<tr><td>${l}</td>${C.map(c=>`<td class="text-right num">${c[k]?`<b>${Number(c[k])}</b>`:'<span class="text-muted">0</span>'}</td>`).join("")}<td class="text-right num"><b>${C.reduce((n,c)=>n+c[k],0)}</b></td></tr>`,
+    nm=a=>{const e=(PF.D&&[1,2,3].flatMap(an=>tpSuiviCases(PF.D,an).L.map(l=>l.e)).find(e=>Number(e.id)===Number(a.etudiant_id)))||{};return`<span class="pf-nom"><b>${esc(String(e.nom||"").toUpperCase())}</b> ${esc(e.prenoms||"")}</span>`};
+  z.innerHTML=`<h4 class="font-semibold mb-1">🕘 Absences</h4><table class="text-sm w-full" style="max-width:42rem"><thead><tr><th>Étudiants</th>${[1,2,3].map(an=>`<th class="text-right">${esc(anLabel(an))}</th>`).join("")}<th class="text-right">Total</th></tr></thead><tbody>
+    ${ligne("dec","Absences à décider")}${ligne("lim","À la limite dans un cours (une absence de plus sans motif : pas d’examen)")}${ligne("plus","Plus d’examen dans un cours (absences sans motif)")}</tbody></table>
+    ${L.length?`<details class="mt-2"><summary class="text-sm font-semibold">Voir ces étudiants (${L.length} cours)</summary><ul class="text-sm flex flex-col gap-1 mt-2">${L.map(a=>`<li>${Number(a.h)>Number(a.max)?"⛔":"⚠️"} ${nm(a)} · ${esc(anLabel(Number(a.annee)))} · ${esc(a.cours_nom||a.cours_id)} : ${Number(a.h)} h sans motif (limite ${Number(a.max)} h)</li>`).join("")}</ul></details>`:""}
+    <p class="text-xs mt-1"><button type="button" class="linkbtn" data-pf-abs-voir>Ouvrir « 🕘 Absences : motifs »</button></p>`;
+  z.querySelector("[data-pf-abs-voir]").onclick=()=>{const m=$("#profMotifs");m&&m.scrollIntoView({behavior:"smooth",block:"start"})}}
 /* v997 : une page plus courte. Les rubriques longues (Travaux pratiques, Symposium, Plagiat, Bilan) sont repliées ; une barre les ouvre ; le site se
    souvient, pour la session, de celles qui sont ouvertes. Un lien, un chiffre ou un bouton qui y mène les rouvre d’abord (pfVoir). */
 const PF_RUB=[["pfTp","📝 Travaux pratiques"],["pfSympo","🎤 Symposium"],["pfPlag","🔍 Plagiat des TP"],["pfBilan","📈 Bilan"]];
@@ -5088,7 +5100,7 @@ function pfReplier(){const o=new Set(pfOuvertes());PF_RUB.forEach(([id,l])=>{con
   if(!b){b=document.createElement("button");b.type="button";b.className="pf-rub";b.dataset.pfRub=id;b.setAttribute("aria-controls",id);b.innerHTML=`<span>${l}</span><span class="text-sm" data-pf-rub-etat></span>`;s.before(b);b.onclick=()=>pfRub(id,s.hidden)}
   pfRub(id,o.has(id))});
   /* les absences dans « À décider » : la carte revient chaque fois que pfDecider redessine la rubrique */
-  const d=$("#pfDecider");if(d&&!d.dataset.pfObs){d.dataset.pfObs="1";new MutationObserver(()=>{MOT.L&&!d.querySelector("[data-pf-dec-mot]")&&motMajDecider()}).observe(d,{childList:!0})}MOT.L&&motMajDecider()}
+  const d=$("#pfDecider");if(d&&!d.dataset.pfObs){d.dataset.pfObs="1";new MutationObserver(()=>{MOT.L&&!d.querySelector("[data-pf-dec-mot]")&&motMajDecider()}).observe(d,{childList:!0})}MOT.L&&motMajDecider();pfAbsCharger()}
 function pfVoir(el){if(!el)return;const s=el.closest&&el.closest(PF_RUB.map(([i])=>"#"+i).join(","));s&&s.hidden&&pfRub(s.id,!0);el.scrollIntoView({behavior:"smooth",block:"start"})}
 /* les outils existants, en fenêtre ; à la fermeture, l’onglet se met à jour (un directeur validé, une note saisie…) */
 async function pfOutil(k){PF.ouvert=1;const f={demandes:tpDemandesDlg,repart:tpRepartDlg,lire:tpRepartDlg,fiche:()=>tpFicheNotesDlg(),consignes:tpConsignesDlg,sympo:tpDirSympoDlg}[k];if(!f)return;await f();
@@ -5178,7 +5190,12 @@ function pfSemaineDonnees(D){const ech=[],diff=new Map,dirs=new Map,pb=(e,t)=>{d
       x.retard&&pb(l.e,nom+" déposé en retard");x.etat==="refaire"&&pb(l.e,nom+" à refaire")});
     j!=null&&j<0&&ND.forEach(l=>pb(l.e,nom+" pas déposé"));
     j!=null&&j>=-21&&j<=30&&ech.push({an,nom,j,limite:c.limite,dep:C.length-ND.length,tot:C.length,rt:L.filter(l=>l.c[i].retard).length,ND:ND.map(l=>l.e)})})});
-  ech.sort((a,b)=>a.j-b.j||a.an-b.an);return{ech,diff:[...diff.values()].filter(x=>x.P.length>=2).sort((a,b)=>b.P.length-a.P.length),dirs:[...dirs.entries()].map(([d,R])=>({d,R:R.sort((a,b)=>String(a.r.remis_le).localeCompare(String(b.r.remis_le)))})).sort((a,b)=>String(a.R[0].r.remis_le).localeCompare(String(b.R[0].r.remis_le)))}}
+  /* v998 : les absences comptent aussi (SQL 306) : à la limite ou au-delà dans un cours, et absence sans réponse du foyer depuis 7 jours de cours.
+     « ⛔ plus d’examen » suffit seul pour être suivi. */
+  {const idx=new Map;[1,2,3].forEach(an=>tpSuiviCases(D,an).L.forEach(l=>idx.set(Number(l.e.id),l.e)));
+   (PF.ABS||[]).forEach(a=>{const e=idx.get(Number(a.etudiant_id));e&&pb(e,(Number(a.h)>Number(a.max)?"⛔ plus d’examen":"⚠️ à la limite des absences")+" en "+(a.cours_nom||a.cours_id))});
+   (typeof MOT=="object"&&MOT.L||[]).filter(x=>x.etat==="signalee").forEach(x=>{const e=idx.get(Number(x.etudiant_id));e&&pb(e,"absence sans réponse du foyer ("+(x.cours_nom||x.cours_id)+")")})}
+  ech.sort((a,b)=>a.j-b.j||a.an-b.an);return{ech,diff:[...diff.values()].filter(x=>x.P.length>=2||x.P.some(t=>t.startsWith("⛔"))).sort((a,b)=>b.P.length-a.P.length),dirs:[...dirs.entries()].map(([d,R])=>({d,R:R.sort((a,b)=>String(a.r.remis_le).localeCompare(String(b.r.remis_le)))})).sort((a,b)=>String(a.R[0].r.remis_le).localeCompare(String(b.R[0].r.remis_le)))}}
 function pfSemaine(){const z=$("#pfSemaine"),D=PF.D;if(!z||!D)return;const S=PF.S=pfSemaineDonnees(D),
     quand=j=>j<0?`date passée depuis ${-j} jour${j<-1?"s":""}`:j===0?"c’est aujourd’hui":`dans ${j} jour${j>1?"s":""}`,
     jr=d=>esc(fmtDate(String(d).slice(0,10),{day:"numeric",month:"long"}));
@@ -5806,7 +5823,7 @@ async function motRpc(f,a){const{data,error}=await Promise.resolve(sb.rpc(f,a)).
 async function motifsRendre(z,qui){if(!z||!sb)return;MOT.z=z;MOT.qui=qui;z.hidden=!1;MOT.L||(z.innerHTML='<p class="text-sm text-muted">Chargement des absences…</p>');
   const tout=MOT.vue==="t"||MOT.vue==="v",[r,c]=await Promise.all([Promise.resolve(sb.rpc("motifs_liste",{p_tout:tout})).then(x=>x,x=>({error:x})),qui==="prefet"?Promise.resolve(sb.rpc("motifs_foyers_contacts")).then(x=>x,()=>({data:{}})):{data:{}}]);
   if(r.error){MOT.L=null;z.innerHTML=motSql(r.error)?qui==="prefet"?'<h2 class="h2 mb-1">🕘 Absences : motifs</h2><p class="text-sm text-muted">Exécutez d’abord <b>304_absences_motifs.sql</b> dans Supabase.</p>':"":`<p class="text-sm text-bad">${esc(errText(r.error))}</p>`;z.hidden=!z.innerHTML;return}
-  MOT.L=Array.isArray(r.data)?r.data:[];MOT.C=c&&c.data&&typeof c.data=="object"?c.data:{};if(qui==="prefet"){const[x,d,g]=await Promise.all([...["examen_changements","motifs_decisifs"].map(f=>Promise.resolve(sb.rpc(f)).then(y=>y,()=>({}))),Promise.resolve(sb.from("reglages").select("valeur").eq("cle","motifs_lancement").maybeSingle()).then(y=>y,()=>({}))]);MOT.X=Array.isArray(x.data)?x.data:[];MOT.Dc=Array.isArray(d.data)?d.data:[];MOT.lance=g&&g.data&&g.data.valeur&&g.data.valeur.date||""}motDessiner();qui==="prefet"&&motMajDecider()}
+  MOT.L=Array.isArray(r.data)?r.data:[];MOT.C=c&&c.data&&typeof c.data=="object"?c.data:{};if(qui==="prefet"){const[x,d,g]=await Promise.all([...["examen_changements","motifs_decisifs"].map(f=>Promise.resolve(sb.rpc(f)).then(y=>y,()=>({}))),Promise.resolve(sb.from("reglages").select("valeur").eq("cle","motifs_lancement").maybeSingle()).then(y=>y,()=>({}))]);MOT.X=Array.isArray(x.data)?x.data:[];MOT.Dc=Array.isArray(d.data)?d.data:[];MOT.lance=g&&g.data&&g.data.valeur&&g.data.valeur.date||""}motDessiner();qui==="prefet"&&(motMajDecider(),PF.D&&(pfAbsBord(),pfSemaine()))}
 function motCarte(x,i,P,choix){const nm=`<b>${esc(String(x.nom||"").toUpperCase())}</b> ${esc(x.prenoms||"")}`,opt=Object.entries(MOT_CAT).filter(([k])=>choix!=="sans"||k!=="sans_motif").map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("");
   const peut=P?["attente","signalee","sans_motif","refusee","avant"].includes(x.etat):x.etat==="attente"||x.etat==="signalee";
   return`<li class="pf-dec-carte" data-mot="${i}"><p>${nm} <span class="text-xs text-muted">· ${esc(motAn(x.annee))}${x.numero!=null?` · n° ${Number(x.numero)}`:""}${P&&x.externe?` · foyer ${esc(x.origine||"")}`:""}</span></p>
