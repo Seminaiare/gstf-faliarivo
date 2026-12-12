@@ -318,6 +318,25 @@ def essai_mesure5(pg):
         vus.append(f"mesure : paraphrase du TP 3 dans le TP 4 → 7 mots {r['t4'][2]}, 5 mots {r['t4'][3]} (signalée) ; compte inactif absent ; {r['lignes']} TP")
 
 
+def essai_sympo_outils(pg):
+    """v987 : catalogue de sujets (doublons ignorés, un sujet donné à un étudiant) et journal du Préfet (une ligne ajoutée)."""
+    r = pg.evaluate("""async () => { window.confirm = () => true; const z = document.querySelector('#pfSympoOutils'); if (!z) return 'zone absente';
+        if (z.querySelector('[data-pf-sympo-sql]')) return 'message SQL 301 affiché avec la fausse base';
+        z.querySelector('[data-pfs-nouveaux]').value = 'La grâce et la liberté\\nL’Église, sacrement du salut\\nLa grâce et la liberté';
+        z.querySelector('[data-pfs-ajouter]').click();
+        for (let i = 0; i < 50 && !(window.__DB.symposium_sujets || []).length; i++) await new Promise((r) => setTimeout(r, 100));
+        await new Promise((r) => setTimeout(r, 400)); const n = (window.__DB.symposium_sujets || []).length;
+        const sel = document.querySelector('#pfSympoOutils [data-pfs-donner]'); if (!sel) return {n, err: 'pas de liste pour donner le sujet'};
+        const o = [...sel.options].find((x) => x.value); sel.value = o.value; sel.dispatchEvent(new Event('change'));
+        for (let i = 0; i < 50 && !(window.__DB.symposium_sujets || []).some((x) => x.etudiant_id); i++) await new Promise((r) => setTimeout(r, 100));
+        for (let i = 0; i < 30 && !(window.__DB.prefet_journal || []).length; i++) await new Promise((r) => setTimeout(r, 100));
+        return {n, donne: (window.__DB.symposium_sujets || []).filter((x) => x.etudiant_id).length, journal: (window.__DB.prefet_journal || []).length}; }""")
+    if not isinstance(r, dict) or r.get("n") != 2 or r.get("donne") != 1 or not r.get("journal"):
+        pb.append(f"I. catalogue du symposium et journal : {r}")
+    else:
+        vus.append(f"catalogue du symposium : {r['n']} sujets (doublon ignoré), 1 donné ; journal : {r['journal']} ligne(s)")
+
+
 def essai_largeur(ctx):
     for w, h in ((390, 844), (1280, 900)):
         pg = ctx.new_page()
@@ -355,7 +374,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_corriger(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_corriger(pg), essai_sympo_outils(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()

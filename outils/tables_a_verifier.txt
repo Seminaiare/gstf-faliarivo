@@ -150,3 +150,6 @@ doc_autorisations
 cloche_vus
 annonces_lues
 transcriptions
+prefet_journal
+symposium_seances
+symposium_sujets
