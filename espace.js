@@ -5114,7 +5114,7 @@ const PF_PLAG_LIGNES=[["plagiat","Rapports de plagiat à examiner"],["nonanalyse
 async function pfTailles(){const G={},M=new Map;pfDeposes().forEach(({r})=>{(G[r.etudiant_id]=G[r.etudiant_id]||[]).push(r)});
   await Promise.all(Object.entries(G).filter(([,L])=>L.length>1).map(async([id,L])=>{try{const{data:x}=await sb.storage.from("travaux").list("tp/"+id,{limit:500});const T=new Map((x||[]).map(o=>[o.name,o.metadata&&Number(o.metadata.size)]));
     L.forEach(r=>{const t=T.get(String(r.fichier).split("/").pop());t>0&&M.set(r.id,t)})}catch{}}));return M}
-function pfDoublons(){const P=PF.P,T=PF.tailles||new Map,M=new Map,G={},h=r=>{const w=P&&P.att.get(r.id);return w&&Array.isArray(w.hashes)&&w.hashes.length>=5?JSON.stringify(w.hashes):""},
+function pfDoublons(){const P=PF.P,T=PF.tailles||new Map,M=new Map,G={},h=r=>{const w=P&&P.att.get(r.id);return!w?"":w.sig&&w.n>=5?w.sig:Array.isArray(w.hashes)&&w.hashes.length>=5?JSON.stringify(w.hashes):""},
     meme=(a,b)=>{const ha=h(a),hb=h(b);if(ha&&hb)return ha===hb;const ta=T.get(a.id),tb=T.get(b.id);return!!(ta&&tb&&ta===tb)};
   pfDeposes().forEach(({r})=>{(G[r.etudiant_id]=G[r.etudiant_id]||[]).push(r)});
   Object.values(G).forEach(L=>L.forEach(a=>{const A=L.filter(b=>b!==a&&meme(a,b));if(!A.length)return;const R=[a,...A].sort((x,y)=>pfInstant(y)-pfInstant(x)||y.id-x.id)[0];M.set(a.id,{autres:A,recent:R,foi:R===a})}));return M}
@@ -5135,7 +5135,11 @@ function pfTableau(){const z=$("#pfChiffres"),D=PF.D;if(!z||!D)return;const C=[1
    au dépôt (plagiat_tp_attente) et « 🔍 Analyser » ; le résultat de chaque analyse est gardé (plagiat_tp_resultats, SQL 299),
    la décision est reliée au TP (plagiat_decisions.tp_id). Rapports classés : à examiner, avertissement ou plus, rien à signaler. */
 async function pfPlagLire(){const r=async q=>{try{const{data:d,error:x}=await q;return x?{err:x}:{data:d||[]}}catch(x){return{err:x}}};
-  const[a,b,c]=await Promise.all([r(sb.from("plagiat_tp_attente").select("*")),r(sb.from("plagiat_tp_resultats").select("*")),r(sb.from("plagiat_decisions").select("*").not("tp_id","is",null))]);
+  /* v1000 : plus les empreintes complètes (plusieurs mégaoctets en 2G) : les colonnes utiles, et une signature courte de chaque empreinte (SQL 308)
+     pour reconnaître un même fichier déposé à plusieurs places. Sans le SQL 308, l’ancienne lecture complète. */
+  const sg=await Promise.resolve(sb.rpc("plagiat_tp_signatures")).then(x=>x,x=>({error:x})),avecSig=!sg.error&&Array.isArray(sg.data);
+  let[a,b,c]=await Promise.all([r(sb.from("plagiat_tp_attente").select(avecSig?"tp_id, nb, engagement, engagement_le, depose_le, traite_le":"*")),r(sb.from("plagiat_tp_resultats").select("*")),r(sb.from("plagiat_decisions").select("*").not("tp_id","is",null))]);
+  if(avecSig){const S=new Map(sg.data.map(x=>[Number(x.tp_id),x]));(a.data||[]).forEach(w=>{const x=S.get(Number(w.tp_id));x&&(w.sig=x.sig,w.n=Number(x.n))})}
   const P={att:new Map,res:new Map,dec:new Map,manque:!!b.err};(a.data||[]).forEach(w=>P.att.set(w.tp_id,w));(b.data||[]).forEach(w=>P.res.set(w.tp_id,w));
   (c.data||[]).filter(w=>w.tp_id!=null).sort((x,y)=>String(x.decide_le||"").localeCompare(String(y.decide_le||""))).forEach(w=>P.dec.set(w.tp_id,w));return P}
 /* v971 : le contrôle au dépôt (empreinte et engagement en ligne) existe depuis la v957, publiée le 11 décembre 2026 à 0 h 25 (heure de Rome, 23 h 25 UTC).

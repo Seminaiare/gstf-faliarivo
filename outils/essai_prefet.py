@@ -433,6 +433,21 @@ def essai_absences(pg):
     pg.evaluate("() => { delete window.__RPC.absences_a_suivre; return pfAbsCharger(); }")
 
 
+def essai_signatures(pg):
+    """v1000 : avec le SQL 308, les empreintes ne sont plus téléchargées ; les mêmes fichiers en double sont trouvés (signature courte)"""
+    r = pg.evaluate("""async () => { const avant = [...(PF.doub || new Map).keys()].sort().join(',');
+      const sig = [...PF.P.att.values()].filter(w => Array.isArray(w.hashes)).map(w => ({ tp_id: w.tp_id, sig: 'S' + JSON.stringify(w.hashes).length + ':' + JSON.stringify(w.hashes), n: w.hashes.length }));
+      window.__RPC = Object.assign(window.__RPC || {}, { plagiat_tp_signatures: sig });
+      PF.P = await pfPlagLire(); pfTableau(); const apres = [...(PF.doub || new Map).keys()].sort().join(',');
+      const lourd = [...PF.P.att.values()].some(w => w.sig && Array.isArray(w.hashes));
+      delete window.__RPC.plagiat_tp_signatures; PF.P = await pfPlagLire(); pfTableau();
+      return { avant, apres, n: sig.length, lourd } }""")
+    if not r["avant"] or r["avant"] != r["apres"] or r["n"] == 0:
+        pb.append(f"I. doublons avec les signatures (SQL 308) : avant {r['avant']!r}, après {r['apres']!r}, {r['n']} signatures")
+    else:
+        vus.append(f"signatures courtes (SQL 308) : les mêmes fichiers en double ({r['avant']}) qu’avec les empreintes complètes")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -448,7 +463,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
