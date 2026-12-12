@@ -49,7 +49,7 @@ DONNEES = r"""() => {
     {id: 701, nom: 'RAKOTOESSAI', prenoms: 'Jean', annee: 1, actif: true, numero: 1},
     {id: 702, nom: 'ANDRIAESSAI', prenoms: 'Marc', annee: 1, actif: true, numero: 2},
     {id: 703, nom: 'RABEESSAI', prenoms: 'Luc', annee: 1, actif: true, numero: 3},
-    {id: 704, nom: 'SOAESSAI', prenoms: 'Paul', annee: 1, actif: true, numero: 4},
+    {id: 704, nom: 'SOAESSAI', prenoms: 'Paul', annee: 1, actif: true, numero: 4, telephone: '034 11 222 33'},
     {id: 801, nom: 'HERYESSAI', prenoms: 'Pierre', annee: 2, actif: true, numero: 1}];
   window.__DB.travaux_tp = [
     {id: 1, etudiant_id: 701, case_tp: 'symposium', annee: 1, annee_academique: A, directeur_id: d, sujet: 'La grâce chez saint Augustin', fichier: 'tp/701/1.pdf', remis_le: TODAY, etat: 'rendu'},
@@ -277,6 +277,29 @@ def essai_cote(pg):
         vus.append(f"côte à côte : 1 passage de {r['mots']} mots, même identifiant interne de PDF signalé, la source déposée la première")
 
 
+def essai_whatsapp(pg):
+    """v988 : « 💬 Lui demander » (même fichier à plusieurs places) ouvre le message dans la discussion WhatsApp de l’étudiant
+    (numéro de sa fiche) ; « 💬 Écrire » propose les messages tout prêts ; sans numéro, on choisit le contact dans WhatsApp."""
+    r = pg.evaluate("""async () => { const att = async (q) => { for (let i = 0; i < 40 && !document.querySelector(q); i++) await new Promise((r) => setTimeout(r, 100)); return document.querySelector(q) };
+        const ferme = () => document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+        const b = document.querySelector('#pfDecider [data-pf-ecrire-e="704"]'); if (!b) return 'pas de bouton « Lui demander »';
+        b.click(); const w = await att('dialog[open] [data-pfm-wa]'); if (!w) return 'pas de fenêtre de message';
+        const a1 = {href: w.getAttribute('href'), txt: document.querySelector('dialog[open] [data-pfm]').value, lab: w.textContent}; ferme();
+        await new Promise((r) => setTimeout(r, 200));
+        const e = document.querySelector('#pfPlag [data-pf-ecrire="4"]'); if (!e) return 'pas de bouton « Écrire »';
+        e.click(); const c = await att('dialog[open] [data-pfe="entretien"]'); if (!c) return 'pas de choix des messages';
+        const nb = document.querySelectorAll('dialog[open] [data-pfe]').length; c.click(); await new Promise((r) => setTimeout(r, 300));
+        const w2 = await att('dialog[open] [data-pfm-wa]'); const o = document.querySelector('dialog[open] [data-pfm-a] option[value="0"]');
+        const a2 = {href: w2 && w2.getAttribute('href'), txt: document.querySelector('dialog[open] [data-pfm]').value, dis: o && o.disabled}; ferme();
+        return {a1, nb, a2}; }""")
+    ok = isinstance(r, dict) and r["a1"]["href"].startswith("https://wa.me/261341122233?text=") and "plusieurs places" in r["a1"]["txt"] \
+        and "Paul" in r["a1"]["txt"] and r["nb"] == 4 and r["a2"]["href"].startswith("https://wa.me/?text=") and "entretien" in r["a2"]["txt"] and r["a2"]["dis"]
+    if not ok:
+        pb.append(f"I. messages WhatsApp à un étudiant : {r}")
+    else:
+        vus.append("WhatsApp : « Lui demander » ouvre la discussion de l’étudiant (numéro de sa fiche) ; « Écrire » : 4 messages prêts ; sans numéro, contact à choisir")
+
+
 def essai_corriger(pg):
     """v975 : « 📌 Garder ce dépôt ici » vide les autres cases du même fichier ; « ↪ Déplacer vers… » passe un dépôt dans une case vide.
     Les fichiers restent ; chaque changement est noté (modifie_par)."""
@@ -374,7 +397,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_corriger(pg), essai_sympo_outils(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()

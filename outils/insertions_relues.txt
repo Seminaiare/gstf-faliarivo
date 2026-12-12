@@ -158,3 +158,6 @@ espace.js	n r?`${String(r.nom||"").toUpperCase()}	r.prenoms||""	v892 : nom renvo
 espace.js	ù, fichier gardé). */ const pfTrace=t=>`	state.profil&&state.profil.email||"Préfet"	v975 : trace écrite dans modifie_par (texte en base), jamais insérée telle quelle dans la page
 espace.js	id);if(!A.length)return; if(!confirm(`	String(e.nom||"").toUpperCase()	v975 : nom dans confirm() (texte brut), pas dans la page
 espace.js	irm(`${String(e.nom||"").toUpperCase()}	e.prenoms||""	v975 : nom dans confirm() (texte brut), pas dans la page
+espace.js	pt=dest.map((x,i)=>`<option value="${i}"	x.tel?"":" disabled"	v988 : texte fixe choisi par une condition, aucune donnée insérée
+espace.js	i}"${x.tel?"":" disabled"}>${esc(x.nom)}	x.tel?"":" (pas de numéro sur sa fiche)"	v988 : texte fixe choisi par une condition, aucune donnée insérée
+espace.js	nom)}</h2><p class="text-xs text-muted">	de.tel?"Le message s’ouvrira dans sa discussion WhatsApp.":"Pas de numéro sur sa fiche : vous choisirez le contact dans WhatsApp."	v988 : texte fixe choisi par une condition, aucune donnée insérée
