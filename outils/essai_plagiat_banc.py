@@ -2,7 +2,7 @@
 """GSTF · Garde-fou : fiabilité du contrôle du plagiat, MESURÉE sur un banc de cas connus d’avance (v1004).
 outils/plagiat_banc.json : textes écrits pour l’essai (aucun ouvrage copié) ; Bible : Crampon 1923 (domaine public).
 Les empreintes sont prises par le code du site lui-même (plagEmpreinte, dans le navigateur) ; le pourcentage est calculé
-comme le serveur (SQL 309, plagiat_tp_auto) : chaque TP est comparé à la base, sans les autres travaux du même étudiant,
+comme le serveur (SQL 309 et 312, plagiat_tp_auto ; versets bibliques déclarés « textes communs ») : chaque TP est comparé à la base, sans les autres travaux du même étudiant,
 puis versé dans la base, dans l’ordre des dépôts. « Signalé » = score (max(pourcentage, reformulé × 0,6)) au seuil de vigilance.
 Le résultat est comparé à outils/plagiat_banc_ref.json : ROUGE si une sorte de copie est moins trouvée qu’avant,
 ou s’il y a plus de fausses alertes sur des TP honnêtes. Quand une version fait mieux, on remonte la référence (elle ne descend jamais).
@@ -102,6 +102,8 @@ def cas():
 def mesurer(E):
     """Calcul du serveur (SQL 309) : base = sources versées + TP déjà déposés ; jamais les travaux du même étudiant."""
     base = [{"etudiant": None, **E["src"][k]} for k in E["src"]]
+    # v1005 (SQL 312) : les versets du banc sont déclarés « textes communs », comme le Préfet le fera pour les TP d’exégèse
+    CO = set(x for c in E.get("commun", []) for x in c["hashes"]); CO2 = set(x for c in E.get("commun", []) for x in c["hashes2"])
     R = []
     for t in E["tp"]:
         h, h2, nb = t["hashes"], t["hashes2"], t["nb"]
@@ -110,7 +112,7 @@ def mesurer(E):
         for b in base:
             if b["etudiant"] is not None and b["etudiant"] == t["etudiant"]:
                 continue
-            c = hs & set(b["hashes"]); c2 = len(h2s & set(b["hashes2"]))
+            c = (hs & set(b["hashes"])) - CO; c2 = len((h2s & set(b["hashes2"])) - CO2)
             if len(c) >= 3 or c2 >= 6:
                 H |= c; best2 = max(best2, c2)
         nbm = max(nb, len(h) + 6)
@@ -140,9 +142,10 @@ def empreintes(L):
             pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{srv.server_address[1]}") else r.fulfill(status=204, body=""))
             pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html", wait_until="domcontentloaded")
             pg.wait_for_function("typeof plagEmpreinte === 'function'", timeout=20000)
-            E = pg.evaluate("""([src, tp]) => { const f = (t) => { const e = plagEmpreinte(t); return {hashes: e.hashes, hashes2: e.hashes2, nb: e.mots.length} };
-              return {src: Object.fromEntries(Object.entries(src).map(([k, t]) => [k, f(t)])), tp: tp.map((x) => ({...x, ...f(x.texte)}))} }""",
-                            [{k: v for k, v in C["sources"].items() if k != "s_livre_absent"}, L])
+            E = pg.evaluate("""([src, tp, bible]) => { const f = (t) => { const e = plagEmpreinte(t); return {hashes: e.hashes, hashes2: e.hashes2, nb: e.mots.length} };
+              return {src: Object.fromEntries(Object.entries(src).map(([k, t]) => [k, f(t)])), tp: tp.map((x) => ({...x, ...f(x.texte)})),
+                      commun: Object.values(bible).map(f)} }""",
+                            [{k: v for k, v in C["sources"].items() if k != "s_livre_absent"}, L, C["bible"]])
             b.close()
             return E
     finally:

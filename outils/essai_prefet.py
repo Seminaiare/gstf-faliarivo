@@ -527,6 +527,29 @@ def essai_chacun(pg):
         vus.append("message dans le portail (au-dessus des annonces, texte protégé), « J’ai lu » le retire ; « qui a lu » : lu par 1 sur 2")
 
 
+def essai_commun(pg):
+    """v1005 : textes communs (SQL 312) : listés, ajoutés par leur empreinte seulement, retirés ; pris en compte par le rapport"""
+    r = pg.evaluate("""async () => { const vus = []; window.__RPC = Object.assign(window.__RPC || {}, {plagiat_commun_ajouter: 1, plagiat_commun_retirer: null});
+      const rpc = sb.rpc; sb.rpc = (n, a) => { vus.push([n, a]); return rpc.call(sb, n, a) };
+      window.__DB.plagiat_commun = [{id: 1, libelle: 'Nb 6,24-26 · Bible de Jérusalem', hashes: [11, 12, 13], hashes2: [], ajoute_le: '2026-12-13T08:00:00Z'}];
+      PF.P = await pfPlagLire(); pfPlagiat(); const z = document.querySelector('#pfPlagCorps'), bloc = z.querySelector('[data-pf-commun]'), resume = bloc ? bloc.querySelector('summary').textContent : '';
+      const dansSet = PLAG_COMMUN.has(12); z.querySelector('[data-pf-commun-ajouter]').click(); const d = document.querySelector('dialog.sig-dlg');
+      d.querySelector('[data-c-nom]').value = 'Rt 1,16 · TOB'; d.querySelector('[data-c-texte]').value = 'Où tu iras j’irai, où tu demeureras je demeurerai ; ton peuple sera mon peuple et ton Dieu sera mon Dieu.';
+      d.querySelector('[data-c-ok]').click(); for (let i = 0; i < 30 && !vus.some((v) => v[0] === 'plagiat_commun_ajouter'); i++) await new Promise((r) => setTimeout(r, 100));
+      const aj = vus.find((v) => v[0] === 'plagiat_commun_ajouter'); window.confirm = () => true; await new Promise((r) => setTimeout(r, 300));
+      const b = document.querySelector('#pfPlagCorps [data-pf-commun-retirer="1"]'); b && b.click(); await new Promise((r) => setTimeout(r, 300));
+      const re = vus.find((v) => v[0] === 'plagiat_commun_retirer'); sb.rpc = rpc; delete window.__DB.plagiat_commun; await plagCommunCharger(true); PF.P = await pfPlagLire(); pfPlagiat();
+      return {resume, dansSet, aj: aj ? {nom: aj[1].p_libelle, n: aj[1].p_hashes.length, texte: JSON.stringify(aj[1]).includes('demeurerai')} : null, re: re ? re[1].p_id : null} }""")
+    if "(1)" not in r["resume"] or not r["dansSet"]:
+        pb.append(f"L. textes communs : « {r['resume']} », chargés {r['dansSet']}")
+    elif not r["aj"] or r["aj"]["nom"] != "Rt 1,16 · TOB" or r["aj"]["n"] < 5 or r["aj"]["texte"]:
+        pb.append(f"L. ajout d’un texte commun : {r['aj']} (seule l’empreinte doit partir, jamais le texte)")
+    elif r["re"] != 1:
+        pb.append(f"L. retrait d’un texte commun : {r['re']}")
+    else:
+        vus.append("textes communs : listés, ajoutés par leur seule empreinte (pas le texte), retirés")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -542,7 +565,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
