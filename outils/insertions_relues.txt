@@ -161,3 +161,13 @@ espace.js	irm(`${String(e.nom||"").toUpperCase()}	e.prenoms||""	v975 : nom dans 
 espace.js	pt=dest.map((x,i)=>`<option value="${i}"	x.tel?"":" disabled"	v988 : texte fixe choisi par une condition, aucune donnée insérée
 espace.js	i}"${x.tel?"":" disabled"}>${esc(x.nom)}	x.tel?"":" (pas de numéro sur sa fiche)"	v988 : texte fixe choisi par une condition, aucune donnée insérée
 espace.js	nom)}</h2><p class="text-xs text-muted">	de.tel?"Le message s’ouvrira dans sa discussion WhatsApp.":"Pas de numéro sur sa fiche : vous choisirez le contact dans WhatsApp."	v988 : texte fixe choisi par une condition, aucune donnée insérée
+espace.js	Number(x.heures_sans_motif)||0;return`•	String(x.nom||"").toUpperCase()	v992 : motLignes : texte brut d’un message (WhatsApp ou email), jamais inséré tel quel : il passe ensuite par esc(…) dans <pre> ou par encodeURIComponent
+espace.js	rn`• ${String(x.nom||"").toUpperCase()}	x.prenoms||""	v992 : motLignes : texte brut d’un message (WhatsApp ou email), jamais inséré tel quel : il passe ensuite par esc(…) dans <pre> ou par encodeURIComponent
+espace.js	otTexte(genre,f,L){const salut=`Bonjour	f&&f.nom||""	v992 : motTexte : texte brut d’un message, jamais inséré tel quel : esc(…) dans <pre>, encodeURIComponent dans le lien WhatsApp
+espace.js	wa target="_blank" rel="noopener" href="	f.telephone?waLien(f.telephone):"https://wa.me/"	v992 : lien WhatsApp : waLien() ne garde que les chiffres et le +, le reste est une chaîne fixe
+espace.js	ext=${encodeURIComponent(t)}">💬 WhatsApp	f.telephone?"":" (sans numéro)"	v992 : lien WhatsApp : waLien() ne garde que les chiffres et le +, le reste est une chaîne fixe
+espace.js	istrée : sans motif":"Absence excusée",`	String(x.nom||"").toUpperCase()	v992 : toast() protège elle-même avec esc()
+espace.js	&P){const t=prompt(`Refuser le motif de	String(x.nom||"").toUpperCase()	v992 : prompt() : texte affiché par le navigateur, jamais dans la page
+espace.js	vérifiez le message, puis envoyez-le à	G.f.nom||"le responsable"	v992 : toast() protège elle-même avec esc()
+espace.js	nce":"la demande de motif"} par email à	G.f.nom||"le responsable"	v992 : confirm() : texte affiché par le navigateur, jamais dans la page
+espace.js	é",d.envoyes?`${d.envoyes} absence(s) ·	G.f.nom||""	v992 : toast() protège elle-même avec esc()
