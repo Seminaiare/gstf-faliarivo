@@ -55,6 +55,7 @@ jobs:
         run: |
           python3 outils/verifier.py .
           # v980 : la liste des tables et fonctions vérifiées par « État du site » suit le code du site
+          set -o pipefail
           python3 outils/objets_site.py . --verifier | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: 5. Détecteur de secrets (gitleaks, version vérifiée)

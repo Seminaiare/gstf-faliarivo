@@ -171,3 +171,4 @@ espace.js	&P){const t=prompt(`Refuser le motif de	String(x.nom||"").toUpperCase(
 espace.js	vérifiez le message, puis envoyez-le à	G.f.nom||"le responsable"	v992 : toast() protège elle-même avec esc()
 espace.js	nce":"la demande de motif"} par email à	G.f.nom||"le responsable"	v992 : confirm() : texte affiché par le navigateur, jamais dans la page
 espace.js	é",d.envoyes?`${d.envoyes} absence(s) ·	G.f.nom||""	v992 : toast() protège elle-même avec esc()
+m-visiteur.js	ass="flex flex-wrap gap-3 mt-1 text-sm">	f.fichier?t?'<button type="button" class="linkbtn mem-ouvrir">👁 Voir</button>':'<button type="button" class="linkbtn mem-ouvrir">Ouvrir</button>':""	v999 : uniquement des chaînes fixes écrites dans le code (boutons « 👁 Voir » ou « Ouvrir »), aucune donnée
