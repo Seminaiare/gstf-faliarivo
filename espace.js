@@ -5868,3 +5868,122 @@ function motifsRoster(){clearTimeout(MOT_R.t);MOT_R.t=setTimeout(async()=>{const
     const t=x.etat==="excusee"?`✅ excusée${x.categorie?" : "+(MOT_CAT[x.categorie]||x.categorie):""}`:x.etat==="sans_motif"||x.etat==="refusee"||x.etat==="avant"?"⛔ sans motif":"⏳ motif en attente";
     sp||(sp=document.createElement("span"),sp.className="mot-badge text-xs block",td.appendChild(sp));sp.textContent=t;sp.style.color=x.etat==="excusee"?"var(--ok)":x.etat==="attente"||x.etat==="signalee"?"var(--warn)":"var(--bad)"})},500)}
 {const B=document.getElementById("rosterBody");B&&new MutationObserver(m=>{m.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&!n.classList.contains("mot-badge")))&&motifsRoster()}).observe(B,{childList:!0,subtree:!0})}
+/* v993 : « 📷 Lire la fiche » de présence (photo) dans l’écran d’appel. Décisions du 12 décembre 2026 : chaque ligne est reliée au numéro imprimé
+   (lu par Tesseract), jamais en comptant les lignes ; à défaut, à l’ordre de la liste quand le nombre de lignes lues est exactement celui de la classe.
+   Une case de signature vide ou un mot rouge (« Absent ») propose « absent », à vérifier : une signature au stylo rouge existe. Rien n’est enregistré
+   avant « Appliquer à l’appel », puis l’enregistrement habituel de l’appel. Méthode mesurée sur 8 vraies fiches (prototype du 12 décembre). */
+function lfImage(src,max){const k=Math.min(1,max/Math.max(src.width,src.height)),c=document.createElement("canvas");c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext("2d").drawImage(src,0,0,c.width,c.height);return c}
+function lfTourner(c,q){const o=document.createElement("canvas"),g=o.getContext("2d");q=(q%4+4)%4;o.width=q%2?c.height:c.width;o.height=q%2?c.width:c.height;g.translate(o.width/2,o.height/2);g.rotate(q*Math.PI/2);g.drawImage(c,-c.width/2,-c.height/2);return o}
+/* niveaux de gris, noir et blanc par seuil local (moyenne sur 31 points), encre de stylo (couleur, ou plus sombre que le papier), rouge */
+function lfPixels(c){const W=c.width,H=c.height,d=c.getContext("2d").getImageData(0,0,W,H).data,N=W*H,g=new Uint8Array(N),sat=new Uint8Array(N),rouge=new Uint8Array(N);
+  for(let i=0,j=0;i<N;i++,j+=4){const r=d[j],v=d[j+1],b=d[j+2],mx=Math.max(r,v,b),mn=Math.min(r,v,b);g[i]=(r*299+v*587+b*114)/1000|0;sat[i]=mx?((mx-mn)*255/mx)|0:0;rouge[i]=r>60&&r===mx&&sat[i]>80&&(r-Math.max(v,b))>40?1:0}
+  const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let s=0;for(let x=0;x<W;x++){s+=g[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+s}}
+  const moy=(x0,y0,x1,y1)=>(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((x1-x0)*(y1-y0));
+  const b=new Uint8Array(N),fond=new Uint8Array(N),R=15,R2=15;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const m=moy(Math.max(0,x-R),Math.max(0,y-R),Math.min(W,x+R+1),Math.min(H,y+R+1)),i=y*W+x;b[i]=g[i]<m-10?1:0;fond[i]=Math.min(255,moy(Math.max(0,x-R2*2),Math.max(0,y-R2*2),Math.min(W,x+R2*2+1),Math.min(H,y+R2*2+1))+8)}
+  const stylo=new Uint8Array(N),couleur=new Uint8Array(N);for(let i=0;i<N;i++){couleur[i]=sat[i]>70&&g[i]<235?1:0;stylo[i]=couleur[i]||fond[i]-g[i]>45?1:0}
+  return{W,H,b,stylo,rouge,couleur}}
+/* traits du tableau : morceaux assez longs dans une direction (trous de 9 points comblés : traits en pointillés) */
+function lfTraits(P,horiz){const{W,H,b}=P,L=horiz?Math.round(W/25):Math.round(H/25),m=new Uint8Array(W*H),A=horiz?H:W,B=horiz?W:H,at=(a,k)=>horiz?a*W+k:k*W+a;
+  for(let a=0;a<A;a++){let k=0;while(k<B){if(!b[at(a,k)]){k++;continue}let e=k,trou=0,f=k;while(e<B&&trou<=9){if(b[at(a,e)]){trou=0;f=e}else trou++;e++}if(f-k+1>=L)for(let t=k;t<=f;t++)m[at(a,t)]=1;k=f+1}}
+  return m}
+function lfComposantes(P,m,horiz,min){const{W,H}=P,lab=new Int32Array(W*H),out=[];let n=0;const pile=[];
+  for(let i=0;i<W*H;i++){if(!m[i]||lab[i])continue;n++;lab[i]=n;pile.length=0;pile.push(i);const X=[],Y=[];let x0=W,x1=0,y0=H,y1=0;
+    while(pile.length){const p=pile.pop(),x=p%W,y=(p-x)/W;X.push(x);Y.push(y);x<x0&&(x0=x);x>x1&&(x1=x);y<y0&&(y0=y);y>y1&&(y1=y);
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const u=x+dx,v=y+dy;if(u<0||v<0||u>=W||v>=H)continue;const q=v*W+u;m[q]&&!lab[q]&&(lab[q]=n,pile.push(q))}}
+    const L=horiz?x1-x0+1:y1-y0+1;if(L<min||X.length/L>6)continue;out.push({p:lfAjuste(horiz?X:Y,horiz?Y:X),a:horiz?x0:y0,b:horiz?x1:y1,len:L})}
+  return out}
+/* droite légèrement courbe (degré 2) par moindres carrés : y = f(x) pour un trait horizontal, x = f(y) pour un trait vertical */
+function lfAjuste(T,V){const n=T.length;let s0=n,s1=0,s2=0,s3=0,s4=0,t0=0,t1=0,t2=0;for(let i=0;i<n;i++){const t=T[i],t2_=t*t,v=V[i];s1+=t;s2+=t2_;s3+=t2_*t;s4+=t2_*t2_;t0+=v;t1+=v*t;t2+=v*t2_}
+  const M=[[s4,s3,s2,t2],[s3,s2,s1,t1],[s2,s1,s0,t0]];for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)Math.abs(M[r][c])>Math.abs(M[p][c])&&(p=r);[M[c],M[p]]=[M[p],M[c]];if(Math.abs(M[c][c])<1e-12)return[0,0,t0/n];for(let r=0;r<3;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<4;k++)M[r][k]-=f*M[c][k]}}
+  return[M[0][3]/M[0][0],M[1][3]/M[1][1],M[2][3]/M[2][2]]}
+const lfVal=(p,t)=>p[0]*t*t+p[1]*t+p[2],lfMed=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:0};
+/* une photo : le tableau, ses colonnes et ses lignes, puis l’encre de chaque case de signature */
+function lfAnalyse(c0){let c=lfImage(c0,1600),q=0;const k=c.width/c0.width;
+  for(let essai=0;;){const P=lfPixels(c),hm=lfTraits(P,!0),vm=lfTraits(P,!1);let nh=0,nv=0;for(let i=0;i<hm.length;i++){nh+=hm[i];nv+=vm[i]}
+    if(essai===0&&nv>nh*1.3){c=lfTourner(c,1);q=1;essai=1;continue}
+    const r=lfGrille(c,P,hm,vm);if(r.retourner&&essai<2){c=lfTourner(c,2);q+=2;essai=2;continue}r.q=q;r.k=k;r.src=c0;return r}}
+function lfGrille(c,P,hm,vm){const{W,H}=P,hs=lfComposantes(P,hm.slice(),!0,W*.25),vs=lfComposantes(P,vm.slice(),!1,H*.2);
+  if(hs.length<5||vs.length<3)return{erreur:"tableau",c};
+  const mx=Math.max(...hs.map(h=>h.len)),lg=hs.filter(h=>h.len>.5*mx),gauche=lfMed(lg.map(h=>h.a)),droite=lfMed(lg.map(h=>h.b)),TW=droite-gauche,ymil=lfMed(lg.map(h=>lfVal(h.p,(h.a+h.b)/2)));
+  const xm=(gauche+droite)/2;let L=hs.filter(h=>h.a<xm&&h.b>xm&&h.len>.4*TW).map(h=>({h,y:lfVal(h.p,xm)})).sort((a,b)=>a.y-b.y),R=[];L.forEach(o=>{R.length&&o.y-R[R.length-1].y<6||R.push(o)});
+  if(R.length<4)return{erreur:"lignes",c};
+  const haut=R[0].y,bas=R[R.length-1].y,cand=vs.map(v=>({x:lfVal(v.p,ymil),v})).filter(o=>o.x>gauche-15&&o.x<droite+15&&o.v.len>.6*(bas-haut)).sort((a,b)=>a.x-b.x),C=[];
+  cand.forEach(o=>{if(C.length&&o.x-C[C.length-1].x<25){o.v.len>C[C.length-1].v.len&&(C[C.length-1]=o)}else C.push(o)});
+  /* colonnes : Numéro | Nom | Signatures | Observations (ou sans Observations) ; sinon les proportions de la fiche du site (15 | nom | 52 | 32 mm) */
+  let K;const prop=f=>{const x0=gauche+f*TW,b=cand.filter(o=>Math.abs(o.x-x0)<.08*TW).sort((a,b)=>b.v.len-a.v.len)[0];return b||{x:x0,v:{p:[0,0,x0],len:0}}};
+  if(C.length===5||C.length===4)K=C;else{K=[0,.083,.533,.822,1].map(prop);if(K.filter(k=>k.v.len).length<=2){const F=[0,.083,.533,.822,1].map(f=>prop(1-f));if(F.filter(k=>k.v.len).length>3)return{retourner:1}}}
+  const g=K.map(k=>k.x),ecarts=g.slice(1).map((x,i)=>x-g[i]);if(ecarts.length>=3&&ecarts[ecarts.length-1]<ecarts[0]*.7&&ecarts[0]>ecarts[1])return{retourner:1};
+  const iSig=K.length>=5?2:K.length-2,obs=K.length>=5;
+  const med=lfMed(R.slice(1).map((o,i)=>o.y-R[i].y)),T=[R[0]];for(let i=1;i<R.length;i++){const a=R[i-1],b=R[i],n=Math.round((b.y-a.y)/med);for(let j=1;j<n;j++){const t=j/n;T.push({h:{p:a.h.p.map((v,k)=>v*(1-t)+b.h.p[k]*t)},y:a.y+(b.y-a.y)*t})}n>=1&&T.push(b)}
+  /* masque des traits imprimés (le long des courbes trouvées), retiré de l’encre : il ne faut pas enlever les traits des signatures */
+  const trait=new Uint8Array(W*H),poser=(x,y)=>{for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const u=Math.round(x)+dx,v=Math.round(y)+dy;u>=0&&v>=0&&u<W&&v<H&&(trait[v*W+u]=1)}};
+  T.forEach(o=>{for(let x=Math.max(0,gauche-5);x<Math.min(W,droite+5);x++)poser(x,lfVal(o.h.p,x))});K.forEach(k=>{for(let y=0;y<H;y++)poser(lfVal(k.v.p,y),y)});
+  const xc=(k,y)=>lfVal(K[k].v.p,y),cell=(k,a,b)=>{const pts=[[xc(k,(a.y+b.y)/2),0],[xc(k+1,(a.y+b.y)/2),0],[xc(k+1,(a.y+b.y)/2),0],[xc(k,(a.y+b.y)/2),0]];pts[0][1]=lfVal(a.h.p,pts[0][0]);pts[1][1]=lfVal(a.h.p,pts[1][0]);pts[2][1]=lfVal(b.h.p,pts[2][0]);pts[3][1]=lfVal(b.h.p,pts[3][0]);
+      const cx=(pts[0][0]+pts[1][0])/2,cy=(pts[0][1]+pts[3][1])/2;return pts.map(([x,y])=>[cx+(x-cx)*.92,cy+(y-cy)*.8])},
+    part=(m,pts,sansTrait)=>{const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.max(0,Math.floor(Math.min(...xs))),x1=Math.min(W-1,Math.ceil(Math.max(...xs))),y0=Math.max(0,Math.floor(Math.min(...ys))),y1=Math.min(H-1,Math.ceil(Math.max(...ys)));let n=0,t=0;
+      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(!lfDedans(pts,x,y))continue;t++;const i=y*W+x;m[i]&&!(sansTrait&&trait[i])&&n++}return t?n/t:0};
+  const lignes=[];for(let i=0;i+1<T.length;i++){const a=T[i],b=T[i+1];if(!(b.y-a.y>.6*med&&b.y-a.y<1.6*med))continue;const s=cell(iSig,a,b),nu=cell(0,a,b);
+    lignes.push({nomC:cell(1,a,b),sig:s,num:nu,obsC:obs?cell(iSig+1,a,b):null,encre:part(P.stylo,s,!0),rouge:part(P.rouge,s,!1),chiffres:part(P.stylo,nu,!0),obs:obs?part(P.couleur,cell(iSig+1,a,b),!0):0})}
+  lignes.shift();/* la première ligne est l’en-tête */
+  const mc=lfMed(lignes.map(l=>l.chiffres)),L2=lignes.filter(l=>l.chiffres>.15*mc),me=lfMed(L2.map(l=>l.encre));
+  const mo=lfMed(L2.map(l=>l.obs));L2.forEach(l=>{l.etat=l.rouge>.008?"rouge":l.encre<Math.max(.01,.2*me)?"vide":"signe";l.remarque=l.obs>Math.max(.02,4*mo)});/* remarque : encre de couleur seulement (les traits imprimés sont gris), nettement plus que les autres cases */
+  /* classeur, reliure : une grande bande sombre près du tableau → photo à refaire */
+  return{c,lignes:L2,colonnes:K.length,obs}}
+function lfDedans(p,x,y){let d=!1;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];yi>y!==yj>y&&x<(xj-xi)*(y-yi)/(yj-yi)+xi&&(d=!d)}return d}
+/* petite image d’une case (pour vérifier d’un coup d’œil) */
+function lfVignette(c,pts,h){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.max(0,Math.min(...xs)-4),y0=Math.max(0,Math.min(...ys)-4),w=Math.min(c.width-x0,Math.max(...xs)-x0+8),hh=Math.min(c.height-y0,Math.max(...ys)-y0+8),o=document.createElement("canvas"),k=(h||28)/hh;
+  o.width=Math.max(1,Math.round(w*k));o.height=Math.max(1,Math.round(hh*k));o.getContext("2d").drawImage(c,x0,y0,w,hh,0,0,o.width,o.height);return o.toDataURL("image/jpeg",.7)}
+/* les numéros imprimés : la bande de la colonne « Numéro », découpée dans la photo en pleine résolution ; Tesseract n’y lit que des chiffres.
+   Chaque nombre va à la ligne dont la case contient son centre. */
+async function lfNumeros(A,prog){const L=A.lignes;if(!L.length)return;const F=lfTourner(A.src,A.q),s=F.width/A.c.width,P=L.flatMap(l=>l.num),
+    x0=Math.max(0,Math.min(...P.map(p=>p[0]))*s-4),x1=Math.min(F.width,Math.max(...P.map(p=>p[0]))*s+2),y0=Math.max(0,Math.min(...P.map(p=>p[1]))*s-8),y1=Math.min(F.height,Math.max(...P.map(p=>p[1]))*s+8),
+    hl=(y1-y0)/L.length,z=Math.min(4,Math.max(1,46/Math.max(1,hl))),b=document.createElement("canvas");b.width=Math.round((x1-x0)*z);b.height=Math.round((y1-y0)*z);
+  const g=b.getContext("2d");g.filter="grayscale(1) contrast(1.4)";g.drawImage(F,x0,y0,x1-x0,y1-y0,0,0,b.width,b.height);g.filter="none";
+  /* les traits du tableau sont effacés (lignes et colonnes presque entièrement sombres) : ils empêchent Tesseract de lire les chiffres */
+  {const W=b.width,Hh=b.height,im=g.getImageData(0,0,W,Hh),d=im.data,sb=new Uint8Array(W*Hh);for(let i=0;i<W*Hh;i++)sb[i]=d[i*4]<150?1:0;
+    const blanc=(x,y)=>{if(x<0||y<0||x>=W||y>=Hh)return;const i=(y*W+x)*4;d[i]=d[i+1]=d[i+2]=255};
+    for(let y=0;y<Hh;y++){let n=0;for(let x=0;x<W;x++)n+=sb[y*W+x];if(n>.55*W)for(let x=0;x<W;x++){blanc(x,y-1);blanc(x,y);blanc(x,y+1)}}
+    for(let x=0;x<W;x++){let n=0;for(let y=0;y<Hh;y++)n+=sb[y*W+x];if(n>.35*Hh)for(let y=0;y<Hh;y++){blanc(x-1,y);blanc(x,y);blanc(x+1,y)}}
+    g.putImageData(im,0,0)}
+  await chargerScript(LIBS_IMPORT.tesseract);prog&&prog("Lecture des numéros…");
+  const wk=await Tesseract.createWorker("fra",1,{workerPath:LIBS_IMPORT.tesseractWorker,corePath:LIBS_IMPORT.tesseractCore});
+  try{await wk.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:"0123456789"});const{data:d}=await wk.recognize(b);
+    (d.words||[]).forEach(w=>{const t=String(w.text||"").replace(/\D/g,"");if(!t||t.length>3)return;const x=(x0+(w.bbox.x0+w.bbox.x1)/2/z)/s,y=(y0+(w.bbox.y0+w.bbox.y1)/2/z)/s,
+      l=L.find(l=>{const ys=l.num.map(p=>p[1]);return y>=Math.min(...ys)-1&&y<=Math.max(...ys)+1});l&&l.n==null&&(l.n=Number(t))})}
+  catch(e){console.error("GSTF : lecture des numéros",e)}finally{await wk.terminate()}}
+/* Relier les lignes lues (toutes les photos, dans l’ordre) à la liste de la classe, dans l’ordre de la fiche imprimée.
+   Alignement (comme pour comparer deux textes) : un numéro lu qui correspond rapporte, un numéro lu qui contredit coûte,
+   une ligne en trop ou un étudiant sauté coûte un peu. Une ligne en trop ou manquante ne décale donc plus toute la suite. */
+function lfAligner(R0,E){const pos=new Map(E.map((e,k)=>[e.numero,k])),d=R0.map((r,i)=>r.n!=null&&pos.has(r.n)?pos.get(r.n)-i:null),
+    R=R0.map((r,i)=>({n:d[i]!=null&&d.some((x,k)=>k!==i&&Math.abs(k-i)<=10&&x===d[i])?r.n:null}));/* un numéro lu ne compte que si un voisin lu dit le même décalage */
+  const n=R.length,m=E.length,S=[],B=[],SAUT=-2,score=(r,e)=>r.n==null?.5:r.n===e.numero?6:-.3;
+  for(let i=0;i<=n;i++){S.push(new Float64Array(m+1));B.push(new Uint8Array(m+1))}
+  for(let i=1;i<=n;i++){S[i][0]=S[i-1][0]+SAUT;B[i][0]=1}for(let j=1;j<=m;j++){S[0][j]=S[0][j-1]+SAUT;B[0][j]=2}
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const a=S[i-1][j-1]+score(R[i-1],E[j-1]),b=S[i-1][j]+SAUT,c=S[i][j-1]+SAUT;a>=b&&a>=c?(S[i][j]=a,B[i][j]=0):b>=c?(S[i][j]=b,B[i][j]=1):(S[i][j]=c,B[i][j]=2)}
+  const res=new Array(n).fill(null);for(let i=n,j=m;i>0||j>0;){const k=i&&j?B[i][j]:i?1:2;if(k===0){res[i-1]=j-1;i--;j--}else k===1?i--:j--}return res}
+
+/* la fenêtre : photos → lecture → vérification → « Appliquer à l’appel » (rien n’est enregistré avant ; puis l’enregistrement habituel) */
+async function lfOuvrir(){const e=C[$("#courseSelect").value],dt=$("#sessionDate").value;if($("#rosterSearch")&&$("#rosterSearch").value){$("#rosterSearch").value="";renderRoster()}if(!e||!dt)return toast("Choisissez d’abord le cours et la séance","La fiche lue remplit l’appel de cette séance.","warn");
+  if(dt>TODAY)return toast("Séance à venir","L’appel se fait le jour de la séance.","warn");
+  const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.multiple=!0;inp.onchange=()=>{const F=[...inp.files||[]];F.length&&lfLire(F,e,dt)};inp.click()}
+async function lfLire(F,e,dt){const d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(52rem,calc(100vw - 16px))";
+  d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">📷 Lire la fiche de présence</h2><p class="text-sm"><b>${esc(e.nom)}</b> · séance du ${esc(fmtDate(dt,{weekday:"long",day:"numeric",month:"long"}))} · ${F.length} photo${F.length>1?"s":""} (dans l’ordre des pages)</p><p class="text-sm text-muted" data-lf="etat">Lecture…</p><div data-lf="corps"></div>
+    <div class="flex flex-wrap gap-2 justify-end"><button type="button" class="btn btn-ghost" data-lf="non">Annuler</button><button type="button" class="btn" data-lf="ok" hidden>Appliquer à l’appel</button></div></div>`;
+  document.body.appendChild(d);d.showModal();const q=k=>d.querySelector(`[data-lf="${k}"]`),etat=t=>q("etat").textContent=t;q("non").onclick=()=>{d.close();d.remove()};
+  const R=[],err=[];for(let i=0;i<F.length;i++){etat(`Page ${i+1} sur ${F.length} : recherche du tableau…`);try{const bm=await createImageBitmap(F[i]),c=document.createElement("canvas");c.width=bm.width;c.height=bm.height;c.getContext("2d").drawImage(bm,0,0);
+      await new Promise(r=>setTimeout(r,30));const A=lfAnalyse(c);if(A.erreur){err.push(i+1);continue}await lfNumeros(A,t=>etat(`Page ${i+1} sur ${F.length} : ${t}`));A.lignes.forEach(l=>R.push({...l,A}))}catch(x){console.error("GSTF : fiche",x);err.push(i+1)}}
+  if(!d.open)return;const E=(state.roster||[]).slice().sort(ordreFeuille),al=lfAligner(R,E),pris=new Map;al.forEach((k,i)=>{k!=null&&pris.set(E[k].id,{r:R[i],e:E[k]})});
+  const juste=R.length===E.length,abs=[...pris.values()].filter(x=>x.r.etat!=="signe"),rem=[...pris.values()].filter(x=>x.r.remarque),nonlus=E.filter(x=>!pris.has(x.id));
+  etat("");const vg=(r,p,h)=>`<img alt="" src="${lfVignette(r.A.c,p,h)}" style="height:${h}px;max-width:100%;border:1px solid var(--line);border-radius:4px">`;
+  q("corps").innerHTML=`${err.length?`<p class="text-sm text-bad mb-2">⚠️ Page${err.length>1?"s":""} ${err.join(", ")} : le tableau n’a pas été trouvé. Posez la feuille à plat, toute entière dans la photo, sans classeur, et reprenez la photo.</p>`:""}
+    <p class="text-sm ${juste?"text-ok":"text-warn"} mb-2">${juste?`✅ ${R.length} lignes lues : autant que d’étudiants dans la liste.`:`⚠️ ${R.length} lignes lues pour ${E.length} étudiants : vérifiez bien que le nom imprimé correspond au nom de la liste.`}</p>
+    <h3 class="font-semibold mb-1">Absents proposés (${abs.length})</h3><p class="text-xs text-muted mb-2">Case vide ou mot rouge. Attention : un étudiant peut avoir signé au stylo rouge. Comparez avec le total écrit en bas de la fiche.</p>
+    ${abs.length?`<ul class="flex flex-col gap-2 mb-3">${abs.map(x=>`<li class="pf-dec-carte" data-lf-e="${Number(x.e.id)}"><p class="text-sm"><b>${esc(String(x.e.nom||"").toUpperCase())}</b> ${esc(x.e.prenoms||"")} <span class="text-xs text-muted">n° ${esc(String(x.e.numero??"—"))}</span> · ${x.r.etat==="rouge"?"mot rouge":"case vide"}</p>
+      <div class="flex flex-wrap gap-2 items-center">${vg(x.r,x.r.nomC,26)}${vg(x.r,x.r.sig,26)}<select class="field" data-lf-choix style="max-width:9rem" aria-label="Présence"><option value="A">Absent</option><option value="">Présent</option></select></div></li>`).join("")}</ul>`:'<p class="text-sm mb-3">Aucun absent lu.</p>'}
+    ${rem.length?`<h3 class="font-semibold mb-1">Remarques écrites (${rem.length})</h3><p class="text-xs text-muted mb-2">À recopier dans l’observation de l’appel si besoin.</p><ul class="flex flex-col gap-2 mb-3">${rem.map(x=>`<li class="text-sm"><b>${esc(String(x.e.nom||"").toUpperCase())}</b> ${esc(x.e.prenoms||"")} ${vg(x.r,x.r.obsC,30)}</li>`).join("")}</ul>`:""}
+    ${nonlus.length?`<p class="text-xs text-muted">Non lus sur la fiche, laissés tels quels (${nonlus.length}) : ${nonlus.slice(0,12).map(x=>esc(String(x.nom||"").toUpperCase())).join(", ")}${nonlus.length>12?"…":""}</p>`:""}`;
+  q("ok").hidden=!pris.size;q("ok").onclick=()=>{const ch=new Map([...d.querySelectorAll("[data-lf-e]")].map(li=>[li.dataset.lfE,li.querySelector("[data-lf-choix]").value]));let n=0;
+    document.querySelectorAll("#rosterBody tr[data-id]").forEach(tr=>{if(!pris.has(Number(tr.dataset.id)))return;const v=ch.has(tr.dataset.id)?ch.get(tr.dataset.id):"";if((tr.dataset.pres||"")===v)return;tr.dataset.pres=v;const b=tr.querySelector(".pres-b");b&&b.setAttribute("aria-pressed",String(v==="A"));rosterSale(tr);n++});
+    rosterResume();d.close();d.remove();toast("Appel rempli depuis la fiche",`${n} changement(s). L’enregistrement se fait comme d’habitude ; puis « ✓ Appel fait ».`)}}
+document.addEventListener("click",ev=>{ev.target.closest("#rosterPhoto")&&lfOuvrir()});
