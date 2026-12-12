@@ -5915,6 +5915,12 @@ function lfGrille(c,P,hm,vm){const{W,H}=P,hs=lfComposantes(P,hm.slice(),!0,W*.25
   if(C.length===5||C.length===4)K=C;else{K=[0,.083,.533,.822,1].map(prop);if(K.filter(k=>k.v.len).length<=2){const F=[0,.083,.533,.822,1].map(f=>prop(1-f));if(F.filter(k=>k.v.len).length>3)return{retourner:1}}}
   const g=K.map(k=>k.x),ecarts=g.slice(1).map((x,i)=>x-g[i]);if(ecarts.length>=3&&ecarts[ecarts.length-1]<ecarts[0]*.7&&ecarts[0]>ecarts[1])return{retourner:1};
   const iSig=K.length>=5?2:K.length-2,obs=K.length>=5;
+  /* v995 : un trait parasite (le long trait d’une signature) entre deux lignes du tableau : on garde le plus long des deux traits trop proches ;
+     et seules comptent les lignes entre le haut et le bas des colonnes (pas « Présents… », ni « Signature du professeur » sous le tableau) */
+  {const m0=lfMed(R.slice(1).map((o,i)=>o.y-R[i].y));for(let i=1;i<R.length;)R[i].y-R[i-1].y<.55*m0?R.splice(R[i].h.len>R[i-1].h.len?i-1:i,1):i++;
+   const Kv=K.filter(k=>k.v.len&&k.v.a!=null);if(Kv.length>=3){const hautK=lfMed(Kv.map(k=>k.v.a)),basK=lfMed(Kv.map(k=>k.v.b)),m1=lfMed(R.slice(1).map((o,i)=>o.y-R[i].y)),R2=R.filter(o=>o.y>=hautK-.9*m1&&o.y<=basK+.9*m1);R2.length>=4&&(R=R2)}
+   /* un écart de plus de 3,5 lignes : ce n’est plus le tableau (pied de page « Date… Signature du professeur ») ; on garde le plus grand bloc */
+   const m2=lfMed(R.slice(1).map((o,i)=>o.y-R[i].y)),B=[[R[0]]];for(let i=1;i<R.length;i++)R[i].y-R[i-1].y>3.5*m2?B.push([R[i]]):B[B.length-1].push(R[i]);B.length>1&&(R=B.sort((x,y)=>y.length-x.length)[0])}
   const med=lfMed(R.slice(1).map((o,i)=>o.y-R[i].y)),T=[R[0]];for(let i=1;i<R.length;i++){const a=R[i-1],b=R[i],n=Math.round((b.y-a.y)/med);for(let j=1;j<n;j++){const t=j/n;T.push({h:{p:a.h.p.map((v,k)=>v*(1-t)+b.h.p[k]*t)},y:a.y+(b.y-a.y)*t})}n>=1&&T.push(b)}
   /* masque des traits imprimés (le long des courbes trouvées), retiré de l’encre : il ne faut pas enlever les traits des signatures */
   const trait=new Uint8Array(W*H),poser=(x,y)=>{for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const u=Math.round(x)+dx,v=Math.round(y)+dy;u>=0&&v>=0&&u<W&&v<H&&(trait[v*W+u]=1)}};
