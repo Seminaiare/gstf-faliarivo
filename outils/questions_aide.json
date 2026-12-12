@@ -7706,6 +7706,287 @@
    "attendu": [
     "Anciens : la recherche ne trouve rien, ou ajouter un prêtre à la liste des anciens"
    ]
+  },
+  {
+   "role": "v",
+   "q": "les lectures d'aujourd'hui",
+   "attendu": [
+    "Les lectures de la messe du jour"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "passer mon mémoire au détecteur de plagiat",
+   "attendu": [
+    "Tester mon travail avant de le déposer (plagiat)"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "comment se rendre à Faliarivo",
+   "attendu": [
+    "Adresse du Séminaire et comment venir"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "je n'ai plus ma carte",
+   "attendu": [
+    "J’ai perdu ma carte d’étudiant"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "le père n'est pas venu faire cours ce matin",
+   "attendu": [
+    "Noter l’absence d’un professeur et suivre les heures faites"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "nouvelle année académique",
+   "attendu": [
+    "Passer à l’année suivante (juillet)"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "copie de sécurité de la base",
+   "attendu": [
+    "Exporter toutes les données du site (sauvegarde complète)"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "c'est quoi la compensation des notes",
+   "attendu": [
+    "Lexique : que veut dire « compensation » ?"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "faire une lettre officielle",
+   "attendu": [
+    "Préparer une lettre ou une attestation avec l’en-tête, la signature et le cachet"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "fiches de révision",
+   "attendu": [
+    "Réviser un cours avant les examens (cartes et quiz)"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "combien d'heures restent pour le cours de morale",
+   "attendu": [
+    "Heures des cours : prévues, faites et restantes (volume horaire)"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "donner du travail à la classe",
+   "attendu": [
+    "Donner un devoir à mes étudiants"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "b",
+   "q": "le même livre est deux fois dans le catalogue",
+   "attendu": [
+    "Réunir les livres en double dans le catalogue"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "l'article ne se publie pas",
+   "attendu": [
+    "Articles : l’article ne se publie pas (titre, PDF, lecteurs)"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "un candidat a envoyé son dossier, que faire",
+   "attendu": [
+    "Traiter une demande d’inscription (accepter, refuser, doublon)"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "la lettre ne sort pas en word",
+   "attendu": [
+    "Lettres et attestations : « Choisissez l’étudiant » ou Word indisponible"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "noter le symposium de mes étudiants",
+   "attendu": [
+    "Noter mes étudiants de travaux pratiques (je suis leur directeur)",
+    "Fiche de notes d’un travail pratique (TP de matière, symposium, compte rendu de lecture)"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "l'actualité ne se publie pas",
+   "attendu": [
+    "Actualités : la publication est refusée (titre, date, vidéo)"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "noter une dépense de carburant",
+   "attendu": [
+    "Économat : saisir une opération de caisse (recette, don, dépense)"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "sortir les cartes de la L2",
+   "attendu": [
+    "Imprimer les cartes d’étudiant (toute une classe ou quelques étudiants)"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "la page facebook ne se met plus à jour",
+   "attendu": [
+    "Le lien avec Facebook ou YouTube ne marche plus",
+    "La couverture Facebook ou la bannière YouTube n’a pas changé"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "enregistrer les notes",
+   "attendu": [
+    "Saisir, valider et verrouiller mes notes"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "je veux mettre une annonce pour les L2 seulement",
+   "attendu": [
+    "Envoyer une annonce aux étudiants ou aux professeurs"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "que faut-il apporter pour s'inscrire",
+   "attendu": [
+    "Pièces à fournir pour l’inscription"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "est-ce que cette attestation est fausse",
+   "attendu": [
+    "Vérifier qu’une attestation ou une lettre du Séminaire est authentique (code QR)"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "noter le professeur",
+   "attendu": [
+    "Évaluer un cours"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "je reçois trop d'emails du séminaire",
+   "attendu": [
+    "Ne plus recevoir (ou recevoir de nouveau) les emails du Séminaire"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "s",
+   "q": "où est le registre du courrier",
+   "attendu": [
+    "Où est le registre des courriers ?"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "faire l'appel avec le téléphone",
+   "attendu": [
+    "Faire l’appel avec le code QR de la fiche de présence"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "la base supabase est en pause",
+   "attendu": [
+    "La base de données peut-elle se mettre en pause ou être pleine ?"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "mettre ma photo",
+   "attendu": [
+    "Changer ma photo de profil"
+   ],
+   "source": "examen de l’Aide du 10 décembre (questions écrites par Claude), v984",
+   "ref": "juste"
   }
  ],
  "detresse": [
