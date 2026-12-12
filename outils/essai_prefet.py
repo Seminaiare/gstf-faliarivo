@@ -20,6 +20,7 @@ Le site est servi en local avec la FAUSSE base (noms inventés) ; rien n'est lu 
   H. (v973) Côte à côte : un passage commun entre deux TP est montré dans les deux textes, avec la date de chaque dépôt ;
      le même identifiant interne de PDF (XMP DocumentID) est signalé.
   I. (v977) Mesure 5 ou 7 mots : une paraphrase (un mot changé sur six) passe le seuil avec 5 mots, pas avec 7 ; rien n’est écrit.
+  J. (v991) Plagiat réservé au Père Préfet : le secrétariat voit « Réservé au Père Préfet » dans l’Administration, sans outils.
   F. Affichage sur téléphone (390 px) et ordinateur (1280 px) : la page ne déborde pas en largeur.
 Usage : python3 outils/essai_prefet.py [dossier du dépôt]"""
 import datetime, functools, http.server, os, sys, threading
@@ -360,6 +361,21 @@ def essai_sympo_outils(pg):
         vus.append(f"catalogue du symposium : {r['n']} sujets (doublon ignoré), 1 donné ; journal : {r['journal']} ligne(s)")
 
 
+def essai_secretariat(pg):
+    # J (v991). Plagiat réservé au Père Préfet : le secrétariat a la page « Réservé au Père Préfet », sans les outils du Préfet
+    r = pg.evaluate("""() => { const p = state.profil; let z = document.querySelector('#adm-plagiat'); const cree = !z; if (cree) { z = document.createElement('div'); z.id = 'adm-plagiat'; document.body.appendChild(z); }
+        const lire = () => ({texte: z.innerText, tps: !!z.querySelector('#plagTps'), seuils: !!z.querySelector('#plagSv')});
+        state.profil = {...p, role: 'secretariat'}; renderAdminPlagiat(); const sec = lire();
+        state.profil = {...p, role: 'prefet'}; renderAdminPlagiat(); const pre = lire();
+        state.profil = p; cree && z.remove(); return {sec, pre}; }""")
+    if "Réservé au Père Préfet" not in r["sec"]["texte"] or r["sec"]["tps"] or r["sec"]["seuils"]:
+        pb.append(f"J. secrétariat : page Plagiat {r['sec']}")
+    elif "Réservé au Père Préfet" in r["pre"]["texte"]:
+        pb.append("J. Préfet : la page Plagiat lui est refusée")
+    else:
+        vus.append("plagiat : secrétariat → « Réservé au Père Préfet », sans outils ; Préfet → page complète")
+
+
 def essai_largeur(ctx):
     for w, h in ((390, 844), (1280, 900)):
         pg = ctx.new_page()
@@ -397,7 +413,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
