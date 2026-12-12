@@ -569,6 +569,27 @@ def essai_camarades(pg):
         vus.append("entre camarades : 5 mots (31 %) et même plan + mêmes sources signalés, avec le nom ; tableau par sujet")
 
 
+def essai_livres(pg):
+    """v1007 : sources hors de la base (SQL 314) : livres, traductions, compte rendu, avec les liens"""
+    r = pg.evaluate("""async () => { window.__DB.plagiat_tp_auto_etat = [{tp_id: 4, lisible: true, web_le: '2026-12-13T01:00:00Z', web_trouves: 0, web: [], sources_le: '2026-12-13T02:00:00Z',
+        livres_trouves: 2, livres: [{phrase: 'La bénédiction sacerdotale occupe une place singulière', titre: 'Le livre des Nombres', auteurs: 'P. Buis', annee: '1975', lien: 'https://books.google.com/x', ou: 'Google Books'},
+          {phrase: 'Les prêtres ne bénissent pas en leur propre nom', titre: 'Commentaire', lien: 'javascript:alert(1)', ou: 'Gallica (BnF)'}],
+        trad_trouves: 1, trad: [{phrase: 'La structure en trois membres', langue: 'anglais', traduite: 'The threefold structure', titre: 'Numbers commentary', lien: 'https://exemple.org/n', ou: 'internet'}],
+        cr_pct: 22, cr_source: 'Le livre lu'}];
+      PF.P = await pfPlagLire(); pfPlagiat(); const z = document.querySelector('#pfPlagCorps');
+      const ex = [...z.querySelectorAll('[data-pf-groupe="examiner"] [data-pf-rapport]')].map((x) => Number(x.dataset.pfRapport));
+      const l = z.querySelector('[data-pf-groupe="examiner"] [data-pf-rapport="4"]'), t = l ? l.textContent : '', liens = l ? [...l.querySelectorAll('[data-pf-livres] a')].map((a) => a.getAttribute('href')) : [];
+      delete window.__DB.plagiat_tp_auto_etat; PF.P = await pfPlagLire(); pfPlagiat(); return {ex, t, liens} }""")
+    if 4 not in r["ex"]:
+        pb.append(f"N. livres et traductions : le TP 4 doit être « hors normes » ({r['ex']})")
+    elif "📚 2 phrase(s) dans des livres" not in r["t"] or "🌍 1 phrase(s) traduite(s)" not in r["t"] or "compte rendu : 22 %" not in r["t"] or "traduit de l’anglais" not in r["t"]:
+        pb.append(f"N. ligne : « {r['t'][:400]} »")
+    elif r["liens"] != ["https://books.google.com/x", "https://exemple.org/n"]:
+        pb.append(f"N. liens : {r['liens']} (le lien javascript: doit être neutralisé)")
+    else:
+        vus.append("hors de la base : livres (Google Books, Gallica), traduction, compte rendu affichés avec leurs liens sûrs")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -584,7 +605,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_livres(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
