@@ -8085,6 +8085,34 @@
    "attendu": "Lire en photo la fiche de présence (📷 Lire la fiche)",
    "source": "fiches réservées des motifs d’absence et de la lecture des fiches, v994",
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "le site peut il faire le controle du plagiat tout seul",
+   "attendu": "Plagiat des TP : le contrôle automatique, et ne regarder que ce qui est hors normes",
+   "source": "fiche réservée du contrôle automatique du plagiat, v1002",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "plagiat : je veux voir seulement les TP à examiner, pas tous les TP",
+   "attendu": "Plagiat des TP : le contrôle automatique, et ne regarder que ce qui est hors normes",
+   "source": "fiche réservée du contrôle automatique du plagiat, v1002",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "plagiat : pourquoi ce TP est signalé, phrases retrouvées sur internet",
+   "attendu": "Plagiat des TP : le contrôle automatique, et ne regarder que ce qui est hors normes",
+   "source": "fiche réservée du contrôle automatique du plagiat, v1002",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "plagiat : PDF scanné sans texte lisible, que faire",
+   "attendu": "Plagiat des TP : le contrôle automatique, et ne regarder que ce qui est hors normes",
+   "source": "fiche réservée du contrôle automatique du plagiat, v1002",
+   "ref": "juste"
   }
  ],
  "detresse": [

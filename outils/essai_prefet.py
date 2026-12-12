@@ -230,7 +230,7 @@ def essai_plagiat(pg, today):
     att = [k for k, _ in sorted(DEPOTS.items(), key=lambda x: (jour(x[1]), x[0]), reverse=True)]
     if r["ordre"] != att:
         pb.append(f"G. TP déposés dans l’ordre {r['ordre']} au lieu de {att}")
-    if r["groupes"] != {"examiner": [3], "avert": [5], "rien": [4]}:
+    if r["groupes"] != {"examiner": [3], "avert": [5], "non": [1, 8, 7, 6], "rien": [4]}:
         pb.append(f"G. rapports mal classés : {r['groupes']}")
     if "avant le contrôle" not in r["eng8"] or "sans empreinte" in r["eng8"]:
         pb.append(f"G. TP déposé avant le contrôle (9 décembre) : « {r['eng8'][:100]} »")
@@ -448,6 +448,41 @@ def essai_signatures(pg):
         vus.append(f"signatures courtes (SQL 308) : les mêmes fichiers en double ({r['avant']}) qu’avec les empreintes complètes")
 
 
+def essai_auto(pg):
+    """v1002 : le serveur analyse seul chaque TP (SQL 309, inviter v82) ; le Préfet voit d’abord ce qui est hors normes"""
+    r = pg.evaluate("""async () => { const bandeau0 = (document.querySelector('#pfPlagCorps [data-pf-auto]') || {dataset: {}}).dataset.pfAuto;
+      window.__DB.plagiat_tp_auto_etat = [
+        {tp_id: 1, lisible: true, web_le: '2026-12-12T10:00:00Z', web_total: 12, web_trouves: 3, web: [{phrase: 'La foi est un acte de l’intelligence', lien: 'https://exemple.org/foi', titre: 'La foi'}, {phrase: 'x', lien: 'javascript:alert(1)', titre: '<b>piège</b>'}]},
+        {tp_id: 7, lisible: false, lu_le: '2026-12-12T10:00:00Z', erreur: 'PDF sans texte lisible (scanné ou image)'},
+        {tp_id: 6, lisible: true, web_le: '2026-12-12T10:00:00Z', web_total: 10, web_trouves: 1, web: [{phrase: 'une seule', lien: 'https://exemple.org/1'}]}];
+      window.__DB.plagiat_tp_resultats.push({tp_id: 6, pct: 3, pct2: 1, auto: true, analyse_le: '2026-12-12T09:00:00Z', source_proche: 'Le Livre'});
+      PF.P = await pfPlagLire(); pfPlagiat(); const z = document.querySelector('#pfPlagCorps');
+      const groupes = Object.fromEntries([...z.querySelectorAll('[data-pf-groupe]')].map((g) => [g.dataset.pfGroupe, [...g.querySelectorAll('[data-pf-rapport]')].map((x) => Number(x.dataset.pfRapport))]));
+      const ouvert = z.querySelector('[data-pf-groupe="examiner"]').open, rien = z.querySelector('[data-pf-groupe="rien"]').open;
+      const l1 = z.querySelector('[data-pf-groupe="examiner"] [data-pf-rapport="1"]'), liens = [...l1.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+      const l8 = (z.querySelector('[data-pf-groupe="examiner"] [data-pf-rapport="7"]') || {}).innerText || '';
+      const d6 = (z.querySelector('[data-pf-depot="6"]') || {}).innerText || '';
+      const bandeau = z.querySelector('[data-pf-auto]'), outils = z.querySelector('[data-pf-outils]');
+      const piege = !!l1.querySelector(':scope a b, :scope ul b');
+      const res = {bandeau0, groupes, ouvert, rien, liens, piege, l8, d6, bandeau: bandeau.dataset.pfAuto, texte: bandeau.innerText, outilsFerme: outils && !outils.open, lien: typeof pfPlagLien === 'function'};
+      delete window.__DB.plagiat_tp_auto_etat; window.__DB.plagiat_tp_resultats.pop(); PF.P = await pfPlagLire(); pfPlagiat(); return res }""")
+    att = {"examiner": [3, 1, 7], "avert": [5], "rien": [4, 6]}
+    if {k: v for k, v in r["groupes"].items() if k != "non"} != att:
+        pb.append(f"J. contrôle automatique : groupes {r['groupes']} au lieu de {att}")
+    elif not r["ouvert"] or r["rien"]:
+        pb.append(f"J. « hors normes » doit être ouvert, « rien à signaler » fermé ({r['ouvert']}, {r['rien']})")
+    elif r["liens"] != ["https://exemple.org/foi"] or r["piege"]:
+        pb.append(f"J. liens internet : {r['liens']} (le lien javascript: et le HTML doivent être neutralisés)")
+    elif "PDF sans texte lisible" not in r["l8"]:
+        pb.append(f"J. PDF illisible : « {r['l8'][:120]} »")
+    elif "1 phrase(s) sur internet" not in r["d6"] or "🤖" not in r["d6"]:
+        pb.append(f"J. TP 6 dans les normes : « {r['d6'][:160]} »")
+    elif r["bandeau"] != "ok" or "3 hors normes" not in r["texte"] or not r["outilsFerme"] or not r["lien"]:
+        pb.append(f"J. bandeau : avant {r['bandeau0']}, après {r['bandeau']} « {r['texte'][:200]} », outils fermés {r['outilsFerme']}, lien {r['lien']}")
+    else:
+        vus.append("contrôle automatique : hors normes (base 3, internet 1, PDF illisible 7) ouvert, rien à signaler fermé, liens internet sûrs, outils à la main repliés")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -463,7 +498,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
