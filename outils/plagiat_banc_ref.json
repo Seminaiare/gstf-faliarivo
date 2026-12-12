@@ -4,10 +4,14 @@
  "copie_50": 5,
  "copie_25": 5,
  "melange": 3,
+ "original": 9,
  "camarade": 4,
  "para_legere": 2,
  "para_profonde": 0,
- "traduction": 1,
- "livre": 1,
- "ia": 0
+ "traduction": 2,
+ "livre": 2,
+ "ia": 0,
+ "plan_impose": 0,
+ "camarade_reformule": 3,
+ "plan_sources": 2
 }

@@ -18,9 +18,13 @@ NOMS = {"honnete": "TP honnêtes (Bible citée entre guillemets, avec la référ
         "copie_50": "copie d’une source de la base (la moitié du TP)", "copie_25": "copie d’une source (un quart du TP)",
         "melange": "mélange de trois sources", "camarade": "copie d’un camarade", "para_legere": "paraphrase légère d’une source",
         "para_profonde": "reformulation profonde, phrase par phrase", "traduction": "traduction d’un texte anglais de la base",
-        "livre": "copie d’un livre absent de la base", "ia": "texte au style d’une intelligence artificielle"}
-HONNETES = {"honnete", "honnete_bible"}
-COUVERT = {"copie_50", "copie_25", "melange", "camarade", "para_legere"}  # ce que le contrôle doit déjà trouver
+        "livre": "copie d’un livre absent de la base", "ia": "texte au style d’une intelligence artificielle",
+        "plan_impose": "TP honnêtes d’une classe au plan et à la bibliographie imposés par le professeur",
+        "original": "TP original recopié ensuite par un camarade (signalé aussi : c’est normal, le Préfet compare les dates de dépôt)",
+        "camarade_reformule": "reformulation légère du TP d’un camarade", "plan_sources": "même plan et mêmes sources (rares) qu’un camarade, texte réécrit"}
+HONNETES = {"honnete", "honnete_bible", "plan_impose"}
+COUVERT = {"copie_50", "copie_25", "melange", "camarade", "para_legere", "camarade_reformule", "plan_sources"}
+SEUIL5 = 20  # ce que le contrôle doit déjà trouver
 
 
 def mots(t):
@@ -84,7 +88,7 @@ def cas():
         ajoute("melange", f"{propre(10 * 1000 + e)} {part(S[a], 0, .35)} {part(S[b], .3, .65)} {part(S[c], .6, 1)} {propre(11 * 1000 + e)}")
     for i in range(4):
         orig = f"{propre(12 * 1000 + e)} {propre(13 * 1000 + e)} {propre(14 * 1000 + e)}"
-        ajoute("honnete", orig)  # le camarade copié dépose le premier : son TP est honnête
+        ajoute("original", orig)  # le camarade copié dépose le premier : son TP est honnête, mais il est signalé aussi
         ajoute("camarade", f"{propre(15 * 1000 + e)} {part(orig, 0.2, 0.8)}")
     for i, s in enumerate(src):
         ajoute("para_legere", f"{propre(16 * 1000 + e)} {legere(part(S[s], 0, 0.8), i)}")
@@ -96,6 +100,28 @@ def cas():
     ajoute("livre", f"{part(S['s_livre_absent'], 0.2, 1)} {propre(22 * 1000 + e)}")
     for t in C["ia"]:
         ajoute("ia", t)
+    # v1006 : entre camarades
+    plan = lambda H: "\n".join(f"{n}. {h}" for n, h in zip(["I", "II", "III", "IV"], H))
+    bib = lambda R: "\nBibliographie\n" + "\n".join(R)
+    HI = ["Le contexte du livre dans le canon", "La structure littéraire du passage", "Les thèmes théologiques majeurs", "Une actualisation pour nos paroisses"]
+    RI = ["BUIS, Pierre, Le livre des Nombres, Paris, Cerf, 1975.", "DE VAUX, Roland, Les institutions de l’Ancien Testament, Paris, Cerf, 1958.",
+          "WENHAM, Gordon, Numbers, Leicester, IVP, 1981.", "CAZELLES, Henri, Introduction à la Bible, Paris, Desclée, 1973."]
+    for i in range(6):
+        ajoute("plan_impose", f"Introduction\n{propre(9100 + e)}\n{plan(HI)}\n{propre(9200 + e)}\nConclusion\n{propre(9300 + e)}{bib(RI)}")
+    for i in range(3):
+        a = f"{propre(9400 + e)} {propre(9500 + e)} {propre(9600 + e)}"
+        ajoute("original", a)
+        m = a.split(); r = " ".join(w if j % 6 != 3 else "auss" + w for j, w in enumerate(m))
+        ajoute("camarade_reformule", f"{propre(9700 + e)} {r}")
+    HR = ["La vision du chandelier et des oliviers", "Le grand prêtre Josué purifié", "La reconstruction du temple promise", "Une espérance pour les communautés pauvres"]
+    RR = ["RAKOTOARISOA, Jean, Les visions de Zacharie, Antananarivo, Ambozontany, 1987.", "MULLER, Hans, Prophetie und Trost, Freiburg, Herder, 1963.",
+          "LEROUX, Paul, Le prophète consolateur, Lyon, Chalet, 1972.", "DUPUY, Marc, Lire les petits prophètes, Paris, Cerf, 1991."]
+    HR2 = ["Jonas fuit loin de la face du Seigneur", "Le grand poisson et la prière du prophète", "La conversion inattendue de Ninive", "La colère de Jonas sous le ricin"]
+    RR2 = ["ANDRIAMANALINA, Paul, Jonas et la miséricorde, Fianarantsoa, Saint-Paul, 1999.", "SCHMIDT, Karl, Das Buch Jona, Stuttgart, KBW, 1976.",
+           "MARTIN, Louis, Le prophète malgré lui, Namur, Lessius, 2004.", "OKOYE, James, Mercy beyond borders, Nairobi, Paulines, 2011."]
+    for H_, R_ in ((HR, RR), (HR2, RR2)):
+        ajoute("original", f"Introduction\n{propre(9800 + e)}\n{plan(H_)}\n{propre(9850 + e)}{bib(R_)}")
+        ajoute("plan_sources", f"Introduction\n{propre(9900 + e)}\n{plan(H_)}\n{propre(9950 + e)}{bib(R_)}")
     return L
 
 
@@ -107,12 +133,13 @@ def mesurer(E):
     R = []
     for t in E["tp"]:
         h, h2, nb = t["hashes"], t["hashes2"], t["nb"]
+        ST, ST2 = set(t["st"]["hashes"]), set(t["st"]["hashes2"])  # v1006 : titres, sommaire, bibliographie du TP
         H, best2 = set(), 0
         hs, h2s = set(h), set(h2)
         for b in base:
             if b["etudiant"] is not None and b["etudiant"] == t["etudiant"]:
                 continue
-            c = (hs & set(b["hashes"])) - CO; c2 = len((h2s & set(b["hashes2"])) - CO2)
+            c = (hs & set(b["hashes"])) - CO - ST; c2 = len((h2s & set(b["hashes2"])) - CO2 - ST2)
             if len(c) >= 3 or c2 >= 6:
                 H |= c; best2 = max(best2, c2)
         nbm = max(nb, len(h) + 6)
@@ -125,7 +152,41 @@ def mesurer(E):
         score = max(pct, pct2 * 0.6)
         R.append({"sorte": t["sorte"], "pct": pct, "pct2": pct2, "signale": score >= VIGILANCE})
         base.append({"etudiant": t["etudiant"], "hashes": h, "hashes2": h2})
+    camarades(E["tp"], R)
     return R
+
+
+def camarades(TP, R):
+    """v1006 : calcul du SQL 313 (plagiat_tp_camarade_calc) : suites de 5 mots, plan, sources ; le fréquent ne compte pas"""
+    seuil = 4  # « fréquent » : chez au moins 4 étudiants (comme le SQL 313)
+    def freq(cle):
+        c = {}
+        for t in TP:
+            for x in set(t[cle]):
+                c.setdefault(x, set()).add(t["etudiant"])
+        return c
+    f5, fp, fr = freq("h5"), freq("plan"), freq("refs")
+    frequent5 = {h for h, e in f5.items() if len(e) >= 4}
+    pfreq = {x for x, e in fp.items() if len(e) >= seuil}; rfreq = {x for x, e in fr.items() if len(e) >= seuil}
+    for t, r in zip(TP, R):
+        mp, mr = set(t["plan"]) - pfreq, set(t["refs"]) - rfreq
+        best = (0, 0, 0)
+        for o in TP:
+            if o is t or o["etudiant"] == t["etudiant"]:
+                continue
+            c = (set(t["h5"]) & set(o["h5"])) - frequent5
+            nbm = max(t["nb"], len(t["h5"]) + 4); cov = set()
+            for i, x in enumerate(t["h5"]):
+                if x in c:
+                    cov.update(p for p in range(i, i + 5) if p < nbm)
+            p5 = min(100, round(len(cov) * 100 / nbm))
+            op, orf = set(o["plan"]) - pfreq, set(o["refs"]) - rfreq
+            ps = len(mp & op) / len(mp | op) if len(mp) >= 3 and (mp | op) else 0
+            rs = len(mr & orf) / len(mr | orf) if len(mr) >= 3 and (mr | orf) else 0
+            best = max(best, (p5, ps, rs))
+        r["pct5"], r["plan_sim"], r["refs_sim"] = best
+        if best[0] >= SEUIL5 or (best[1] >= .7 and best[2] >= .7):
+            r["signale"] = True
 
 
 class Silence(http.server.SimpleHTTPRequestHandler):
@@ -141,8 +202,11 @@ def empreintes(L):
             b = p.chromium.launch(); pg = b.new_page()
             pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{srv.server_address[1]}") else r.fulfill(status=204, body=""))
             pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html", wait_until="domcontentloaded")
-            pg.wait_for_function("typeof plagEmpreinte === 'function'", timeout=20000)
-            E = pg.evaluate("""([src, tp, bible]) => { const f = (t) => { const e = plagEmpreinte(t); return {hashes: e.hashes, hashes2: e.hashes2, nb: e.mots.length} };
+            pg.wait_for_function("typeof plagEmpreinte === 'function' && typeof chargerEspace === 'function'", timeout=20000)
+            pg.evaluate("() => chargerEspace()")
+            pg.wait_for_function("typeof plagEmpreinte5 === 'function' && typeof plagEmpreinteStructure === 'function'", timeout=20000)
+            E = pg.evaluate("""([src, tp, bible]) => { const f = (t) => { const e = plagEmpreinte(t), c = typeof plagEmpreinte5 === 'function';
+              return {hashes: e.hashes, hashes2: e.hashes2, nb: e.mots.length, h5: c ? plagEmpreinte5(t) : [], plan: c ? plagPlan(t) : [], refs: c ? plagRefsCles(t) : [], st: c ? plagEmpreinteStructure(t) : {hashes: [], hashes2: []}} };
               return {src: Object.fromEntries(Object.entries(src).map(([k, t]) => [k, f(t)])), tp: tp.map((x) => ({...x, ...f(x.texte)})),
                       commun: Object.values(bible).map(f)} }""",
                             [{k: v for k, v in C["sources"].items() if k != "s_livre_absent"}, L, C["bible"]])
@@ -161,7 +225,9 @@ def main():
     pb, lignes = [], []
     for s, nom in NOMS.items():
         d = par.get(s, {"n": 0, "signales": 0, "pcts": []})
-        if s in HONNETES:
+        if s == "original":
+            txt = f"{nom} : **signalés {d['signales']} sur {d['n']}**"
+        elif s in HONNETES:
             txt = f"{nom} : **{d['signales']} fausse(s) alerte(s) sur {d['n']}**"
             if s in ref and d["signales"] > ref[s]:
                 pb.append(f"{nom} : {d['signales']} fausses alertes (référence {ref[s]})")
@@ -171,7 +237,7 @@ def main():
             if s in ref and d["signales"] < ref[s]:
                 pb.append(f"{nom} : trouvés {d['signales']} sur {d['n']} (référence {ref[s]})")
         lignes.append(f"- {txt} · pourcentages {', '.join(str(x) for x in d['pcts'])}")
-    tot_c = sum(par[s]["signales"] for s in par if s not in HONNETES); n_c = sum(par[s]["n"] for s in par if s not in HONNETES)
+    tot_c = sum(par[s]["signales"] for s in par if s not in HONNETES | {"original"}); n_c = sum(par[s]["n"] for s in par if s not in HONNETES | {"original"})
     tot_h = sum(par[s]["signales"] for s in par if s in HONNETES); n_h = sum(par[s]["n"] for s in par if s in HONNETES)
     if "--maj-ref" in sys.argv:
         nouv = {s: (min if s in HONNETES else max)(ref.get(s, par[s]["signales"]), par[s]["signales"]) for s in par}

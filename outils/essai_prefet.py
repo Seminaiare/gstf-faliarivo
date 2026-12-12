@@ -550,6 +550,25 @@ def essai_commun(pg):
         vus.append("textes communs : listés, ajoutés par leur seule empreinte (pas le texte), retirés")
 
 
+def essai_camarades(pg):
+    """v1006 : entre camarades (SQL 313) : suites de 5 mots, même plan et mêmes sources ; tableau par sujet"""
+    r = pg.evaluate("""async () => { const R = window.__DB.plagiat_tp_resultats, av = JSON.parse(JSON.stringify(R));
+      R.push({tp_id: 6, pct: 2, pct2: 1, pct5: 31, camarade_tp: 7, plan_sim: 0.2, refs_sim: 0.1}, {tp_id: 7, pct: 1, pct2: 0, pct5: 4, camarade_tp: 6, plan_sim: 0.8, refs_sim: 0.75});
+      PF.P = await pfPlagLire(); pfPlagiat(); const z = document.querySelector('#pfPlagCorps');
+      const ex = [...z.querySelectorAll('[data-pf-groupe="examiner"] [data-pf-rapport]')].map((x) => Number(x.dataset.pfRapport));
+      const l6 = (z.querySelector('[data-pf-groupe="examiner"] [data-pf-rapport="6"]') || {}).textContent || '', l7 = (z.querySelector('[data-pf-groupe="examiner"] [data-pf-rapport="7"]') || {}).textContent || '';
+      const suj = z.querySelector('[data-pf-sujets]'), sujT = suj ? suj.textContent : '';
+      window.__DB.plagiat_tp_resultats = av; PF.P = await pfPlagLire(); pfPlagiat(); return {ex, l6, l7, sujT} }""")
+    if 6 not in r["ex"] or 7 not in r["ex"]:
+        pb.append(f"M. entre camarades : TP 6 et 7 doivent être « hors normes » ({r['ex']})")
+    elif "31 % de suites de 5 mots en commun avec" not in r["l6"] or "même plan (80 %) et mêmes sources (75 %)" not in r["l7"]:
+        pb.append(f"M. lignes : « {r['l6'][:200]} » / « {r['l7'][:200]} »")
+    elif "La foi et la raison" not in r["sujT"] or "se ressemblent trop" not in r["sujT"]:
+        pb.append(f"M. par sujet : « {r['sujT'][:300]} »")
+    else:
+        vus.append("entre camarades : 5 mots (31 %) et même plan + mêmes sources signalés, avec le nom ; tableau par sujet")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -565,7 +584,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
