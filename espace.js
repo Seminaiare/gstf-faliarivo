@@ -5058,6 +5058,7 @@ async function pfCharger(force){const z=$("#profPrefet"),b=$("#ogPrefet");if(!z|
     <span class="text-sm text-muted">Visible par le Père Préfet seul · <button type="button" class="linkbtn" data-pf="maj">↻ Actualiser</button></span></div>
     <div class="flex flex-wrap gap-2 mb-5" role="navigation" aria-label="Rubriques du Préfet des études">${[["pfBord","📊 Tableau de bord"],["pfTp","📝 Travaux pratiques"],["pfSympo","🎤 Symposium"],["pfPlag","🔍 Plagiat des TP"]].map(([i,l])=>`<button type="button" class="btn btn-ghost btn-sm" data-pf-aller="${i}">${l}</button>`).join("")}</div>
     <section id="pfDecider" class="pf-decider bg-surface border border-line rounded-lg p-4 mb-6" aria-live="polite"></section>
+    <section id="pfSemaine" class="bg-surface border border-line rounded-lg p-4 mb-6"></section>
     <section id="pfBord" class="bg-surface border border-line rounded-lg p-4 mb-6"><h3 class="font-semibold text-lg mb-1">📊 Tableau de bord</h3>
       <p class="text-xs text-muted mb-3">Nombre d’étudiants, par classe, à cet instant. Touchez un chiffre : le tableau des travaux pratiques montre ces étudiants, et seules les cases concernées restent en couleur.</p><div id="pfChiffres" class="overflow-x-auto"></div></section>
     <section id="pfTp" class="bg-surface border border-line rounded-lg p-4 mb-6"><h3 class="font-semibold text-lg mb-3">📝 Travaux pratiques</h3>
@@ -5066,7 +5067,7 @@ async function pfCharger(force){const z=$("#profPrefet"),b=$("#ogPrefet");if(!z|
     <section id="pfSympo" class="bg-surface border border-line rounded-lg p-4 mb-6"><h3 class="font-semibold text-lg mb-1">🎤 Symposium</h3>
       <p class="text-xs text-muted mb-3">Pour chaque étudiant : le sujet déclaré, le directeur, le dépôt et la note. Les étudiants sans sujet sont listés à part.</p><div id="pfSympoCorps"></div></section>
     <section id="pfPlag" class="bg-surface border border-line rounded-lg p-4 mb-6"><h3 class="font-semibold text-lg mb-2">🔍 Plagiat des TP</h3><div id="pfPlagCorps"></div></section>`;
-  PF.suivi=tpSuiviBrancher(z.querySelector("#pfSuivi"),D);PF.filtre&&PF.suivi.regler(PF.filtre);{const g=z.querySelector('#pfSuivi [data-tps="grille"]');g&&(g.style.maxHeight="none")}pfTableau();pfDecider();pfSymposium();pfPlagiat();
+  PF.suivi=tpSuiviBrancher(z.querySelector("#pfSuivi"),D);PF.filtre&&PF.suivi.regler(PF.filtre);{const g=z.querySelector('#pfSuivi [data-tps="grille"]');g&&(g.style.maxHeight="none")}pfTableau();pfDecider();pfSemaine();pfSymposium();pfPlagiat();
   z.querySelector('[data-pf="maj"]').onclick=()=>pfCharger(!0);
   z.querySelectorAll("[data-pf-aller]").forEach(x=>x.onclick=()=>{const c=document.getElementById(x.dataset.pfAller);c&&c.scrollIntoView({behavior:"smooth",block:"start"})});
   z.querySelectorAll("[data-pf-outil]").forEach(x=>x.onclick=()=>pfOutil(x.dataset.pfOutil))}
@@ -5145,6 +5146,37 @@ async function pfDeplacerDepot(r,e){if(!pfPeutCorriger())return;const an=Number(
       const cible=q.data;try{const{data:w}=await sb.from("plagiat_tp_attente").select("tp_id").eq("tp_id",r.id);if(w&&w.length&&cible&&cible.id){await sb.from("plagiat_tp_attente").delete().eq("tp_id",cible.id);await sb.from("plagiat_tp_attente").update({tp_id:cible.id}).eq("tp_id",r.id)}}catch{}
       await pfViderCase(r,`dépôt déplacé vers ${nomT(t)}`);d.close();toast("Dépôt déplacé",`${pfTravail(r)} → ${nomT(t)}`);await pfCharger(!0)}catch(z){toast("Déplacement impossible",errText(z),"bad")}}}
 async function pfApresAnalyse(){if(!PF.D)return;PF.P=await pfPlagLire();pfTableau();pfDecider();pfPlagiat()}
+/* v985 : « 🗓 Cette semaine ». Les échéances proches ou passées (3 semaines avant, 30 jours après), avec ceux qui n’ont pas
+   encore déposé alors qu’ils ont un directeur ; les TP déposés et pas encore notés, par directeur (rouge après 15 jours) ;
+   les étudiants qui ont deux difficultés ou plus. Chaque relance est un message tout prêt que le Préfet relit, copie ou
+   envoie lui-même par WhatsApp : rien ne part du site. */
+const pfJours=d=>Math.round((Date.parse(String(d).slice(0,10))-Date.parse(TODAY))/864e5),
+  pfNomCourt=e=>(e.numero!=null&&e.numero!==""?"n° "+e.numero+" ":"")+String(e.nom||"").toUpperCase()+" "+(e.prenoms||"");
+function pfSemaineDonnees(D){const ech=[],diff=new Map,dirs=new Map,pb=(e,t)=>{diff.has(e.id)||diff.set(e.id,{e,P:[]});diff.get(e.id).P.push(t)};
+  [1,2,3].forEach(an=>{const{Tr,L}=tpSuiviCases(D,an);Tr.forEach((T,i)=>{const c=D.CONS[tpConsK(an,T)]||{},j=c.limite?pfJours(c.limite):null,nom=T.k==="matiere"?"TP n° "+T.n:T.k==="cr"?"Compte rendu":"Symposium";
+    const C=L.filter(l=>{const x=l.c[i];return x.r&&(x.r.fichier||x.r.directeur_id||x.r.directeur)}),ND=C.filter(l=>!l.c[i].r.fichier);
+    L.forEach(l=>{const x=l.c[i],r=x.r;if(r&&r.fichier&&r.note==null){const k=x.dir||"(directeur pas encore donné)";dirs.has(k)||dirs.set(k,[]);dirs.get(k).push({e:l.e,r,nom,an})}
+      x.retard&&pb(l.e,nom+" déposé en retard");x.etat==="refaire"&&pb(l.e,nom+" à refaire")});
+    j!=null&&j<0&&ND.forEach(l=>pb(l.e,nom+" pas déposé"));
+    j!=null&&j>=-21&&j<=30&&ech.push({an,nom,j,limite:c.limite,dep:C.length-ND.length,tot:C.length,rt:L.filter(l=>l.c[i].retard).length,ND:ND.map(l=>l.e)})})});
+  ech.sort((a,b)=>a.j-b.j||a.an-b.an);return{ech,diff:[...diff.values()].filter(x=>x.P.length>=2).sort((a,b)=>b.P.length-a.P.length),dirs:[...dirs.entries()].map(([d,R])=>({d,R:R.sort((a,b)=>String(a.r.remis_le).localeCompare(String(b.r.remis_le)))})).sort((a,b)=>String(a.R[0].r.remis_le).localeCompare(String(b.R[0].r.remis_le)))}}
+function pfSemaine(){const z=$("#pfSemaine"),D=PF.D;if(!z||!D)return;const S=PF.S=pfSemaineDonnees(D),
+    quand=j=>j<0?`date passée depuis ${-j} jour${j<-1?"s":""}`:j===0?"c’est aujourd’hui":`dans ${j} jour${j>1?"s":""}`,
+    jr=d=>esc(fmtDate(String(d).slice(0,10),{day:"numeric",month:"long"}));
+  z.innerHTML=`<h3 class="font-semibold text-lg mb-1">🗓 Cette semaine</h3><p class="text-xs text-muted mb-3">Échéances, relances et étudiants à suivre. Les messages sont prêts : vous les relisez, puis vous les copiez ou les envoyez vous-même ; rien ne part du site.</p>
+    <h4 class="font-semibold mb-1">Échéances</h4>${S.ech.length?`<ul class="flex flex-col gap-2 mb-4">${S.ech.map((x,k)=>`<li class="text-sm" data-pf-ech="${k}"><b>${esc(x.nom)}</b> · ${esc(anLabel(x.an))} · <span class="${x.j<0?"text-warn font-semibold":""}">${quand(x.j)}</span> (le ${jr(x.limite)}) : ${x.dep} déposé(s) sur ${x.tot}${x.rt?` · ${x.rt} en retard`:""}${x.ND.length?` · <b>${x.ND.length} pas encore déposé(s)</b> <button type="button" class="btn btn-ghost btn-sm" data-pf-rappel="${k}">✉️ Préparer le rappel</button>`:" ✓"}</li>`).join("")}</ul>`:'<p class="text-sm text-muted mb-4">Aucune date limite dans les 30 jours (voir « 📝 Consignes des travaux »).</p>'}
+    <h4 class="font-semibold mb-1">Travaux à noter, par directeur</h4>${S.dirs.length?`<ul class="flex flex-col gap-2 mb-4">${S.dirs.map((x,k)=>{const v=-pfJours(x.R[0].r.remis_le);return`<li class="text-sm" data-pf-dir="${k}"><b>${esc(x.d)}</b> : ${x.R.length} ${x.R.length>1?"travaux":"travail"} à noter · le plus ancien déposé <span class="${v>15?"text-bad font-semibold":""}">${v<=0?"aujourd’hui":"il y a "+v+" jour"+(v>1?"s":"")}</span>${x.d.startsWith("(")?"":` <button type="button" class="btn btn-ghost btn-sm" data-pf-msgdir="${k}">✉️ Message</button>`}</li>`}).join("")}</ul>`:'<p class="text-sm text-ok mb-4">✅ Tous les travaux déposés sont notés.</p>'}
+    <h4 class="font-semibold mb-1">Étudiants à suivre (deux difficultés ou plus)</h4>${S.diff.length?`<ul class="text-sm flex flex-col gap-1">${S.diff.slice(0,30).map(x=>`<li data-pf-diff="${Number(x.e.id)}"><b>${esc(pfNomCourt(x.e))}</b> <span class="text-xs text-muted">· ${esc(anLabel(Number(x.e.annee)))}</span> : ${esc(x.P.join(" ; "))}</li>`).join("")}</ul>${S.diff.length>30?`<p class="text-xs text-muted">et ${S.diff.length-30} autre(s).</p>`:""}`:'<p class="text-sm text-ok">✅ Aucun étudiant n’a deux difficultés ou plus.</p>'}`;
+  z.querySelectorAll("[data-pf-rappel]").forEach(b=>b.onclick=()=>{const x=S.ech[Number(b.dataset.pfRappel)];pfMessageDlg("Rappel · "+x.nom+" · "+anLabel(x.an),
+    "Rappel du Père Préfet des études.\n\n"+x.nom+" ("+anLabel(x.an)+") : la remise "+(x.j>=0?"est fixée au ":"était fixée au ")+fmtDate(x.limite,{day:"numeric",month:"long"})+(x.j>=0?" (dans "+x.j+" jour"+(x.j>1?"s":"")+")":"")+". Ne l’ont pas encore déposé :\n"+x.ND.map(e=>"• "+pfNomCourt(e).trim()).join("\n")+"\n\nMerci de le déposer sur le site (Mon espace › Mes travaux pratiques) au plus tard le ……… . En cas de difficulté, venez me voir.")});
+  z.querySelectorAll("[data-pf-msgdir]").forEach(b=>b.onclick=()=>{const x=S.dirs[Number(b.dataset.pfMsgdir)];pfMessageDlg(`Message · ${x.d}`,
+    `Bonjour ${x.d},\n\n${x.R.length} ${x.R.length>1?"travaux":"travail"} de vos étudiants ${x.R.length>1?"attendent":"attend"} votre note sur le site :\n${x.R.map(o=>"• "+pfNomCourt(o.e).trim()+" · "+o.nom+" ("+anLabel(o.an)+"), déposé le "+fmtDate(String(o.r.remis_le).slice(0,10),{day:"numeric",month:"long"})).join("\n")}\n\nVous les trouvez dans votre Portail Professeur › « Mes étudiants de travaux pratiques ». Merci !\n\nLe Préfet des études`)})}
+function pfMessageDlg(titre,texte){const d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(40rem,calc(100vw - 16px))";
+  d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">✉️ ${esc(titre)}</h2><p class="text-xs text-muted">Relisez et complétez le message (……… à remplir). Rien n’est envoyé par le site.</p>
+    <textarea class="field text-sm" rows="12" data-pfm>${esc(texte)}</textarea>
+    <div class="flex flex-wrap gap-2 justify-end"><button type="button" class="btn btn-ghost" data-pfm-f>Fermer</button><button type="button" class="btn btn-ghost" data-pfm-c>📋 Copier</button><a class="btn" data-pfm-wa target="_blank" rel="noopener" href="#">💬 WhatsApp</a></div></div>`;
+  document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();const t=d.querySelector("[data-pfm]"),w=d.querySelector("[data-pfm-wa]"),maj=()=>{w.href="https://wa.me/?text="+encodeURIComponent(t.value)};maj();t.oninput=maj;
+  d.querySelector("[data-pfm-f]").onclick=()=>d.close();d.querySelector("[data-pfm-c]").onclick=async ev=>{try{await navigator.clipboard.writeText(t.value);ev.target.textContent="✓ Copié"}catch{t.select()}}}
 /* v984 : « À décider » en tête de l’onglet. Ce que seul le Père Préfet peut trancher passe avant les chiffres :
    même fichier déposé à plusieurs places (choisir la case qui reste), rapports de plagiat à examiner, demandes de directeur.
    Rien n’est changé sans son clic ; « Garder ici » reprend pfGarderDepot (confirmation, fichiers gardés, trace). */
