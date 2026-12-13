@@ -627,6 +627,20 @@ def essai_modeles(pg):
         vus.append(f"modèles d’écriture : par classe, collages signalés ; transcription : texte trop court refusé, puis enregistrée ({r['opt']} étudiants proposés)")
 
 
+def essai_style(pg):
+    """v1010 : style (SQL 316) : rang du modèle d’écriture de l’auteur ; loin derrière → « pas son style habituel », hors normes"""
+    r = pg.evaluate("""async () => { const R = window.__DB.plagiat_tp_resultats, av = JSON.parse(JSON.stringify(R));
+      R.forEach((x) => { if (x.tp_id === 4) Object.assign(x, {style_rang: 12, style_n: 40}); if (x.tp_id === 3) Object.assign(x, {style_rang: 1, style_n: 40}) });
+      PF.P = await pfPlagLire(); pfPlagiat(); const z = document.querySelector('#pfPlagCorps');
+      const ex = [...z.querySelectorAll('[data-pf-groupe="examiner"] [data-pf-rapport]')].map((x) => Number(x.dataset.pfRapport));
+      const l4 = (z.querySelector('[data-pf-groupe="examiner"] [data-pf-rapport="4"] [data-pf-style]') || {}).textContent || '', l3 = (z.querySelector('[data-pf-rapport="3"] [data-pf-style]') || {}).textContent || '';
+      window.__DB.plagiat_tp_resultats = av; PF.P = await pfPlagLire(); pfPlagiat(); return {ex, l4, l3} }""")
+    if 4 not in r["ex"] or "pas son style habituel : son modèle au rang 12 sur 40" not in r["l4"] or "style : son modèle au rang 1 sur 40" not in r["l3"]:
+        pb.append(f"Q. style : hors normes {r['ex']}, « {r['l4']} », « {r['l3']} »")
+    else:
+        vus.append("style : rang 1 sur 40 (son style), rang 12 sur 40 → « pas son style habituel », hors normes")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -642,7 +656,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_livres(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg), essai_rappels(pg), essai_modeles(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_livres(pg), essai_style(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg), essai_rappels(pg), essai_modeles(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()

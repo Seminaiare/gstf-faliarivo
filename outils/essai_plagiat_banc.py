@@ -21,9 +21,11 @@ NOMS = {"honnete": "TP honnêtes (Bible citée entre guillemets, avec la référ
         "livre": "copie d’un livre absent de la base", "ia": "texte au style d’une intelligence artificielle",
         "plan_impose": "TP honnêtes d’une classe au plan et à la bibliographie imposés par le professeur",
         "original": "TP original recopié ensuite par un camarade (signalé aussi : c’est normal, le Préfet compare les dates de dépôt)",
-        "camarade_reformule": "reformulation légère du TP d’un camarade", "plan_sources": "même plan et mêmes sources (rares) qu’un camarade, texte réécrit"}
-HONNETES = {"honnete", "honnete_bible", "plan_impose"}
-COUVERT = {"copie_50", "copie_25", "melange", "camarade", "para_legere", "camarade_reformule", "plan_sources"}
+        "camarade_reformule": "reformulation légère du TP d’un camarade",
+        "style_honnete": "style : TP de l’auteur lui-même, comparé à 40 modèles d’écriture (auteurs simulés)",
+        "style_autre": "style : TP écrit par un autre que son auteur déclaré (IA ou autre personne ; auteurs simulés)", "plan_sources": "même plan et mêmes sources (rares) qu’un camarade, texte réécrit"}
+HONNETES = {"honnete", "honnete_bible", "plan_impose", "style_honnete"}
+COUVERT = {"copie_50", "copie_25", "melange", "camarade", "para_legere", "camarade_reformule", "plan_sources", "style_autre"}
 SEUIL5 = 20  # ce que le contrôle doit déjà trouver
 
 
@@ -210,6 +212,9 @@ def empreintes(L):
               return {src: Object.fromEntries(Object.entries(src).map(([k, t]) => [k, f(t)])), tp: tp.map((x) => ({...x, ...f(x.texte)})),
                       commun: Object.values(bible).map(f)} }""",
                             [{k: v for k, v in C["sources"].items() if k != "s_livre_absent"}, L, C["bible"]])
+            E["style"] = pg.evaluate("""() => { const SYL=["ra","ko","to","an","dri","ma","na","so","li","va","ha","ri","zo","fe","mi","ta","lo","be","ni","ka"]; function auteur(g){let x=g*7919;const r=()=>{x=(x*1103515245+12345)&0x7fffffff;return x/0x7fffffff};const fav=Array.from({length:6},()=>["donc","ainsi","car","en effet","cependant","également","alors","aussi","toutefois","or","enfin","de plus"][Math.floor(r()*12)]);   return{lph:8+Math.floor(r()*18),virg:r()*0.25,pv:r()*0.08,acc:r()<0.5,fav,deux:r()*0.06}} function ecrire(a,n,g){let x=g*104729+1;const r=()=>{x=(x*1103515245+12345)&0x7fffffff;return x/0x7fffffff};const out=[];let w=0;   while(w<n){const L=Math.max(4,Math.round(a.lph+(r()-.5)*6)),ph=[];if(r()<.35)ph.push(a.fav[Math.floor(r()*a.fav.length)]);     for(let i=0;i<L;i++){const p=r();let m=p<.3?["le","la","les","de","des","et","que","qui","dans","pour","un","une"][Math.floor(r()*12)]:SYL.slice(0,2+Math.floor(r()*3)).map(()=>SYL[Math.floor(r()*SYL.length)]).join("")+(a.acc&&r()<.15?"é":"");       ph.push(m+(r()<a.virg?",":r()<a.pv?";":r()<a.deux?" :":""))}     w+=ph.length;out.push(ph.join(" ")+".")}return out.join(" ")}  const N=40,A=Array.from({length:N},(_,i)=>auteur(i+1)),mod=A.map((a,i)=>styleProfil(ecrire(a,450,i+1)));let fa=0,de=0;
+  for(let i=0;i<N;i++){const autres=mod.filter((_,j)=>j!==i),lim=Math.max(3,Math.ceil(N*.15)),r=styleRang(styleProfil(ecrire(A[i],1800,1000+i)),mod[i],autres);r.rang>lim&&fa++;
+    for(const [d,g] of [[7,2000],[13,3000]]){const x=styleRang(styleProfil(ecrire(A[(i+d)%N],1800,g+i)),mod[i],autres);x.rang>lim&&de++}}return {fa, de, n: N} }""") if pg.evaluate("typeof styleProfil === 'function'") else None
             b.close()
             return E
     finally:
@@ -221,6 +226,10 @@ def main():
     par = {}
     for r in R:
         d = par.setdefault(r["sorte"], {"n": 0, "signales": 0, "pcts": []}); d["n"] += 1; d["signales"] += r["signale"]; d["pcts"].append(r["pct"])
+    if E.get("style"):
+        st = E["style"]
+        par["style_honnete"] = {"n": st["n"], "signales": st["fa"], "pcts": []}
+        par["style_autre"] = {"n": 2 * st["n"], "signales": st["de"], "pcts": []}
     ref = json.load(open(REF, encoding="utf-8")) if os.path.exists(REF) else {}
     pb, lignes = [], []
     for s, nom in NOMS.items():
