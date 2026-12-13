@@ -8239,6 +8239,38 @@
     "Code QR d’un livre scanné : le site dit « pas encore attribuée »"
    ],
    "source": "v1022 · étiquettes QR vierges, 13 décembre 2026"
+  },
+  {
+   "role": "a",
+   "q": "par où commencer pour les TP de l'année ?",
+   "attendu": [
+    "TP : par où commencer ? Toutes les démarches du Père Préfet, dans l’ordre, de la rentrée à la fin de l’année"
+   ],
+   "source": "v1024 · démarches du Père Préfet, 13 décembre 2026"
+  },
+  {
+   "role": "a",
+   "q": "toutes les démarches du préfet pour les TP",
+   "attendu": [
+    "TP : par où commencer ? Toutes les démarches du Père Préfet, dans l’ordre, de la rentrée à la fin de l’année"
+   ],
+   "source": "v1024 · démarches du Père Préfet, 13 décembre 2026"
+  },
+  {
+   "role": "a",
+   "q": "que faut-il faire pour les TP à la rentrée ?",
+   "attendu": [
+    "TP : par où commencer ? Toutes les démarches du Père Préfet, dans l’ordre, de la rentrée à la fin de l’année"
+   ],
+   "source": "v1024 · démarches du Père Préfet, 13 décembre 2026"
+  },
+  {
+   "role": "a",
+   "q": "liste des étapes des TP pour le préfet",
+   "attendu": [
+    "TP : par où commencer ? Toutes les démarches du Père Préfet, dans l’ordre, de la rentrée à la fin de l’année"
+   ],
+   "source": "v1024 · démarches du Père Préfet, 13 décembre 2026"
   }
  ],
  "detresse": [
