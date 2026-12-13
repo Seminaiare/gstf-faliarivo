@@ -7,6 +7,9 @@
 outils/
 .github/
 
+# --- Réglage de git : fichiers jamais enregistrés (v1028)
+.gitignore
+
 # --- Présentation du dépôt
 README.md
 

@@ -1,0 +1,4 @@
+# GSTF · fichiers que git ne doit jamais enregistrer (v1028).
+# Les essais du garde-fou lancés en local fabriquent ces fichiers de Python : ils ne vont jamais dans le dépôt public.
+__pycache__/
+*.pyc
