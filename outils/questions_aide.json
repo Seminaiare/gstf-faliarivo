@@ -6841,7 +6841,8 @@
    "q": "etiquettes qr des livres",
    "attendu": [
     "Générer un document (administration) : lesquels, et où ?",
-    "Télécharger le catalogue de la bibliothèque (Excel)"
+    "Télécharger le catalogue de la bibliothèque (Excel)",
+    "Étiquettes QR vierges : les coller sur les livres et les relier au bon livre (photo de la couverture)"
    ],
    "ref": "juste"
   },
@@ -6850,7 +6851,8 @@
    "q": "imprimer les codes qr des livres de la bibliotheque",
    "attendu": [
     "Générer un document (administration) : lesquels, et où ?",
-    "Télécharger le catalogue de la bibliothèque (Excel)"
+    "Télécharger le catalogue de la bibliothèque (Excel)",
+    "Étiquettes QR vierges : les coller sur les livres et les relier au bon livre (photo de la couverture)"
    ]
   },
   {
@@ -6858,7 +6860,8 @@
    "q": "etiquettes a coller sur les livres",
    "attendu": [
     "Générer un document (administration) : lesquels, et où ?",
-    "Télécharger le catalogue de la bibliothèque (Excel)"
+    "Télécharger le catalogue de la bibliothèque (Excel)",
+    "Étiquettes QR vierges : les coller sur les livres et les relier au bon livre (photo de la couverture)"
    ],
    "ref": "juste"
   },
@@ -6867,7 +6870,8 @@
    "q": "etichette qr dei libri",
    "attendu": [
     "Générer un document (administration) : lesquels, et où ?",
-    "Télécharger le catalogue de la bibliothèque (Excel)"
+    "Télécharger le catalogue de la bibliothèque (Excel)",
+    "Étiquettes QR vierges : les coller sur les livres et les relier au bon livre (photo de la couverture)"
    ],
    "ref": "juste"
   },
@@ -6876,7 +6880,8 @@
    "q": "qr labels for library books",
    "attendu": [
     "Générer un document (administration) : lesquels, et où ?",
-    "Télécharger le catalogue de la bibliothèque (Excel)"
+    "Télécharger le catalogue de la bibliothèque (Excel)",
+    "Étiquettes QR vierges : les coller sur les livres et les relier au bon livre (photo de la couverture)"
    ],
    "ref": "juste"
   },
@@ -8169,6 +8174,30 @@
    "attendu": "Dépôt du TP : déposer mon TP sur le site, étape par étape",
    "source": "fiche de l’assistant de dépôt des TP, v1015",
    "ref": "juste"
+  },
+  {
+   "role": "b",
+   "q": "comment relier une étiquette vierge à un livre ?",
+   "attendu": [
+    "Étiquettes QR vierges : les coller sur les livres et les relier au bon livre (photo de la couverture)"
+   ],
+   "source": "v1020 · étiquettes QR vierges, 13 décembre 2026"
+  },
+  {
+   "role": "b",
+   "q": "j'ai collé l'étiquette QR, comment dire au site quel livre c'est ?",
+   "attendu": [
+    "Étiquettes QR vierges : les coller sur les livres et les relier au bon livre (photo de la couverture)"
+   ],
+   "source": "v1020 · étiquettes QR vierges, 13 décembre 2026"
+  },
+  {
+   "role": "b",
+   "q": "l'étiquette dit pas encore attribuée",
+   "attendu": [
+    "Étiquettes QR vierges : les coller sur les livres et les relier au bon livre (photo de la couverture)"
+   ],
+   "source": "v1020 · étiquettes QR vierges, 13 décembre 2026"
   }
  ],
  "detresse": [
