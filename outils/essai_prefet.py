@@ -641,6 +641,28 @@ def essai_style(pg):
         vus.append("style : rang 1 sur 40 (son style), rang 12 sur 40 → « pas son style habituel », hors normes")
 
 
+def essai_ocr(pg):
+    """v1011 : PDF scannés (SQL 317) : lus par l’ordinateur du Préfet (reconnaissance de texte), l’empreinte seule part au serveur"""
+    r = pg.evaluate("""async () => { window.__DB.plagiat_tp_auto_etat = [{tp_id: 4, lisible: false, erreur: 'PDF sans texte lisible (scanné ou image)'}];
+      const vus = [], rpc = sb.rpc, tdf = window.texteDuFichier, dl = sb.storage.from;
+      sb.rpc = (n, a) => { vus.push([n, a]); return n === 'plagiat_tp_ocr' ? Promise.resolve({data: null, error: null}) : rpc.call(sb, n, a) };
+      window.texteDuFichier = async () => 'La bénédiction sacerdotale occupe une place singulière dans le livre des Nombres, car elle interrompt le récit de l’organisation du camp.';
+      sb.storage.from = (b) => ({...dl(b), download: async () => ({data: new Blob(['%PDF']), error: null})});
+      PF.ocrFait = null; PF.ocrEnCours = 0; PF.P = await pfPlagLire(); pfPlagiat(); const z = document.querySelector('#pfPlagCorps'), b = z.querySelector('[data-pf-ocr]'), t = b ? b.textContent : '';
+      for (let i = 0; i < 40 && !vus.some((v) => v[0] === 'plagiat_tp_ocr'); i++) await new Promise((r) => setTimeout(r, 100));
+      await new Promise((r) => setTimeout(r, 200)); const e = vus.find((v) => v[0] === 'plagiat_tp_ocr'), fin = (z.querySelector('[data-pf-ocr-etat]') || {}).textContent || '';
+      sb.rpc = rpc; window.texteDuFichier = tdf; sb.storage.from = dl; delete window.__DB.plagiat_tp_auto_etat; PF.P = await pfPlagLire(); pfPlagiat();
+      return {t, e: e && {tp: e[1].p_tp, n: e[1].p_hashes.length, texte: JSON.stringify(e[1]).includes('bénédiction')}, fin} }""")
+    if "1 PDF scanné" not in r["t"]:
+        pb.append(f"R. PDF scannés : « {r['t'][:200]} »")
+    elif not r["e"] or r["e"]["tp"] != 4 or r["e"]["n"] < 5 or r["e"]["texte"]:
+        pb.append(f"R. lecture : {r['e']} (seule l’empreinte doit partir, jamais le texte)")
+    elif "1 lu(s)" not in r["fin"]:
+        pb.append(f"R. fin : « {r['fin']} »")
+    else:
+        vus.append("PDF scannés : lus tout seuls sur ordinateur, seule l’empreinte part au serveur")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -656,7 +678,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_livres(pg), essai_style(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg), essai_rappels(pg), essai_modeles(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_livres(pg), essai_style(pg), essai_ocr(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg), essai_rappels(pg), essai_modeles(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
