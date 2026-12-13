@@ -8113,6 +8113,34 @@
    "attendu": "Plagiat des TP : le contrôle automatique, et ne regarder que ce qui est hors normes",
    "source": "fiche réservée du contrôle automatique du plagiat, v1002",
    "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "rapport de conformité d’un TP déposé",
+   "attendu": "Normes rédactionnelles : rapport de conformité d’un TP déposé (mise en page, notes, bibliographie)",
+   "source": "fiche réservée du rapport de conformité aux normes rédactionnelles, v1014",
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "vérifier la mise en page du TP de mon étudiant",
+   "attendu": "Normes rédactionnelles : rapport de conformité d’un TP déposé (mise en page, notes, bibliographie)",
+   "source": "fiche réservée du rapport de conformité aux normes rédactionnelles, v1014",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "vérifier les marges, la police et l’interligne d’un TP déposé",
+   "attendu": "Normes rédactionnelles : rapport de conformité d’un TP déposé (mise en page, notes, bibliographie)",
+   "source": "fiche réservée du rapport de conformité aux normes rédactionnelles, v1014",
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "normes : notes de bas de page et bibliographie de mon étudiant",
+   "attendu": "Normes rédactionnelles : rapport de conformité d’un TP déposé (mise en page, notes, bibliographie)",
+   "source": "fiche réservée du rapport de conformité aux normes rédactionnelles, v1014",
+   "ref": "juste"
   }
  ],
  "detresse": [
