@@ -606,6 +606,27 @@ def essai_rappels(pg):
         vus.append("rappels automatiques : activés (7 jours avant, la veille, 3 jours après), arrêtés puis repris d’un clic")
 
 
+def essai_modeles(pg):
+    """v1009 : modèles d’écriture (SQL 315) : nombre par classe, collages et sorties signalés ; transcription fidèle d’une page"""
+    r = pg.evaluate("""async () => { window.__DB.ecrits_reference = [{etudiant_id: 701, mode: 'surveille', nb_mots: 420, collages: 3, sorties: 1, annee_academique: ANNEE},
+        {etudiant_id: 702, mode: 'transcription', nb_mots: 380, collages: 0, sorties: 0, annee_academique: ANNEE}];
+      const vus = [], rpc = sb.rpc; sb.rpc = (n, a) => { vus.push([n, a]); return n === 'ecrit_transcription' ? Promise.resolve({data: null, error: null}) : rpc.call(sb, n, a) };
+      PF.P = await pfPlagLire(); pfPlagiat(); const z = document.querySelector('#pfPlagCorps [data-pf-modeles]'), t = z ? z.textContent : '';
+      z.querySelector('[data-pf-transcrire]').click(); const d = document.querySelector('dialog.sig-dlg'); await new Promise((r) => setTimeout(r, 400));
+      const opt = [...d.querySelectorAll('#pfTranscrireListe option')].map((o) => o.value), choix = opt.find((v) => v.includes('RAKOTO')) || opt[0];
+      d.querySelector('[data-t-nom]').value = choix; d.querySelector('[data-t-texte]').value = 'court'; d.querySelector('[data-t-ok]').click(); await new Promise((r) => setTimeout(r, 200));
+      const refus = d.querySelector('[data-t-etat]').textContent; d.querySelector('[data-t-texte]').value = 'Je suis venu au seminaire parce que '.repeat(6);
+      d.querySelector('[data-t-ok]').click(); for (let i = 0; i < 30 && !vus.some((v) => v[0] === 'ecrit_transcription'); i++) await new Promise((r) => setTimeout(r, 100));
+      const e = vus.find((v) => v[0] === 'ecrit_transcription'); sb.rpc = rpc; delete window.__DB.ecrits_reference; document.querySelectorAll('dialog').forEach((x) => x.open && x.close());
+      return {t, opt: opt.length, refus, e: e && e[1]} }""")
+    if "1re année 2" not in r["t"] or "3 collage(s) bloqué(s)" not in r["t"]:
+        pb.append(f"P. modèles d’écriture : « {r['t'][:300]} »")
+    elif "trop court" not in r["refus"] or not r["e"] or not r["e"]["p_etudiant"] or "seminaire" not in r["e"]["p_texte"]:
+        pb.append(f"P. transcription : refus « {r['refus']} », envoi {r['e']}")
+    else:
+        vus.append(f"modèles d’écriture : par classe, collages signalés ; transcription : texte trop court refusé, puis enregistrée ({r['opt']} étudiants proposés)")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -621,7 +642,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_livres(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg), essai_rappels(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_livres(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg), essai_rappels(pg), essai_modeles(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
