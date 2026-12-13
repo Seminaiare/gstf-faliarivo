@@ -590,6 +590,22 @@ def essai_livres(pg):
         vus.append("hors de la base : livres (Google Books, Gallica), traduction, compte rendu affichés avec leurs liens sûrs")
 
 
+def essai_rappels(pg):
+    """v1008 : rappels de remise automatiques (inviter v86) : activés par défaut, arrêtés puis repris d’un clic"""
+    r = pg.evaluate("""async () => { window.__DB.reglages = (window.__DB.reglages || []).filter((x) => x.cle !== 'rappels_tp'); await pfSemaine();
+      const att = async (f) => { for (let i = 0; i < 40 && !f(); i++) await new Promise((r) => setTimeout(r, 100)); };
+      const p = () => document.querySelector('[data-pf-rappels]'); await att(() => p() && p().textContent); const a = p().textContent;
+      p().querySelector('[data-pf-rappels-bascule]').click(); await att(() => /arrêtés/.test(p().textContent)); const b = p().textContent, v = (window.__DB.reglages.find((x) => x.cle === 'rappels_tp') || {}).valeur;
+      p().querySelector('[data-pf-rappels-bascule]').click(); await att(() => /activés/.test(p().textContent)); const c = p().textContent;
+      return {a, b, c, v} }""")
+    if "activés" not in r["a"] or "7 jours avant, la veille, 3 jours après" not in r["a"]:
+        pb.append(f"O. rappels automatiques : « {r['a'][:200]} »")
+    elif "arrêtés" not in r["b"] or not r["v"] or r["v"].get("actif") is not False or "activés" not in r["c"]:
+        pb.append(f"O. arrêter / reprendre : « {r['b'][:120]} », réglage {r['v']}, « {r['c'][:80]} »")
+    else:
+        vus.append("rappels automatiques : activés (7 jours avant, la veille, 3 jours après), arrêtés puis repris d’un clic")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -605,7 +621,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_livres(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_livres(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg), essai_rappels(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()
