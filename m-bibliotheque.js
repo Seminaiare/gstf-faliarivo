@@ -150,7 +150,7 @@ window.__M_bibliotheque=1;
 async function etqOuvrir(code){code=etqDeCode(code);if(!code){toast("Étiquette illisible","","warn");return}showTab("bibliotheque");
   let d=null;try{const r=await sb.from("bibliotheque_etiquettes").select("code, livre_id").eq("code",code).maybeSingle();if(r.error)throw r.error;d=r.data}catch(x){toast("Étiquette introuvable",errText(x),"bad");return}
   if(d&&d.livre_id){try{history.replaceState(null,"",location.pathname+"#livre="+d.livre_id)}catch{}ouvrirLienDirect("livre="+d.livre_id);return}
-  BQ.biblio?etqRelier(code):toast("Étiquette pas encore attribuée",`L’étiquette ${code} n’est pas encore reliée à son livre. Le bibliothécaire va le faire.`,"warn")}
+  BQ.biblio?etqRelier(code):toast("Étiquette pas encore attribuée",`L’étiquette ${code} n’est pas encore reliée à son livre : apportez le livre au bibliothécaire, ou cherchez-le par son titre.`,"warn")}
 const ETQ_VIDES=new Set("les des une dans pour avec sur par aux du de la le et en au un ses son sa leur the and of tome livre vol volume edition editions coll collection".split(" ")),
   etqMots=t=>sans(String(t||"")).toLowerCase().replace(/[^a-z0-9]+/g," ").split(" ").filter(w=>w.length>=3&&!ETQ_VIDES.has(w)&&!/^\d+$/.test(w));
 let ETQ_CAT=null;async function etqCatalogue(){if(ETQ_CAT)return ETQ_CAT;const{data:d,error:x}=await sb.from("livres").select("id, titre, auteur, cote, isbn, couverture").limit(8e3);if(x)throw x;return ETQ_CAT=d||[]}

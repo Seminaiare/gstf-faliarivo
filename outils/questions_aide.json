@@ -8195,9 +8195,50 @@
    "role": "b",
    "q": "l'étiquette dit pas encore attribuée",
    "attendu": [
-    "Étiquettes QR vierges : les coller sur les livres et les relier au bon livre (photo de la couverture)"
+    "Étiquettes QR vierges : les coller sur les livres et les relier au bon livre (photo de la couverture)",
+    "Code QR d’un livre scanné : le site dit « pas encore attribuée »"
    ],
    "source": "v1020 · étiquettes QR vierges, 13 décembre 2026"
+  },
+  {
+   "role": "v",
+   "q": "étiquette pas encore attribuée, que faire ?",
+   "attendu": [
+    "Code QR d’un livre scanné : le site dit « pas encore attribuée »"
+   ],
+   "source": "v1022 · étiquettes QR vierges, 13 décembre 2026"
+  },
+  {
+   "role": "b",
+   "q": "combien d'étiquettes vierges sont encore à relier ?",
+   "attendu": [
+    "Étiquettes QR vierges : les coller sur les livres et les relier au bon livre (photo de la couverture)"
+   ],
+   "source": "v1022 · étiquettes QR vierges, 13 décembre 2026"
+  },
+  {
+   "role": "b",
+   "q": "je me suis trompé de livre en reliant une étiquette",
+   "attendu": [
+    "Étiquettes QR vierges : les coller sur les livres et les relier au bon livre (photo de la couverture)"
+   ],
+   "source": "v1022 · étiquettes QR vierges, 13 décembre 2026"
+  },
+  {
+   "role": "e",
+   "q": "que veut dire étiquette pas encore attribuée ?",
+   "attendu": [
+    "Code QR d’un livre scanné : le site dit « pas encore attribuée »"
+   ],
+   "source": "v1022 · étiquettes QR vierges, 13 décembre 2026"
+  },
+  {
+   "role": "e",
+   "q": "le QR code dit pas encore attribuée",
+   "attendu": [
+    "Code QR d’un livre scanné : le site dit « pas encore attribuée »"
+   ],
+   "source": "v1022 · étiquettes QR vierges, 13 décembre 2026"
   }
  ],
  "detresse": [

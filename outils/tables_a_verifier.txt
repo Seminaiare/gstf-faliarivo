@@ -153,3 +153,4 @@ transcriptions
 prefet_journal
 symposium_seances
 symposium_sujets
+bibliotheque_etiquettes

@@ -10,3 +10,4 @@ articles     # articles PUBLICS seulement (public, déjà parus, sans lecteurs c
 actualites   # actualités publiées : titre, texte, photos, vidéos, auteur de l'actualité ; aucun téléphone ni note. Vérifié le 13 décembre 2026.
 ressources   # bibliothèque de recherche (ressources en ligne) : titre, auteur de l'ouvrage, lien, résumé (SQL 170). Vérifié le 13 décembre 2026.
 reglages     # réglages d'affichage seulement (24 le 13 décembre 2026 : accueil, apparence, calendrier, contact, programme…) ; aucun des réglages internes de TEST_REGLAGES_INTERNES (app.js) n'est visible.
+bibliotheque_etiquettes  # étiquettes QR vierges (SQL 325) : code E00001… et numéro du livre, pour que le scan marche partout ; relie_par (e-mail) fermé aux visiteurs par le SQL 326. Vérifié le 13 décembre 2026.

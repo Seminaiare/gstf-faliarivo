@@ -13,7 +13,8 @@ Le site est servi en local avec la FAUSSE base (titres inventés) ; rien n'est l
      propose le bon livre ; « ✅ C’est ce livre » relie (biblio_etiquette_relier), la photo devient la couverture si la fiche
      n’en a pas, et un titre illisible peut être remplacé par le titre lu. La recherche par le titre marche aussi.
   E. Prêt au téléphone : une étiquette vierge reliée donne le bon livre (livreDeCodeA).
-  F. Planches vierges : « Étiquettes vierges » réserve les numéros (biblio_etiquettes_reserver) et imprime une étiquette par
+  F. (v1022) Le compteur dit combien d’étiquettes vierges sont imprimées, reliées, pas encore reliées (avec leurs numéros).
+     Planches vierges : « Étiquettes vierges » réserve les numéros (biblio_etiquettes_reserver) et imprime une étiquette par
      numéro, chacune avec son code QR « #etq=E… » et son numéro.
 Usage : python3 outils/essai_etiquettes.py [dossier du dépôt]"""
 import functools, http.server, os, sys, threading
@@ -148,6 +149,12 @@ def essai_planches(pg):
     pg.evaluate("""() => { window.__RPC = {biblio_etiquettes_reserver: Array.from({length: 30}, (_, i) => 'E' + String(101 + i).padStart(5, '0'))};
       BQ.sous = 'etiquettes'; renderGestionBiblio(); }""")
     attendre(pg, "() => !!document.querySelector('#etQui option[value=vierges]')")
+    attendre(pg, "() => !!document.querySelector('#etVierInfo [data-et-pasrel]')")
+    c = pg.evaluate("document.querySelector('#etVierInfo').textContent")
+    if "3 étiquette(s) vierge(s)" not in c or "1 reliée(s)" not in c or "2 pas encore reliée(s) : E00002, E00003" not in c:
+        pb.append(f"F. compteur des étiquettes vierges : « {c} »")
+    else:
+        vus.append(f"compteur : « {c} »")
     pg.evaluate("() => { const s = document.querySelector('#etQui'); s.value = 'vierges'; s.dispatchEvent(new Event('change')); document.querySelector('#etNb').value = '30'; document.querySelector('#etGo').click(); }")
     attendre(pg, "() => !!window.__imprime")
     r = pg.evaluate("""() => { const d = document.createElement('div'); d.innerHTML = window.__imprime;
