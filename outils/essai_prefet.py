@@ -663,6 +663,19 @@ def essai_ocr(pg):
         vus.append("PDF scannés : lus tout seuls sur ordinateur, seule l’empreinte part au serveur")
 
 
+def essai_etapes_prefet(pg):
+    """v1012 : dépôt en étapes (SQL 318) : TP final sans rapport avec le brouillon → hors normes"""
+    r = pg.evaluate("""async () => { window.__RPC = Object.assign(window.__RPC || {}, {tp_etapes_suivi: [{tp_id: 4, plan_le: '2026-12-01', brouillon_le: '2026-12-05', continuite: 6}]});
+      PF.P = await pfPlagLire(); pfPlagiat(); const z = document.querySelector('#pfPlagCorps');
+      const ex = [...z.querySelectorAll('[data-pf-groupe="examiner"] [data-pf-rapport]')].map((x) => Number(x.dataset.pfRapport));
+      const t = (z.querySelector('[data-pf-groupe="examiner"] [data-pf-rapport="4"] [data-pf-etapes]') || {}).textContent || '';
+      delete window.__RPC.tp_etapes_suivi; PF.P = await pfPlagLire(); pfPlagiat(); return {ex, t} }""")
+    if 4 not in r["ex"] or "TP final sans rapport avec le brouillon : 6 %" not in r["t"]:
+        pb.append(f"S. étapes : hors normes {r['ex']}, « {r['t']} »")
+    else:
+        vus.append("étapes : plan ✓, brouillon ✓, TP final sans rapport avec le brouillon (6 %) → hors normes")
+
+
 def prep(pg):
     pg.add_init_script(FAUSSE)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{PORT}") else r.fulfill(status=204, body=""))
@@ -678,7 +691,7 @@ def essai():
         err = []
         pg.on("pageerror", lambda e: err.append(str(e)))
         prep(pg)
-        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_livres(pg), essai_style(pg), essai_ocr(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg), essai_rappels(pg), essai_modeles(pg)),
+        for f in (lambda: essai_qui(pg) and (essai_chiffres(pg), essai_meme_tableau(pg), essai_outils(pg), essai_symposium(pg), essai_plagiat(pg, OUV["today"]), essai_auto(pg), essai_camarades(pg), essai_livres(pg), essai_style(pg), essai_ocr(pg), essai_etapes_prefet(pg), essai_cote(pg), essai_mesure5(pg), essai_secretariat(pg), essai_whatsapp(pg), essai_corriger(pg), essai_sympo_outils(pg), essai_replier(pg), essai_absences(pg), essai_signatures(pg), essai_chacun(pg), essai_commun(pg), essai_rappels(pg), essai_modeles(pg)),
                   lambda: essai_largeur(ctx)):
             try:
                 f()

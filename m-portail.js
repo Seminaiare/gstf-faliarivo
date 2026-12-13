@@ -396,3 +396,19 @@ async function redactionEtu(){const av=document.getElementById("stuAnnonces"),p=
   z.querySelector("[data-red-remettre]").onclick=async()=>{await garder(!0);e.textContent&&/Enregistré/.test(e.textContent)&&(e.textContent="✅ Remis : "+e.textContent.replace(/^Enregistré : /,""))};
   const tic=()=>{const r=Math.round((fin-Date.now())/1e3);if(r<=0){tm.textContent="⏰ Temps écoulé : votre texte est enregistré.";garder(!0);t.disabled=!0;clearInterval(RED.t);return}tm.textContent=`Temps restant : ${Math.floor(r/60)} min ${String(r%60).padStart(2,"0")} s · ${mots()} mots`};
   tic();let n=0;RED.t=setInterval(()=>{tic();++n%30===0&&garder(!1)},1e3)}
+
+/* v1012 : dépôt en étapes (SQL 318) : si le directeur l’a choisi, l’étudiant dépose son plan, puis son brouillon, avant le TP final
+   (le dépôt du TP final ne change pas). Le bloc s’ajoute sous chaque travail de l’année, rien d’autre ne change. */
+const ETAPES_OBS=new MutationObserver(()=>{const x=document.getElementById("stuTpCases");x&&!x.dataset.etapes&&(x.dataset.etapes="1",stuEtapes(x))});
+try{ETAPES_OBS.observe(document.body,{childList:!0,subtree:!0})}catch{}
+async function stuEtapes(x){const t=state.profil;if(!t||t.type!=="etudiant"||!sb)return;const B=[...x.querySelectorAll("[data-stp][data-stp-id]")].filter(b=>Number(b.dataset.stpId));if(!B.length)return;
+  const R=(typeof TPD!=="undefined"&&TPD.parEtu&&TPD.parEtu[t.id])||[],rows=B.map(b=>({b,r:R.find(y=>y.id===Number(b.dataset.stpId))})).filter(o=>o.r&&o.r.directeur_id);if(!rows.length)return;
+  let A=new Set,E=[];try{const{data:d}=await sb.from("directeurs_etapes").select("directeur_id, actif").in("directeur_id",[...new Set(rows.map(o=>o.r.directeur_id))]);A=new Set((d||[]).filter(y=>y.actif).map(y=>y.directeur_id))}catch{return}
+  const act=rows.filter(o=>A.has(o.r.directeur_id));if(!act.length)return;try{const{data:d}=await sb.from("tp_etapes").select("tp_id, etape, depose_le").in("tp_id",act.map(o=>o.r.id));E=d||[]}catch{}
+  act.forEach(({b,r})=>{b.querySelector("[data-etapes]")&&b.querySelector("[data-etapes]").remove();const q=k=>E.find(y=>y.tp_id===r.id&&y.etape===k),d=document.createElement("div");d.className="sm:col-span-4 text-sm p-2 rounded-lg";d.style.background="#eef4fb";d.dataset.etapes="1";
+    d.innerHTML=`📑 <b>Dépôt en étapes</b> (demandé par votre directeur) : d’abord votre plan, puis votre brouillon, enfin votre TP. ${["plan","brouillon"].map(k=>{const v=q(k);return`<label class="btn btn-ghost btn-sm cursor-pointer">${v?"✅":"📤"} ${k==="plan"?"Mon plan":"Mon brouillon"}${v?" (déposé le "+esc(fmtDate(String(v.depose_le).slice(0,10),{day:"numeric",month:"short"}))+")":""} <input type="file" accept="application/pdf" hidden data-etape="${k}"></label>`}).join(" ")}`;
+    b.appendChild(d);d.querySelectorAll("[data-etape]").forEach(i=>i.onchange=async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;if(f.size>2e7)return toast("Fichier trop lourd","20 Mo au plus.","warn");
+      let tx="";try{tx=await pdfTexteSimple(f)}catch{}if(String(tx||"").replace(/\s/g,"").length<300)return toast("PDF sans texte lisible","Enregistrez votre "+(i.dataset.etape==="plan"?"plan":"brouillon")+" en PDF depuis Word, puis déposez ce fichier.","warn");
+      const P=plagEmpreinte(tx),ch=`tp/${t.id}/etape-${r.id}-${i.dataset.etape}-${Date.now()}.pdf`,{error:u}=await sb.storage.from("travaux").upload(ch,f,{contentType:"application/pdf"});if(u)return toast("Envoi impossible",errText(u),"bad");
+      const{error:y}=await Promise.resolve(sb.rpc("tp_etape_deposer",{p_tp:r.id,p_etape:i.dataset.etape,p_fichier:ch,p_hashes:P.hashes,p_hashes2:P.hashes2,p_nb:P.mots.length})).then(z=>z,z=>({error:z}));if(y)return toast("Envoi impossible",errText(y),"bad");
+      toast("✓ "+(i.dataset.etape==="plan"?"Plan":"Brouillon")+" déposé","Votre directeur le voit.");x.dataset.etapes="";stuEtapes(x)})})}
