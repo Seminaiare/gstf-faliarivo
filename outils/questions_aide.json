@@ -8271,6 +8271,30 @@
     "TP : par où commencer ? Toutes les démarches du Père Préfet, dans l’ordre, de la rentrée à la fin de l’année"
    ],
    "source": "v1024 · démarches du Père Préfet, 13 décembre 2026"
+  },
+  {
+   "role": "a",
+   "q": "par où commencer à la fin du semestre ?",
+   "attendu": [
+    "Fin de semestre : par où commencer ? Examens, notes, délibération et relevés, dans l’ordre"
+   ],
+   "source": "v1025 · démarches du Père Préfet, 13 décembre 2026"
+  },
+  {
+   "role": "a",
+   "q": "fin de semestre : que faut-il faire dans l'ordre ?",
+   "attendu": [
+    "Fin de semestre : par où commencer ? Examens, notes, délibération et relevés, dans l’ordre"
+   ],
+   "source": "v1025 · démarches du Père Préfet, 13 décembre 2026"
+  },
+  {
+   "role": "a",
+   "q": "étapes de la fin du semestre pour le préfet",
+   "attendu": [
+    "Fin de semestre : par où commencer ? Examens, notes, délibération et relevés, dans l’ordre"
+   ],
+   "source": "v1025 · démarches du Père Préfet, 13 décembre 2026"
   }
  ],
  "detresse": [
