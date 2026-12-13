@@ -223,8 +223,8 @@ def essai_symposium(pg):
 def essai_plagiat(pg, today):
     r = pg.evaluate("""() => ({ordre: [...document.querySelectorAll('#pfPlagCorps [data-pf-depot]')].map((x) => Number(x.dataset.pfDepot)),
         groupes: Object.fromEntries([...document.querySelectorAll('#pfPlagCorps [data-pf-groupe]')].map((g) => [g.dataset.pfGroupe, [...g.querySelectorAll('[data-pf-rapport]')].map((x) => Number(x.dataset.pfRapport))])),
-        eng1: (document.querySelector('#pfPlagCorps [data-pf-depot="1"]') || {}).innerText || '', eng4: (document.querySelector('#pfPlagCorps [data-pf-depot="4"]') || {}).innerText || '',
-        eng8: (document.querySelector('#pfPlagCorps [data-pf-depot="8"]') || {}).innerText || '',
+        eng1: (document.querySelector('#pfPlagCorps [data-pf-depot="1"]') || {}).textContent || '', eng4: (document.querySelector('#pfPlagCorps [data-pf-depot="4"]') || {}).textContent || '',
+        eng8: (document.querySelector('#pfPlagCorps [data-pf-depot="8"]') || {}).textContent || '',
         doub: Object.fromEntries([...document.querySelectorAll('#pfPlagCorps [data-pf-doublon]')].map((x) => [x.closest('[data-pf-depot]').dataset.pfDepot, x.dataset.pfDoublon]))})""")
     jour = lambda d: d if isinstance(d, int) else int(datetime.datetime.fromisoformat((d or today) + "T12:00:00+00:00").timestamp() * 1000)
     att = [k for k, _ in sorted(DEPOTS.items(), key=lambda x: (jour(x[1]), x[0]), reverse=True)]
@@ -461,7 +461,7 @@ def essai_auto(pg):
       const ouvert = z.querySelector('[data-pf-groupe="examiner"]').open, rien = z.querySelector('[data-pf-groupe="rien"]').open;
       const l1 = z.querySelector('[data-pf-groupe="examiner"] [data-pf-rapport="1"]'), liens = [...l1.querySelectorAll('a')].map((a) => a.getAttribute('href'));
       const l8 = (z.querySelector('[data-pf-groupe="examiner"] [data-pf-rapport="7"]') || {}).innerText || '';
-      const d6 = (z.querySelector('[data-pf-depot="6"]') || {}).innerText || '';
+      const d6 = (z.querySelector('[data-pf-depot="6"]') || {}).textContent || '';
       const bandeau = z.querySelector('[data-pf-auto]'), outils = z.querySelector('[data-pf-outils]');
       const piege = !!l1.querySelector(':scope a b, :scope ul b');
       const ch = z.querySelector('[data-pf-cherche]'), tous = z.querySelectorAll('tr[data-pf-depot]').length, n6 = ((z.querySelector('tr[data-pf-depot="6"] td:nth-child(2) b') || {}).textContent || '').trim();
