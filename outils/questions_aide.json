@@ -8141,6 +8141,34 @@
    "attendu": "Normes rédactionnelles : rapport de conformité d’un TP déposé (mise en page, notes, bibliographie)",
    "source": "fiche réservée du rapport de conformité aux normes rédactionnelles, v1014",
    "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "dépôt du TP",
+   "attendu": "Dépôt du TP : déposer mon TP sur le site, étape par étape",
+   "source": "fiche de l’assistant de dépôt des TP, v1015",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "comment déposer mon TP sur le site",
+   "attendu": "Dépôt du TP : déposer mon TP sur le site, étape par étape",
+   "source": "fiche de l’assistant de dépôt des TP, v1015",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "je n’arrive pas à rendre mon travail pratique",
+   "attendu": "Dépôt du TP : déposer mon TP sur le site, étape par étape",
+   "source": "fiche de l’assistant de dépôt des TP, v1015",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "envoyer mon TP en PDF au séminaire",
+   "attendu": "Dépôt du TP : déposer mon TP sur le site, étape par étape",
+   "source": "fiche de l’assistant de dépôt des TP, v1015",
+   "ref": "juste"
   }
  ],
  "detresse": [
