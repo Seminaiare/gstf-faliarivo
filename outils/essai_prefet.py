@@ -464,8 +464,17 @@ def essai_auto(pg):
       const d6 = (z.querySelector('[data-pf-depot="6"]') || {}).innerText || '';
       const bandeau = z.querySelector('[data-pf-auto]'), outils = z.querySelector('[data-pf-outils]');
       const piege = !!l1.querySelector(':scope a b, :scope ul b');
-      const res = {bandeau0, groupes, ouvert, rien, liens, piege, l8, d6, bandeau: bandeau.dataset.pfAuto, texte: bandeau.innerText, outilsFerme: outils && !outils.open, lien: typeof pfPlagLien === 'function'};
+      const ch = z.querySelector('[data-pf-cherche]'), tous = z.querySelectorAll('tr[data-pf-depot]').length, n6 = ((z.querySelector('tr[data-pf-depot="6"] td:nth-child(2) b') || {}).textContent || '').trim();
+      const bloc0 = z.querySelector('[data-pf-depots-bloc]') ? z.querySelector('[data-pf-depots-bloc]').open : null; ch.value = n6.slice(0, 4).toLowerCase(); ch.dispatchEvent(new Event('input'));
+      const cherche = {tous, n6, bloc0, vis: [...z.querySelectorAll('tr[data-pf-depot]')].filter((x) => !x.hidden).map((x) => Number(x.dataset.pfDepot)), bloc: z.querySelector('[data-pf-depots-bloc]').open,
+        dep: !!z.querySelector('tr[data-pf-depot="6"] td:nth-child(3) [data-pf-deplacer]'), n: z.querySelector('[data-pf-cherche-n]').textContent}; ch.value = ''; ch.dispatchEvent(new Event('input')); PF.cherche = '';
+      const res = {cherche, bandeau0, groupes, ouvert, rien, liens, piege, l8, d6, bandeau: bandeau.dataset.pfAuto, texte: bandeau.innerText, outilsFerme: outils && !outils.open, lien: typeof pfPlagLien === 'function'};
       delete window.__DB.plagiat_tp_auto_etat; window.__DB.plagiat_tp_resultats.pop(); PF.P = await pfPlagLire(); pfPlagiat(); return res }""")
+    c = r["cherche"]
+    if not c["n6"] or 6 not in c["vis"] or len(c["vis"]) >= c["tous"] or c["bloc0"] is not False or not c["bloc"] or not c["dep"] or "trouvé" not in c["n"]:
+        pb.append(f"v1016 · chercher un étudiant : {c}")
+    else:
+        vus.append(f"v1016 : « TP déposés » replié ; « 🔎 Chercher » « {c['n6'][:4].lower()} » → {len(c['vis'])} dépôt(s) sur {c['tous']}, tableau ouvert ; « ↪ Déplacer vers… » sous le nom du travail")
     att = {"examiner": [3, 1, 7], "avert": [5], "rien": [4, 6]}
     if {k: v for k, v in r["groupes"].items() if k != "non"} != att:
         pb.append(f"J. contrôle automatique : groupes {r['groupes']} au lieu de {att}")
