@@ -16,6 +16,8 @@ Le site est servi en local avec la FAUSSE base (titres inventés) ; rien n'est l
   F. (v1022) Le compteur dit combien d’étiquettes vierges sont imprimées, reliées, pas encore reliées (avec leurs numéros).
      Planches vierges : « Étiquettes vierges » réserve les numéros (biblio_etiquettes_reserver) et imprime une étiquette par
      numéro, chacune avec son code QR « #etq=E… » et son numéro.
+  G. (v1035) Titres illisibles (lecture ratée d’une couverture, ex. « _ _ w [ = alien A mi O ») : la fiche est « à revoir »,
+     sans étiquette à titre ; les vrais titres (tomes, sigles, malgache, latin, années) ne le sont pas.
 Usage : python3 outils/essai_etiquettes.py [dossier du dépôt]"""
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
@@ -167,6 +169,28 @@ def essai_planches(pg):
         vus.append("planches vierges : 30 numéros réservés, 30 étiquettes sur 2 planches, QR « #etq=E00101 », numéro imprimé")
 
 
+def essai_illisibles(pg):
+    illisibles = ["_ _ w [ = alien A mi O", "11111 BECCELELE", "es Oo} con en ee", "_L i 4 pdf ES", "— ao €",
+                  "- slélélsle ls (85 sl IS [él Elle fe EE SES IS FÉES", "-1| 345353 H3 q 9 gggsgg ge"]
+    bons = [": Paroles, (Deutéronome)", ": Yesha'yah, (Isaïe)", "CIC", "DH 3001-3045", "Ny Baiboly Masina", "Le Sauveur, T.II",
+            "T.II, C - F", "Documents historiques de Mscar, n°1 à 8", "Le corps mystique du Christ, T.I/1ère&2è p.", "Lumen gentium", ""]
+    r = pg.evaluate("([a, b]) => ({a: a.filter((t) => !bqARevoir({titre: t})), b: b.filter((t) => bqARevoir({titre: t}))})", [illisibles, bons])
+    if r["a"] or r["b"]:
+        pb.append(f"G. titres illisibles : pas repérés {r['a']} ; bons titres refusés {r['b']}")
+    else:
+        vus.append(f"titres illisibles : {len(illisibles)} repérés « à revoir », {len(bons)} vrais titres gardés")
+    pg.evaluate("() => { window.__imprime = null; window.__DB.livres.push({id: 16, titre: '_ _ w [ = alien A mi O', auteur: '', cote: 'GE8', exemplaires: 1}); }")
+    pg.evaluate("() => { BQ.sous = 'etiquettes'; renderGestionBiblio(); }")
+    attendre(pg, "() => !!document.querySelector('#etQui option[value=tous]')")
+    pg.evaluate("() => { const s = document.querySelector('#etQui'); s.value = 'tous'; s.dispatchEvent(new Event('change')); document.querySelector('#etGo').click(); }")
+    attendre(pg, "() => !!window.__imprime || /revoir/.test(document.querySelector('#etN').textContent)")
+    r = pg.evaluate("() => ({t: document.querySelector('#etN').textContent, p: (window.__imprime || '').includes('alien')})")
+    if r["p"] or "à revoir" not in r["t"]:
+        pb.append(f"G. étiquettes à titre : le titre illisible est imprimé ou pas signalé : {r}")
+    else:
+        vus.append(f"étiquettes à titre : le titre illisible n’est pas imprimé (« {r['t']} »)")
+
+
 def essai():
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -179,7 +203,7 @@ def essai():
         pg.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
         pg.wait_for_timeout(1800)
         pg.evaluate(DONNEES)
-        for f in (essai_codes, essai_classer, essai_etudiant, essai_relier, essai_pret, essai_planches):
+        for f in (essai_codes, essai_classer, essai_etudiant, essai_relier, essai_pret, essai_planches, essai_illisibles):
             try:
                 f(pg)
             except Exception as e:
