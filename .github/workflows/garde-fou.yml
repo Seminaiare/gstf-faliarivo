@@ -15,6 +15,8 @@
 #    listes ne sont jamais publiés), puis le travail « publication » le MET EN LIGNE (GitHub Pages, source « GitHub Actions »).
 #    Une version rouge n'est donc jamais publiée : le site en ligne reste la dernière version verte.
 #    Il tourne aussi après chaque passage du robot « Pages des articles » (nouveaux articles).
+# 7) (v1030) Site de secours : SEULEMENT si tout est vert, le travail « secours » avance la branche « publie »,
+#    que Cloudflare Pages publie (voir le travail « secours » en bas de ce fichier).
 #    Réglage à faire une fois : Settings › Pages › Build and deployment › Source = « GitHub Actions ».
 #    Tant que ce réglage n'est pas fait, l'étape « Mettre en ligne » échoue sans rien casser :
 #    GitHub Pages continue de publier depuis la branche main, comme avant.
@@ -371,4 +373,39 @@ jobs:
             echo "**Mis en ligne** : envoi ${GITHUB_SHA:0:7} (déclencheur : ${{ github.event_name }}), après un garde-fou vert." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "**Pas mis en ligne par ce robot.** Voir l'étape « Mettre en ligne ». Le site en ligne reste la version précédente (ou celle publiée depuis la branche main tant que Settings › Pages › Source n'est pas « GitHub Actions »)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # 7) (v1030) Site de secours (Cloudflare Pages, gstf-faliarivo.pages.dev et secours.gstf-faliarivo.ovh).
+  #    Avant : Cloudflare publiait la branche main à chaque envoi, SANS attendre ce garde-fou (le 13 décembre 2026,
+  #    une version rouge s'est retrouvée sur le site de secours). Maintenant : SEULEMENT si tous les contrôles sont verts,
+  #    ce travail avance la branche « publie » sur l'envoi vérifié, et Cloudflare publie la branche « publie ».
+  #    Réglage à faire une fois chez Cloudflare : Workers & Pages › gstf-faliarivo › Paramètres › Builds ›
+  #    Contrôle des branches › Branche de production = « publie » ; Déploiements d'aperçu = Aucun.
+  #    Tant que ce réglage n'est pas fait, la branche « publie » avance sans effet : rien ne change pour le site.
+  secours:
+    needs: construction
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write     # avancer la branche « publie », rien d'autre
+    concurrency:
+      group: branche-publie
+      cancel-in-progress: false
+    steps:
+      - name: Avancer la branche « publie » (site de secours Cloudflare)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+        run: |
+          if ! gh api "repos/$DEPOT/git/ref/heads/publie" > /dev/null 2>&1; then
+            gh api -X POST "repos/$DEPOT/git/refs" -f ref=refs/heads/publie -f sha="$GITHUB_SHA" > /dev/null
+            echo "**Site de secours** : branche « publie » créée sur l'envoi vérifié ${GITHUB_SHA:0:7}." >> "$GITHUB_STEP_SUMMARY"
+          elif gh api -X PATCH "repos/$DEPOT/git/refs/heads/publie" -f sha="$GITHUB_SHA" -F force=false > /dev/null 2> erreur.txt; then
+            echo "**Site de secours** : branche « publie » avancée sur l'envoi vérifié ${GITHUB_SHA:0:7} ; Cloudflare la publie." >> "$GITHUB_STEP_SUMMARY"
+          elif grep -qi "fast forward" erreur.txt; then
+            echo "**Site de secours** : branche « publie » laissée telle quelle (elle porte déjà une version plus récente)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat erreur.txt
+            echo "**Site de secours** : la branche « publie » n'a pas pu avancer (voir l'étape)." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
