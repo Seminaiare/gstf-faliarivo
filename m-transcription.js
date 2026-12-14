@@ -34,7 +34,10 @@
    v1036 :
    - « Modèle de document » : lettre officielle (lieu et date, objet, signature), compte rendu de réunion (date, lieu,
      présents, rédigé par), homélie (date), attestation (« Fait à …, le … », signature). Le texte ne change pas :
-     le modèle ajoute ce qui l’entoure, dans le Word et le PDF, avec l’en-tête du Séminaire. */
+     le modèle ajoute ce qui l’entoure, dans le Word et le PDF, avec l’en-tête du Séminaire.
+   v1037 :
+   - Lettre et attestation : nom du signataire, fonction et lieu, écrits sur la page. L’administration peut les garder
+     par défaut pour tous (réglage « modele_documents ») ; sinon « La signature » et une ligne de points. */
 (() => {
   "use strict";
   const CLE_LOCAL = "gstf-transcriptions";
@@ -151,6 +154,12 @@
           <label class="text-sm block mt-3">Modèle de document
             <select class="field" id="trModeleDoc"><option value="aucun">Aucun (le texte tel quel)</option><option value="lettre">Lettre officielle</option><option value="compte_rendu">Compte rendu de réunion</option><option value="homelie">Homélie</option><option value="attestation">Attestation</option></select>
           </label>
+          <div class="tr-options mt-2" id="trSignBox" hidden>
+            <label class="text-sm">Nom du signataire <input class="field" id="trSignNom" maxlength="120" placeholder="Par exemple : P. Rodolphe RAZAFINIARIVO"></label>
+            <label class="text-sm">Fonction <input class="field" id="trSignFonction" maxlength="120" placeholder="Par exemple : Le Préfet des études"></label>
+            <label class="text-sm">Lieu <input class="field" id="trSignLieu" maxlength="60" placeholder="Faliarivo"></label>
+            <button type="button" class="btn btn-ghost btn-sm" id="trSignGarder" hidden>⚙️ Garder par défaut pour tous</button>
+          </div>
           <label class="text-sm block mt-3">Présentation des fichiers Word et PDF
             <select class="field" id="trPresentation"><option value="simple">Simple</option><option value="seminaire">Avec l’en-tête du Séminaire</option></select>
           </label>
@@ -199,6 +208,9 @@
     $t("#trPdf").addEventListener("click", () => sortir(versPdf));
     $t("#trExcel").addEventListener("click", () => sortir(versExcel));
     $t("#trTxt").addEventListener("click", () => sortir(versTxt));   // v1035
+    $t("#trModeleDoc").addEventListener("change", signVisible);   // v1037
+    $t("#trSignGarder").addEventListener("click", signGarder);
+    signLire();
     { const sel = $t("#trPresentation");   // v1035 : le choix est gardé sur l’appareil (pas sur un téléphone prêté)
       try { const v = localStorage.getItem(CLE_PRES); if (v && [...sel.options].some((o) => o.value === v)) sel.value = v; } catch (e) { /* rien */ }
       sel.addEventListener("change", () => { try { if (!(typeof PAS_A_MOI === "function" && PAS_A_MOI())) localStorage.setItem(CLE_PRES, sel.value); } catch (e) { /* rien */ } }); }
@@ -267,6 +279,7 @@
   }
 
   function majBoutons() {
+    { const g = $t("#trSignGarder"); if (g) g.hidden = !admin(); signVisible(); }   // v1037
     const t = ($t("#trTexte") || {}).value || "";
     const n = (t.match(/\S+/g) || []).length;
     const c = $t("#trCompte");
@@ -897,7 +910,27 @@
      automatique » (ce sont des documents à signer, relus par celui qui les signe). */
   const MODELES_DOC = ["aucun", "lettre", "compte_rendu", "homelie", "attestation"];
   const modeleDoc = () => { const v = ($t("#trModeleDoc") || {}).value; return MODELES_DOC.includes(v) ? v : "aucun"; };
-  const SIGN = { nom: "", fonction: "", lieu: "Faliarivo" };   // v1037 : réglé par l’administration
+  /* v1037 : le signataire, sa fonction et le lieu : écrits sur la page (lettre, attestation), proposés d’après
+     le réglage « modele_documents » que l’administration garde par défaut pour tous (table reglages). */
+  const SIGN_DEFAUT = { nom: "", fonction: "", lieu: "Faliarivo" };
+  const SIGN = new Proxy({}, { get: (_, k) => { const ch = { nom: "#trSignNom", fonction: "#trSignFonction", lieu: "#trSignLieu" }[k]; const v = ch && ($t(ch) || {}).value; return String(v || "").trim() || SIGN_DEFAUT[k] || ""; } });
+  const signVisible = () => { const b = $t("#trSignBox"); if (b) b.hidden = !["lettre", "attestation"].includes(modeleDoc()); };
+  async function signLire() {
+    try {
+      if (typeof reglageLire !== "function") return;
+      const r = await reglageLire("modele_documents"), v = r && !r.error && r.data && r.data.valeur;
+      if (!v || typeof v !== "object") return;
+      ["nom", "fonction", "lieu"].forEach((k) => { if (typeof v[k] === "string") SIGN_DEFAUT[k] = v[k].slice(0, 120); });
+      [["#trSignNom", "nom"], ["#trSignFonction", "fonction"], ["#trSignLieu", "lieu"]].forEach(([ch, k]) => { const e = $t(ch); if (e && !e.value) e.value = SIGN_DEFAUT[k]; });
+    } catch (e) { /* un visiteur ne lit peut-être pas ce réglage : on garde les valeurs de départ */ }
+  }
+  async function signGarder() {
+    if (!admin() || typeof sb === "undefined" || !sb) return;
+    const valeur = { nom: String(($t("#trSignNom") || {}).value || "").trim(), fonction: String(($t("#trSignFonction") || {}).value || "").trim(), lieu: String(($t("#trSignLieu") || {}).value || "").trim() || "Faliarivo" };
+    const { error } = await sb.from("reglages").upsert({ cle: "modele_documents", valeur, modifie_le: new Date().toISOString() });
+    if (!error) Object.assign(SIGN_DEFAUT, valeur);
+    toast(error ? "Non enregistré" : "Signataire gardé par défaut", error ? (typeof errText === "function" ? errText(error) : String(error.message || error)) : "Il sera proposé à tous pour les lettres et les attestations.", error ? "bad" : "ok");
+  }
   const dateLongue = () => new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   function cadre() {
     const m = modeleDoc(), d = dateLongue(), lieu = SIGN.lieu || "Faliarivo", ti = titreActuel();
