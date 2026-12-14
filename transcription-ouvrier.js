@@ -1,4 +1,5 @@
-/* GSTF : ouvrier de l’onglet « Transcription » (v947 ; v955 : langue reconnue toute seule, versions et empreintes vérifiées).
+/* GSTF : ouvrier de l’onglet « Transcription » (v947 ; v955 : langue reconnue toute seule, versions et empreintes vérifiées ;
+   v1032 : chaque erreur dit son étape et sa vraie cause ; un seul fil quand le site n’est pas isolé).
    Il tourne à part de la page (Web Worker de type module), pour que la page reste fluide pendant l’écoute.
    - Le moteur (Transformers.js 4.3.2) et le modèle Whisper choisi sont téléchargés une seule fois,
      puis gardés par le navigateur (cache) : les fois suivantes, tout se fait sans les retélécharger.
@@ -48,11 +49,26 @@ const EMPREINTES = {
 const LANGUES = { fr: "french", mg: "malagasy", it: "italian", en: "english", la: "latin" };
 const SEUIL_LANGUE = 0.75;
 let T = null, ecoute = null, modeleCharge = "";
+/* v1032 : l’étape en cours, dite dans le message d’erreur (avant : « moteur indisponible », sans savoir où cela cassait) */
+let etape = "démarrage de l’ouvrier";
+const dire = (e) => String((e && (e.message || (e.reason && e.reason.message) || e.reason || e.error)) || e || "erreur inconnue");
+/* v1032 : une erreur non rattrapée (dans le moteur ONNX, un minuteur…) arrivait à la page sans texte ;
+   elle est maintenant renvoyée comme une erreur normale, avec l’étape. */
+self.addEventListener("error", (e) => {
+  try { e.preventDefault(); } catch (_) { /* rien */ }
+  self.postMessage({ type: "erreur", message: etape + " : " + dire(e) });
+});
+self.addEventListener("unhandledrejection", (e) => {
+  try { e.preventDefault(); } catch (_) { /* rien */ }
+  self.postMessage({ type: "erreur", message: etape + " : " + dire(e) });
+});
 
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 async function sur(url, sha) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error("téléchargement impossible (" + r.status + ")");
+  const nomF = url.split("/").pop();
+  let r;
+  try { r = await fetch(url); } catch (e) { throw new Error("téléchargement de " + nomF + " impossible (pas de réponse : connexion coupée ou site bloqué)"); }
+  if (!r.ok) throw new Error("téléchargement de " + nomF + " impossible (" + r.status + ")");
   const b = await r.arrayBuffer();
   if (hex(await crypto.subtle.digest("SHA-256", b)) !== sha) throw new Error("fichier modifié en chemin (empreinte fausse) : refusé par sécurité");
   return b;
@@ -61,12 +77,18 @@ const blobUrl = (b, type) => URL.createObjectURL(new Blob([b], { type }));
 
 async function preparer(cle) {
   if (!T) {
+    etape = "téléchargement du moteur (Transformers.js)";
     const u = blobUrl(await sur(MOTEUR.url, MOTEUR.sha), "text/javascript");
+    etape = "démarrage du moteur (Transformers.js)";
     try { T = await import(u); } finally { URL.revokeObjectURL(u); }
     T.env.allowLocalModels = false;
     T.env.useBrowserCache = true;
     // le moteur ONNX, vérifié lui aussi, servi depuis la mémoire
+    etape = "téléchargement du moteur ONNX (14 Mo)";
     const [mjs, wasm] = await Promise.all([sur(ORT_MJS.url, ORT_MJS.sha), sur(ORT_WASM.url, ORT_WASM.sha)]);
+    /* v1032 : le site n’est pas « isolé » (pas d’en-têtes COOP/COEP) : pas de mémoire partagée, donc un seul fil.
+       On le dit au moteur, pour qu’il n’essaie pas de lancer ses propres ouvriers (source possible d’erreur sans texte). */
+    if (!self.crossOriginIsolated) T.env.backends.onnx.wasm.numThreads = 1;
     T.env.backends.onnx.wasm.wasmPaths = { mjs: blobUrl(mjs, "text/javascript"), wasm: blobUrl(wasm, "application/wasm") };
     // chaque fichier de modèle est comparé à son empreinte
     const f0 = T.env.fetch;
@@ -87,6 +109,7 @@ async function preparer(cle) {
   if (ecoute && modeleCharge === nom) return;
   if (ecoute && ecoute.dispose) { try { await ecoute.dispose(); } catch (e) { /* rien */ } }
   ecoute = null;
+  etape = "téléchargement et démarrage du modèle " + nom.split("/").pop();
   ecoute = await T.pipeline("automatic-speech-recognition", nom, {
     revision: REVISIONS[nom],
     dtype: "q8",
@@ -98,6 +121,7 @@ async function preparer(cle) {
     },
   });
   modeleCharge = nom;
+  etape = "écoute";
 }
 
 /* La langue parlée : un seul pas du modèle après « début », limité à nos langues. */
@@ -122,6 +146,7 @@ self.onmessage = async (ev) => {
     const morceaux = Array.isArray(m.morceaux) ? m.morceaux : [];
     let langue = m.langue;
     if (langue === "auto" && morceaux.length) {
+      etape = "reconnaissance de la langue";
       const l = await detecterLangue(morceaux[0]);
       if (l.p < SEUIL_LANGUE || l.code === "mg") { self.postMessage({ type: "langue_incertaine", code: l.code, p: l.p, probs: l.probs }); return; }
       langue = l.code;
@@ -130,12 +155,14 @@ self.onmessage = async (ev) => {
     const options = { task: "transcribe" }; // morceaux de 28 s au plus, déjà coupés par la page sur un silence
     if (LANGUES[langue]) options.language = LANGUES[langue];
     for (let i = 0; i < morceaux.length; i++) {
+      etape = "écoute du morceau " + (i + 1) + " sur " + morceaux.length;
       const r = await ecoute(morceaux[i], options);
       const texte = String((r && r.text) || "").replace(/\s+/g, " ").trim();
       self.postMessage({ type: "morceau", i, n: morceaux.length, texte });
     }
     self.postMessage({ type: "fini" });
   } catch (e) {
-    self.postMessage({ type: "erreur", message: String((e && e.message) || e || "erreur") });
+    console.error("Ouvrier transcription —", etape, e);
+    self.postMessage({ type: "erreur", message: etape + " : " + dire(e) });
   }
 };
