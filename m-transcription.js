@@ -22,7 +22,12 @@
    - Mots mal lus : surlignés en jaune dans le Word et le PDF (le [?] disparaît) ; « Télécharger en Excel » pour les tableaux,
      avec une note sur chaque case à vérifier ; feuille de travaux pratiques reconnue : l’administration l’ouvre
      directement dans la répartition des TP.
-   - Petits téléphones (4 Go de mémoire ou moins) : images réduites à 2400 points, qualité « Précise » retirée. */
+   - Petits téléphones (4 Go de mémoire ou moins) : images réduites à 2400 points, qualité « Précise » retirée.
+   v1034 :
+   - PDF avec texte : lignes, paragraphes et tableaux refaits d’après la position des mots (pageStructuree) ;
+     une fiche de notes garde ses colonnes, et ses cases vides. Une marque « --- page 2 --- » sépare les pages :
+     le Word et le PDF recommencent une page à cet endroit.
+   - « ci- / dessous » coupé en fin de ligne redevient « ci-dessous » (avant : « cidessous »). */
 (() => {
   "use strict";
   const CLE_LOCAL = "gstf-transcriptions";
@@ -397,7 +402,8 @@
       let s = "";
       l.forEach((x, i) => {
         if (!i) { s = x; return; }
-        if (/[a-zà-ÿ]-$/i.test(s) && /^[a-zà-ÿ]/.test(x)) s = s.slice(0, -1) + x;
+        if (/(^|[\s'’(])[a-zà-ÿ]{1,4}-$/i.test(s) && /^[a-zà-ÿ]/.test(x)) s += x;   // v1034 : « ci- / dessous » reste « ci-dessous »
+        else if (/[a-zà-ÿ]-$/i.test(s) && /^[a-zà-ÿ]/.test(x)) s = s.slice(0, -1) + x;
         else if (!/[.!?:;»"”)]$/.test(s) && /^[a-zà-ÿ(«"“,]/.test(x)) s += " " + x;
         else s += "\n" + x;
       });
@@ -479,6 +485,110 @@
   const lirePhoto = (fi, prog) => lireImage(fi, prog);
 
   /* ---------- PDF ---------- */
+  /* v1034 : une page de PDF avec texte, remise en lignes, paragraphes et tableaux d’après la position des mots.
+     Avant : les mots étaient mis bout à bout, et un tableau devenait une suite de lignes sans colonnes.
+     - lignes : les morceaux à la même hauteur, de gauche à droite ;
+     - tableau : à partir d’une ligne d’au moins trois morceaux bien séparés, tant que les lignes suivantes
+       ne traversent pas les couloirs vides entre colonnes ; les colonnes sont ces couloirs ;
+     - rangées : chaque numéro de la première colonne est le centre d’une rangée (un nom écrit sur deux lignes
+       reste dans la même case) ; les cases vides restent vides, une tabulation les sépare.
+     Rend null si la page est tournée ou si les mots ne sont pas couchés : on garde alors l’ancienne lecture. */
+  function pageStructuree(items, rotation) {
+    if (rotation) return null;
+    const M = [];
+    for (const it of items || []) {
+      const s = String(it.str || "");
+      if (!s.trim()) continue;
+      const tr = it.transform || [];
+      if (Math.abs(tr[1] || 0) > 0.01 || Math.abs(tr[2] || 0) > 0.01) return null;
+      const h = Math.abs(it.height || tr[3] || 10) || 10;
+      M.push({ s, x: tr[4], y: tr[5], l: it.width || h * s.length * 0.5, h });
+    }
+    if (!M.length) return "";
+    M.forEach((m) => { m.x2 = m.x + m.l; });
+    // les lignes : même hauteur à un tiers de la taille près
+    M.sort((a, b) => b.y - a.y || a.x - b.x);
+    const L = [];
+    M.forEach((m) => {
+      const d = L[L.length - 1];
+      if (d && Math.abs(d.y - m.y) <= Math.min(d.h, m.h) * 0.35) { d.m.push(m); d.h = Math.max(d.h, m.h); }
+      else L.push({ y: m.y, h: m.h, m: [m] });
+    });
+    L.forEach((d) => { d.m.sort((a, b) => a.x - b.x); d.x = d.m[0].x; d.x2 = Math.max(...d.m.map((m) => m.x2)); });
+    const ESP = (h) => Math.max(5, h * 0.6); // un écart plus grand sépare deux cases
+    const cases = (d) => { const c = []; d.m.forEach((m) => { const k = c[c.length - 1]; if (k && m.x - k.x2 < ESP(d.h)) { k.x2 = Math.max(k.x2, m.x2); } else c.push({ x: m.x, x2: m.x2 }); }); return c; };
+    const joindre = (ms) => {
+      let t = "", p = null;
+      ms.forEach((m) => {
+        if (p) {
+          const memeLigne = Math.abs(p.y - m.y) <= Math.min(p.h, m.h) * 0.35;
+          if (!memeLigne && /[a-zà-ÿ]-$/i.test(t) && /^[a-zà-ÿ]/.test(m.s)) t = t.slice(0, -1);
+          else if (!/\s$/.test(t) && !/^\s/.test(m.s) && (!memeLigne || m.x - p.x2 > m.h * 0.12)) t += memeLigne && m.x - p.x2 > m.h * 2.5 ? "   " : " ";
+        }
+        t += m.s; p = m;
+      });
+      return t.replace(/[  ]{4,}/g, "   ").trim();
+    };
+    // les couloirs vides d’un groupe de lignes : intervalles occupés, puis les trous entre eux
+    const couloirs = (ls) => {
+      const iv = [].concat(...ls.map((d) => cases(d).map((c) => [c.x, c.x2]))).sort((a, b) => a[0] - b[0]);
+      const occ = [];
+      iv.forEach(([a, b]) => { const o = occ[occ.length - 1]; if (o && a <= o[1] + 4) o[1] = Math.max(o[1], b); else occ.push([a, b]); });
+      return occ;
+    };
+    const sorties = [];
+    let i = 0;
+    while (i < L.length) {
+      const d = L[i];
+      if (cases(d).length >= 3) {
+        // le tableau commence ici ; l’en-tête peut avoir des mots juste au-dessus (titres sur plusieurs lignes)
+        let deb = i, fin = i;
+        while (deb > 0 && L[deb - 1].y - L[deb].y < L[deb].h * 2.2) {
+          const essai = couloirs(L.slice(deb - 1, fin + 1));
+          if (essai.length < couloirs(L.slice(deb, fin + 1)).length) break;
+          if (sorties.length && sorties[sorties.length - 1].i === deb - 1) sorties.pop(); else break;
+          deb--;
+        }
+        while (fin + 1 < L.length && L[fin].y - L[fin + 1].y < Math.max(Math.max(L[fin].h, L[fin + 1].h) * 8, 60)) {
+          const avant = couloirs(L.slice(deb, fin + 1)).length, apres = couloirs(L.slice(deb, fin + 2)).length;
+          if (apres < 3 || apres < avant) break;
+          fin++;
+        }
+        const T = L.slice(deb, fin + 1), col = couloirs(T);
+        if (col.length >= 3 && T.length >= 2) {
+          const n = col.length, colDe = (m) => { let k = 0; col.forEach(([a], j) => { if (m.x >= a - 4) k = j; }); return k; };
+          const tous = [].concat(...T.map((x) => x.m));
+          // les rangées : les morceaux de la première colonne, sinon une rangée par ligne
+          const ancres = T.filter((x) => x.m.some((m) => colDe(m) === 0)).map((x) => x.y);
+          const centres = ancres.length >= 2 ? ancres : T.map((x) => x.y);
+          const R = centres.map(() => Array.from({ length: n }, () => []));
+          tous.forEach((m) => {
+            let r = 0, best = Infinity;
+            centres.forEach((c, k) => { const e = Math.abs(c - m.y); if (e < best) { best = e; r = k; } });
+            R[r][colDe(m)].push(m);
+          });
+          sorties.push({ i: deb, t: R.map((r) => r.map((c) => joindre(c.sort((a, b) => b.y - a.y || a.x - b.x)).replace(/\t/g, " ")).join("\t")).join("\n"), tableau: true });
+          i = fin + 1;
+          continue;
+        }
+      }
+      sorties.push({ i, t: joindre(d.m), y: d.y, h: d.h });
+      i++;
+    }
+    // un écart vertical plus grand qu’une ligne et demie sépare deux paragraphes ; un tableau est entouré de lignes vides
+    let out = "", prec = null;
+    sorties.forEach((o) => {
+      if (prec) out += o.tableau || prec.tableau || (prec.y - o.y > Math.max(prec.h, o.h) * 1.75) ? "\n\n" : "\n";
+      out += o.t; prec = o.tableau ? { tableau: true } : o;
+    });
+    return out;
+  }
+
+  /* v1034 : la marque d’un saut de page (PDF de plusieurs pages) : une ligne seule, gardée dans le texte ;
+     le Word et le PDF en refont une nouvelle page. */
+  const SAUT_PAGE = /^-{3} page \d+ -{3}$/;
+  const marqueSaut = (k) => `--- page ${k} ---`;
+
   async function lirePdf(fi, prog) {
     prog(null, "Lecture du PDF…");
     await chargerScript(LIBS_IMPORT.pdf);
@@ -491,7 +601,12 @@
       const tc = await pg.getTextContent();
       let t = "";
       tc.items.forEach((it) => { t += it.str + (it.hasEOL ? "\n" : ""); });
-      if (t.replace(/\s/g, "").length >= 40) { pages.push(t); continue; }
+      if (t.replace(/\s/g, "").length >= 40) {
+        let st = null;
+        try { st = pageStructuree(tc.items, pg.rotate); } catch (e) { st = null; }   // v1034
+        pages.push(st && st.replace(/\s/g, "").length >= t.replace(/\s/g, "").length * 0.9 ? st : t);
+        continue;
+      }
       const vp = pg.getViewport({ scale: 2.2 });
       const c = document.createElement("canvas");
       c.width = vp.width; c.height = vp.height;
@@ -501,7 +616,7 @@
       pages.push(await lireImage(c, prog, `de la page ${i} (scannée)`));
     }
     if (doc.numPages > n) toast("PDF long", `Seules les ${n} premières pages ont été lues.`, "warn");
-    return pages.join("\n\n");
+    return pages.map((t, k) => (k ? "\n\n" + marqueSaut(k + 1) + "\n\n" : "") + t).join("");   // v1034 : une marque entre les pages
   }
 
   /* ---------- Audio et vidéo (Whisper, dans l’ouvrier) ---------- */
@@ -638,6 +753,7 @@
     const out = [];
     t.split(/\n\s*\n/).forEach((p) => {
       p.split("\n").forEach((l) => {
+        if (SAUT_PAGE.test(l.trim())) { out.push({ saut: true, fini: true }); return; }   // v1034
         const d = out[out.length - 1], tab = /\t/.test(l);
         if (tab) { if (d && d.tableau && !d.fini) d.rangs.push(l.split("\t")); else out.push({ tableau: true, rangs: [l.split("\t")] }); }
         else if (d && !d.tableau && !d.fini) d.lignes.push(l);
@@ -646,6 +762,7 @@
       if (out.length) out[out.length - 1].fini = true;
     });
     return out.map((b) => {
+      if (b.saut) return b;
       if (b.tableau && b.rangs.length < 2) return { lignes: [b.rangs[0].join("   ")] };
       if (b.tableau) { const n = Math.max(...b.rangs.map((r) => r.length)); b.rangs = b.rangs.map((r) => r.concat(Array(n - r.length).fill("")).map((x) => x.trim())); b.n = n; }
       return b;
@@ -672,8 +789,9 @@
     const run = (s, o) => { const mc = morceauxDe(String(s)); if (mc.length < 2 && !(mc[0] && mc[0][1])) return run1(s, o); return mc.map(([x, d], k) => run1(x, { ...(o || {}), ...(k && o && o.break ? { break: 0 } : {}), ...(d ? { highlight: "yellow" } : {}) })); };
     const runs = (l) => [].concat(...l);
     const enfants = [new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [run1(titreActuel(), { bold: true, size: 32 })], spacing: { after: 240 } })];
-    const B = blocs(t), large = B.some((b) => b.tableau && b.n >= 5);
+    const B = blocs(t), large = B.some((b) => b.tableau && b.n >= 7);   // v1034 : portrait jusqu’à 6 colonnes
     B.forEach((b) => {
+      if (b.saut) { enfants.push(new D.Paragraph({ children: [new D.PageBreak()] })); return; }   // v1034
       if (!b.tableau) { enfants.push(new D.Paragraph({ spacing: { after: 160 }, children: runs(b.lignes.map((x, i) => run(x, i ? { break: 1 } : {}))) })); return; }
       enfants.push(new D.Table({ width: { size: 100, type: D.WidthType.PERCENTAGE }, rows: b.rangs.map((r) => new D.TableRow({ children: r.map((c) => new D.TableCell({ children: [new D.Paragraph({ children: runs([run(c, { size: 20 })]) })] })) })) }));
       enfants.push(new D.Paragraph({ children: [] }));
@@ -746,7 +864,7 @@
     doc.setTitle(titreActuel()); doc.setCreator("Grand Séminaire de Faliarivo");
     const f = await doc.embedFont(StandardFonts.TimesRoman), fg = await doc.embedFont(StandardFonts.TimesRomanBold), fi = await doc.embedFont(StandardFonts.TimesRomanItalic);
     const sur = (police, s) => [...String(s)].map((ch) => { try { police.widthOfTextAtSize(ch, 10); return ch; } catch (e) { return ch === "\t" ? " " : "?"; } }).join("");
-    const B = blocs(texteActuel()), large = B.some((b) => b.tableau && b.n >= 5);
+    const B = blocs(texteActuel()), large = B.some((b) => b.tableau && b.n >= 7);   // v1034 : portrait jusqu’à 6 colonnes (avant : 5)
     const W = large ? 841.89 : 595.28, H = large ? 595.28 : 841.89, M = large ? 40 : 62, L = W - 2 * M;
     let page = doc.addPage([W, H]), y = H - M;
     // v955 : un mot mal lu (« mot[?] ») est écrit sans [?], sur un fond jaune
@@ -781,15 +899,19 @@
     coupe(titreActuel(), fg, 16).forEach((s) => ligne(s, fg, 16, 21));
     y -= 10;
     B.forEach((b) => {
+      if (b.saut) { if (y < H - M - 1) { page = doc.addPage([W, H]); y = H - M; } return; }   // v1034
       if (!b.tableau) { b.lignes.forEach((l) => coupe(l, f, 11.5).forEach((s) => ligne(s, f, 11.5, 16))); y -= 8; return; }
-      const lc = L / b.n, T = 9.5, E = 12, P = 4;
+      const T = 9.5, E = 12, P = 4;
+      /* v1034 : chaque colonne a la largeur de son contenu (le numéro étroit, le nom large), au lieu de colonnes égales */
+      const poids = Array.from({ length: b.n }, (_, j) => Math.min(38, Math.max(9, ...b.rangs.map((r) => Math.max(...String(r[j] || "").split(/\s+/).map((m) => m.length * 2.1), String(r[j] || "").length)))));
+      const tot = poids.reduce((a, v) => a + v, 0), lcs = poids.map((v) => L * v / tot), xs = lcs.map((_, j) => lcs.slice(0, j).reduce((a, v) => a + v, M));
       b.rangs.forEach((r) => {
-        const cel = r.map((c) => (c ? coupe(c, f, T, lc - 2 * P) : [""]));
+        const cel = r.map((c, j) => (c ? coupe(c, f, T, lcs[j] - 2 * P) : [""]));
         const hr = Math.max(...cel.map((x) => x.length)) * E + 2 * P;
         if (y - hr < M + 20) { page = doc.addPage([W, H]); y = H - M; }
         cel.forEach((ls, j) => {
-          page.drawRectangle({ x: M + j * lc, y: y - hr, width: lc, height: hr, borderColor: rgb(0.6, 0.6, 0.6), borderWidth: 0.5 });
-          ls.forEach((s, k) => { if (s) ecrire(s, M + j * lc + P, y - P - (k + 1) * E + 3, T, f); });
+          page.drawRectangle({ x: xs[j], y: y - hr, width: lcs[j], height: hr, borderColor: rgb(0.6, 0.6, 0.6), borderWidth: 0.5 });
+          ls.forEach((s, k) => { if (s) ecrire(s, xs[j] + P, y - P - (k + 1) * E + 3, T, f); });
         });
         y -= hr;
       });
