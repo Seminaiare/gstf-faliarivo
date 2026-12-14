@@ -98,10 +98,31 @@ with sync_playwright() as p:
                 pb.append(f"{nom} : erreur JavaScript : {e[:140]}")
         except Exception as ex:
             pb.append(f"{nom} : la fenêtre ne s’ouvre pas ({str(ex)[:120]})")
+    # v1041 : (1) un élément ajouté hors de <body> (extension du navigateur, ex. dans Edge) ne donne plus de page blanche ;
+    # (2) l’impression attend les images (logo de la fiche d’accès au portail) avant de s’ouvrir.
+    try:
+        pg.evaluate("""()=>{document.querySelector('#printArea').innerHTML='<div class="pa-page rl"><p>Un relevé (page nommée « officiel »)</p></div>';
+            const d=document.createElement('div');d.id='horsBody';document.documentElement.appendChild(d)}""")
+        n = len(re.findall(rb"/Type\s*/Page[^s]", pg.pdf(prefer_css_page_size=True)))
+        if n != 1:
+            pb.append(f"impression : un élément hors de <body> donne {n} pages au lieu d’une (page blanche à la fin)")
+        pg.evaluate("()=>{const d=document.getElementById('horsBody');d&&d.remove()}")
+        pg.route("**/essai-logo-lent.png", lambda r: (__import__("time").sleep(1.5), r.fulfill(status=200, content_type="image/png", body=bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")))[1])
+        ok = pg.evaluate("""async()=>{const z=document.querySelector('#printArea');z.innerHTML='<img class="pa-logo" src="/essai-logo-lent.png?'+Date.now()+'">';
+            await attendreImages(z);return z.querySelector('img').complete}""")
+        if not ok:
+            pb.append("impression : attendreImages n’attend pas le chargement du logo")
+        for nomf in ("app.js", "espace.js"):
+            t = open(os.path.join(RACINE, nomf), encoding="utf-8").read()
+            for m in re.finditer(r"ficheAccesHtml\([^)]*,!0\)[^;]{0,120}", t):
+                if "window.print()" in m.group(0) and "attendreImages" not in m.group(0):
+                    pb.append(f"{nomf} : la fiche d’accès s’imprime sans attendre le logo")
+    except Exception as ex:
+        pb.append(f"impression (v1041) : essai impossible ({str(ex)[:120]})")
     b.close()
 print("## Fenêtres d’impression sans code dans la page (v814)\n")
 if pb:
     for x in pb:
         print("- ❌ " + x)
     sys.exit(1)
-print("- ✅ actes, invitation, dépliant, couverture, livret des actes, livret académique et mémoire aux normes : aucun code dans la page, impression.js actif, mise en page terminée.")
+print("- ✅ actes, invitation, dépliant, couverture, livret des actes, livret académique et mémoire aux normes : aucun code dans la page, impression.js actif, mise en page terminée ; pas de page blanche due à un élément hors de <body>, logo attendu avant l’impression (v1041).")
