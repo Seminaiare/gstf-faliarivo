@@ -28,14 +28,14 @@
      une fiche de notes garde ses colonnes, et ses cases vides. Une marque « --- page 2 --- » sépare les pages :
      le Word et le PDF recommencent une page à cet endroit.
    - « ci- / dessous » coupé en fin de ligne redevient « ci-dessous » (avant : « cidessous »).
-   v1035 :
+   v1037 :
    - « Présentation des fichiers Word et PDF » : simple, ou avec l’en-tête du Séminaire (nom, adresse, trait doré,
      numéro de page) ; le choix est gardé sur l’appareil. Nouveau bouton « Texte (.txt) ».
-   v1036 :
+   v1038 :
    - « Modèle de document » : lettre officielle (lieu et date, objet, signature), compte rendu de réunion (date, lieu,
      présents, rédigé par), homélie (date), attestation (« Fait à …, le … », signature). Le texte ne change pas :
      le modèle ajoute ce qui l’entoure, dans le Word et le PDF, avec l’en-tête du Séminaire.
-   v1037 :
+   v1039 :
    - Lettre et attestation : nom du signataire, fonction et lieu, écrits sur la page. L’administration peut les garder
      par défaut pour tous (réglage « modele_documents ») ; sinon « La signature » et une ligne de points. */
 (() => {
@@ -207,11 +207,11 @@
     $t("#trWord").addEventListener("click", () => sortir(versWord));
     $t("#trPdf").addEventListener("click", () => sortir(versPdf));
     $t("#trExcel").addEventListener("click", () => sortir(versExcel));
-    $t("#trTxt").addEventListener("click", () => sortir(versTxt));   // v1035
-    $t("#trModeleDoc").addEventListener("change", signVisible);   // v1037
+    $t("#trTxt").addEventListener("click", () => sortir(versTxt));   // v1037
+    $t("#trModeleDoc").addEventListener("change", signVisible);   // v1039
     $t("#trSignGarder").addEventListener("click", signGarder);
     signLire();
-    { const sel = $t("#trPresentation");   // v1035 : le choix est gardé sur l’appareil (pas sur un téléphone prêté)
+    { const sel = $t("#trPresentation");   // v1037 : le choix est gardé sur l’appareil (pas sur un téléphone prêté)
       try { const v = localStorage.getItem(CLE_PRES); if (v && [...sel.options].some((o) => o.value === v)) sel.value = v; } catch (e) { /* rien */ }
       sel.addEventListener("change", () => { try { if (!(typeof PAS_A_MOI === "function" && PAS_A_MOI())) localStorage.setItem(CLE_PRES, sel.value); } catch (e) { /* rien */ } }); }
     $t("#trWhatsapp").addEventListener("click", whatsapp);
@@ -279,7 +279,7 @@
   }
 
   function majBoutons() {
-    { const g = $t("#trSignGarder"); if (g) g.hidden = !admin(); signVisible(); }   // v1037
+    { const g = $t("#trSignGarder"); if (g) g.hidden = !admin(); signVisible(); }   // v1039
     const t = ($t("#trTexte") || {}).value || "";
     const n = (t.match(/\S+/g) || []).length;
     const c = $t("#trCompte");
@@ -819,7 +819,7 @@
     // une ligne du texte peut donner plusieurs morceaux (mots surlignés) : le saut de ligne va sur le premier
     const run = (s, o) => { const mc = morceauxDe(String(s)); if (mc.length < 2 && !(mc[0] && mc[0][1])) return run1(s, o); return mc.map(([x, d], k) => run1(x, { ...(o || {}), ...(k && o && o.break ? { break: 0 } : {}), ...(d ? { highlight: "yellow" } : {}) })); };
     const runs = (l) => [].concat(...l);
-    const C = cadre(), titre = C ? C.titre : titreActuel();   // v1036
+    const C = cadre(), titre = C ? C.titre : titreActuel();   // v1038
     const pl = (o) => new D.Paragraph({ alignment: o.al === "d" ? D.AlignmentType.RIGHT : o.al === "c" ? D.AlignmentType.CENTER : D.AlignmentType.LEFT, spacing: { after: 60 }, children: o.t ? [run1(o.t, { bold: !!o.gras, italics: !!o.ital })] : [] });
     const enfants = titre == null ? [] : [new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, alignment: C && C.centre ? D.AlignmentType.CENTER : D.AlignmentType.LEFT, children: [run1(titre, { bold: true, size: 32 })], spacing: { after: 240 } })];
     if (C) C.avant.forEach((o) => enfants.push(pl(o)));
@@ -835,7 +835,7 @@
     if (!(C && C.sansMention)) enfants.push(new D.Paragraph({ spacing: { before: 360 }, children: [run1(mention(), { italics: true, size: 18, color: "777777" })] }));
     const proprietes = large ? { page: { size: { orientation: D.PageOrientation.LANDSCAPE } } } : {};
     const section = { properties: proprietes, children: enfants };
-    if (presentation() === "seminaire") {   // v1035
+    if (presentation() === "seminaire") {   // v1037
       section.headers = { default: new D.Header({ children: [
         new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [run1(ENTETE[0], { bold: true, size: 22, color: "1F3A6E" })] }),
         new D.Paragraph({ alignment: D.AlignmentType.CENTER, border: { bottom: { style: D.BorderStyle.SINGLE, size: 6, color: "B08D3C", space: 4 } }, children: [run1(ENTETE[1], { size: 16, color: "555555" })] }),
@@ -898,19 +898,19 @@
     }
   }
 
-  /* v1035 : la présentation des fichiers. « Avec l’en-tête du Séminaire » : le nom et l’adresse du Séminaire en haut
+  /* v1037 : la présentation des fichiers. « Avec l’en-tête du Séminaire » : le nom et l’adresse du Séminaire en haut
      de chaque page, un trait, et le numéro de page en bas (Word et PDF). */
   const CLE_PRES = "gstf-tr-presentation";
   const ENTETE = ["Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus", "Faliarivo - Ambanidia · Lot VB 5 bis · 101 Antananarivo · Madagascar"];
-  /* v1036 : un modèle choisi met aussi l’en-tête du Séminaire */
+  /* v1038 : un modèle choisi met aussi l’en-tête du Séminaire */
   const presentation = () => ((($t("#trPresentation") || {}).value === "seminaire" || modeleDoc() !== "aucun") ? "seminaire" : "simple");
 
-  /* v1036 : les modèles de document. Le texte reste le même ; le modèle ajoute ce qui l’entoure :
+  /* v1038 : les modèles de document. Le texte reste le même ; le modèle ajoute ce qui l’entoure :
      lieu et date, objet, cases à remplir, bloc de signature. Lettre et attestation : sans la mention « transcription
      automatique » (ce sont des documents à signer, relus par celui qui les signe). */
   const MODELES_DOC = ["aucun", "lettre", "compte_rendu", "homelie", "attestation"];
   const modeleDoc = () => { const v = ($t("#trModeleDoc") || {}).value; return MODELES_DOC.includes(v) ? v : "aucun"; };
-  /* v1037 : le signataire, sa fonction et le lieu : écrits sur la page (lettre, attestation), proposés d’après
+  /* v1039 : le signataire, sa fonction et le lieu : écrits sur la page (lettre, attestation), proposés d’après
      le réglage « modele_documents » que l’administration garde par défaut pour tous (table reglages). */
   const SIGN_DEFAUT = { nom: "", fonction: "", lieu: "Faliarivo" };
   const SIGN = new Proxy({}, { get: (_, k) => { const ch = { nom: "#trSignNom", fonction: "#trSignFonction", lieu: "#trSignLieu" }[k]; const v = ch && ($t(ch) || {}).value; return String(v || "").trim() || SIGN_DEFAUT[k] || ""; } });
@@ -942,7 +942,7 @@
     return null;
   }
 
-  /* v1035 : le texte seul, en .txt (Bloc-notes, LibreOffice, vieux ordinateurs) ; les fins de ligne de Windows */
+  /* v1037 : le texte seul, en .txt (Bloc-notes, LibreOffice, vieux ordinateurs) ; les fins de ligne de Windows */
   async function versTxt() {
     const t = (titreActuel() + "\n\n" + texteActuel().replace(/\[\?\]/g, "") + "\n\n" + mention() + "\n").replace(/\r?\n/g, "\r\n");
     return [nomFichier() + ".txt", new Blob(["\ufeff" + t], { type: "text/plain;charset=utf-8" })];
@@ -972,7 +972,7 @@
     };
     const ligne = (s, police, taille, ecart, al) => {
       if (y - taille < M + 20) { page = doc.addPage([W, H]); y = H - M; }
-      const lg = al ? police.widthOfTextAtSize(sur(police, String(s).replace(/\[\?\]/g, "")), taille) : 0;   // v1036 : à droite ou au centre
+      const lg = al ? police.widthOfTextAtSize(sur(police, String(s).replace(/\[\?\]/g, "")), taille) : 0;   // v1038 : à droite ou au centre
       ecrire(s, al === "d" ? W - M - lg : al === "c" ? (W - lg) / 2 : M, y - taille, taille, police);
       y -= ecart;
     };
@@ -990,7 +990,7 @@
       out.push(c);
       return out;
     };
-    const C = cadre(), titre = C ? C.titre : titreActuel();   // v1036
+    const C = cadre(), titre = C ? C.titre : titreActuel();   // v1038
     const lignesCadre = (l) => l.forEach((o) => { if (!o.t) { y -= 10; return; } const po = o.gras ? fg : o.ital ? fi : f; coupe(o.t, po, 11.5).forEach((x) => ligne(x, po, 11.5, 16, o.al)); });
     if (titre != null) coupe(titre, fg, 16).forEach((s) => ligne(s, fg, 16, 21, C && C.centre ? "c" : ""));
     if (C) { y -= 6; lignesCadre(C.avant); }
@@ -1020,7 +1020,7 @@
     if (!(C && C.sansMention)) coupe(mention(), fi, 9).forEach((s) => ligne(s, fi, 9, 12));
     const pages = doc.getPages();
     pages.forEach((p, i) => { if (pages.length > 1) p.drawText(`${i + 1} / ${pages.length}`, { x: W / 2 - 10, y: M / 2, size: 9, font: f, color: rgb(0.45, 0.45, 0.45) }); });
-    if (presentation() === "seminaire") pages.forEach((p) => {   // v1035 : l’en-tête du Séminaire, dans la marge du haut
+    if (presentation() === "seminaire") pages.forEach((p) => {   // v1037 : l’en-tête du Séminaire, dans la marge du haut
       const t0 = sur(fg, ENTETE[0]), t1 = sur(f, ENTETE[1]), l0 = fg.widthOfTextAtSize(t0, 10.5), l1 = f.widthOfTextAtSize(t1, 8.5);
       p.drawText(t0, { x: (W - l0) / 2, y: H - M * 0.42, size: 10.5, font: fg, color: rgb(0.12, 0.23, 0.43) });
       p.drawText(t1, { x: (W - l1) / 2, y: H - M * 0.42 - 12, size: 8.5, font: f, color: rgb(0.35, 0.35, 0.35) });

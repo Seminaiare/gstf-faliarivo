@@ -1,5 +1,6 @@
 /* GSTF : ouvrier de l’onglet « Transcription » (v947 ; v955 : langue reconnue toute seule, versions et empreintes vérifiées ;
-   v1032 : chaque erreur dit son étape et sa vraie cause ; un seul fil quand le site n’est pas isolé).
+   v1032 : chaque erreur dit son étape et sa vraie cause ; un seul fil quand le site n’est pas isolé ;
+   v1040 : plus de boucles « stessa stessa… » : le modèle ne répète pas 5 mots, et une boucle restante est réduite et marquée [?]).
    Il tourne à part de la page (Web Worker de type module), pour que la page reste fluide pendant l’écoute.
    - Le moteur (Transformers.js 4.3.2) et le modèle Whisper choisi sont téléchargés une seule fois,
      puis gardés par le navigateur (cache) : les fois suivantes, tout se fait sans les retélécharger.
@@ -124,6 +125,30 @@ async function preparer(cle) {
   etape = "écoute";
 }
 
+/* v1040 : une boucle de Whisper (« stessa stessa stessa… ») : un même mot ou un même groupe de mots répété
+   au moins 4 fois de suite (3 fois pour un groupe de 3 mots ou plus) ne garde qu’un exemplaire, suivi de « [?] »,
+   pour qu’on aille écouter ce passage. Une répétition normale (« saint, saint, saint ») est gardée : 3 fois au plus. */
+function sansBoucles(texte) {
+  const m = String(texte || "").split(/\s+/).filter(Boolean);
+  const cle = (x) => x.toLowerCase().replace(/[^\p{L}\p{N}']/gu, "");
+  const out = [];
+  let i = 0;
+  while (i < m.length) {
+    let fait = false;
+    for (let n = 1; n <= 6 && !fait; n++) {
+      const min = n >= 3 ? 3 : 4;
+      if (i + n * min > m.length) continue;
+      const g = m.slice(i, i + n).map(cle).join(" ");
+      if (!g.replace(/ /g, "")) continue;
+      let k = 1;
+      while (i + (k + 1) * n <= m.length && m.slice(i + k * n, i + (k + 1) * n).map(cle).join(" ") === g) k++;
+      if (k >= min) { const garde = m.slice(i, i + n); garde[garde.length - 1] = garde[garde.length - 1].replace(/\[\?\]$/, "") + "[?]"; out.push(...garde); i += k * n; fait = true; }
+    }
+    if (!fait) { out.push(m[i]); i++; }
+  }
+  return out.join(" ");
+}
+
 /* La langue parlée : un seul pas du modèle après « début », limité à nos langues. */
 async function detecterLangue(son) {
   const feats = await ecoute.processor(son.subarray(0, 16000 * 30));
@@ -152,12 +177,12 @@ self.onmessage = async (ev) => {
       langue = l.code;
       self.postMessage({ type: "langue", code: l.code, p: l.p, probs: l.probs });
     }
-    const options = { task: "transcribe" }; // morceaux de 28 s au plus, déjà coupés par la page sur un silence
+    const options = { task: "transcribe", no_repeat_ngram_size: 5 }; // morceaux de 28 s au plus, déjà coupés par la page sur un silence ; v1040 : pas de boucle de 5 mots
     if (LANGUES[langue]) options.language = LANGUES[langue];
     for (let i = 0; i < morceaux.length; i++) {
       etape = "écoute du morceau " + (i + 1) + " sur " + morceaux.length;
       const r = await ecoute(morceaux[i], options);
-      const texte = String((r && r.text) || "").replace(/\s+/g, " ").trim();
+      const texte = sansBoucles(String((r && r.text) || "").replace(/\s+/g, " ").trim());   // v1040
       self.postMessage({ type: "morceau", i, n: morceaux.length, texte });
     }
     self.postMessage({ type: "fini" });
