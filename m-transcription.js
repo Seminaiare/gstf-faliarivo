@@ -27,7 +27,10 @@
    - PDF avec texte : lignes, paragraphes et tableaux refaits d’après la position des mots (pageStructuree) ;
      une fiche de notes garde ses colonnes, et ses cases vides. Une marque « --- page 2 --- » sépare les pages :
      le Word et le PDF recommencent une page à cet endroit.
-   - « ci- / dessous » coupé en fin de ligne redevient « ci-dessous » (avant : « cidessous »). */
+   - « ci- / dessous » coupé en fin de ligne redevient « ci-dessous » (avant : « cidessous »).
+   v1035 :
+   - « Présentation des fichiers Word et PDF » : simple, ou avec l’en-tête du Séminaire (nom, adresse, trait doré,
+     numéro de page) ; le choix est gardé sur l’appareil. Nouveau bouton « Texte (.txt) ». */
 (() => {
   "use strict";
   const CLE_LOCAL = "gstf-transcriptions";
@@ -141,11 +144,15 @@
             <textarea class="field tr-texte" id="trTexte" rows="16" placeholder="Le texte apparaîtra ici. Vous pouvez aussi l’écrire ou le coller."></textarea>
           </label>
           <p class="text-xs text-muted mt-1" id="trCompte">0 mot</p>
+          <label class="text-sm block mt-3">Présentation des fichiers Word et PDF
+            <select class="field" id="trPresentation"><option value="simple">Simple</option><option value="seminaire">Avec l’en-tête du Séminaire</option></select>
+          </label>
           <div class="tr-boutons mt-3" id="trSorties">
             <button type="button" class="btn btn-sm" id="trCopier">📋 Copier</button>
             <button type="button" class="btn btn-sm" id="trWord">📄 Télécharger en Word</button>
             <button type="button" class="btn btn-sm" id="trPdf">📕 Télécharger en PDF</button>
             <button type="button" class="btn btn-sm" id="trExcel" hidden>📊 Télécharger en Excel</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="trTxt">📝 Texte (.txt)</button>
             <button type="button" class="btn btn-ghost btn-sm" id="trWhatsapp">💬 WhatsApp</button>
             <button type="button" class="btn btn-ghost btn-sm" id="trEmail">✉️ Email</button>
             <button type="button" class="btn btn-ghost btn-sm" id="trPartager" hidden>📤 Partager le PDF</button>
@@ -184,6 +191,10 @@
     $t("#trWord").addEventListener("click", () => sortir(versWord));
     $t("#trPdf").addEventListener("click", () => sortir(versPdf));
     $t("#trExcel").addEventListener("click", () => sortir(versExcel));
+    $t("#trTxt").addEventListener("click", () => sortir(versTxt));   // v1035
+    { const sel = $t("#trPresentation");   // v1035 : le choix est gardé sur l’appareil (pas sur un téléphone prêté)
+      try { const v = localStorage.getItem(CLE_PRES); if (v && [...sel.options].some((o) => o.value === v)) sel.value = v; } catch (e) { /* rien */ }
+      sel.addEventListener("change", () => { try { if (!(typeof PAS_A_MOI === "function" && PAS_A_MOI())) localStorage.setItem(CLE_PRES, sel.value); } catch (e) { /* rien */ } }); }
     $t("#trWhatsapp").addEventListener("click", whatsapp);
     $t("#trEmail").addEventListener("click", email);
     $t("#trPartager").addEventListener("click", partager);
@@ -799,7 +810,15 @@
     if (aDouteux(t)) enfants.push(new D.Paragraph({ spacing: { before: 240 }, children: [run1(LEGENDE, { size: 18, highlight: "yellow" })] }));
     enfants.push(new D.Paragraph({ spacing: { before: 360 }, children: [run1(mention(), { italics: true, size: 18, color: "777777" })] }));
     const proprietes = large ? { page: { size: { orientation: D.PageOrientation.LANDSCAPE } } } : {};
-    const doc = new D.Document({ creator: "Grand Séminaire de Faliarivo", title: titreActuel(), sections: [{ properties: proprietes, children: enfants }] });
+    const section = { properties: proprietes, children: enfants };
+    if (presentation() === "seminaire") {   // v1035
+      section.headers = { default: new D.Header({ children: [
+        new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [run1(ENTETE[0], { bold: true, size: 22, color: "1F3A6E" })] }),
+        new D.Paragraph({ alignment: D.AlignmentType.CENTER, border: { bottom: { style: D.BorderStyle.SINGLE, size: 6, color: "B08D3C", space: 4 } }, children: [run1(ENTETE[1], { size: 16, color: "555555" })] }),
+      ] }) };
+      section.footers = { default: new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.TextRun({ font: "Calibri", size: 16, color: "777777", children: ["Page ", D.PageNumber.CURRENT, " / ", D.PageNumber.TOTAL_PAGES] })] })] }) };
+    }
+    const doc = new D.Document({ creator: "Grand Séminaire de Faliarivo", title: titreActuel(), sections: [section] });
     return [nomFichier() + ".docx", await D.Packer.toBlob(doc)];
   }
 
@@ -853,6 +872,18 @@
     } catch (e) {
       toast("Répartition des TP", "Ouvrez Administration › Année › Travaux pratiques, puis « Lire une feuille » avec la même photo.", "warn");
     }
+  }
+
+  /* v1035 : la présentation des fichiers. « Avec l’en-tête du Séminaire » : le nom et l’adresse du Séminaire en haut
+     de chaque page, un trait, et le numéro de page en bas (Word et PDF). */
+  const CLE_PRES = "gstf-tr-presentation";
+  const ENTETE = ["Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus", "Faliarivo - Ambanidia · Lot VB 5 bis · 101 Antananarivo · Madagascar"];
+  const presentation = () => (($t("#trPresentation") || {}).value === "seminaire" ? "seminaire" : "simple");
+
+  /* v1035 : le texte seul, en .txt (Bloc-notes, LibreOffice, vieux ordinateurs) ; les fins de ligne de Windows */
+  async function versTxt() {
+    const t = (titreActuel() + "\n\n" + texteActuel().replace(/\[\?\]/g, "") + "\n\n" + mention() + "\n").replace(/\r?\n/g, "\r\n");
+    return [nomFichier() + ".txt", new Blob(["\ufeff" + t], { type: "text/plain;charset=utf-8" })];
   }
 
   const mention = () => `Transcription du ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}, faite sur le site du Grand Séminaire de Faliarivo. À relire avant tout usage.`;
@@ -922,6 +953,12 @@
     coupe(mention(), fi, 9).forEach((s) => ligne(s, fi, 9, 12));
     const pages = doc.getPages();
     pages.forEach((p, i) => { if (pages.length > 1) p.drawText(`${i + 1} / ${pages.length}`, { x: W / 2 - 10, y: M / 2, size: 9, font: f, color: rgb(0.45, 0.45, 0.45) }); });
+    if (presentation() === "seminaire") pages.forEach((p) => {   // v1035 : l’en-tête du Séminaire, dans la marge du haut
+      const t0 = sur(fg, ENTETE[0]), t1 = sur(f, ENTETE[1]), l0 = fg.widthOfTextAtSize(t0, 10.5), l1 = f.widthOfTextAtSize(t1, 8.5);
+      p.drawText(t0, { x: (W - l0) / 2, y: H - M * 0.42, size: 10.5, font: fg, color: rgb(0.12, 0.23, 0.43) });
+      p.drawText(t1, { x: (W - l1) / 2, y: H - M * 0.42 - 12, size: 8.5, font: f, color: rgb(0.35, 0.35, 0.35) });
+      p.drawLine({ start: { x: M, y: H - M * 0.42 - 18 }, end: { x: W - M, y: H - M * 0.42 - 18 }, thickness: 0.8, color: rgb(0.69, 0.55, 0.24) });
+    });
     return [nomFichier() + ".pdf", new Blob([await doc.save()], { type: "application/pdf" })];
   }
 
