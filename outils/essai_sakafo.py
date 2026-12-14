@@ -71,6 +71,12 @@ with sync_playwright() as p:
     # billet perdu et billet vendu non payé
     pg.evaluate("()=>{const B=window.__DB.sakafo_billets;B.find(x=>x.numero===810).perdu=true;Object.assign(B.find(x=>x.numero===811),{vendu:true});return renderAdminSakafo()}")
     pg.wait_for_timeout(800)
+    # v1046 : impression, un seul #mCadre visible (sinon cadre doré et fondu crème perdus à l’impression)
+    pg.evaluate("()=>{try{localStorage.setItem('gstf-pdf-su','1')}catch{};window.print=()=>{};return skImprimer(skMarRectos([1,2,3,4]))}")
+    pg.wait_for_timeout(1500)
+    n = pg.evaluate("()=>document.querySelectorAll('[id=mCadre]').length")
+    ok(n == 1, f"impression : {n} éléments #mCadre dans la page (il en faut 1, celui de la feuille imprimée)")
+    pg.evaluate("()=>{window.dispatchEvent(new Event('afterprint'));document.getElementById('printArea').innerHTML=''}")
     # contrôle à l’entrée
     pg.evaluate("()=>skEntree()")
     pg.wait_for_timeout(1200)
