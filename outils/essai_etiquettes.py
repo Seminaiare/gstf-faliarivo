@@ -18,6 +18,7 @@ Le site est servi en local avec la FAUSSE base (titres inventés) ; rien n'est l
      numéro, chacune avec son code QR « #etq=E… » et son numéro.
   G. (v1035) Titres illisibles (lecture ratée d’une couverture, ex. « _ _ w [ = alien A mi O ») : la fiche est « à revoir »,
      sans étiquette à titre ; les vrais titres (tomes, sigles, malgache, latin, années) ne le sont pas.
+  H. (v1036) « Tracer le contour » est décoché au départ (planches prédécoupées) : pas de trait ; coché, le choix reste gardé.
 Usage : python3 outils/essai_etiquettes.py [dossier du dépôt]"""
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
@@ -191,6 +192,20 @@ def essai_illisibles(pg):
         vus.append(f"étiquettes à titre : le titre illisible n’est pas imprimé (« {r['t']} »)")
 
 
+def essai_contour(pg):
+    pg.evaluate("() => { try { localStorage.removeItem('gstf-et-cadre'); } catch {} window.__imprime = null; BQ.sous = 'etiquettes'; renderGestionBiblio(); }")
+    attendre(pg, "() => !!document.querySelector('#etCadre')")
+    r1 = pg.evaluate("() => document.querySelector('#etCadre').checked")
+    pg.evaluate("() => { const c = document.querySelector('#etCadre'); c.checked = true; c.dispatchEvent(new Event('change')); BQ.sous = 'etiquettes'; renderGestionBiblio(); }")
+    attendre(pg, "() => !!document.querySelector('#etCadre')")
+    r2 = pg.evaluate("() => document.querySelector('#etCadre').checked")
+    pg.evaluate("() => { const c = document.querySelector('#etCadre'); c.checked = false; c.dispatchEvent(new Event('change')); }")
+    if r1 or not r2:
+        pb.append(f"H. contour : décoché au départ {not r1}, choix gardé {r2}")
+    else:
+        vus.append("contour : décoché au départ, le choix « coché » est gardé sur l’appareil")
+
+
 def essai():
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -203,7 +218,7 @@ def essai():
         pg.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
         pg.wait_for_timeout(1800)
         pg.evaluate(DONNEES)
-        for f in (essai_codes, essai_classer, essai_etudiant, essai_relier, essai_pret, essai_planches, essai_illisibles):
+        for f in (essai_codes, essai_classer, essai_etudiant, essai_relier, essai_pret, essai_planches, essai_illisibles, essai_contour):
             try:
                 f(pg)
             except Exception as e:
