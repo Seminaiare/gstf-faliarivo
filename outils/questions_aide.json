@@ -8327,6 +8327,38 @@
     "Imprimer une fiche de notes vierge (à remplir à la main, puis lue par le site)"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "insérer les fiches de présence du jour",
+   "attendu": [
+    "Insérer les fiches de présence du jour : toutes d’un coup, appels enregistrés en un seul clic"
+   ],
+   "source": "v1050 · fiches de présence du jour, 14 décembre 2026"
+  },
+  {
+   "role": "a",
+   "q": "toutes les fiches de présence du jour d'un coup",
+   "attendu": [
+    "Insérer les fiches de présence du jour : toutes d’un coup, appels enregistrés en un seul clic"
+   ],
+   "source": "v1050 · fiches de présence du jour, 14 décembre 2026"
+  },
+  {
+   "role": "a",
+   "q": "enregistrer tous les appels du jour en un seul clic",
+   "attendu": [
+    "Insérer les fiches de présence du jour : toutes d’un coup, appels enregistrés en un seul clic"
+   ],
+   "source": "v1050 · fiches de présence du jour, 14 décembre 2026"
+  },
+  {
+   "role": "a",
+   "q": "insérer les fiches de présence d'aujourd'hui",
+   "attendu": [
+    "Insérer les fiches de présence du jour : toutes d’un coup, appels enregistrés en un seul clic"
+   ],
+   "source": "v1050 · fiches de présence du jour, 14 décembre 2026"
   }
  ],
  "detresse": [
