@@ -8295,6 +8295,38 @@
     "Fin de semestre : par où commencer ? Examens, notes, délibération et relevés, dans l’ordre"
    ],
    "source": "v1025 · démarches du Père Préfet, 13 décembre 2026"
+  },
+  {
+   "role": "a",
+   "q": "comment générer les fiches des notes pour S1?",
+   "attendu": [
+    "Imprimer une fiche de notes vierge (à remplir à la main, puis lue par le site)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "imprimer les fiches de notes du premier semestre",
+   "attendu": [
+    "Imprimer une fiche de notes vierge (à remplir à la main, puis lue par le site)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "fiche de notes S2",
+   "attendu": [
+    "Imprimer une fiche de notes vierge (à remplir à la main, puis lue par le site)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Comment générer les fiches de notes du 2e semestre ?",
+   "attendu": [
+    "Imprimer une fiche de notes vierge (à remplir à la main, puis lue par le site)"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
