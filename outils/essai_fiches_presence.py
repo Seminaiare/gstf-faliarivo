@@ -16,6 +16,16 @@ réduite comme une photo de téléphone et enregistrée en JPEG.
   E. Le résultat montre chaque fiche (✓ Appel enregistré), les absents par leur nom, et le bouton « Absent » d'une ligne
      à vérifier enregistre cette absence.
   F. Une photo sans tableau est signalée « illisible » ; rien n'est enregistré pour elle.
+  G. (v1053) En-tête illisible, un seul cours de la classe prévu ce jour-là : rien n'est enregistré d'office sous ce cours
+     (le 14 décembre, une fiche « Histoire des conciles » a été enregistrée comme « Français », seul cours prévu) ;
+     le résultat PROPOSE ce cours (présélectionné, sans bloquer) ; le Père Préfet confirme ou change, et l'appel est enregistré
+     sous la matière choisie.
+  H. (v1053) En-tête mal lu (« Meatisire des con ses ») et un AUTRE cours prévu ce jour-là : la matière lue l'emporte
+     sur l'emploi du temps (Histoire des conciles, pas Liturgie), et un nom court (« Latin ») ne gagne pas sur un débris.
+  J. (v1053, demande du Père Préfet) Chaque fiche du résultat a sa durée (2 h ou 4 h, d'après l'emploi du temps) ;
+     la changer enregistre la nouvelle durée de la séance.
+  I. (v1053) Un autre jour qu'aujourd'hui est écrit en clair (« …, pas aujourd'hui ») et demande confirmation : sans elle, rien n'est envoyé
+     (le 15 décembre, des fiches du 15 ont été enregistrées au 14, la case gardant le jour de l'envoi précédent).
 Usage : python3 outils/essai_fiches_presence.py [dossier du dépôt]"""
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
@@ -97,7 +107,44 @@ RUN = r"""async () => {
   const t0 = performance.now(); await fpEnvoyer([p2, p3, p4, p1], '2026-12-14', t => et.push(t), z);
   const avant = window.__envois.length, doutes = [...z.querySelectorAll('[data-fp-abs]')].map(b => b.dataset.fpAbs), bt = z.querySelector(`[data-fp-abs$=":${window.__attendu.barre}"]`); let clic = null;
   if (bt) { bt.click(); for (let i = 0; i < 30 && window.__envois.length === avant; i++) await new Promise(r => setTimeout(r, 100)); clic = {sur: bt.dataset.fpAbs, envoi: window.__envois[avant] || null}; }
-  return {ms: Math.round(performance.now() - t0), envois: window.__envois.slice(0, avant), clic, doutes, attendu: window.__attendu, texte: z.innerText, etats: et.slice(-3)};
+  const sd = z.querySelector('[data-fp-duree]'), j0 = window.__envois.length; let duree = null;
+  if (sd) { const opts = [...sd.options].map(o => o.value + (o.selected ? '*' : '')), fi = Number(sd.dataset.fpDuree); sd.value = sd.value === '4' ? '2' : '4'; sd.dispatchEvent(new Event('change'));
+    for (let i = 0; i < 30 && window.__envois.length === j0; i++) await new Promise(r => setTimeout(r, 100));
+    for (let i = 0; i < 50 && !window.__toasts.some(x => x.startsWith('Durée')); i++) await new Promise(r => setTimeout(r, 100));
+    const e = window.__envois[j0] || null, s = (window.__DB.seances || []).filter(x => e && x.cours_id === e.cid && x.date_seance === '2026-12-14');
+    duree = {opts, choisi: sd.value, envoi: e && {cid: e.cid, duree: e.duree, up: e.upPres.length, del: e.delPres.length}, seance: s.map(x => x.duree), texte: z.innerText.includes(Number(sd.value) + ' h')}; }
+  window.__envois.length = j0;
+  return {duree, ms: Math.round(performance.now() - t0), envois: window.__envois.slice(0, avant), clic, doutes, attendu: window.__attendu, texte: z.innerText, etats: et.slice(-3)};
+}"""
+
+
+RUN2 = r"""async () => {
+  const R = window.__DB.etudiants, T1 = R.filter(e => e.annee === 1).slice().sort(ordreFeuille);
+  EDT['2026-12-13'] = {y: {1: ['LTX'], 2: [], 3: []}};
+  // G : en-tête vide (ni matière ni professeur), seul cours prévu : Liturgie
+  const n0 = window.__envois.length, z = document.createElement('div'); document.body.appendChild(z);
+  const g1 = await dessiner(1, '', '', T1.slice(0, 17), [T1[4].id], [], false);
+  await fpEnvoyer([g1], '2026-12-13', () => {}, z);
+  const avantChoix = window.__envois.slice(n0), texteAvant = z.innerText, sel = z.querySelector('[data-fp-mat]'), ok = z.querySelector('[data-fp-matok]');
+  const options = sel ? [...sel.options].map(o => o.textContent) : [], desactive = ok ? ok.disabled : null, propose = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : null; let apres = null;
+  if (sel && ok) { sel.value = 'HCX'; sel.dispatchEvent(new Event('change')); ok.click(); for (let i = 0; i < 50 && window.__envois.length === n0; i++) await new Promise(r => setTimeout(r, 100)); apres = window.__envois.slice(n0); }
+  // H : en-tête mal lu, un autre cours prévu ce jour-là
+  const n1 = window.__envois.length, z2 = document.createElement('div'); document.body.appendChild(z2);
+  const h1 = await dessiner(1, 'Meatisire des con ses', 'P Atuten 8 API', T1.slice(0, 17), [], [], false);
+  await fpEnvoyer([h1], '2026-12-13', () => {}, z2);
+  return {avantChoix, options, desactive, propose, apres, texteAvant, texteG: z.innerText, H: window.__envois.slice(n1).map(e => C[e.cid] && C[e.cid].nom), texteH: z2.innerText};
+}"""
+
+
+RUN3 = r"""async () => {
+  const n0 = window.__envois.length; let demande = null; window.confirm = m => { demande = m; return false; };
+  fpOuvrir(); const d = [...document.querySelectorAll('dialog')].pop(), q = k => d.querySelector(`[data-fp="${k}"]`);
+  const auj = q('jourlib').textContent; const hier = parseIso(TODAY); hier.setDate(hier.getDate() - 1);
+  const h = hier.getFullYear() + '-' + String(hier.getMonth() + 1).padStart(2, '0') + '-' + String(hier.getDate()).padStart(2, '0');
+  q('date').value = h; q('date').dispatchEvent(new Event('change')); const autre = q('jourlib').textContent;
+  const f = await dessiner(2, 'Mariologie', 'P. Hery SOLOFO', window.__DB.etudiants.filter(e => e.annee === 2), [], [], false), dt = new DataTransfer(); dt.items.add(f);
+  q('photos').files = dt.files; q('photos').dispatchEvent(new Event('change')); q('envoyer').click(); await new Promise(r => setTimeout(r, 1500));
+  d.close(); return {auj, autre, demande, envois: window.__envois.length - n0};
 }"""
 
 
@@ -162,6 +209,35 @@ def essai():
             pb.append("F. la photo sans tableau n’est pas signalée illisible")
         else:
             vus.append(f"une photo sans tableau : « illisible », rien d’enregistré · durée totale {r['ms'] / 1000:.0f} s")
+        dj = r.get("duree")
+        if not dj or not dj["envoi"] or dj["envoi"]["duree"] != int(dj["choisi"]) or dj["envoi"]["up"] or dj["envoi"]["del"] or int(dj["choisi"]) != (dj["seance"] or [None])[-1]:
+            pb.append(f"J. changement de durée : {dj}")
+        else:
+            vus.append(f"durée de la fiche : choix 2 h / 4 h ({' '.join(dj['opts'])}) ; passée à {dj['choisi']} h → séance enregistrée à {dj['choisi']} h, sans toucher aux absences")
+        g = pg.evaluate(RUN2)
+        if g["avantChoix"]:
+            pb.append(f"G. en-tête illisible : appel enregistré sans choix de la matière ({[e['cid'] for e in g['avantChoix']]})")
+        elif "Matière à confirmer" not in g["texteAvant"] or "proposé" not in g["texteAvant"] or not g["options"] or g["desactive"] is not False or not (g["propose"] or "").startswith("Liturgie"):
+            pb.append(f"G. le résultat ne demande pas la matière : {g['texteAvant'][:300]} · options {g['options']} · bouton désactivé {g['desactive']} · proposé {g['propose']}")
+        elif not any("prévu ce jour" in o and "Liturgie" in o for o in g["options"]):
+            pb.append(f"G. le cours prévu ce jour n’est pas signalé dans la liste : {g['options']}")
+        elif not g["apres"] or [e["cid"] for e in g["apres"]] != ["HCX"] or len(g["apres"][0]["upPres"]) != 1:
+            pb.append(f"G. après le choix « Histoire des conciles » : {g['apres']}")
+        elif "Matière à confirmer" in g["texteG"] or "Appel enregistré" not in g["texteG"]:
+            pb.append("G. la demande de matière reste affichée après l’enregistrement")
+        else:
+            vus.append("en-tête illisible, un seul cours prévu (Liturgie) : rien d’enregistré d’office ; le résultat PROPOSE Liturgie (seul cours prévu ce jour), présélectionnée, bouton actif ; « Histoire des conciles » choisie à la place → l’appel est enregistré sous ce cours, avec son absent")
+        if g["H"] != ["Histoire des conciles"]:
+            pb.append(f"H. en-tête mal lu, autre cours prévu : enregistré sous {g['H']} (attendu Histoire des conciles) · {g['texteH'][:200]}")
+        else:
+            vus.append("en-tête mal lu « Meatisire des con ses », Liturgie prévue ce jour-là : enregistré sous « Histoire des conciles »")
+        i3 = pg.evaluate(RUN3)
+        if "aujourd" not in i3["auj"] or "pas aujourd" not in i3["autre"]:
+            pb.append(f"I. jour écrit en clair : « {i3['auj']} » puis « {i3['autre']} »")
+        elif not i3["demande"] or i3["envois"]:
+            pb.append(f"I. un autre jour qu’aujourd’hui : confirmation {i3['demande']!r}, envois sans confirmation {i3['envois']}")
+        else:
+            vus.append(f"jour d’hier choisi : « {i3['autre']} » ; « Envoyer » demande confirmation, et sans elle rien n’est enregistré")
         for x in err:
             pb.append(f"erreur JavaScript : {x[:200]}")
         b.close()

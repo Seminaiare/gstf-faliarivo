@@ -6544,24 +6544,39 @@ async function fpLirePage(c00,ROSTER,wk,prog){let c0=lfImage(c00,1600);const ang
   /* photo de mauvaise qualité (moins de la moitié des noms lus, ou plus d’un quart de cases vides) : aucune absence n’en est tirée, tout est « à vérifier » */
   const floue=G.size<.5*lignes.length||lignes.filter(l=>l.etat==="vide").length>.25*lignes.length;floue&&lignes.forEach(l=>{l.etat==="vide"&&(l.etat="floue")});
   return{annee,entete,lignes,lus:G.size,floue}}
-/* le cours de la fiche : la matière lue dans l’en-tête, le professeur, et les cours de cette classe ce jour-là (emploi du temps) */
+/* le cours de la fiche : la matière lue dans l’en-tête, le professeur, et les cours de cette classe ce jour-là (emploi du temps).
+   v1053 (15 décembre 2026) : la matière n’est plus jamais devinée d’après l’emploi du temps seul. Le 14 décembre, une fiche
+   « Histoire des conciles » à l’en-tête mal lu a été enregistrée comme « Français », seul cours de la 1re année prévu ce jour-là.
+   Le cours n’est retenu que si l’en-tête le désigne (matière ou professeur lus) avec une avance nette ; l’emploi du temps ne fait
+   que départager. Sinon { c:null, prop } : la page attend que le Père Préfet choisisse la matière dans le résultat. */
 function fpCours(an,ent,date){const L=Object.values(typeof C=="object"&&C||{}).filter(c=>Number(c.an)===an),jour=new Set(((EDT&&EDT[date]||{}).y||{})[an]||[]),
     m=FP.sans(ent.matiere).replace(/^MATI\w*\s*/,""),en=FP.sans(ent.enseignant).replace(/\bSEMESTRE.*$/,"");
-  const sc=c=>(m.length>=4?fpPartiel(m,FP.sans(c.nom)):0)+(jour.has(c.id)?.3:0)+(en.length>=4&&typeof profName=="function"?.3*fpPartiel(en,FP.sans(profName(c.prof))):0);
-  const R=L.map(c=>({c,s:sc(c)})).sort((a,b)=>b.s-a.s);if(R.length&&R[0].s>=.75&&(!R[1]||R[0].s-R[1].s>=.08))return R[0].c;
-  const J=L.filter(c=>jour.has(c.id));return!m&&J.length===1?J[0]:null}
+  /* un nom court (« Latin ») trouve toujours un morceau qui lui ressemble dans un long texte mal lu : sa ressemblance compte au prorata de la longueur couverte */
+  const mat=n=>m.length>=4?fpPartiel(m,n)*Math.min(1,(n.length+4)/m.length):0;
+  const R=L.map(c=>{const sm=mat(FP.sans(c.nom)),sp=en.length>=4&&typeof profName=="function"?fpPartiel(en,FP.sans(profName(c.prof))):0;
+    return{c,sm,sp,s:sm+.3*sp+(jour.has(c.id)?.15:0),n:FP.sans(c.nom)}}).sort((a,b)=>b.s-a.s),b=R[0],d=R.find(x=>b&&x.n!==b.n);
+  const sur=!!b&&(b.sm>=.55||b.sp>=.7)&&b.s>=.7&&(!d||b.s-d.s>=.12);
+  return{c:sur?b.c:null,prop:b&&(b.sm>=.4||b.sp>=.5)?b.c:null}}
+/* v1053 (demande du Père Préfet : « proposer ce qu’il ne sait pas sans bloquer ») : la matière proposée pour des pages à l’en-tête illisible */
+function fpProposition(g,fiches,date){const p=g.pages.map(p=>p.prop).find(Boolean);if(p)return{c:p,pourquoi:"d’après l’en-tête lu à moitié"};
+  const fait=new Set(fiches.filter(f=>f.annee===g.annee).map(f=>f.cours.id)),J=[...new Set(((EDT&&EDT[date]||{}).y||{})[g.annee]||[])].filter(id=>id&&C[id]&&!fait.has(id));
+  return J.length?{c:C[J[0]],pourquoi:J.length>1?"premier cours prévu ce jour qui n’a pas encore de fiche":"seul cours prévu ce jour qui n’a pas encore de fiche"}:null}
 const fpDuree=(c,date)=>{const n=EDT&&EDT[date]&&EDT[date].y&&EDT[date].y[c.an]?EDT[date].y[c.an].filter(x=>x===c.id).length:0;return n>=2?4:2};
 function fpOuvrir(){const d=document.createElement("dialog");d.className="sig-dlg";d.style.width="min(60rem,calc(100vw - 16px))";
   d.innerHTML=`<div class="p-5 flex flex-col gap-3"><h2 class="h2">📷 Fiches de présence du jour</h2>
     <p class="text-sm">Choisissez les photos de <b>toutes</b> les fiches de présence signées de la journée (toutes les classes, toutes les matières, les pages dans n’importe quel ordre), puis touchez « 📤 Envoyer ». Le site reconnaît chaque fiche, lit chaque ligne et enregistre l’appel de chaque cours.</p>
     <p class="text-xs text-muted">Pour une bonne lecture : la feuille posée à plat sur une table, entière, photographiée d’en haut, sans ombre.</p>
-    <div class="flex flex-wrap gap-3 items-end"><label class="text-sm"><span class="block font-semibold mb-1">Jour des séances</span><input type="date" class="field" data-fp="date" value="${esc(TODAY)}" max="${esc(TODAY)}"></label>
+    <div class="flex flex-wrap gap-3 items-end"><label class="text-sm"><span class="block font-semibold mb-1">Jour des séances</span><input type="date" class="field" data-fp="date" value="${esc(TODAY)}" max="${esc(TODAY)}"><span class="block text-xs mt-1" data-fp="jourlib"></span></label>
       <label class="btn btn-ghost cursor-pointer">📷 Choisir les photos<input type="file" accept="image/*" multiple data-fp="photos" hidden></label><span class="text-sm" data-fp="nb"></span></div>
     <p class="text-sm" data-fp="etat" role="status" aria-live="polite"></p><div data-fp="res"></div>
     <div class="flex flex-wrap gap-2 justify-end"><button type="button" class="btn btn-ghost" data-fp="fermer">Fermer</button><button type="button" class="btn" data-fp="envoyer" disabled>📤 Envoyer</button></div></div>`;
   document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();const q=k=>d.querySelector(`[data-fp="${k}"]`);
-  q("fermer").onclick=()=>d.close();q("photos").onchange=()=>{const n=q("photos").files.length;q("nb").textContent=n?`${n} photo${n>1?"s":""}`:"";q("envoyer").disabled=!n};
+  q("fermer").onclick=()=>d.close();q("photos").onchange=()=>{const n=q("photos").files.length;q("nb").textContent=n?`${n} photo${n>1?"s":""}`:"";q("envoyer").disabled=!n;q("res").innerHTML="";q("etat").textContent=""};
+  /* v1053 : le jour des séances toujours écrit en clair ; un autre jour qu’aujourd’hui demande confirmation (le 15 décembre, des fiches
+     du 15 ont été enregistrées au 14 : la case gardait le jour de l’envoi précédent) */
+  const jl=()=>{const v=q("date").value||TODAY;q("jourlib").innerHTML=v===TODAY?`aujourd’hui, ${esc(fmtDate(v,{weekday:"long",day:"numeric",month:"long"}))}`:`<b style="color:var(--warn)">⚠️ ${esc(fmtDate(v,{weekday:"long",day:"numeric",month:"long"}))}, pas aujourd’hui</b>`};q("date").oninput=q("date").onchange=jl;jl();
   q("envoyer").onclick=async()=>{const F=[...q("photos").files],date=q("date").value||TODAY;if(!F.length)return;if(date>TODAY){toast("Jour à venir","L’appel se fait le jour de la séance.","warn");return}
+    if(date!==TODAY&&!confirm(`Enregistrer ces ${F.length} fiche(s) au ${fmtDate(date,{weekday:"long",day:"numeric",month:"long"})} ?\n\nCe n’est pas aujourd’hui : vérifiez que c’est bien la date écrite en bas des fiches.`))return;
     q("envoyer").disabled=!0;q("photos").disabled=!0;try{await fpEnvoyer(F,date,t=>{q("etat").textContent=t},q("res"))}catch(x){console.error("GSTF : fiches du jour",x);q("etat").textContent="⚠️ "+errText(x)}finally{q("photos").disabled=!1}}}
 async function fpEnvoyer(F,date,etat,zone){etat("Liste des séminaristes…");const{data:R0,error:x0}=await sb.from("etudiants").select("id, nom, prenoms, annee, numero, actif");if(x0)throw x0;
   const ROSTER=(R0||[]).filter(e=>e.actif!==!1&&e.annee!=null).map(e=>({...e,annee:Number(e.annee),_nom:FP.sans(e.nom),_pre:FP.sans(e.prenoms)}));
@@ -6572,36 +6587,60 @@ async function fpEnvoyer(F,date,etat,zone){etat("Liste des séminaristes…");co
         const p=await fpLirePage(c,ROSTER,wk,t=>etat(pre+t));p.photo=i+1;p.nom=F[i].name;pages.push(p)}catch(x){console.error("GSTF : photo",x);pages.push({photo:i+1,nom:F[i].name,erreur:"lecture"})}}}
   finally{await wk.terminate()}
   /* les fiches : une par cours (classe + matière) ; une page sans matière lue rejoint la fiche de sa classe dont elle complète les lignes */
-  const fiches=[],seules=[];pages.filter(p=>!p.erreur).forEach(p=>{p.cours=fpCours(p.annee,p.entete,date)});
+  const fiches=[],seules=[];pages.filter(p=>!p.erreur).forEach(p=>{const r=fpCours(p.annee,p.entete,date);p.cours=r.c;p.prop=r.prop});
   pages.filter(p=>!p.erreur&&p.cours).forEach(p=>{let f=fiches.find(f=>f.cours.id===p.cours.id);f||fiches.push(f={cours:p.cours,annee:p.annee,pages:[]});f.pages.push(p)});
-  pages.filter(p=>!p.erreur&&!p.cours).forEach(p=>{const ids=new Set(p.lignes.map(l=>l.e.id)),f=fiches.filter(f=>f.annee===p.annee&&!f.pages.some(o=>o.lignes.some(l=>ids.has(l.e.id))));f.length===1?f[0].pages.push(p):seules.push(p)});
-  /* enregistrement : chaque fiche, comme l’écran d’appel ; une case vide = absent ; une case signée efface une absence déjà notée ; le reste ne change pas */
-  for(const f of fiches){const c=f.cours,L=new Map;f.pages.forEach(p=>p.lignes.forEach(l=>{const v=L.get(l.e.id);(!v||v.etat==="doute"&&l.etat!=="doute")&&L.set(l.e.id,l)}));f.L=[...L.values()];
-    f.absents=f.L.filter(l=>l.etat==="vide");f.doutes=f.L.filter(l=>l.etat==="doute"||l.etat==="barre"||l.etat==="floue");f.floues=f.pages.filter(p=>p.floue).map(p=>p.photo);f.nonLus=ROSTER.filter(e=>e.annee===f.annee&&!L.has(e.id));f.duree=fpDuree(c,date);
-    etat("Enregistrement : "+c.nom+" ("+anLabel(f.annee)+")…");
-    const{data:ex}=await sb.from("presences").select("etudiant_id, statut").eq("cours_id",c.id).eq("date_seance",date).then(r=>r,()=>({data:[]})),deja=new Map((ex||[]).map(r=>[r.etudiant_id,r.statut]));
-    const up=f.absents.filter(l=>deja.get(l.e.id)!=="A").map(l=>({etudiant_id:l.e.id,cours_id:c.id,date_seance:date,statut:"A"})),del=f.L.filter(l=>l.etat==="signe"&&deja.get(l.e.id)==="A").map(l=>l.e.id);
-    const r=await rosterEnvoyer({cid:c.id,date,duree:f.duree,upPres:up,delPres:del,upNotes:[],delNotes:[]});
-    const s=await Promise.resolve(sb.from("seances").upsert({cours_id:c.id,date_seance:date,duree:f.duree,saisi_par:state.profil?state.profil.email||state.profil.id:null})).then(x=>x,x=>({error:x}));
-    f.erreur=r&&r.error?errText(r.error):s&&s.error&&!/seances|schema cache|relation/i.test(s.error.message||"")?errText(s.error):null}
-  etat("");fpResultat(zone,fiches,seules,pages.filter(p=>p.erreur),date)}
-function fpResultat(z,fiches,seules,ratees,date){const nm=e=>`<b>${esc(String(e.nom||"").toUpperCase())}</b> ${esc(e.prenoms||"")} <span class="text-xs text-muted">n° ${esc(String(e.numero??"—"))}</span>`,
+  pages.filter(p=>!p.erreur&&!p.cours).forEach(p=>{const ids=new Set(p.lignes.map(l=>l.e.id)),f=fiches.filter(f=>f.annee===p.annee&&!f.pages.some(o=>o.lignes.some(l=>ids.has(l.e.id))));f.length===1?(f[0].pages.push(p),(f[0].jointes=f[0].jointes||[]).push(p.photo)):seules.push(p)});
+  /* v1053 : les pages restées seules, réunies par classe (pages qui se complètent) ; rien n’est enregistré tant que la matière n’est pas choisie */
+  const attente=[];seules.forEach(p=>{const ids=new Set(p.lignes.map(l=>l.e.id)),g=attente.find(g=>g.annee===p.annee&&!g.pages.some(o=>o.lignes.some(l=>ids.has(l.e.id))));g?g.pages.push(p):attente.push({annee:p.annee,pages:[p]})});
+  for(const f of fiches){etat("Enregistrement : "+f.cours.nom+" ("+anLabel(f.annee)+")…");await fpEnregistrer(f,date,ROSTER)}
+  etat("");fpResultat(zone,fiches,attente,pages.filter(p=>p.erreur),date,ROSTER)}
+/* enregistrement d’une fiche, comme l’écran d’appel : une case vide = absent ; une case signée efface une absence déjà notée ; le reste ne change pas */
+async function fpEnregistrer(f,date,ROSTER){const c=f.cours,L=new Map;f.pages.forEach(p=>p.lignes.forEach(l=>{const v=L.get(l.e.id);(!v||v.etat==="doute"&&l.etat!=="doute")&&L.set(l.e.id,l)}));f.L=[...L.values()];
+  f.absents=f.L.filter(l=>l.etat==="vide");f.doutes=f.L.filter(l=>l.etat==="doute"||l.etat==="barre"||l.etat==="floue");f.floues=f.pages.filter(p=>p.floue).map(p=>p.photo);f.nonLus=ROSTER.filter(e=>e.annee===f.annee&&!L.has(e.id));f.duree=f.dureeChoisie||fpDuree(c,date);
+  const{data:ex}=await sb.from("presences").select("etudiant_id, statut").eq("cours_id",c.id).eq("date_seance",date).then(r=>r,()=>({data:[]})),deja=new Map((ex||[]).map(r=>[r.etudiant_id,r.statut]));
+  const up=f.absents.filter(l=>deja.get(l.e.id)!=="A").map(l=>({etudiant_id:l.e.id,cours_id:c.id,date_seance:date,statut:"A"})),del=f.L.filter(l=>l.etat==="signe"&&deja.get(l.e.id)==="A").map(l=>l.e.id);
+  const r=await rosterEnvoyer({cid:c.id,date,duree:f.duree,upPres:up,delPres:del,upNotes:[],delNotes:[]});
+  const s=await Promise.resolve(sb.from("seances").upsert({cours_id:c.id,date_seance:date,duree:f.duree,saisi_par:state.profil?state.profil.email||state.profil.id:null})).then(x=>x,x=>({error:x}));
+  f.erreur=r&&r.error?errText(r.error):s&&s.error&&!/seances|schema cache|relation/i.test(s.error.message||"")?errText(s.error):null}
+function fpResultat(z,fiches,attente,ratees,date,ROSTER){const nm=e=>`<b>${esc(String(e.nom||"").toUpperCase())}</b> ${esc(e.prenoms||"")} <span class="text-xs text-muted">n° ${esc(String(e.numero??"—"))}</span>`,
     ok=f=>!f.erreur&&!f.doutes.length&&f.nonLus.length<=2;
-  z.innerHTML=`<h3 class="font-semibold mb-2">Résultat du ${esc(fmtDate(date,{weekday:"long",day:"numeric",month:"long"}))} : ${Number(fiches.length)} fiche(s) enregistrée(s)</h3>
+  z.innerHTML=`<h3 class="font-semibold mb-2">Résultat du ${esc(fmtDate(date,{weekday:"long",day:"numeric",month:"long"}))} : ${Number(fiches.length)} fiche(s) enregistrée(s)${attente.length?` · ${Number(attente.length)} en attente de la matière`:""}</h3>
+    ${attente.length?`<div class="border rounded-lg p-3 mb-3" style="border-color:var(--warn)"><p class="text-sm mb-2"><b>⚠️ Matière à confirmer (${Number(attente.length)})</b> : l’en-tête de ces photos n’a pas pu être lu entièrement. Le site propose une matière ; vérifiez-la sur la fiche (changez-la si besoin), puis enregistrez. Les autres fiches sont déjà enregistrées.</p>
+      ${attente.map((g,k)=>{const jour=new Set(((EDT&&EDT[date]||{}).y||{})[g.annee]||[]),L=Object.values(typeof C=="object"&&C||{}).filter(c=>Number(c.an)===g.annee).sort((a,b)=>(jour.has(b.id)-jour.has(a.id))||String(a.nom).localeCompare(String(b.nom),"fr")),pp=fpProposition(g,fiches,date),pr=pp&&pp.c;
+        return`<div class="flex flex-wrap items-center gap-2 text-sm mb-2" data-fp-att="${Number(k)}"><span><b>${esc(anLabel(g.annee))}</b> · photo${g.pages.length>1?"s":""} ${g.pages.map(p=>`${Number(p.photo)}${p.nom?` (${esc(p.nom)})`:""}`).join(", ")}${pr?` <span class="text-xs text-muted">· proposé : « ${esc(pr.nom)} », ${esc(pp.pourquoi)}</span>`:""}</span>
+          <select class="field" data-fp-mat aria-label="Matière de la fiche" style="max-width:18rem"><option value="">Quelle matière ?</option>${L.map(c=>`<option value="${esc(c.id)}"${pr&&pr.id===c.id?" selected":""}>${esc(c.nom)}${jour.has(c.id)?" · prévu ce jour":""}</option>`).join("")}</select>
+          <select class="field" data-fp-hdur aria-label="Durée de la séance" style="max-width:7rem">${[2,4].map(h=>`<option value="${h}"${pr&&fpDuree(pr,date)===h?" selected":""}>${h} h</option>`).join("")}</select>
+          <button type="button" class="btn btn-sm" data-fp-matok${pr?"":" disabled"}>Enregistrer cet appel</button></div>`}).join("")}
+      ${attente.length>1&&attente.every(g=>fpProposition(g,fiches,date))?'<button type="button" class="btn btn-ghost btn-sm" data-fp-tout>✓ Enregistrer toutes les propositions</button>':""}</div>`:""}
     <div class="overflow-x-auto mb-3"><table class="w-full text-sm"><thead><tr><th class="text-left">Fiche</th><th>Pages</th><th>Lignes lues</th><th>Absents</th><th>À vérifier</th><th></th></tr></thead><tbody>
     ${fiches.map((f,i)=>`<tr><td>${ok(f)?"✅":"⚠️"} <b>${esc(anLabel(f.annee))}</b> · ${esc(f.cours.nom)}<span class="block text-xs text-muted">${esc(typeof profName=="function"?profName(f.cours.prof):"")} · ${Number(f.duree)} h</span></td>
       <td class="text-center">${Number(f.pages.length)}</td><td class="text-center">${Number(f.L.length)} sur ${Number(f.L.length+f.nonLus.length)}</td><td class="text-center">${Number(f.absents.length)}</td><td class="text-center">${Number(f.doutes.length)}</td>
       <td><button type="button" class="linkbtn text-xs" data-fp-voir="${Number(i)}">Détail</button></td></tr>`).join("")}</tbody></table></div>
     ${fiches.map((f,i)=>`<details class="border border-line rounded-lg p-3 mb-2" data-fp-det="${Number(i)}"${ok(f)?"":" open"}><summary class="font-semibold">${esc(anLabel(f.annee))} · ${esc(f.cours.nom)}</summary>
       ${f.erreur?`<p class="text-sm text-bad">⚠️ Enregistrement refusé : ${esc(f.erreur)}</p>`:'<p class="text-sm text-ok">✓ Appel enregistré : les absences partent vers « 🕘 Absences : motifs ».</p>'}
+      <label class="text-sm flex flex-wrap items-center gap-2 mt-1">Durée de la séance <select class="field" data-fp-duree="${Number(i)}" style="max-width:7rem"${f.erreur?" disabled":""}>${[2,4].map(h=>`<option value="${h}"${Number(f.duree)===h?" selected":""}>${h} h</option>`).join("")}</select><span class="text-xs text-muted">d’après l’emploi du temps ; changez-la si le cours a duré autrement</span></label>
+      ${f.jointes&&f.jointes.length?`<p class="text-xs text-warn mt-1">Photo${f.jointes.length>1?"s":""} ${f.jointes.map(Number).join(", ")} : en-tête illisible, ajoutée${f.jointes.length>1?"s":""} à cette fiche d’après les noms de la classe. Vérifiez que c’est bien la même matière.</p>`:""}
       <p class="text-sm mt-1"><b>Absents (${Number(f.absents.length)})</b> : ${f.absents.length?f.absents.map(l=>nm(l.e)).join(" · "):"aucun"}</p>
       ${f.floues.length?`<p class="text-sm text-warn mt-1">⚠️ Photo${f.floues.length>1?"s":""} ${f.floues.map(Number).join(", ")} trop floue${f.floues.length>1?"s":""} ou de travers : aucune absence n’en a été tirée. Reprenez la photo (feuille à plat, d’en haut, sans ombre) et envoyez-la de nouveau.</p>`:""}
       ${f.doutes.length?`<p class="text-sm mt-2"><b>À vérifier (${Number(f.doutes.length)})</b> : signature très pâle, ligne barrée ou photo floue. Non enregistrés comme absents ; touchez « Absent » si c’en est un.</p><ul class="flex flex-col gap-1 mt-1">${f.doutes.map(l=>`<li class="flex flex-wrap items-center gap-2 text-sm">${nm(l.e)} <span class="text-xs">${l.etat==="barre"?"ligne barrée":l.etat==="floue"?"photo floue":"signature pâle"}</span><img alt="" src="${esc(l.vignette||"")}" style="height:30px;max-width:100%;border:1px solid var(--line);border-radius:4px"><button type="button" class="btn btn-ghost btn-sm" data-fp-abs="${Number(i)}:${Number(l.e.id)}">Absent</button></li>`).join("")}</ul>`:""}
       ${f.nonLus.length?`<p class="text-xs text-muted mt-2">Non lus sur les photos, laissés tels quels (${Number(f.nonLus.length)}) : ${f.nonLus.slice(0,20).map(e=>esc(String(e.nom||"").toUpperCase())).join(", ")}${f.nonLus.length>20?"…":""}. S’ils étaient sur la fiche, reprenez la photo de cette page, ou faites l’appel de ce cours dans l’écran d’appel.</p>`:""}</details>`).join("")}
-    ${seules.length?`<p class="text-sm text-warn mt-2">⚠️ ${Number(seules.length)} photo(s) dont la matière n’a pas été reconnue (${seules.map(p=>`photo ${Number(p.photo)}, ${esc(anLabel(p.annee))}`).join(" ; ")}) : rien n’a été enregistré pour elles. Reprenez la photo en gardant l’en-tête (MATIÈRE, ENSEIGNANT) bien lisible.</p>`:""}
     ${ratees.length?`<p class="text-sm text-bad mt-2">⚠️ Photo(s) illisible(s) : ${ratees.map(p=>`photo ${Number(p.photo)} (${esc(p.nom||"")})`).join(", ")}. Posez la feuille à plat, entière, d’en haut, sans ombre, et reprenez la photo.</p>`:""}`;
   z.querySelectorAll("[data-fp-voir]").forEach(b=>b.onclick=()=>{const det=z.querySelector(`[data-fp-det="${b.dataset.fpVoir}"]`);det&&(det.open=!0,det.scrollIntoView({behavior:"smooth",block:"start"}))});
   z.querySelectorAll("[data-fp-abs]").forEach(b=>b.onclick=async()=>{const[i,id]=b.dataset.fpAbs.split(":").map(Number),f=fiches[i];b.disabled=!0;
     const r=await rosterEnvoyer({cid:f.cours.id,date,duree:f.duree,upPres:[{etudiant_id:id,cours_id:f.cours.id,date_seance:date,statut:"A"}],delPres:[],upNotes:[],delNotes:[]});
-    r&&r.error?(b.disabled=!1,toast("Absence non enregistrée",errText(r.error),"bad")):(b.textContent="✓ Absent",toast("Absence enregistrée",""))})}
+    r&&r.error?(b.disabled=!1,toast("Absence non enregistrée",errText(r.error),"bad")):(b.textContent="✓ Absent",toast("Absence enregistrée",""))});
+  /* v1053 (demande du Père Préfet) : 2 h ou 4 h, choisi dans le résultat ; la séance et les heures d’absence suivent */
+  z.querySelectorAll("[data-fp-duree]").forEach(sel=>sel.onchange=async()=>{const f=fiches[Number(sel.dataset.fpDuree)],h=Number(sel.value);if(!f)return;sel.disabled=!0;
+    const r=await rosterEnvoyer({cid:f.cours.id,date,duree:h,upPres:[],delPres:[],upNotes:[],delNotes:[]}),
+      s=await Promise.resolve(sb.from("seances").upsert({cours_id:f.cours.id,date_seance:date,duree:h,saisi_par:state.profil?state.profil.email||state.profil.id:null})).then(x=>x,x=>({error:x})),
+      e=r&&r.error?errText(r.error):s&&s.error&&!/seances|schema cache|relation/i.test(s.error.message||"")?errText(s.error):null;
+    sel.disabled=!1;e?(sel.value=String(f.duree),toast("Durée non enregistrée",e,"bad")):(f.duree=f.dureeChoisie=h,fpResultat(z,fiches,attente,ratees,date,ROSTER),toast("Durée enregistrée",f.cours.nom+" : "+h+" h"))});
+  {const t=z.querySelector("[data-fp-tout]");t&&(t.onclick=async()=>{t.disabled=!0;for(const g of attente.slice()){const c=(fpProposition(g,fiches,date)||{}).c;if(!c)continue;
+    let f=fiches.find(f=>f.cours.id===c.id);f?f.pages.push(...g.pages):fiches.push(f={cours:c,annee:g.annee,pages:g.pages.slice()});f.dureeChoisie=fpDuree(c,date);
+    try{await fpEnregistrer(f,date,ROSTER)}catch(x){f.erreur=errText(x)}attente=attente.filter(x=>x!==g)}fpResultat(z,fiches,attente,ratees,date,ROSTER);toast("Propositions enregistrées","Vérifiez chaque fiche dans le résultat.")})}
+  z.querySelectorAll("[data-fp-att]").forEach(w=>{const sel=w.querySelector("[data-fp-mat]"),ok=w.querySelector("[data-fp-matok]"),hd=w.querySelector("[data-fp-hdur]");sel.onchange=()=>{ok.disabled=!sel.value;C[sel.value]&&(hd.value=String(fpDuree(C[sel.value],date)))};ok.disabled=!sel.value;
+    ok.onclick=async()=>{const c=C[sel.value],g=attente[Number(w.dataset.fpAtt)];if(!c||!g)return;ok.disabled=sel.disabled=!0;ok.textContent="Enregistrement…";
+      let f=fiches.find(f=>f.cours.id===c.id);f?f.pages.push(...g.pages):fiches.push(f={cours:c,annee:g.annee,pages:g.pages.slice()});f.dureeChoisie=Number(hd.value)||2;
+      try{await fpEnregistrer(f,date,ROSTER)}catch(x){f.erreur=errText(x)}
+      fpResultat(z,fiches,attente.filter(x=>x!==g),ratees,date,ROSTER);f.erreur?toast("Appel non enregistré",f.erreur,"bad"):toast("Appel enregistré",c.nom)}})}
 document.addEventListener("click",ev=>{ev.target.closest("[data-fp-ouvrir]")&&fpOuvrir()});
