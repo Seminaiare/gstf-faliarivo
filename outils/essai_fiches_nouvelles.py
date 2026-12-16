@@ -789,9 +789,11 @@ def essai_afaire(pg, nom):
         (D.examens_calendrier = D.examens_calendrier || []).push({id: 9301, annee_academique: ANNEE, classe: 1, jour: j(7), intitule: 'Examen de latin'}, {id: 9302, annee_academique: ANNEE, classe: 1, jour: j(40), intitule: 'Examen lointain'});
         window.__RPC = {mes_prets: [{titre: 'Confessions', retour_prevu: j(-1), rendu_le: null}, {titre: 'Rendu', retour_prevu: j(-5), rendu_le: j(-4)}]};
         const p0 = state.profil; state.profil = {type: 'etudiant', id: 790, annee: 1, nom: 'AFAIRE', prenoms: 'Essai'};
+        // les consignes de TP laissées par essai_consignes (limite fixe au 15/12/2026) ne doivent pas changer ce compte selon le jour de l’essai
+        const cs = (D.reglages || []).filter(r => r.cle === 'tp_consignes_' + ANNEE); D.reglages = (D.reglages || []).filter(r => r.cle !== 'tp_consignes_' + ANNEE);
         const z = document.querySelector('#stuAFaire');
         try { await chargerMorceau('portail'); await renderStuAFaire(); return [...z.querySelectorAll('[data-afaire]')].map(b => b.textContent.replace(/\\s+/g, ' ').trim()); }
-        finally { state.profil = p0; delete window.__RPC; } }""")
+        finally { state.profil = p0; delete window.__RPC; D.reglages = D.reglages.concat(cs); } }""")
     t = " | ".join(r)
     for x in ["Dissertation Trinité", "Fiche de lecture", "Examen de latin", "Confessions"]:
         if x not in t:
