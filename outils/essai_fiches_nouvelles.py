@@ -53,7 +53,7 @@ dans la vraie base. Vérifie, sur téléphone et sur ordinateur, sans erreur Jav
   5. (v898) Portail Éducateurs › « Permission de sortie » : le cadre s’affiche (pas pour l’économe), recherche d’un nom,
      champs obligatoires et retour après la sortie, souche et permission sur la même feuille, permission vierge.
 Usage : python3 outils/essai_fiches_nouvelles.py [dossier du dépôt]"""
-import functools, http.server, os, sys, threading
+import functools, http.server, os, re, sys, threading
 from playwright.sync_api import sync_playwright
 
 RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
@@ -188,6 +188,14 @@ def essai_suivi(pg, nom):
     else:
         if g["701"][0] != "sansdir" or g["701"][1] != "valide" or g["702"][1] != "depose" or g["702"][3] != "refaire":
             pb.append(f"[{nom}] suivi : états faux : {g}")
+    # v1055 : le travail déposé s’ouvre et se télécharge depuis le tableau, sous un nom lisible
+    f = pg.evaluate("""() => { const o0 = window.ouvrirTravail, t0 = window.tpTelecharger, v = [];
+        window.ouvrirTravail = x => v.push(['ouvrir', x]); window.tpTelecharger = (x, n) => v.push(['dl', x, n]);
+        try { const b = [...document.querySelectorAll('dialog [data-tps-ouvrir]')], d = [...document.querySelectorAll('dialog [data-tps-dl]')];
+          b[0] && b[0].click(); d[0] && d[0].click(); return {n: b.length, nd: d.length, v, cell: b[0] ? b[0].closest('tr').dataset.tpsE : ''}; }
+        finally { window.ouvrirTravail = o0; window.tpTelecharger = t0; } }""")
+    if f["n"] != 1 or f["nd"] != 1 or f["cell"] != "702" or len(f["v"]) != 2 or f["v"][0] != ["ouvrir", "tp/x.pdf"] or f["v"][1][1] != "tp/x.pdf" or not re.search(r"^(n° \d+ )?[A-Z].* - Compte rendu\.pdf$", f["v"][1][2] or ""):
+        pb.append(f"[{nom}] suivi : « 📄 Ouvrir » / « ⬇ Télécharger » faux : {f}")
     st = pg.evaluate("document.querySelector('dialog [data-tps=\"stats\"]').textContent")
     if "Compte rendu : 0 sans directeur · 1 déposé(s) · 1 noté(s)" not in st:
         pb.append(f"[{nom}] suivi : chiffres faux : {st[:200]}")
