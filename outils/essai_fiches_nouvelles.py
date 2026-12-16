@@ -244,6 +244,25 @@ def essai_consignes(pg, nom):
         pb.append(f"[{nom}] consignes : l’étudiant ne voit pas la consigne dans « Mes travaux pratiques »")
     pg.evaluate("document.querySelector('#zTpEtu') && document.querySelector('#zTpEtu').remove()")
 
+def essai_recu(pg, nom):
+    """v1054 : accusé de réception : sous chaque travail déposé, la date et « 👁 Revoir le fichier déposé » ; sinon « 📭 Pas encore déposé »."""
+    r = pg.evaluate("""async () => { const D = window.__DB, p0 = state.profil, o0 = window.ouvrirTravail;
+        D.travaux_tp = D.travaux_tp.filter(x => x.etudiant_id !== 795).concat([
+          {id: 9501, etudiant_id: 795, annee: 1, annee_academique: ANNEE, case_tp: 'symposium', numero: null, sujet: 'Essai reçu', fichier: 'tp/795/123.pdf', remis_le: '2026-12-12', note: null, etat: 'rendu'},
+          {id: 9502, etudiant_id: 795, annee: 1, annee_academique: ANNEE, case_tp: 'cr', numero: null, sujet: 'Essai pas reçu', fichier: null, remis_le: null, note: null, etat: 'en_cours'}]);
+        TPD.parEtu = {}; state.profil = {type: 'etudiant', id: 795, annee: 1, nom: 'RECU', prenoms: 'Essai'};
+        const z = document.createElement('div'); z.id = 'zTpRecu'; document.body.appendChild(z); window.__OUV = [];
+        try { await chargerMorceau('portail'); await renderStuTpCases(z); window.ouvrirTravail = (f) => window.__OUV.push(f);
+          const recu = [...z.querySelectorAll('[data-stp-recu]')].map(x => x.textContent), pas = [...z.querySelectorAll('[data-stp-pasrecu]')].map(x => x.closest('li').querySelector('b').textContent);
+          const b = z.querySelector('[data-stp-voir]'); b && b.click(); return {recu, pas, ouv: window.__OUV}; }
+        finally { state.profil = p0; window.ouvrirTravail = o0; z.remove(); D.travaux_tp = D.travaux_tp.filter(x => x.etudiant_id !== 795); TPD.parEtu = {}; } }""")
+    if len(r["recu"]) != 1 or "Bien reçu par le site : déposé le 12 décembre 2026" not in r["recu"][0] or "Revoir le fichier déposé" not in r["recu"][0]:
+        pb.append(f"[{nom}] accusé de réception : la ligne « ✅ Bien reçu » est fausse : {r['recu']}")
+    if r["ouv"] != ["tp/795/123.pdf"]:
+        pb.append(f"[{nom}] accusé de réception : « 👁 Revoir le fichier déposé » n’ouvre pas le bon fichier : {r['ouv']}")
+    if not any("Compte rendu" in x for x in r["pas"]) or any("Symposium" in x for x in r["pas"]):
+        pb.append(f"[{nom}] accusé de réception : « 📭 Pas encore déposé » mal placé : {r['pas']}")
+
 def essai_directeur(pg, nom):
     pg.evaluate("""() => { window.__TPN = []; const r0 = sb.rpc.bind(sb); window.__rpc0 = r0;
         window.__TPM = [{id: 31, etudiant_id: 701, annee: 1, case_tp: 'matiere', numero: 1, sujet: 'La grâce', fichier: 'tp/701/a.pdf', remis_le: '2026-12-20', note: null, etat: 'rendu', nom: 'RAKOTO', prenoms: 'Jean', numero_etudiant: 4},
@@ -1163,6 +1182,7 @@ def essai(largeur, nom):
         essai_tp(pg, nom)
         essai_suivi(pg, nom)
         essai_consignes(pg, nom)
+        essai_recu(pg, nom)
         essai_afaire(pg, nom)
         essai_cloche(pg, nom)
         essai_jailu(pg, nom)
@@ -1203,7 +1223,7 @@ try:
 finally:
     srv.shutdown()
 lignes = ["## Fiches ajoutées le 9 décembre", ""]
-lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; consignes (fiche, étudiant, retard) ; saisie groupée des notes (seuls ses étudiants, 0 à 20, validé ou à refaire) ; le directeur note dans son portail ; répartition par cours (directeur, catégorie, 12 au plus, un TP par professeur) ; demandes des étudiants validées par le Préfet seul ; lecture d’une feuille (photo, PDF, Word, Excel) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
+lignes.append("- ✅ fiche de notes d’un directeur (ses étudiants cochés, enregistrés sur le relevé, notes ou à remplir) ; suivi des TP (états, chiffres, filtres, sans directeur, charge des directeurs) ; consignes (fiche, étudiant, retard) ; accusé de réception du TP (« ✅ Bien reçu », revoir le fichier, pas encore déposé) ; saisie groupée des notes (seuls ses étudiants, 0 à 20, validé ou à refaire) ; le directeur note dans son portail ; répartition par cours (directeur, catégorie, 12 au plus, un TP par professeur) ; demandes des étudiants validées par le Préfet seul ; lecture d’une feuille (photo, PDF, Word, Excel) ; factures émises (numéros jamais redonnés, pensions, montant en lettres, payée, annulée avec motif, vierge, lecture seule) ; bons de commande (numéros à part, livré, accord du Recteur au-dessus du seuil, vierge) ; procès-verbal de délibération (rang, mentions, statistiques, décision vide ou proposée) ; permission de sortie (souche et permission, contrôles, vierge) (téléphone et ordinateur)." if not pb else f"- ❌ {len(pb)} problème(s) :")
 lignes += [f"  - {x}" for x in pb]
 texte = "\n".join(lignes)
 print(texte)
