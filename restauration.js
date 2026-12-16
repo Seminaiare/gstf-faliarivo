@@ -15,7 +15,7 @@ truncate _gstf_r;
 ${u.map(([m,f])=>`insert into _gstf_r (ordre, t, d) values (${d++}, '${m}', $${o}$${f}$${o}$);`).join(`
 `)}
 do $gstf_r$
-declare r record; essai int; n bigint; c record;
+declare r record; essai int; n bigint; c record; cols text;
 begin
   for essai in 1..8 loop
     for r in select ordre, t, d from _gstf_r where not fait order by ordre loop
@@ -23,11 +23,14 @@ begin
         update _gstf_r set fait = true, erreur = 'table absente du site : ignorée' where ordre = r.ordre; continue;
       end if;
       begin
+        -- v1056 : les colonnes calculées (generated always as … stored, ex. edt_seances.jour) ne se recopient pas : PostgreSQL les recalcule (essai du 16 décembre 2026)
+        select string_agg(format('%I', a.attname), ', ' order by a.attnum) into cols from pg_attribute a
+          where a.attrelid = format('public.%I', r.t)::regclass and a.attnum > 0 and not a.attisdropped and a.attgenerated = '';
         execute format('alter table public.%I disable trigger user', r.t);
         if exists (select 1 from pg_index i where i.indrelid = format('public.%I', r.t)::regclass and (i.indisprimary or i.indisunique)) then
-          execute format('insert into public.%I overriding system value select * from json_populate_recordset(null::public.%I, $1) on conflict do nothing', r.t, r.t) using r.d;
+          execute format('insert into public.%I (%s) overriding system value select %s from json_populate_recordset(null::public.%I, $1) on conflict do nothing', r.t, cols, cols, r.t) using r.d;
         else   -- v528 : table sans clé : seulement les lignes qui n'y sont pas déjà (on peut relancer sans doublon)
-          execute format('insert into public.%I overriding system value select * from json_populate_recordset(null::public.%I, $1) x where not exists (select 1 from public.%I y where to_jsonb(y) = to_jsonb(x))', r.t, r.t, r.t) using r.d;
+          execute format('insert into public.%I (%s) overriding system value select %s from json_populate_recordset(null::public.%I, $1) x where not exists (select 1 from public.%I y where to_jsonb(y) = to_jsonb(x))', r.t, cols, cols, r.t, r.t) using r.d;
         end if;
         get diagnostics n = row_count;
         execute format('alter table public.%I enable trigger user', r.t);
