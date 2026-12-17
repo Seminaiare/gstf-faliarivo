@@ -1,4 +1,12 @@
 // Fausse base Supabase pour le banc d'essai Master II : renvoie des données d'exemple
+/* v1057 : HORLOGE DES ESSAIS. Les essais contiennent des dates écrites en dur (décembre 2026, janvier 2027). Avec la
+   vraie date, elles devenaient « passées » une à une et le garde-fou rougissait sans que le site ait changé (16 et 17/12).
+   Ici, la page croit toujours être le jeudi 17 décembre 2026 à 10 h (Madagascar) ; le temps s'écoule normalement à partir
+   de là. Un essai peut choisir un autre moment avec window.__HORLOGE_ESSAI (texte ISO) avant ce fichier.
+   La même date figée est lue par les essais Python (HORLOGE_ESSAI ci-dessous) : ne pas la changer sans relancer tout. */
+(()=>{const HORLOGE_ESSAI="2026-12-17T07:00:00Z";if(window.__HORLOGE_REELLE)return;const R=Date,dec=R.parse(window.__HORLOGE_ESSAI||HORLOGE_ESSAI)-R.now();
+ function D(...a){if(!new.target)return new R(R.now()+dec).toString();return a.length?new R(...a):new R(R.now()+dec)}
+ D.prototype=R.prototype;Object.setPrototypeOf(D,R);D.now=()=>R.now()+dec;D.parse=R.parse;D.UTC=R.UTC;window.Date=D})();
 (()=>{
 const J=(d)=>new Date(Date.now()-d*864e5).toISOString();
 /* v826 : gabarits des fiches réservées de l’Aide (titre, rôles, mots-clés, écran, générateurs), SANS le texte des réponses,

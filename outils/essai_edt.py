@@ -19,8 +19,10 @@ Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'e
 Usage : python3 outils/essai_edt.py .
 """
 import datetime, functools, http.server, os, sys, threading
-# v1057 : conflit à venir calculé (avant : 16/12/2026 fixe, devenu « passé » le 17/12 → garde-fou rouge)
-_CF = datetime.date.today() + datetime.timedelta(days=21)
+# v1057 : conflit à venir, 21 jours après le jour de l'horloge des essais (fausse_base_essai.js, HORLOGE_ESSAI)
+import re as _re
+_HE = _re.search(r'HORLOGE_ESSAI="(\d{4}-\d\d-\d\d)', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fausse_base_essai.js"), encoding="utf-8").read()).group(1)
+_CF = datetime.date.fromisoformat(_HE) + datetime.timedelta(days=21)
 CONFLIT_J, CONFLIT_LUNDI = _CF.isoformat(), (_CF - datetime.timedelta(days=_CF.weekday())).isoformat()
 from playwright.sync_api import sync_playwright
 
