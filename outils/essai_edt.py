@@ -18,7 +18,10 @@ Le site est servi en local avec la FAUSSE base (fausse_base_essai.js) : rien n'e
     gestes de l'administration ; comparaison base / site identique sur le prévu.
 Usage : python3 outils/essai_edt.py .
 """
-import functools, http.server, os, sys, threading
+import datetime, functools, http.server, os, sys, threading
+# v1057 : conflit à venir calculé (avant : 16/12/2026 fixe, devenu « passé » le 17/12 → garde-fou rouge)
+_CF = datetime.date.today() + datetime.timedelta(days=21)
+CONFLIT_J, CONFLIT_LUNDI = _CF.isoformat(), (_CF - datetime.timedelta(days=_CF.weekday())).isoformat()
 from playwright.sync_api import sync_playwright
 
 RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
@@ -128,7 +131,7 @@ def essai(largeur, nom):
               : n==='edt_semaine' ? {data:lignes, error:null}
               : n==='edt_mes_changements' ? {data:[{id:1, titre:'Cours annulé', message:'Livres historiques du 07/12 — Professeur malade', classe:1, du_jour:false}], error:null}
               : n==='edt_etat' ? {data:{bloquants:1, avertissements:1, rattrapages_a_placer:2, lignes:[
-                  {gravite:'bloquant', regle:'professeur_double', message:'P. Abdon RAFIDISON : deux cours au même moment', jour:'2026-12-16', classe:1},
+                  {gravite:'bloquant', regle:'professeur_double', message:'P. Abdon RAFIDISON : deux cours au même moment', jour:'""" + CONFLIT_J + """', classe:1},
                   {gravite:'bloquant', regle:'professeur_double', message:'P. Abdon RAFIDISON : conflit déjà passé', jour:'2026-10-17', classe:1},
                   {gravite:'avertissement', regle:'volume_insuffisant', message:'Catéchèse (3e) : 24 h placées pour 30 h', jour:null, classe:3}]}, error:null}
               : n==='edt_a_verifier' ? {data:[{type:'sans_appel', cours_id:'1LH', intitule:'Livres historiques', classe:1, jour:'2026-10-12', message:'Séance prévue sans appel : cours fait sans appel ?'}], error:null}
@@ -153,7 +156,7 @@ def essai(largeur, nom):
             problemes.append(f"[{nom}] v767 : encadré des changements ou gestes de l'administration absents")
         if "État de l’emploi du temps" not in t[0] or "1 bloquant(s)" not in t[0] or "RAFIDISON" not in t[0]:
             problemes.append(f"[{nom}] v768 : le tableau « État de l’emploi du temps » ne s’affiche pas")
-        if "1 déjà passé" not in t[0] or "conflit déjà passé" in t[4] or "Régler" not in t[4] or "16" not in t[4]:
+        if "1 déjà passé" not in t[0] or "conflit déjà passé" in t[4] or "Régler" not in t[4] or str(int(CONFLIT_J[8:])) not in t[4]:
             problemes.append(f"[{nom}] EDT4 : conflits passés encore bloquants, ou « À régler » absent en tête ({t[4][:120]!r})")
         # EDT2, EDT3, EDT5, EDT6, EDT7 : cartes, créneaux libres, heures qui manquent, examens et jours sans cours, écran du couloir
         tn = pg.evaluate("""async () => {
@@ -214,8 +217,8 @@ def essai(largeur, nom):
             problemes.append(f"[{nom}] EDT2 : l’encadré « Aujourd’hui » ne montre pas le cours en cours")
         if not (tn["bouton"] and tn["adresse"] and tn["couloir"] == 3 and tn["ferme"] and tn["kiosque"]):
             problemes.append(f"[{nom}] EDT7 : écran du couloir (adresse sans compte, aperçu, mode public) incorrect ({tn})")
-        t2 = pg.evaluate("""async () => { document.querySelector('#edtARegler [data-voir="2026-12-16"]').click(); await new Promise(r => setTimeout(r, 400)); return EDT_SEM; }""")
-        if t2 != "2026-12-14":
+        t2 = pg.evaluate("""async () => { document.querySelector('#edtARegler [data-voir=\"""" + CONFLIT_J + """\"]').click(); await new Promise(r => setTimeout(r, 400)); return EDT_SEM; }""")
+        if t2 != CONFLIT_LUNDI:
             problemes.append(f"[{nom}] v768 : le lien de l’état n’ouvre pas la bonne semaine ({t2})")
         t3 = pg.evaluate("""async () => { const g0 = document.querySelector('#edtGestion'); if (g0) g0.open = true; const d = document.querySelector('#edtHeures'); if (!d) return 'volet absent';
             d.open = true; d.dispatchEvent(new Event('toggle')); for (let i = 0; i < 30 && /Chargement/.test(document.querySelector('#edtHeuresCorps').innerText); i++) await new Promise(r => setTimeout(r, 100));
