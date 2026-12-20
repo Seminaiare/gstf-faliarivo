@@ -42,6 +42,15 @@ DONNEES = r"""async () => {
 }"""
 
 
+
+def attendre(pg, expr, timeout):
+    """v1061 : attente par pg.evaluate (comme le reste de l'essai) ; wait_for_function était refusé par la règle CSP du site sur GitHub (unsafe-eval)."""
+    for _ in range(max(1, timeout // 100)):
+        if pg.evaluate(expr):
+            return
+        pg.wait_for_timeout(100)
+    raise TimeoutError(f"attente dépassée ({timeout} ms) : {expr[:80]}")
+
 def essai():
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -92,7 +101,7 @@ def essai():
         # la fenêtre depuis le bouton, puis l’impression
         pg.evaluate("() => { const b = document.createElement('button'); b.id = 'rgOuvrir'; document.body.appendChild(b); b.click(); }")
         try:
-            pg.wait_for_function("() => !!document.querySelector('dialog[open] [data-rg-imp]')", timeout=15000)
+            attendre(pg, "() => !!document.querySelector('dialog[open] [data-rg-imp]')", 15000)
             t = pg.evaluate("document.querySelector('dialog[open]').innerText")
             if "1er" not in t or "Examen final" not in t or "CLASSEESSAIA" not in t:
                 pb.append("fenêtre : classements incomplets")
@@ -117,16 +126,16 @@ def essai():
             if not f["ok"] or f["n"] != 3:
                 pb.append(f"figer : données gardées incomplètes {f}")
             pg.evaluate("() => rgFiges()")
-            pg.wait_for_function("() => document.querySelectorAll('dialog[open] [data-rg-voir]').length === 2", timeout=10000)
+            attendre(pg, "() => document.querySelectorAll('dialog[open] [data-rg-voir]').length === 2", 10000)
             pg.evaluate("() => { document.querySelectorAll('dialog[open] [data-rg-cmp]').forEach((x) => x.checked = true); document.querySelector('dialog[open] [data-rg-comparer]').click(); }")
-            pg.wait_for_function("() => /Évolution/.test(document.querySelector('dialog[open]')?.textContent || '')", timeout=10000)
+            attendre(pg, "() => /Évolution/.test(document.querySelector('dialog[open]')?.textContent || '')", 10000)
             t = pg.evaluate("document.querySelector('dialog[open]').textContent")
             if "▲ +4 places" not in t or "▼" not in t:
                 pb.append("comparer : évolution des rangs absente ou fausse")
             else:
                 vus.append("classements figés : liste, comparaison de deux classements (places gagnées et perdues)")
             pg.evaluate("() => { document.querySelector('dialog[open]').close(); rgVoirFige(1); }")
-            pg.wait_for_function("() => !!document.querySelector('dialog[open] [data-rg-proc]')", timeout=10000)
+            attendre(pg, "() => !!document.querySelector('dialog[open] [data-rg-proc]')", 10000)
             pg.evaluate("() => { window.__IMP = null; const o = printPages; printPages = (h) => { window.__IMP = h; }; document.querySelector('dialog[open] [data-rg-tous]').checked = true; document.querySelector('dialog[open] [data-rg-proc]').click(); printPages = o; }")
             h = pg.evaluate("window.__IMP") or ""
             if "PROCLAMATION" not in h or "Mention" not in h or "sous 10" in h or "manquante" in h or "Moyenne" in h:
@@ -134,7 +143,7 @@ def essai():
             else:
                 vus.append("impression pour la proclamation : rang, nom et mention, sans moyenne ni signalement")
             pg.evaluate("() => { document.querySelector('dialog[open]').close(); window.__RPC = {classement_figer: 3}; window.__appels = []; window.prompt = () => 'Proclamation essai'; window.confirm = () => true; document.getElementById('rgOuvrir').click(); }")
-            pg.wait_for_function("() => !!document.querySelector('dialog[open] [data-rg-figer]')", timeout=15000)
+            attendre(pg, "() => !!document.querySelector('dialog[open] [data-rg-figer]')", 15000)
             pg.evaluate("() => document.querySelector('dialog[open] [data-rg-figer]').click()")
             pg.wait_for_timeout(800)
             a = pg.evaluate("window.__appels.filter((x) => x.rpc === 'classement_figer').map((x) => ({t: x.a.p_titre, n: x.a.p_donnees.length}))")
