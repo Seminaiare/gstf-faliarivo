@@ -104,6 +104,46 @@ def essai():
                 vus.append("fenêtre ouverte depuis le bouton ; impression : une page par classe")
         except Exception as e:
             pb.append(f"fenêtre : {str(e)[:150]}")
+        # v1060 : figer, classements figés, comparer, proclamation
+        try:
+            pg.evaluate("() => { const d = document.querySelector('dialog[open]'); d && d.close(); }")
+            f = pg.evaluate("""async () => { const C = rgSections(await rgCalculer()); const D = rgPourFiger(C);
+              const D2 = JSON.parse(JSON.stringify(D)); const p = D2.find((c) => c.an === 1).parts[0].T;
+              p.forEach((x) => { if (x.id === 905) { x.r = 1; x.m = 17; } else if (x.r === 1) { x.r = 2; } });
+              window.__DB.classements_figes = [{id: 1, annee: '2025-2026', titre: 'Proclamation 2025-2026', fige_le: '2026-07-01T09:00:00Z', fige_par: 'prefet@exemple.invalid', donnees: D},
+                {id: 2, annee: '2026-2027', titre: 'Proclamation 2026-2027', fige_le: '2027-07-01T09:00:00Z', fige_par: 'prefet@exemple.invalid', donnees: D2}];
+              const ok = D.every((c) => c.parts.every((q) => q.T.every((x) => 'mention' in x && 'id' in x && !('e' in x))));
+              return {ok, n: D.length}; }""")
+            if not f["ok"] or f["n"] != 3:
+                pb.append(f"figer : données gardées incomplètes {f}")
+            pg.evaluate("() => rgFiges()")
+            pg.wait_for_function("() => document.querySelectorAll('dialog[open] [data-rg-voir]').length === 2", timeout=10000)
+            pg.evaluate("() => { document.querySelectorAll('dialog[open] [data-rg-cmp]').forEach((x) => x.checked = true); document.querySelector('dialog[open] [data-rg-comparer]').click(); }")
+            pg.wait_for_function("() => /Évolution/.test(document.querySelector('dialog[open]')?.textContent || '')", timeout=10000)
+            t = pg.evaluate("document.querySelector('dialog[open]').textContent")
+            if "▲ +4 places" not in t or "▼" not in t:
+                pb.append("comparer : évolution des rangs absente ou fausse")
+            else:
+                vus.append("classements figés : liste, comparaison de deux classements (places gagnées et perdues)")
+            pg.evaluate("() => { document.querySelector('dialog[open]').close(); rgVoirFige(1); }")
+            pg.wait_for_function("() => !!document.querySelector('dialog[open] [data-rg-proc]')", timeout=10000)
+            pg.evaluate("() => { window.__IMP = null; const o = printPages; printPages = (h) => { window.__IMP = h; }; document.querySelector('dialog[open] [data-rg-tous]').checked = true; document.querySelector('dialog[open] [data-rg-proc]').click(); printPages = o; }")
+            h = pg.evaluate("window.__IMP") or ""
+            if "PROCLAMATION" not in h or "Mention" not in h or "sous 10" in h or "manquante" in h or "Moyenne" in h:
+                pb.append("proclamation : rang, nom et mention attendus, sans moyenne ni signalement")
+            else:
+                vus.append("impression pour la proclamation : rang, nom et mention, sans moyenne ni signalement")
+            pg.evaluate("() => { document.querySelector('dialog[open]').close(); window.__RPC = {classement_figer: 3}; window.__appels = []; window.prompt = () => 'Proclamation essai'; window.confirm = () => true; document.getElementById('rgOuvrir').click(); }")
+            pg.wait_for_function("() => !!document.querySelector('dialog[open] [data-rg-figer]')", timeout=15000)
+            pg.evaluate("() => document.querySelector('dialog[open] [data-rg-figer]').click()")
+            pg.wait_for_timeout(800)
+            a = pg.evaluate("window.__appels.filter((x) => x.rpc === 'classement_figer').map((x) => ({t: x.a.p_titre, n: x.a.p_donnees.length}))")
+            if a != [{"t": "Proclamation essai", "n": 3}]:
+                pb.append(f"figer : appel classement_figer {a}")
+            else:
+                vus.append("« 📌 Figer ce classement » : envoyé à la base par classement_figer (SQL 342)")
+        except Exception as e:
+            pb.append(f"classements figés : {str(e)[:150]}")
         for x in err:
             pb.append(f"erreur JavaScript : {x[:160]}")
         b.close()
