@@ -10,7 +10,8 @@ La base Supabase est remplacée par un faux client (en mémoire) : aucune donné
   - direct : un message arrivé dans une autre discussion ajoute 1 au compteur ;
   - photo : réduite à 1 600 px au plus en JPEG, avec une vignette de 320 px ; la discussion affiche la vignette ;
   - fichier de plus de 90 jours : « effacé après 90 jours » ;
-  - salon Annonces : pas de zone d'écriture pour un étudiant.
+  - salon Annonces : pas de zone d'écriture pour un étudiant ;
+  - v1065 : après l'envoi, la notification est demandée à « inviter » (msg_push) ; 🔔/🔕 met une discussion en sourdine.
 Usage : python3 outils/essai_messagerie.py [dossier du dépôt]
 """
 import os, sys, tempfile, json, shutil
@@ -50,6 +51,8 @@ Q.prototype.eq = function (k, v) { this.f[k] = v; return this; }; Q.prototype.si
 Q.prototype.insert = function (l) { this.op = "insert"; this.ligne = l; return this; };
 Q.prototype.upsert = function (l, o) { this.op = "upsert"; this.ligne = l; this.opts = o || {}; return this; };
 Q.prototype.update = function (l) { this.op = "update"; this.ligne = l; return this; };
+Q.prototype.delete = function () { this.op = "delete"; return this; };
+Q.prototype.in = function (k, v) { this.f[k] = v; return this; };
 Q.prototype.then = function (ok, ko) { return Promise.resolve().then(() => this.run()).then(ok, ko); };
 Q.prototype.run = function () {
   note({ t: this.t, op: this.op, ligne: this.ligne, opts: this.opts });
@@ -64,6 +67,7 @@ Q.prototype.run = function () {
   if (this.t === "msg_lus") { window.__lus.push(this.ligne); return { data: null, error: null }; }
   if (this.t === "msg_profils" && this.op !== "select") return { data: null, error: null };
   if (this.t === "msg_profils") return { data: [{ user_id: D.prof, statut: "Disponible" }], error: null };
+  if (this.t === "msg_sourdine") { (window.__sourdine = window.__sourdine || []).push([this.op, this.ligne, this.f]); return { data: this.op === "select" ? [] : null, error: null }; }
   if (this.t === "msg_salons") return { data: D.salons, error: null };
   if (this.t === "msg_membres") return { data: [], error: null };
   if (this.t === "msg_messages") return { data: D.messages.filter(m => !this.f.salon_id || m.salon_id === this.f.salon_id).slice().reverse(), error: null };
@@ -72,6 +76,7 @@ Q.prototype.run = function () {
 window.sb = {
   auth: { getSession: async () => ({ data: { session: D.connecte ? { user: { id: D.moi } } : null } }) },
   from: (t) => new Q(t),
+  functions: { invoke: async (n, o) => { (window.__invocations = window.__invocations || []).push([n, o && o.body]); return { data: { ok: true }, error: null }; } },
   rpc: async (n) => { note({ rpc: n });
     if (n === "msg_annuaire") return { data: D.annuaire, error: null };
     if (n === "msg_non_lus") return { data: D.non_lus, error: null };
@@ -153,6 +158,9 @@ with sync_playwright() as p:
     up = pg.evaluate("window.__appels.filter(a=>a.t==='msg_messages'&&a.op==='upsert').map(a=>a.opts)")
     verifier(up and up[-1].get("onConflict") == "cle" and up[-1].get("ignoreDuplicates") is True, f"envoi sans « on conflict cle » : {up}")
     verifier("Bonjour à tous" in pg.inner_text("#msgFlux"), "envoi : message absent de la discussion")
+    inv = pg.evaluate("window.__invocations||[]")
+    verifier(inv and inv[-1][0] == "inviter" and inv[-1][1].get("action") == "msg_push" and inv[-1][1].get("id") == env[0]["id"], f"v1065 : notification non demandée après l’envoi ({inv})")
+    verifier(pg.locator("#msgCloche").count() == 0, "v1065 : cloche affichée dans le Général (qui ne sonne pas)")
 
     # 5. Sans réseau, puis retour
     ctx.set_offline(True); pg.wait_for_timeout(100)
@@ -196,10 +204,17 @@ with sync_playwright() as p:
     # 8. Annonces : pas d’écriture pour un étudiant
     pg.click(".msg-it:has-text('Annonces')"); pg.wait_for_timeout(300)
     verifier(pg.locator("#msgTxt").count() == 0 and "réservé à l’administration" in pg.inner_text("#msgChat"), "Annonces : un étudiant peut écrire")
+    verifier(pg.inner_text("#msgCloche") == "🔔", "v1065 : cloche absente du salon Annonces")
+    pg.click("#msgCloche"); pg.wait_for_timeout(200)
+    so = pg.evaluate("window.__sourdine||[]")
+    verifier(pg.inner_text("#msgCloche") == "🔕" and any(x[0] == "insert" and x[1].get("salon_id") == "s-ann" for x in so), f"v1065 : sourdine non enregistrée ({so})")
+    pg.click("#msgCloche"); pg.wait_for_timeout(200)
+    so = pg.evaluate("window.__sourdine||[]")
+    verifier(pg.inner_text("#msgCloche") == "🔔" and any(x[0] == "delete" and x[2].get("salon_id") == "s-ann" for x in so), f"v1065 : sourdine non retirée ({so})")
 
     verifier(not erreurs, f"erreurs JavaScript : {erreurs}")
     b.close()
 
 if fautes:
     print("ÉCHEC essai_messagerie :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_messagerie : tout est en ordre (visiteur, liste, annuaire, non lus, envoi, sans réseau, direct, photo, annonces)")
+print("essai_messagerie : tout est en ordre (visiteur, liste, annuaire, non lus, envoi, sans réseau, direct, photo, annonces, notifications, sourdine)")

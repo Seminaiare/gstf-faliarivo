@@ -1,9 +1,11 @@
-/* GSTF : morceau « messagerie » (SQL 345, site v1064 « Fondations »), chargé à la demande par l’onglet « Messagerie ».
+/* GSTF : morceau « messagerie » (SQL 345, site v1064 « Fondations » ; v1065 : notifications, SQL 346), chargé à la demande par l’onglet « Messagerie ».
    Salons (Général, Enseignants, Étudiants, Annonces), groupes, discussions privées, réponses, suppression,
    photos (réduites sur le téléphone, avec vignette), documents (PDF, Word) et messages vocaux de 2 minutes
    (5 Mo par fichier, 250 Mo en tout), messages non lus calculés par la base, annuaire de tous les comptes,
    envoi sans réseau (le message attend sur l’appareil et part au retour, sans doublon grâce à sa clé),
    mise à jour en direct (Supabase Realtime).
+   v1065 : après chaque envoi, le téléphone demande à « inviter » (action msg_push) de prévenir les destinataires
+   (discussions privées, groupes, Annonces) ; 🔔/🔕 met une discussion en sourdine (msg_sourdine).
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
@@ -14,7 +16,7 @@
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg"];
   const ROLES = { prefet: "Préfet des études", recteur: "Recteur", secretariat: "Secrétariat", etudiant: "Étudiant", enseignant: "Enseignant", educateur: "Éducateur", foyer: "Responsable de foyer", vicerecteur: "Vice-recteur", ceremoniaire: "Maître des cérémonies", master: "Étudiant Master II" };
   const ADMIN = ["prefet", "recteur", "secretariat"];
-  const S = { moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "" };
+  const S = { moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "" };
   const fr = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const hm = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const err = e => (typeof errText === "function" ? errText(e) : String((e && e.message) || e));
@@ -118,14 +120,16 @@
 
   /* Annuaire (msg_annuaire : tous les comptes reconnus), statuts (msg_profils), non lus et dernier message (msg_non_lus). */
   async function charger() {
-    const [a, b, c, d, e] = await Promise.all([
+    const [a, b, c, d, e, f] = await Promise.all([
       sb.from("msg_salons").select("*").order("cree_le"),
       sb.from("msg_membres").select("salon_id,user_id"),
       sb.rpc("msg_annuaire"),
       sb.from("msg_profils").select("user_id,statut"),
-      sb.rpc("msg_non_lus")]);
+      sb.rpc("msg_non_lus"),
+      sb.from("msg_sourdine").select("salon_id").then(x => x, () => ({ data: [] }))]);
     const ko = [a, b, c, d, e].find(x => x.error);
     if (ko) { bad("Messagerie", ko.error); }
+    S.sourdine = new Set(((f && !f.error && f.data) || []).map(x => x.salon_id));
     S.salons = a.data || []; S.membres = b.data || [];
     S.profils = {}; (c.data || []).forEach(x => S.profils[x.user_id] = { user_id: x.user_id, nom: x.nom || "Membre", role: ROLES[x.role] || ROLES[x.type] || "", annee: x.annee });
     S.statuts = {}; (d.data || []).forEach(x => { if (x.statut) S.statuts[x.user_id] = x.statut; });
@@ -155,7 +159,9 @@
     const L = document.getElementById("msgList"); if (!L) return;
     const cherche = champCherche(dessinerListe);
     const sec = (t, bouton) => h("div", { class: "msg-sec" }, h("span", {}, t), bouton || null);
-    L.replaceChildren(
+    const notif = h("div", { class: "notif-zone px-4 pt-2 text-sm" });
+    setTimeout(() => { try { if (typeof majBoutonsNotif === "function") majBoutonsNotif(); } catch { } }, 0);
+    L.replaceChildren(notif,
       sec("Salons"), ...S.salons.filter(s => s.kind === "salon").map(ligne),
       sec("Groupes", h("button", { type: "button", class: "btn btn-sm", onclick: formGroupe }, "+ Nouveau")),
       ...(S.salons.some(s => s.kind === "groupe") ? S.salons.filter(s => s.kind === "groupe").map(ligne) : [h("p", { class: "msg-vide" }, "Aucun groupe.")]),
@@ -211,7 +217,9 @@
     C.replaceChildren(
       h("div", { class: "msg-head" }, h("button", { type: "button", class: "btn btn-sm msg-retour", onclick: retour, "aria-label": "Retour" }, "←"),
         h("div", { class: "msg-av" }, s.kind === "prive" ? initiale(titreDe(s)) : s.cle === "annonces" ? "📢" : s.kind === "groupe" ? "👥" : "#"),
-        h("div", {}, h("b", {}, titreDe(s)), h("div", { class: "text-xs text-muted", id: "msgSous" }, s.kind === "groupe" ? S.membres.filter(x => x.salon_id === s.id).length + " membres" : ""))),
+        h("div", {}, h("b", {}, titreDe(s)), h("div", { class: "text-xs text-muted", id: "msgSous" }, s.kind === "groupe" ? S.membres.filter(x => x.salon_id === s.id).length + " membres" : "")),
+        sonne(s) ? h("button", { type: "button", class: "btn btn-sm", id: "msgCloche", style: "margin-left:auto", onclick: () => basculerSourdine(s),
+          title: S.sourdine.has(s.id) ? "Discussion en sourdine : pas de notification" : "Notifications de cette discussion : activées", "aria-label": "Sourdine" }, S.sourdine.has(s.id) ? "🔕" : "🔔") : null),
       h("div", { class: "msg-hl", id: "msgHl", hidden: navigator.onLine !== false }, "Pas de réseau : vos messages écrits partiront dès le retour de la connexion (les fichiers, non)."),
       h("div", { class: "msg-flux", id: "msgFlux" }, h("p", { class: "msg-vide" }, "Chargement…")),
       h("div", { class: "msg-bar", id: "msgBar", hidden: true }),
@@ -314,7 +322,21 @@
       bad("Message non envoyé", r.error); return false;
     }
     if (t) t.value = ""; annuler();
-    if (r.data) ajouter(r.data); return true;
+    if (r.data) { ajouter(r.data); annoncer(r.data); } return true;
+  }
+  /* v1065 : prévenir les destinataires (notification sur leur téléphone) ; sans réponse, rien ne bloque */
+  function annoncer(m) {
+    try { if (m && m.id && sb.functions) sb.functions.invoke("inviter", { body: { action: "msg_push", id: m.id } }).catch(() => { }); } catch { }
+  }
+  const sonne = s => !!s && (s.kind !== "salon" || s.cle === "annonces");
+  async function basculerSourdine(s) {
+    const muet = S.sourdine.has(s.id);
+    const r = muet ? await sb.from("msg_sourdine").delete().eq("salon_id", s.id).eq("user_id", S.moi)
+      : await sb.from("msg_sourdine").insert({ user_id: S.moi, salon_id: s.id });
+    if (r.error) return bad("Réglage non enregistré", r.error);
+    muet ? S.sourdine.delete(s.id) : S.sourdine.add(s.id);
+    const b = document.getElementById("msgCloche"); if (b) { b.textContent = muet ? "🔔" : "🔕"; b.title = muet ? "Notifications de cette discussion : activées" : "Discussion en sourdine : pas de notification"; }
+    try { toast(muet ? "🔔 Notifications rétablies" : "🔕 Discussion en sourdine", muet ? "Vous serez prévenu des nouveaux messages de cette discussion." : "Plus de notification pour cette discussion ; le compteur de non lus reste."); } catch { }
   }
   /* File d’attente sans réseau (textes seulement), gardée sur l’appareil jusqu’à l’envoi. */
   function attente() { try { const l = JSON.parse(localStorage.getItem(ATTENTE) || "[]"); return Array.isArray(l) ? l.filter(x => x && x.u === S.moi) : []; } catch { return []; } }
@@ -327,7 +349,7 @@
     for (const x of l) {
       const r = await inserer(Object.assign({ cle: x.cle, salon_id: x.salon_id, texte: x.texte }, x.repond_a ? { repond_a: x.repond_a } : {}));
       if (r.error) { if (coupure(r.error)) reste.push(x); else bad("Message en attente refusé", r.error); }
-      else if (r.data) ajouter(r.data);
+      else if (r.data) { ajouter(r.data); annoncer(r.data); }
     }
     ecrireAttente(reste); S.vidage = 0;
     if (S.cur) dessinerFlux(false);
