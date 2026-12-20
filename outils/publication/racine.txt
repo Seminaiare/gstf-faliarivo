@@ -70,6 +70,7 @@ m-references.js
 m-membre.js
 m-visiteur.js
 m-transcription.js
+m-messagerie.js
 transcription-ouvrier.js
 lecture-ouvrier.js
 

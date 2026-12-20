@@ -1,0 +1,428 @@
+/* GSTF : morceau « messagerie » (SQL 345, site v1064 « Fondations »), chargé à la demande par l’onglet « Messagerie ».
+   Salons (Général, Enseignants, Étudiants, Annonces), groupes, discussions privées, réponses, suppression,
+   photos (réduites sur le téléphone, avec vignette), documents (PDF, Word) et messages vocaux de 2 minutes
+   (5 Mo par fichier, 250 Mo en tout), messages non lus calculés par la base, annuaire de tous les comptes,
+   envoi sans réseau (le message attend sur l’appareil et part au retour, sans doublon grâce à sa clé),
+   mise à jour en direct (Supabase Realtime).
+   - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
+   - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
+   - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
+(function () {
+  "use strict";
+  const MAX = 5 * 1024 * 1024, VOIX_S = 120, PHOTO_PX = 1600, VIGN_PX = 320, ATTENTE = "gstf-msg-attente";
+  const TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg"];
+  const ROLES = { prefet: "Préfet des études", recteur: "Recteur", secretariat: "Secrétariat", etudiant: "Étudiant", enseignant: "Enseignant", educateur: "Éducateur", foyer: "Responsable de foyer", vicerecteur: "Vice-recteur", ceremoniaire: "Maître des cérémonies", master: "Étudiant Master II" };
+  const ADMIN = ["prefet", "recteur", "secretariat"];
+  const S = { moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "" };
+  const fr = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const hm = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const err = e => (typeof errText === "function" ? errText(e) : String((e && e.message) || e));
+  const bad = (t, e) => { try { toast(t, err(e), "bad"); } catch { } };
+
+  function h(tag, props, ...kids) {
+    const e = document.createElement(tag);
+    for (const k in props || {}) {
+      const v = props[k];
+      if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v;
+      else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+    }
+    kids.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+    return e;
+  }
+
+  function css() {
+    if (document.getElementById("msgCss")) return;
+    document.head.append(h("style", { id: "msgCss" }, `
+.msg-wrap{display:grid;grid-template-columns:320px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:60vh;height:calc(100vh - 230px);max-height:760px}
+.msg-list{border-right:1px solid var(--line);overflow-y:auto}
+.msg-sec{padding:.6rem 1rem .2rem;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.msg-it{display:flex;gap:.7rem;align-items:center;width:100%;padding:.6rem 1rem;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.msg-it:hover,.msg-it.on{background:var(--accent-soft)}
+.msg-av{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;flex:none}
+.msg-it small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.msg-n{margin-left:auto;background:var(--gold);color:#1a2440;border-radius:11px;padding:0 7px;font-size:.75rem;font-weight:700;min-width:22px;text-align:center}
+.msg-chat{display:flex;flex-direction:column;min-width:0}
+.msg-head{display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--line)}
+.msg-flux{flex:1;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:.3rem}
+.msg-b{max-width:80%;padding:.35rem .65rem;border-radius:10px;border:1px solid var(--line);overflow-wrap:anywhere;align-self:flex-start}
+.msg-b.moi{background:var(--accent-soft);align-self:flex-end}
+.msg-b .nm{font-size:.78rem;font-weight:700;color:var(--accent)}
+.msg-b .h{font-size:.7rem;color:var(--muted);text-align:right}
+.msg-b .tx{white-space:pre-wrap}.msg-b .tx.s{font-style:italic;color:var(--muted)}
+.msg-b img{max-width:100%;max-height:260px;border-radius:8px;display:block;margin:.2rem 0}
+.msg-b audio{max-width:100%}
+.msg-q{border-left:3px solid var(--gold);padding:.1rem .5rem;margin-bottom:.2rem;font-size:.85rem;color:var(--muted)}
+.msg-jour{text-align:center;font-size:.75rem;color:var(--muted);padding:.4rem}
+.msg-bar{display:flex;gap:.4rem;align-items:center;padding:.4rem .8rem;border-top:1px solid var(--line);font-size:.85rem}
+.msg-bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.msg-form{display:flex;gap:.4rem;padding:.5rem;border-top:1px solid var(--line);align-items:flex-end}
+.msg-form textarea{flex:1;resize:none;max-height:120px;border:1px solid var(--line);border-radius:18px;padding:.5rem .8rem;font:inherit;background:transparent;color:var(--ink)}
+.msg-vide{padding:2rem 1rem;text-align:center;color:var(--muted)}
+.msg-retour{display:none}
+.msg-b.attente{opacity:.65}.msg-b .vign{cursor:zoom-in}
+.msg-cherche{margin:.3rem 1rem .4rem;width:calc(100% - 2rem);border:1px solid var(--line);border-radius:14px;padding:.3rem .7rem;font:inherit;background:transparent;color:var(--ink)}
+.msg-hl{padding:.3rem 1rem;font-size:.8rem;background:var(--accent-soft);color:var(--ink)}
+@media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}}`));
+  }
+
+  /* ───── Entrée ───── */
+  async function rendre() {
+    css();
+    const racine = document.getElementById("msgApp");
+    if (!racine) return;
+    racine.replaceChildren(h("p", { class: "text-sm text-muted" }, "Chargement…"));
+    try {
+      if (typeof sb === "undefined" || !sb) { racine.replaceChildren(h("p", { class: "msg-vide" }, "La messagerie n’est pas disponible pour le moment.")); return; }
+      const { data: { session } } = await sb.auth.getSession();
+      const p = typeof state !== "undefined" ? state.profil : null;
+      if (!session || !p || p.type === "inconnu") return vuePublique(racine);
+      S.moi = session.user.id;
+      await demarrer(racine, p);
+    } catch (e) { racine.replaceChildren(h("p", { class: "msg-vide" }, "Erreur : " + err(e))); }
+  }
+
+  async function vuePublique(racine) {
+    const { data, error } = await sb.rpc("msg_annonces_publiques");
+    const liste = h("div", { class: "msg-flux" });
+    if (error) liste.append(h("p", { class: "msg-vide" }, "Les annonces ne sont pas disponibles pour le moment."));
+    else if (!data || !data.length) liste.append(h("p", { class: "msg-vide" }, "Aucune annonce pour l’instant."));
+    else data.forEach(a => liste.append(h("div", { class: "msg-b" }, h("div", { class: "tx" }, a.texte), h("div", { class: "h" }, fr(a.cree_le)))));
+    racine.replaceChildren(
+      h("div", { class: "bg-surface border border-line rounded-lg p-4 mb-4" },
+        h("p", { class: "font-semibold" }, "📢 Annonces du Séminaire"),
+        h("p", { class: "text-sm text-muted mb-2" }, "Pour écrire et lire les autres discussions, connectez-vous avec votre compte (étudiant, professeur, éducateur ou administration)."),
+        h("button", { type: "button", class: "btn btn-sm", onclick: () => { if (typeof showTab === "function") showTab("portails"); } }, "Se connecter")),
+      h("div", { class: "border border-line rounded-lg", style: "max-height:60vh;overflow:auto" }, liste));
+  }
+
+  /* ───── Démarrage connecté ───── */
+  async function demarrer(racine, p) {
+    const nom = [p.prenoms, p.nom].filter(Boolean).join(" ").trim() || "Membre du GSTF";
+    const role = ROLES[p.role] || ROLES[p.type] || "";
+    const up = await sb.from("msg_profils").upsert({ user_id: S.moi, nom: nom.slice(0, 80), role, maj: new Date().toISOString() });
+    const nl = up.error ? up : await sb.rpc("msg_non_lus");
+    if (up.error || nl.error) {
+      const e = up.error || nl.error;
+      const absent = /msg_profils|msg_non_lus|relation|does not exist|schema cache|Could not find the function/i.test(String(e.message || ""));
+      racine.replaceChildren(h("p", { class: "msg-vide" }, absent ? "La messagerie n’est pas encore activée sur le site (SQL 345 à exécuter)." : "Erreur : " + err(e)));
+      return;
+    }
+    S.admin = ADMIN.some(r => r === p.role || (Array.isArray(p.roles) && p.roles.includes(r)));
+    racine.replaceChildren(h("div", { class: "msg-wrap", id: "msgWrap" }, h("div", { class: "msg-list", id: "msgList" }), h("div", { class: "msg-chat", id: "msgChat" })));
+    await charger();
+    dessinerListe(); chatVide(); abonner(); viderAttente();
+    if (!S.ecoute) { S.ecoute = 1; addEventListener("online", () => { viderAttente(); majReseau(); }); addEventListener("offline", majReseau); }
+    majReseau();
+  }
+
+  /* Annuaire (msg_annuaire : tous les comptes reconnus), statuts (msg_profils), non lus et dernier message (msg_non_lus). */
+  async function charger() {
+    const [a, b, c, d, e] = await Promise.all([
+      sb.from("msg_salons").select("*").order("cree_le"),
+      sb.from("msg_membres").select("salon_id,user_id"),
+      sb.rpc("msg_annuaire"),
+      sb.from("msg_profils").select("user_id,statut"),
+      sb.rpc("msg_non_lus")]);
+    const ko = [a, b, c, d, e].find(x => x.error);
+    if (ko) { bad("Messagerie", ko.error); }
+    S.salons = a.data || []; S.membres = b.data || [];
+    S.profils = {}; (c.data || []).forEach(x => S.profils[x.user_id] = { user_id: x.user_id, nom: x.nom || "Membre", role: ROLES[x.role] || ROLES[x.type] || "", annee: x.annee });
+    S.statuts = {}; (d.data || []).forEach(x => { if (x.statut) S.statuts[x.user_id] = x.statut; });
+    S.nl = {}; S.dernier = {}; (e.data || []).forEach(x => { S.nl[x.salon_id] = x.non_lus || 0; if (x.dernier) S.dernier[x.salon_id] = x.dernier; });
+  }
+
+  /* ───── Liste ───── */
+  const nomDe = id => (S.profils[id] && S.profils[id].nom) || "Membre";
+  const initiale = t => (String(t || "?").trim()[0] || "?").toUpperCase();
+  function autrePrive(s) { const m = S.membres.find(x => x.salon_id === s.id && x.user_id !== S.moi); return m ? m.user_id : null; }
+  const titreDe = s => s.kind === "prive" ? nomDe(autrePrive(s)) : s.nom;
+  const nonLus = s => (S.cur && S.cur.id === s.id) ? 0 : (S.nl[s.id] || 0);
+  function apercu(s) {
+    const m = S.dernier[s.id];
+    if (!m) return s.kind === "salon" ? "" : "Aucun message";
+    const t = m.supprime ? "🚫 Message supprimé" : (m.texte || (m.fichier ? (/^audio/.test(m.fichier.type) ? "🎤 Message vocal" : /^image/.test(m.fichier.type) ? "📷 Photo" : "📎 " + m.fichier.nom) : ""));
+    return (m.user_id === S.moi ? "Vous : " : (s.kind === "prive" ? "" : nomDe(m.user_id) + " : ")) + t;
+  }
+  function ligne(s) {
+    const n = nonLus(s);
+    return h("button", { type: "button", class: "msg-it" + (S.cur && S.cur.id === s.id ? " on" : ""), onclick: () => ouvrirSalon(s) },
+      h("div", { class: "msg-av" }, s.kind === "salon" ? (s.cle === "annonces" ? "📢" : "#") : s.kind === "groupe" ? "👥" : initiale(titreDe(s))),
+      h("div", {}, h("b", {}, titreDe(s)), h("small", {}, apercu(s))),
+      n ? h("span", { class: "msg-n" }, n > 99 ? "99+" : n) : null);
+  }
+  function dessinerListe() {
+    const L = document.getElementById("msgList"); if (!L) return;
+    const cherche = champCherche(dessinerListe);
+    const sec = (t, bouton) => h("div", { class: "msg-sec" }, h("span", {}, t), bouton || null);
+    L.replaceChildren(
+      sec("Salons"), ...S.salons.filter(s => s.kind === "salon").map(ligne),
+      sec("Groupes", h("button", { type: "button", class: "btn btn-sm", onclick: formGroupe }, "+ Nouveau")),
+      ...(S.salons.some(s => s.kind === "groupe") ? S.salons.filter(s => s.kind === "groupe").map(ligne) : [h("p", { class: "msg-vide" }, "Aucun groupe.")]),
+      sec("Discussions privées"), ...S.salons.filter(s => s.kind === "prive").map(ligne),
+      sec("Personnes"), cherche, ...personnes().map(x =>
+        h("button", { type: "button", class: "msg-it msg-pers", onclick: () => ecrireA(x.user_id) },
+          h("div", { class: "msg-av" }, initiale(x.nom)), h("div", {}, h("b", {}, x.nom), h("small", {}, [x.role, x.annee && x.role === ROLES.etudiant ? x.annee + "e année" : "", S.statuts[x.user_id]].filter(Boolean).join(" · "))))));
+  }
+  const sansAccent = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const personnes = () => Object.values(S.profils).filter(x => x.user_id !== S.moi && (!S.filtre || sansAccent(x.nom + " " + x.role).includes(sansAccent(S.filtre)))).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  function champCherche(apres) {
+    const c = h("input", { type: "search", class: "msg-cherche", placeholder: "Chercher une personne", "aria-label": "Chercher une personne", value: S.filtre });
+    c.oninput = () => { S.filtre = c.value; apres(); const n = document.querySelector(".msg-cherche"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
+    return c;
+  }
+  function chatVide() { const C = document.getElementById("msgChat"); if (C) C.replaceChildren(h("p", { class: "msg-vide" }, "Choisissez une discussion.")); }
+
+  async function ecrireA(uid) {
+    const { data, error } = await sb.rpc("msg_ouvrir_prive", { autre: uid });
+    if (error) return bad("Discussion non ouverte", error);
+    await charger(); const s = S.salons.find(x => x.id === data); dessinerListe(); if (s) ouvrirSalon(s);
+  }
+
+  function formGroupe() {
+    const C = document.getElementById("msgChat");
+    const nom = h("input", { class: "border border-line rounded px-2 py-1 w-full", maxlength: "60", placeholder: "Nom du groupe (ex. 2e année)" });
+    const cases = Object.values(S.profils).filter(x => x.user_id !== S.moi).sort((a, b) => a.nom.localeCompare(b.nom, "fr")).map(x =>
+      h("label", { class: "flex gap-2 items-center text-sm", "data-nom": sansAccent(x.nom + " " + x.role) }, h("input", { type: "checkbox", value: x.user_id }), x.nom + (x.role ? " · " + x.role : "")));
+    const filtre = h("input", { type: "search", class: "border border-line rounded px-2 py-1 w-full mt-2", placeholder: "Filtrer (nom, Étudiant, Enseignant…)" });
+    filtre.oninput = () => { const q = sansAccent(filtre.value); cases.forEach(l => { l.hidden = !!q && !l.dataset.nom.includes(q); }); };
+    document.getElementById("msgWrap").classList.add("ouvert");
+    C.replaceChildren(h("div", { class: "p-4 overflow-auto" },
+      h("button", { type: "button", class: "btn btn-sm msg-retour mb-2", onclick: retour }, "← Retour"),
+      h("p", { class: "font-semibold mb-2" }, "Nouveau groupe"), nom,
+      h("p", { class: "text-sm text-muted mt-3 mb-1" }, "Membres à ajouter :"), filtre, h("div", { style: "max-height:40vh;overflow:auto" }, cases),
+      h("button", { type: "button", class: "btn mt-3", onclick: async () => {
+        const n = nom.value.trim(); if (!n) { nom.focus(); return; }
+        const r = await sb.from("msg_salons").insert({ nom: n, kind: "groupe" }).select().single();
+        if (r.error) return bad("Groupe non créé", r.error);
+        const ids = [...C.querySelectorAll("input[type=checkbox]:checked")].map(i => ({ salon_id: r.data.id, user_id: i.value }));
+        if (ids.length) { const m = await sb.from("msg_membres").insert(ids); if (m.error) bad("Membres non ajoutés", m.error); }
+        await charger(); dessinerListe(); const s = S.salons.find(x => x.id === r.data.id); if (s) ouvrirSalon(s);
+      } }, "Créer le groupe")));
+  }
+  function retour() { document.getElementById("msgWrap").classList.remove("ouvert"); S.cur = null; dessinerListe(); }
+
+  /* ───── Discussion ───── */
+  async function ouvrirSalon(s) {
+    S.cur = s; S.rep = null; S.msgs = [];
+    document.getElementById("msgWrap").classList.add("ouvert");
+    const C = document.getElementById("msgChat");
+    const peutEcrire = !s.ecriture_admin || S.admin;
+    C.replaceChildren(
+      h("div", { class: "msg-head" }, h("button", { type: "button", class: "btn btn-sm msg-retour", onclick: retour, "aria-label": "Retour" }, "←"),
+        h("div", { class: "msg-av" }, s.kind === "prive" ? initiale(titreDe(s)) : s.cle === "annonces" ? "📢" : s.kind === "groupe" ? "👥" : "#"),
+        h("div", {}, h("b", {}, titreDe(s)), h("div", { class: "text-xs text-muted", id: "msgSous" }, s.kind === "groupe" ? S.membres.filter(x => x.salon_id === s.id).length + " membres" : ""))),
+      h("div", { class: "msg-hl", id: "msgHl", hidden: navigator.onLine !== false }, "Pas de réseau : vos messages écrits partiront dès le retour de la connexion (les fichiers, non)."),
+      h("div", { class: "msg-flux", id: "msgFlux" }, h("p", { class: "msg-vide" }, "Chargement…")),
+      h("div", { class: "msg-bar", id: "msgBar", hidden: true }),
+      peutEcrire ? formulaire() : h("p", { class: "msg-vide" }, "Salon réservé à l’administration."));
+    const { data, error } = await sb.from("msg_messages").select("*").eq("salon_id", s.id).order("cree_le", { ascending: false }).limit(100);
+    if (error && navigator.onLine !== false) return bad("Messages non chargés", error);
+    S.msgs = (data || []).reverse(); S.nl[s.id] = 0;
+    await dessinerFlux(true); marquerLu(); dessinerListe();
+  }
+
+  function formulaire() {
+    const ta = h("textarea", { id: "msgTxt", rows: "1", placeholder: "Écrire un message", maxlength: "2000", "aria-label": "Message" });
+    ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); envoyer(); } };
+    const fi = h("input", { type: "file", hidden: true, accept: TYPES.join(","), onchange: e => { const f = e.target.files[0]; e.target.value = ""; if (f) envoyerFichier(f); } });
+    const mic = h("button", { type: "button", class: "btn btn-sm", id: "msgMic", title: "Message vocal", "aria-label": "Message vocal", onclick: voix }, "🎤");
+    if (!(navigator.mediaDevices && window.MediaRecorder)) mic.hidden = true;
+    return h("form", { class: "msg-form", onsubmit: e => { e.preventDefault(); envoyer(); } },
+      h("button", { type: "button", class: "btn btn-sm", title: "Joindre une photo ou un document", "aria-label": "Joindre", onclick: () => fi.click() }, "📎"), fi, ta, mic,
+      h("button", { type: "submit", class: "btn btn-sm", "aria-label": "Envoyer" }, "➤"));
+  }
+
+  const resume = m => m.supprime ? "🚫 Message supprimé" : (m.texte || (m.fichier ? (/^audio/.test(m.fichier.type) ? "🎤 Message vocal" : /^image/.test(m.fichier.type) ? "📷 Photo" : "📎 " + m.fichier.nom) : "")).slice(0, 80);
+
+  /* Les photos s’affichent par leur vignette (quelques Ko) ; la photo entière n’est chargée que si on la touche. */
+  const cheminVu = f => (f && (f.vignette || f.chemin)) || "";
+  async function urlsDe(msgs) {
+    const chemins = msgs.filter(m => m.fichier && m.fichier.chemin && !m.supprime && !S.urls[cheminVu(m.fichier)]).map(m => cheminVu(m.fichier));
+    if (!chemins.length) return;
+    const { data } = await sb.storage.from("messagerie").createSignedUrls(chemins, 3600);
+    (data || []).forEach(x => { if (x.signedUrl) S.urls[x.path] = x.signedUrl; });
+  }
+
+  async function dessinerFlux(bas) {
+    const F = document.getElementById("msgFlux"); if (!F) return;
+    await urlsDe(S.msgs);
+    const proche = F.scrollHeight - F.scrollTop - F.clientHeight < 140;
+    F.replaceChildren();
+    if (!S.msgs.length) F.append(h("p", { class: "msg-vide" }, "Aucun message. Écrivez le premier !"));
+    let jour = "";
+    S.msgs.forEach(m => {
+      const j = new Date(m.cree_le).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+      if (j !== jour) { jour = j; F.append(h("div", { class: "msg-jour" }, j)); }
+      const moi = m.user_id === S.moi, kids = [];
+      if (!moi && S.cur.kind !== "prive") kids.push(h("div", { class: "nm" }, nomDe(m.user_id)));
+      const q = m.repond_a && S.msgs.find(x => x.id === m.repond_a);
+      if (q && !m.supprime) kids.push(h("div", { class: "msg-q" }, h("b", {}, nomDe(q.user_id) + " "), resume(q)));
+      if (m.fichier && m.fichier.expire && !m.supprime) kids.push(h("div", { class: "tx s" }, "📎 " + (m.fichier.nom || "Fichier") + " : effacé après 90 jours"));
+      else if (m.fichier && !m.supprime && S.urls[cheminVu(m.fichier)]) {
+        const u = S.urls[cheminVu(m.fichier)], t = m.fichier.type || "";
+        if (/^image\//.test(t)) kids.push(h("img", { src: u, alt: m.fichier.nom, class: "vign", loading: "lazy", onclick: ev => { ev.stopPropagation(); voirPhoto(m.fichier); } }));
+        else if (/^audio\//.test(t)) kids.push(h("audio", { controls: true, src: u, preload: "none" }));
+        else kids.push(h("a", { href: u, target: "_blank", rel: "noopener", class: "underline" }, "📎 " + m.fichier.nom + " (" + Math.max(1, Math.round((m.fichier.taille || 0) / 1024)) + " Ko)"));
+      }
+      if (m.supprime) kids.push(h("div", { class: "tx s" }, "🚫 Message supprimé"));
+      else if (m.texte) kids.push(h("div", { class: "tx" }, m.texte));
+      kids.push(h("div", { class: "h" }, hm(m.cree_le)));
+      F.append(h("div", { class: "msg-b" + (moi ? " moi" : ""), onclick: () => choisir(m) }, kids));
+    });
+    attente().filter(x => S.cur && x.salon_id === S.cur.id).forEach(x =>
+      F.append(h("div", { class: "msg-b moi attente" }, h("div", { class: "tx" }, x.texte), h("div", { class: "h" }, "⏳ en attente du réseau"))));
+    if (bas || proche) F.scrollTop = F.scrollHeight;
+  }
+
+  function choisir(m) {
+    if (m.supprime) return;
+    const B = document.getElementById("msgBar"); if (!B) return;
+    const peut = m.user_id === S.moi || S.admin;
+    const ecrit = !S.cur.ecriture_admin || S.admin;
+    B.hidden = false;
+    B.replaceChildren(h("span", {}, nomDe(m.user_id) + " : " + resume(m)),
+      ecrit ? h("button", { type: "button", class: "btn btn-sm", onclick: () => { S.rep = m; B.replaceChildren(h("span", {}, "Réponse à " + nomDe(m.user_id) + " : " + resume(m)), h("button", { type: "button", class: "btn btn-sm", onclick: annuler }, "✕")); const t = document.getElementById("msgTxt"); if (t) t.focus(); } }, "Répondre") : null,
+      peut ? h("button", { type: "button", class: "btn btn-sm", onclick: () => supprimer(m) }, "Supprimer") : null,
+      h("button", { type: "button", class: "btn btn-sm", onclick: annuler, "aria-label": "Fermer" }, "✕"));
+  }
+  function annuler() { S.rep = null; const B = document.getElementById("msgBar"); if (B) { B.hidden = true; B.replaceChildren(); } }
+
+  async function supprimer(m) {
+    if (!confirm("Supprimer ce message pour tout le monde ?")) return;
+    annuler();
+    const r = await sb.from("msg_messages").update({ supprime: true }).eq("id", m.id);
+    if (r.error) return bad("Message non supprimé", r.error);
+    if (m.fichier && m.fichier.chemin) { try { await sb.storage.from("messagerie").remove([m.fichier.chemin].concat(m.fichier.vignette ? [m.fichier.vignette] : [])); } catch { } }
+  }
+
+  /* Chaque message porte une clé unique (colonne cle) : renvoyé deux fois après une coupure, il n’est enregistré qu’une fois. */
+  const nouvelleCle = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+  const coupure = e => navigator.onLine === false || /Failed to fetch|NetworkError|Load failed|network|timeout|aborted/i.test(String((e && (e.message || e.details)) || e));
+  async function inserer(ligne) {
+    const r = await sb.from("msg_messages").upsert(ligne, { onConflict: "cle", ignoreDuplicates: true }).select();
+    if (r.error) return { error: r.error };
+    return { data: (r.data && r.data[0]) || null };
+  }
+  async function poster(extra) {
+    const t = document.getElementById("msgTxt"), texte = t ? t.value.trim() : "";
+    if (!texte && !extra) return false;
+    const ligne = Object.assign({ cle: nouvelleCle(), salon_id: S.cur.id, texte: texte.slice(0, 2000) }, S.rep ? { repond_a: S.rep.id } : {}, extra ? { fichier: extra } : {});
+    const r = navigator.onLine === false && !extra ? { error: { message: "network" } } : await inserer(ligne);
+    if (r.error) {
+      if (!extra && coupure(r.error)) { mettreEnAttente(ligne); if (t) t.value = ""; annuler(); dessinerFlux(true); return true; }
+      bad("Message non envoyé", r.error); return false;
+    }
+    if (t) t.value = ""; annuler();
+    if (r.data) ajouter(r.data); return true;
+  }
+  /* File d’attente sans réseau (textes seulement), gardée sur l’appareil jusqu’à l’envoi. */
+  function attente() { try { const l = JSON.parse(localStorage.getItem(ATTENTE) || "[]"); return Array.isArray(l) ? l.filter(x => x && x.u === S.moi) : []; } catch { return []; } }
+  function ecrireAttente(l) { try { const autres = JSON.parse(localStorage.getItem(ATTENTE) || "[]").filter(x => x && x.u !== S.moi); const t = autres.concat(l); t.length ? localStorage.setItem(ATTENTE, JSON.stringify(t.slice(-100))) : localStorage.removeItem(ATTENTE); } catch { } }
+  function mettreEnAttente(ligne) { ecrireAttente(attente().concat([{ u: S.moi, cle: ligne.cle, salon_id: ligne.salon_id, texte: ligne.texte, repond_a: ligne.repond_a || null, t: Date.now() }])); }
+  async function viderAttente() {
+    if (S.vidage || navigator.onLine === false) return;
+    const l = attente(); if (!l.length) return;
+    S.vidage = 1; const reste = [];
+    for (const x of l) {
+      const r = await inserer(Object.assign({ cle: x.cle, salon_id: x.salon_id, texte: x.texte }, x.repond_a ? { repond_a: x.repond_a } : {}));
+      if (r.error) { if (coupure(r.error)) reste.push(x); else bad("Message en attente refusé", r.error); }
+      else if (r.data) ajouter(r.data);
+    }
+    ecrireAttente(reste); S.vidage = 0;
+    if (S.cur) dessinerFlux(false);
+  }
+  function majReseau() { const b = document.getElementById("msgHl"); if (b) b.hidden = navigator.onLine !== false; }
+  const envoyer = () => poster(null);
+
+  /* Photo réduite sur le téléphone (1 600 px au plus, JPEG) et vignette de 320 px : moins de données pour tous. */
+  async function reduire(f, px, q) {
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(f); });
+    try {
+      const k = Math.min(1, px / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise(ok => c.toBlob(b => ok(b), "image/jpeg", q));
+    } finally { URL.revokeObjectURL(img.src); }
+  }
+  async function envoyerFichier(f, voixFlag) {
+    if (!S.cur) return;
+    if (navigator.onLine === false) return bad("Pas de réseau", "Les fichiers partent seulement avec une connexion. Les messages écrits, eux, attendent le réseau.");
+    let type = String(f.type || "").split(";")[0], nom = voixFlag ? "Message vocal" : String(f.name || "fichier").slice(0, 80), vign = null;
+    if (!TYPES.includes(type)) return bad("Fichier refusé", "Types admis : photos, PDF, Word, sons.");
+    if (/^image\/(jpeg|png|webp)$/.test(type)) {
+      try { const g = await reduire(f, PHOTO_PX, .8); if (g && g.size < f.size) { f = g; type = "image/jpeg"; nom = nom.replace(/\.[a-z0-9]+$/i, "") + ".jpg"; } vign = await reduire(f, VIGN_PX, .6); } catch { vign = null; }
+    }
+    if (f.size > MAX) return bad("Fichier trop gros", "5 Mo au maximum.");
+    const base = S.cur.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+    const ext = type === "image/jpeg" ? "jpg" : (String(f.name || "").split(".").pop() || type.split("/")[1] || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 5).toLowerCase();
+    const chemin = base + "." + ext, cv = vign ? base + "-v.jpg" : null;
+    const up = await sb.storage.from("messagerie").upload(chemin, f, { contentType: type });
+    if (up.error) return bad("Fichier non envoyé", /quota|row-level|policy/i.test(String(up.error.message || "")) ? "L’espace des fichiers de la messagerie est plein pour le moment : les messages écrits continuent." : up.error);
+    if (cv) { const v = await sb.storage.from("messagerie").upload(cv, vign, { contentType: "image/jpeg" }); if (v.error) vign = null; }
+    const ok = await poster(Object.assign({ chemin, nom, type, taille: f.size }, vign ? { vignette: cv } : {}));
+    if (!ok) { try { await sb.storage.from("messagerie").remove([chemin].concat(vign ? [cv] : [])); } catch { } }
+  }
+  async function voirPhoto(fi) {
+    const { data, error } = await sb.storage.from("messagerie").createSignedUrl(fi.chemin, 600);
+    if (error || !data) return bad("Photo indisponible", error || "");
+    window.open(data.signedUrl, "_blank", "noopener");
+  }
+
+  async function voix() {
+    const B = document.getElementById("msgMic");
+    if (S.rec) { S.rec.stop(); return; }
+    try {
+      const flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mt = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t));
+      const r = new MediaRecorder(flux, Object.assign({ audioBitsPerSecond: 16000 }, mt ? { mimeType: mt } : {})), morceaux = [];
+      S.rec = r; B.textContent = "⏹"; B.setAttribute("aria-label", "Arrêter et envoyer");
+      r.ondataavailable = e => morceaux.push(e.data);
+      const fin = setTimeout(() => { if (r.state !== "inactive") r.stop(); }, VOIX_S * 1000);
+      r.onstop = async () => {
+        clearTimeout(fin); flux.getTracks().forEach(t => t.stop()); S.rec = null; B.textContent = "🎤";
+        await envoyerFichier(new Blob(morceaux, { type: r.mimeType || "audio/webm" }), true);
+      };
+      r.start();
+    } catch (e) { S.rec = null; bad("Micro indisponible", "Autorisez le micro dans le navigateur."); }
+  }
+
+  /* ───── Direct ───── */
+  function ajouter(m) {
+    const d = S.dernier[m.salon_id];
+    if (!d || new Date(m.cree_le) >= new Date(d.cree_le)) S.dernier[m.salon_id] = m;
+    if (S.cur && m.salon_id === S.cur.id) { if (!S.msgs.some(x => x.id === m.id)) { S.msgs.push(m); dessinerFlux(false); } marquerLu(); }
+    else if (m.user_id !== S.moi && !m.supprime) S.nl[m.salon_id] = (S.nl[m.salon_id] || 0) + 1;
+    dessinerListe();
+  }
+  function abonner() {
+    if (S.canal) return;
+    S.canal = sb.channel("msg-direct").on("postgres_changes", { event: "*", schema: "public", table: "msg_messages" }, p => {
+      const m = p.new; if (!m || !m.id) return;
+      if (p.eventType === "INSERT") {
+        const deja = S.msgs.some(x => x.id === m.id) || (S.dernier[m.salon_id] && S.dernier[m.salon_id].id === m.id);
+        if (!deja) {
+          if (!S.salons.some(s => s.id === m.salon_id)) { charger().then(() => { ajouter(m); }); }   /* nouvelle discussion privée ou nouveau groupe */
+          else ajouter(m);
+          if (m.user_id !== S.moi && (!S.cur || S.cur.id !== m.salon_id || document.hidden)) alerte(m);
+        }
+      } else if (p.eventType === "UPDATE") {
+        { const i = S.msgs.findIndex(x => x.id === m.id); if (i >= 0) S.msgs[i] = Object.assign(S.msgs[i], m); }
+        if (S.dernier[m.salon_id] && S.dernier[m.salon_id].id === m.id) S.dernier[m.salon_id] = Object.assign({}, S.dernier[m.salon_id], m);
+        dessinerFlux(false); dessinerListe();
+      }
+    }).subscribe();
+  }
+  function alerte(m) {
+    try { const A = new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), g = A.createGain(); o.connect(g); g.connect(A.destination); o.frequency.value = 880; g.gain.value = .06; o.start(); o.stop(A.currentTime + .12); } catch { }
+    try { if (window.Notification && Notification.permission === "granted" && document.hidden) new Notification("GSTF · " + nomDe(m.user_id), { body: resume(m) }); } catch { }
+  }
+  async function marquerLu() {
+    if (!S.cur) return;
+    const t = new Date().toISOString(); S.nl[S.cur.id] = 0;
+    sb.from("msg_lus").upsert({ user_id: S.moi, salon_id: S.cur.id, lu_jusque: t }).then(() => { }, () => { });
+  }
+
+  window.MESSAGERIE = { ouvrir: rendre };
+  window.__M_messagerie = 1;
+})();

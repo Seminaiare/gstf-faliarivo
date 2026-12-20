@@ -8359,6 +8359,41 @@
     "Insérer les fiches de présence du jour : toutes d’un coup, appels enregistrés en un seul clic"
    ],
    "source": "v1050 · fiches de présence du jour, 14 décembre 2026"
+  },
+  {
+   "role": "e",
+   "q": "comment écrire en privé à un professeur ?",
+   "attendu": "Messagerie : écrire aux salons, aux groupes et en privé, avec photos, documents et messages vocaux"
+  },
+  {
+   "role": "e",
+   "q": "créer un groupe pour ma classe dans la messagerie",
+   "attendu": "Messagerie : écrire aux salons, aux groupes et en privé, avec photos, documents et messages vocaux"
+  },
+  {
+   "role": "p",
+   "q": "où est la messagerie pour écrire aux étudiants ?",
+   "attendu": "Messagerie : écrire aux salons, aux groupes et en privé, avec photos, documents et messages vocaux"
+  },
+  {
+   "role": "a",
+   "q": "écrire une annonce à tout le Séminaire dans la messagerie",
+   "attendu": "Messagerie : écrire aux salons, aux groupes et en privé, avec photos, documents et messages vocaux"
+  },
+  {
+   "role": "e",
+   "q": "mon message reste en attente et ne part pas",
+   "attendu": "Messagerie : message qui ne part pas, photo refusée, micro ou discussion introuvable"
+  },
+  {
+   "role": "p",
+   "q": "la messagerie refuse ma photo",
+   "attendu": "Messagerie : message qui ne part pas, photo refusée, micro ou discussion introuvable"
+  },
+  {
+   "role": "e",
+   "q": "je ne trouve pas un camarade dans la messagerie",
+   "attendu": "Messagerie : message qui ne part pas, photo refusée, micro ou discussion introuvable"
   }
  ],
  "detresse": [

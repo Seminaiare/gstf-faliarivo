@@ -269,6 +269,15 @@
     "Audio ou vidéo : 150 Mo au plus.",
     "PDF : les 150 premières pages."
    ]
+  },
+  "tab-messagerie": {
+   "but": "Écrire aux salons, aux groupes et en privé à tout membre du Séminaire, avec photos, documents, messages vocaux et sondages ; être prévenu sur son téléphone.",
+   "qui": "Tous les comptes du Séminaire (étudiants, Master II, professeurs, éducateurs, administration) ; sans compte, les annonces seulement",
+   "fichiers": [
+    "Photo, PDF ou Word : 5 Mo au plus ; photos réduites sur le téléphone.",
+    "Message vocal : 2 minutes au plus.",
+    "Fichiers effacés après 90 jours."
+   ]
   }
  },
  "lexique": [
