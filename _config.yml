@@ -1,0 +1,4 @@
+# GSTF · v1062 : GitHub Pages (Jekyll) ignore les dossiers dont le nom commence par un point.
+# Cette ligne publie .well-known/assetlinks.json, qui prouve que l'application Android « GSTF » (ovh.gstf_faliarivo.app)
+# appartient bien au site : sans lui, l'application s'ouvre avec une barre d'adresse. Rien d'autre n'est réglé ici.
+include: [".well-known"]

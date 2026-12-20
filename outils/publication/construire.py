@@ -37,7 +37,8 @@ for n, ligne in enumerate(open(LISTE, encoding="utf-8"), 1):
     nom = ligne.split("#", 1)[0].strip()
     if not nom:
         continue
-    if "/" in nom.rstrip("/") or nom.startswith(".") or ".." in nom:
+    # v1062 : seul dossier à point admis, .well-known/ (assetlinks.json de l'application Android, norme du web)
+    if "/" in nom.rstrip("/") or (nom.startswith(".") and nom != ".well-known/") or ".." in nom:
         erreurs.append(f"liste blanche, ligne {n} : « {nom} » n'est pas un nom de la racine")
         continue
     (dossiers if nom.endswith("/") else fichiers).append(nom.rstrip("/"))

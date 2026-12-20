@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ovh.gstf_faliarivo.app",
+      "sha256_cert_fingerprints": ["CF:A1:29:FE:27:43:6F:21:E6:57:52:34:04:9E:50:D5:E0:AC:9F:6C:E0:5C:A3:F7:FE:11:20:65:4B:07:8F:20"]
+    }
+  }
+]

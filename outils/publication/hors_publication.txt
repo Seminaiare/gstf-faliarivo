@@ -7,6 +7,9 @@
 outils/
 .github/
 
+# --- Réglage de GitHub Pages (Jekyll) : publie .well-known/ (v1062, application Android)
+_config.yml
+
 # --- Réglage de git : fichiers jamais enregistrés (v1028)
 .gitignore
 
