@@ -78,6 +78,7 @@ lecture-ouvrier.js
 site.css
 polices-sk.css
 manifest.webmanifest
+GSTF.apk
 version.json
 
 # --- Données affichées par le site
