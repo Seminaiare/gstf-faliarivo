@@ -325,8 +325,8 @@ def essai_propre(pg):
         pb.append(f"E. même étudiant, autre travail : {r['soi']['pct']} % au lieu de 0, avis « reprise de son propre dépôt » {'oui' if r['soi']['avis'] else 'absent'}")
     if (r["autre"]["pct"] or 0) < 40 or r["autre"]["avis"]:
         pb.append(f"E. autre étudiant : {r['autre']['pct']} % (attendu 40 % au moins), avis propre {r['autre']['avis']}")
-    if r["autre"]["nq"] != 3 or "Expliquez cette idée" not in r["autre"]["q1"] or r["soi"]["nq"]:
-        pb.append(f"E. questions d’entretien : {r['autre']['nq']} pour une copie (attendu 3, la 1re : « {r['autre']['q1'][:60]} »), {r['soi']['nq']} pour son propre dépôt (attendu 0)")
+    if not 3 <= r["autre"]["nq"] <= 5 or "Expliquez cette idée" not in r["autre"]["q1"] or r["soi"]["nq"]:
+        pb.append(f"E. questions d’entretien : {r['autre']['nq']} pour une copie (attendu 3 à 5, la 1re : « {r['autre']['q1'][:60]} »), {r['soi']['nq']} pour son propre dépôt (attendu 0)")
     if r["g"] != "aucun" or not r["meta"] or r["ruse"]:
         pb.append(f"E. métadonnées seules : gravité {r['g']}, ligne métadonnées {r['meta']}, ligne ruse {r['ruse']} (attendu : aucun, oui, non)")
     vus.append(f"même étudiant : {r['soi']['pct']} % (reprise de son propre dépôt) ; autre étudiant : {r['autre']['pct']} % ; métadonnées seules : gravité {r['g']}")

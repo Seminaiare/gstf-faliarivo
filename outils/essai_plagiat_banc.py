@@ -23,9 +23,11 @@ NOMS = {"honnete": "TP honnêtes (Bible citée entre guillemets, avec la référ
         "original": "TP original recopié ensuite par un camarade (signalé aussi : c’est normal, le Préfet compare les dates de dépôt)",
         "camarade_reformule": "reformulation légère du TP d’un camarade",
         "style_honnete": "style : TP de l’auteur lui-même, comparé à 40 modèles d’écriture (auteurs simulés)",
-        "style_autre": "style : TP écrit par un autre que son auteur déclaré (IA ou autre personne ; auteurs simulés)", "plan_sources": "même plan et mêmes sources (rares) qu’un camarade, texte réécrit"}
-HONNETES = {"honnete", "honnete_bible", "plan_impose", "style_honnete"}
-COUVERT = {"copie_50", "copie_25", "melange", "camarade", "para_legere", "camarade_reformule", "plan_sources", "style_autre"}
+        "style_autre": "style : TP écrit par un autre que son auteur déclaré (IA ou autre personne ; auteurs simulés)", "plan_sources": "même plan et mêmes sources (rares) qu’un camarade, texte réécrit",
+        "entete_commun": "TP honnêtes avec la même page de garde, les mêmes sigles et le même sommaire (v1059)",
+        "copie_entete": "copie d’une source cachée derrière la page de garde commune (v1059)"}
+HONNETES = {"honnete", "honnete_bible", "plan_impose", "style_honnete", "entete_commun"}
+COUVERT = {"copie_50", "copie_25", "melange", "camarade", "para_legere", "camarade_reformule", "plan_sources", "style_autre", "copie_entete"}
 SEUIL5 = 20  # ce que le contrôle doit déjà trouver
 
 
@@ -124,6 +126,17 @@ def cas():
     for H_, R_ in ((HR, RR), (HR2, RR2)):
         ajoute("original", f"Introduction\n{propre(9800 + e)}\n{plan(H_)}\n{propre(9850 + e)}{bib(R_)}")
         ajoute("plan_sources", f"Introduction\n{propre(9900 + e)}\n{plan(H_)}\n{propre(9950 + e)}{bib(R_)}")
+    # v1059 : la page de garde, les sigles et le sommaire, identiques chez tous, ne comptent plus (cas réel du 20/12)
+    garde = ("GRAND SEMINAIRE DE THEOLOGIE FALIARIVO-AMBANIDIA\nANNEE ACADEMIQUE 2026-2027\nTP ECRITURE SAINTE SUR LES LIVRES HISTORIQUES\n"
+             "SUJET : La Terre comme grâce reçue et devoir partagé selon l’étude du livre de Josué\nPrésenté par : un séminariste de première année\n"
+             "Sous la direction du Père professeur des livres historiques\nDate : Décembre 2026\n"
+             "I SIGLES ET ABREVIATIONS\nBJ : Bible de Jérusalem\nCEC : Catéchisme de l’Église Catholique\nTOB : Traduction œcuménique de la Bible\n"
+             "AT : Ancien Testament\nNT : Nouveau Testament\nDV : Dei Verbum, constitution dogmatique sur la Révélation divine\n"
+             "SOMMAIRE\nINTRODUCTION 3\nI. LA TERRE PROMISE AUX PÈRES 4\nII. LA TERRE DONNÉE ET PARTAGÉE 7\nIII. LA TERRE ET L’ALLIANCE 10\nCONCLUSION 13\nBIBLIOGRAPHIE 14\n")
+    for i in range(8):
+        ajoute("entete_commun", f"{garde}INTRODUCTION\n{propre(50000 + e)}\nI. LA TERRE PROMISE AUX PÈRES\n{propre(51000 + e)}\nCONCLUSION\n{propre(52000 + e)}{bib(RI[:2])}")
+    for s in src[:3]:
+        ajoute("copie_entete", f"{garde}INTRODUCTION\n{propre(53000 + e)}\nI. LA TERRE PROMISE AUX PÈRES\n{part(S[s], 0.1, 0.9)}\nCONCLUSION\n{propre(54000 + e)}{bib(RI[:2])}")
     return L
 
 

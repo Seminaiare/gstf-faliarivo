@@ -14,6 +14,8 @@
  "plan_impose": 0,
  "camarade_reformule": 3,
  "plan_sources": 2,
+ "entete_commun": 0,
+ "copie_entete": 3,
  "style_honnete": 1,
  "style_autre": 69
 }
