@@ -8,6 +8,9 @@
    (discussions privées, groupes, Annonces) ; 🔔/🔕 met une discussion en sourdine (msg_sourdine).
    v1066 (SQL 347) : modifier son message (15 min), réactions, transférer, chercher dans les messages, « vu » en privé,
    sondages, message épinglé.
+   v1068 (SQL 348, « inviter » v92) : appels vocaux et vidéo à deux, dans les discussions privées (WebRTC, d’un téléphone
+   à l’autre ; signalisation par canaux privés Supabase « appel:<discussion> » et « appels:<personne> » ; sonnerie par
+   notification ; relais Cloudflare si ses clés sont réglées dans « inviter »).
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
@@ -77,6 +80,14 @@
 .msg-sond button.moi{border-color:var(--accent);font-weight:600}
 .msg-emo{font-size:1.15rem;background:none;border:0;cursor:pointer;padding:0 .15rem}
 .msg-tr{font-size:.72rem;color:var(--muted);font-style:italic}
+.msg-appel{position:fixed;inset:0;z-index:9999;background:#0b1530;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem}
+.msg-appel video.loin{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.msg-appel video.moi{position:absolute;right:1rem;top:1rem;width:28vw;max-width:160px;border-radius:10px;border:2px solid #fff;background:#000;z-index:2}
+.msg-appel .qui{z-index:2;text-align:center;text-shadow:0 1px 3px #000}.msg-appel .qui b{display:block;font-size:1.4rem}
+.msg-appel .av{width:96px;height:96px;border-radius:50%;background:#2366e0;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:700;z-index:2}
+.msg-appel .bts{position:absolute;bottom:2rem;display:flex;gap:1rem;z-index:2}
+.msg-appel .bts button{width:60px;height:60px;border-radius:50%;border:0;font-size:1.5rem;cursor:pointer;background:#ffffff33;color:#fff}
+.msg-appel .bts button.rouge{background:#d93025}.msg-appel .bts button.vert{background:#1e8e3e}.msg-appel .bts button.off{background:#fff;color:#0b1530}
 @media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}}`));
   }
 
@@ -125,7 +136,7 @@
     S.admin = ADMIN.some(r => r === p.role || (Array.isArray(p.roles) && p.roles.includes(r)));
     racine.replaceChildren(h("div", { class: "msg-wrap", id: "msgWrap" }, h("div", { class: "msg-list", id: "msgList" }), h("div", { class: "msg-chat", id: "msgChat" })));
     await charger();
-    dessinerListe(); chatVide(); abonner(); viderAttente();
+    dessinerListe(); chatVide(); abonner(); viderAttente(); ecouterAppels();
     if (!S.ecoute) { S.ecoute = 1; addEventListener("online", () => { viderAttente(); majReseau(); }); addEventListener("offline", majReseau); }
     majReseau();
   }
@@ -230,7 +241,9 @@
       h("div", { class: "msg-head" }, h("button", { type: "button", class: "btn btn-sm msg-retour", onclick: retour, "aria-label": "Retour" }, "←"),
         h("div", { class: "msg-av" }, s.kind === "prive" ? initiale(titreDe(s)) : s.cle === "annonces" ? "📢" : s.kind === "groupe" ? "👥" : "#"),
         h("div", {}, h("b", {}, titreDe(s)), h("div", { class: "text-xs text-muted", id: "msgSous" }, s.kind === "groupe" ? S.membres.filter(x => x.salon_id === s.id).length + " membres" : "")),
-        sonne(s) ? h("button", { type: "button", class: "btn btn-sm", id: "msgCloche", style: "margin-left:auto", onclick: () => basculerSourdine(s),
+        s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVoix", style: "margin-left:auto", title: "Appel vocal", "aria-label": "Appel vocal", onclick: () => appeler(s, false) }, "📞") : null,
+        s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVideo", title: "Appel vidéo", "aria-label": "Appel vidéo", onclick: () => appeler(s, true) }, "🎥") : null,
+        sonne(s) ? h("button", { type: "button", class: "btn btn-sm", id: "msgCloche", style: s.kind === "prive" ? "" : "margin-left:auto", onclick: () => basculerSourdine(s),
           title: S.sourdine.has(s.id) ? "Discussion en sourdine : pas de notification" : "Notifications de cette discussion : activées", "aria-label": "Sourdine" }, S.sourdine.has(s.id) ? "🔕" : "🔔") : null),
       h("div", { class: "msg-hl", id: "msgHl", hidden: navigator.onLine !== false }, "Pas de réseau : vos messages écrits partiront dès le retour de la connexion (les fichiers, non)."),
       h("div", { class: "msg-pin", id: "msgPin", hidden: true }),
@@ -611,6 +624,178 @@
     const t = new Date().toISOString(); S.nl[S.cur.id] = 0;
     sb.from("msg_lus").upsert({ user_id: S.moi, salon_id: S.cur.id, lu_jusque: t }).then(() => { }, () => { });
   }
+
+  /* ═════════ v1068 : appels vocaux et vidéo à deux (discussions privées) ═════════
+     Signalisation : canal privé « appel:<discussion> » (offre, réponse, candidats, raccroche) ; sonnerie : canal privé
+     « appels:<personne appelée> » toutes les 3 s pendant 45 s, plus une notification par « inviter » (action appel_sonner).
+     Les règles d’accès aux canaux sont dans le SQL 348 (seuls les deux membres de la discussion). */
+  const SONNE_MS = 45000, STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+  const A = { pc: null, canal: null, flux: null, id: null, salon: null, video: false, role: null, etat: "", debut: 0, minuterie: 0, sonnerie: 0, son: null, file: [], ecoute: null, relais: null, entrant: null };
+  const autreDe = s => ((S.membres || []).find(x => x.salon_id === s.id && x.user_id !== S.moi) || {}).user_id;
+  async function serveursIce() {
+    if (A.relais && A.relais.t > Date.now() - 6 * 36e5) return A.relais.l;
+    let l = [];
+    try { const r = await sb.functions.invoke("inviter", { body: { action: "appel_relais" } }); if (r && r.data && Array.isArray(r.data.iceServers)) l = r.data.iceServers; } catch { }
+    A.relais = { t: Date.now(), l: STUN.concat(l) }; return A.relais.l;
+  }
+  function ecouterAppels() {
+    if (A.ecoute || !S.moi) return;
+    try {
+      A.ecoute = sb.channel("appels:" + S.moi, { config: { private: true } })
+        .on("broadcast", { event: "sonne" }, ({ payload: p }) => appelEntrant(p))
+        .on("broadcast", { event: "annule" }, ({ payload: p }) => { if (A.entrant && A.entrant.id === p.id) { finSonnerie(); fermerEcran(); A.entrant = null; try { toast("📞 Appel manqué", nomDe(p.de)); } catch { } } })
+        .subscribe();
+    } catch { A.ecoute = null; }
+  }
+  function sonnerie(on) {
+    clearInterval(A.son); A.son = null;
+    if (!on) { try { navigator.vibrate && navigator.vibrate(0); } catch { } return; }
+    const bip = () => { try { const C = new (window.AudioContext || window.webkitAudioContext)(), o = C.createOscillator(), g = C.createGain(); o.connect(g); g.connect(C.destination); o.frequency.value = 660; g.gain.value = .08; o.start(); o.stop(C.currentTime + .45); setTimeout(() => C.close(), 800); } catch { } try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch { } };
+    bip(); A.son = setInterval(bip, 2000);
+  }
+  function finSonnerie() { sonnerie(false); clearInterval(A.sonnerie); A.sonnerie = 0; }
+  function ecran(titre, sous, boutons, video) {
+    fermerEcran();
+    const qui = (A.salon && autreDe(A.salon)) || (A.entrant && A.entrant.de);
+    const E = h("div", { class: "msg-appel", id: "msgAppel", role: "dialog", "aria-label": "Appel" },
+      video ? h("video", { class: "loin", id: "msgVidLoin", autoplay: true, playsinline: true }) : h("audio", { id: "msgVidLoin", autoplay: true }),
+      video ? h("video", { class: "moi", id: "msgVidMoi", autoplay: true, playsinline: true, muted: true }) : null,
+      h("div", { class: "av", id: "msgAppelAv" }, initiale(nomDe(qui))),
+      h("div", { class: "qui" }, h("b", {}, nomDe(qui)), h("span", { id: "msgAppelEtat" }, titre), h("div", { id: "msgAppelSous", class: "text-sm" }, sous || "")),
+      h("div", { class: "bts" }, boutons));
+    document.body.append(E);
+    const m = document.getElementById("msgVidMoi"); if (m) m.muted = true;
+    attacherFlux();
+    return E;
+  }
+  function fermerEcran() { const E = document.getElementById("msgAppel"); if (E) E.remove(); }
+  const etat = (t, sous) => { A.etat = t; const e = document.getElementById("msgAppelEtat"); if (e) e.textContent = t; if (sous !== undefined) { const x = document.getElementById("msgAppelSous"); if (x) x.textContent = sous; } };
+  function attacherFlux() {
+    const m = document.getElementById("msgVidMoi"); if (m && A.flux && m.srcObject !== A.flux) m.srcObject = A.flux;
+    const l = document.getElementById("msgVidLoin"); if (l && A.loin && l.srcObject !== A.loin) { l.srcObject = A.loin; l.play && l.play().catch(() => { }); }
+    const av = document.getElementById("msgAppelAv"); if (av) av.hidden = !!(A.video && A.loin && A.loin.getVideoTracks().length);
+  }
+  function boutonsEnCours() {
+    const micro = h("button", { type: "button", title: "Couper le micro", "aria-label": "Micro", onclick: () => { const t = A.flux && A.flux.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; micro.classList.toggle("off", !t.enabled); micro.textContent = t.enabled ? "🎙️" : "🔇"; } }, "🎙️");
+    const cam = A.video ? h("button", { type: "button", title: "Couper la caméra", "aria-label": "Caméra", onclick: () => { const t = A.flux && A.flux.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; cam.classList.toggle("off", !t.enabled); cam.textContent = t.enabled ? "📷" : "🚫"; } }, "📷") : null;
+    return [micro, cam, h("button", { type: "button", class: "rouge", title: "Raccrocher", "aria-label": "Raccrocher", onclick: () => raccrocher(true) }, "✆")];
+  }
+  async function media(video) {
+    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: video ? { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } : false }); }
+    catch (e) { if (video) { try { const f = await navigator.mediaDevices.getUserMedia({ audio: true }); A.video = false; toast("Caméra indisponible", "L’appel continue en voix seule."); return f; } catch { } } throw e; }
+  }
+  async function preparerPc() {
+    const pc = new RTCPeerConnection({ iceServers: await serveursIce() });
+    A.pc = pc; A.loin = new MediaStream();
+    A.flux.getTracks().forEach(t => pc.addTrack(t, A.flux));
+    pc.ontrack = ev => { ev.streams[0] ? (A.loin = ev.streams[0]) : A.loin.addTrack(ev.track); attacherFlux(); };
+    pc.onicecandidate = ev => { if (ev.candidate) signal("ice", { c: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate }); };
+    pc.onconnectionstatechange = () => {
+      const c = pc.connectionState;
+      if (c === "connected") { if (!A.debut) { A.debut = Date.now(); A.minuterie = setInterval(() => etat("En communication", duree()), 1000); } etat("En communication", duree()); }
+      else if (c === "failed") { etat("Connexion impossible", "Le réseau ne permet pas l’appel (relais nécessaire)."); setTimeout(() => raccrocher(true, "echec"), 2500); }
+      else if (c === "disconnected") etat("Connexion instable…");
+    };
+    return pc;
+  }
+  const duree = () => { const s = Math.round((Date.now() - (A.debut || Date.now())) / 1000); return Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s"; };
+  function signal(ev, p) { try { A.canal && A.canal.send({ type: "broadcast", event: ev, payload: Object.assign({ id: A.id, de: S.moi }, p || {}) }); } catch { } }
+  function rejoindre(salonId) {
+    return new Promise(ok => {
+      let fini = false; const fin = v => { if (!fini) { fini = true; ok(v); } };
+      A.canal = sb.channel("appel:" + salonId, { config: { private: true, broadcast: { self: false, ack: false } } })
+        .on("broadcast", { event: "accepte" }, ({ payload: p }) => p.id === A.id && A.role === "appelant" && accepteRecu(p))
+        .on("broadcast", { event: "refuse" }, ({ payload: p }) => { if (p.id === A.id && A.role === "appelant") { etat("Appel refusé"); setTimeout(() => raccrocher(false, "refuse"), 1500); } })
+        .on("broadcast", { event: "offre" }, ({ payload: p }) => p.id === A.id && A.role === "appele" && offreRecue(p))
+        .on("broadcast", { event: "reponse" }, ({ payload: p }) => p.id === A.id && A.pc && A.pc.setRemoteDescription(p.sdp).then(viderFile).catch(() => { }))
+        .on("broadcast", { event: "ice" }, ({ payload: p }) => { if (p.id !== A.id) return; if (A.pc && A.pc.remoteDescription) A.pc.addIceCandidate(p.c).catch(() => { }); else A.file.push(p.c); })
+        .on("broadcast", { event: "raccroche" }, ({ payload: p }) => { if (p.id === A.id) { etat("Appel terminé"); raccrocher(false, "fini"); } })
+        .subscribe(st => { if (st === "SUBSCRIBED") fin(true); else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") fin(false); });
+      setTimeout(() => fin(false), 10000);
+    });
+  }
+  function viderFile() { const l = A.file; A.file = []; l.forEach(c => A.pc.addIceCandidate(c).catch(() => { })); }
+  async function appeler(s, video) {
+    if (A.id) return bad("Appel en cours", "Raccrochez d’abord l’appel en cours.");
+    const autre = autreDe(s); if (!autre) return bad("Appel impossible", "Personne à appeler dans cette discussion.");
+    if (!window.RTCPeerConnection || !navigator.mediaDevices) return bad("Appel impossible", "Ce navigateur ne permet pas les appels. Utilisez Chrome ou l’application GSTF.");
+    Object.assign(A, { id: nouvelleCle(), salon: s, video: !!video, role: "appelant", debut: 0, file: [], loin: null });
+    ecran("Appel en cours…", video ? "Appel vidéo" : "Appel vocal", [h("button", { type: "button", class: "rouge", title: "Annuler", "aria-label": "Annuler", onclick: () => raccrocher(true, "annule") }, "✆")], A.video);
+    try { A.flux = await media(A.video); } catch (e) { fermerEcran(); A.id = null; return bad("Micro ou caméra refusés", "Autorisez le micro (et la caméra) pour ce site, puis réessayez."); }
+    attacherFlux();
+    if (!(await rejoindre(s.id))) { raccrocher(false); return bad("Appel impossible", "Le canal d’appel est fermé (SQL 348 à exécuter ?)."); }
+    const sonneA = sb.channel("appels:" + autre, { config: { private: true } });
+    A.canalSonne = sonneA;
+    sonneA.subscribe(st => {
+      if (st !== "SUBSCRIBED") return;
+      const p = { id: A.id, de: S.moi, salon: s.id, video: A.video };
+      const t0 = Date.now();
+      const tic = () => { if (!A.id || A.role !== "appelant" || A.debut || A.accepte) return clearInterval(A.sonnerie); if (Date.now() - t0 > SONNE_MS) { etat("Pas de réponse"); clearInterval(A.sonnerie); setTimeout(() => raccrocher(true, "manque"), 1500); return; } try { sonneA.send({ type: "broadcast", event: "sonne", payload: p }); } catch { } };
+      tic(); A.sonnerie = setInterval(tic, 3000);
+    });
+    try { sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id } }).catch(() => { }); } catch { }
+  }
+  async function accepteRecu(p) {
+    if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie);
+    etat("Connexion…"); ecran("Connexion…", "", boutonsEnCours(), A.video);
+    const pc = await preparerPc();
+    const o = await pc.createOffer(); await pc.setLocalDescription(o);
+    signal("offre", { sdp: pc.localDescription.toJSON ? pc.localDescription.toJSON() : pc.localDescription });
+  }
+  function appelEntrant(p) {
+    if (!p || !p.id || p.de === S.moi) return;
+    if (A.id && A.id !== p.id) return;                         /* déjà en ligne : la sonnerie suivante sera ignorée */
+    if (A.entrant && A.entrant.id === p.id) return;           /* même appel : déjà affiché */
+    A.entrant = p; A.entrantT = Date.now();
+    const s = S.salons.find(x => x.id === p.salon);
+    ecran("📞 " + (p.video ? "Appel vidéo" : "Appel vocal"), "", [
+      h("button", { type: "button", class: "rouge", title: "Refuser", "aria-label": "Refuser", onclick: () => refuser(p) }, "✆"),
+      h("button", { type: "button", class: "vert", title: "Décrocher en voix", "aria-label": "Décrocher", onclick: () => decrocher(p, false) }, "📞"),
+      p.video ? h("button", { type: "button", class: "vert", title: "Décrocher en vidéo", "aria-label": "Décrocher en vidéo", onclick: () => decrocher(p, true) }, "🎥") : null], false);
+    sonnerie(true);
+    clearTimeout(A.entrantFin); A.entrantFin = setTimeout(() => { if (A.entrant && A.entrant.id === p.id && !A.id) { finSonnerie(); fermerEcran(); A.entrant = null; } }, SONNE_MS + 5000);
+    if (!s) charger().then(() => dessinerListe());
+  }
+  async function refuser(p) {
+    finSonnerie(); fermerEcran(); A.entrant = null;
+    Object.assign(A, { id: p.id, role: "appele" });
+    if (await rejoindre(p.salon)) signal("refuse", {});
+    raccrocher(false);
+  }
+  async function decrocher(p, video) {
+    finSonnerie();
+    Object.assign(A, { id: p.id, salon: S.salons.find(x => x.id === p.salon) || { id: p.salon, kind: "prive" }, video: !!video, role: "appele", debut: 0, file: [], loin: null });
+    A.entrant = null;
+    ecran("Connexion…", "", [], A.video);
+    try { A.flux = await media(A.video); } catch { fermerEcran(); A.id = null; return bad("Micro ou caméra refusés", "Autorisez le micro (et la caméra) pour ce site, puis réessayez."); }
+    ecran("Connexion…", "", boutonsEnCours(), A.video);
+    if (!(await rejoindre(p.salon))) { raccrocher(false); return bad("Appel impossible", "Le canal d’appel est fermé."); }
+    signal("accepte", { video: A.video });
+  }
+  async function offreRecue(p) {
+    const pc = A.pc || await preparerPc();
+    await pc.setRemoteDescription(p.sdp); viderFile();
+    const r = await pc.createAnswer(); await pc.setLocalDescription(r);
+    signal("reponse", { sdp: pc.localDescription.toJSON ? pc.localDescription.toJSON() : pc.localDescription });
+  }
+  function raccrocher(prevenir, motif) {
+    if (!A.id) { fermerEcran(); return; }
+    if (prevenir) { signal("raccroche", {}); if (A.canalSonne && A.role === "appelant" && !A.debut) { try { A.canalSonne.send({ type: "broadcast", event: "annule", payload: { id: A.id, de: S.moi } }); } catch { } } }
+    const fut = A.debut ? duree() : "", salon = A.salon, appelant = A.role === "appelant", video = A.video;
+    finSonnerie(); clearInterval(A.minuterie);
+    try { A.pc && A.pc.close(); } catch { }
+    try { A.flux && A.flux.getTracks().forEach(t => t.stop()); } catch { }
+    const c1 = A.canal, c2 = A.canalSonne;
+    setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } }, 800);
+    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [] });
+    setTimeout(fermerEcran, motif === "fini" || motif === "echec" ? 1200 : 0);
+    /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */
+    if (appelant && salon && motif !== "erreur") {
+      const t = (video ? "🎥 Appel vidéo" : "📞 Appel vocal") + (fut ? " · " + fut : motif === "refuse" ? " · refusé" : " · sans réponse");
+      inserer({ cle: nouvelleCle(), salon_id: salon.id, texte: t }).then(r => { if (r && r.data) { ajouter(r.data); if (!fut) annoncer(r.data); } }, () => { });
+    }
+  }
+  window.__APPEL = A;
 
   window.MESSAGERIE = { ouvrir: rendre };
   window.__M_messagerie = 1;

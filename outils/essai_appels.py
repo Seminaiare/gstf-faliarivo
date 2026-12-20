@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""GSTF · v1068 : essai des appels de la messagerie, avec deux vrais navigateurs qui se parlent (WebRTC réel).
+
+Deux pages (un étudiant, un professeur) ouvrent la messagerie. La base Supabase est remplacée par un faux client ;
+ses canaux privés « appel:… » et « appels:… » sont imités par des BroadcastChannel entre les deux pages. Caméra et micro
+sont simulés par Chromium. On vérifie :
+  - appel vidéo : la sonnerie arrive chez l'appelé, il décroche, la connexion WebRTC s'établit des deux côtés,
+    l'image de l'autre arrive ; couper le micro coupe la piste ; raccrocher ferme les deux côtés ;
+  - la notification de sonnerie est demandée à « inviter » (appel_sonner) ;
+  - une trace « 🎥 Appel vidéo · … » est laissée dans la discussion par l'appelant ;
+  - appel vocal refusé : l'appelant voit « Appel refusé », la trace dit « refusé » ;
+  - pas de bouton d'appel dans un salon (Général).
+Usage : python3 outils/essai_appels.py [dossier du dépôt]
+"""
+import os, sys, json, tempfile, shutil, threading, http.server, socketserver, functools, urllib.parse
+from playwright.sync_api import sync_playwright
+
+R = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+ETU, PROF = "u-etu1", "u-prof"
+SALONS = [{"id": "s-gen", "cle": "general", "nom": "Général", "kind": "salon", "ecriture_admin": False, "cree_le": "2026-12-01T08:00:00Z"},
+          {"id": "s-prive", "cle": None, "nom": "Privé", "kind": "prive", "ecriture_admin": False, "cree_le": "2026-12-02T08:00:00Z"}]
+MEMBRES = [{"salon_id": "s-prive", "user_id": ETU}, {"salon_id": "s-prive", "user_id": PROF}]
+ANNUAIRE = [{"user_id": ETU, "nom": "Un ETUDIANT", "role": "etudiant", "type": "etudiant", "annee": "1"},
+            {"user_id": PROF, "nom": "Père Professeur", "role": "enseignant", "type": "enseignant", "annee": None}]
+
+FAUX = r"""
+const D = window.__DONNEES; window.__appels = []; window.__envoyes = []; window.__invocations = [];
+function Q(t) { this.t = t; this.f = {}; this.op = "select"; this.ligne = null; this.opts = {}; }
+["select","order","limit","single"].forEach(k => Q.prototype[k] = function () { return this; });
+Q.prototype.eq = function (k, v) { this.f[k] = v; return this; }; Q.prototype.in = function (k, v) { this.f[k] = v; return this; };
+Q.prototype.insert = function (l) { this.op = "insert"; this.ligne = l; return this; };
+Q.prototype.upsert = function (l, o) { this.op = "upsert"; this.ligne = l; this.opts = o || {}; return this; };
+Q.prototype.update = function (l) { this.op = "update"; this.ligne = l; return this; };
+Q.prototype.delete = function () { this.op = "delete"; return this; };
+Q.prototype.then = function (ok, ko) { return Promise.resolve().then(() => this.run()).then(ok, ko); };
+Q.prototype.run = function () {
+  if (this.t === "msg_messages" && (this.op === "upsert" || this.op === "insert")) {
+    const m = Object.assign({ id: 100 + window.__envoyes.length, user_id: D.moi, fichier: null, supprime: false, cree_le: new Date().toISOString() }, this.ligne);
+    window.__envoyes.push(m); return { data: [m], error: null };
+  }
+  if (this.t === "msg_salons") return { data: D.salons, error: null };
+  if (this.t === "msg_membres") return { data: D.membres, error: null };
+  return { data: [], error: null };
+};
+const canaux = [];
+window.sb = {
+  auth: { getSession: async () => ({ data: { session: { user: { id: D.moi } } } }) },
+  from: t => new Q(t),
+  rpc: async function (n) { if (n === "msg_annuaire") return { data: D.annuaire, error: null }; if (n === "msg_non_lus") return { data: [], error: null }; return { data: null, error: null }; },
+  functions: { invoke: async (n, o) => { window.__invocations.push(o && o.body); return { data: o && o.body && o.body.action === "appel_relais" ? { iceServers: [] } : { ok: true }, error: null }; } },
+  storage: { from: () => ({ createSignedUrls: async () => ({ data: [], error: null }) }) },
+  channel: (nom, opts) => {
+    const h = {}; let bc = null;
+    const c = {
+      nom, prive: !!(opts && opts.config && opts.config.private),
+      on: (type, filtre, f) => { if (type === "broadcast") (h[filtre.event] = h[filtre.event] || []).push(f); return c; },
+      subscribe: cb => { if (nom.startsWith("appel")) { bc = new BroadcastChannel(nom); bc.onmessage = ev => (h[ev.data.event] || []).forEach(f => f({ payload: ev.data.payload })); }
+        canaux.push(c); setTimeout(() => cb && cb("SUBSCRIBED"), 20); return c; },
+      send: m => { window.__appels.push([nom, m.event]); bc && bc.postMessage({ event: m.event, payload: m.payload }); return Promise.resolve("ok"); },
+      _fermer: () => { try { bc && bc.close(); } catch {} }
+    };
+    return c;
+  },
+  removeChannel: c => { c && c._fermer && c._fermer(); }
+};
+window.toast = (...a) => (window.__toasts = window.__toasts || []).push(a.join(" | "));
+window.errText = e => String((e && e.message) || e);
+"""
+
+d = tempfile.mkdtemp()
+shutil.copy(os.path.join(R, "m-messagerie.js"), d)
+open(os.path.join(d, "faux.js"), "w", encoding="utf-8").write(FAUX)
+open(os.path.join(d, "p.html"), "w", encoding="utf-8").write(
+    '<!doctype html><meta charset=utf-8><style>:root{--line:#ccc;--muted:#666;--ink:#111;--accent:#13295c;--accent-soft:#eef}</style>'
+    '<body><div id="msgApp"></div><script>window.__DONNEES=JSON.parse(decodeURIComponent(location.search.slice(3)));'
+    'window.state={profil:{type:window.__DONNEES.type,nom:"x",role:null}};</script><script src="faux.js"></script><script src="m-messagerie.js"></script>')
+
+class Calme(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = socketserver.TCPServer(("127.0.0.1", 0), functools.partial(Calme, directory=d)); port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+fautes = []
+def verifier(c, t):
+    if not c: fautes.append(t)
+
+def url(moi, typ):
+    dn = {"moi": moi, "type": typ, "salons": SALONS, "membres": MEMBRES, "annuaire": ANNUAIRE}
+    return f"http://127.0.0.1:{port}/p.html?d=" + urllib.parse.quote(json.dumps(dn))
+
+with sync_playwright() as p:
+    b = p.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
+    ctx = b.new_context(permissions=["camera", "microphone"])
+    A, B = ctx.new_page(), ctx.new_page()
+    erreurs = []
+    for pg in (A, B): pg.on("pageerror", lambda e: erreurs.append(str(e)))
+    A.goto(url(ETU, "etudiant")); B.goto(url(PROF, "enseignant"))
+    for pg in (A, B): pg.evaluate("MESSAGERIE.ouvrir()")
+    A.wait_for_timeout(400)
+
+    # pas d'appel dans un salon
+    A.click(".msg-it:has-text('Général')"); A.wait_for_timeout(200)
+    verifier(A.locator("#msgAppelVoix").count() == 0, "salon Général : bouton d’appel affiché")
+
+    # 1. appel vidéo
+    A.click(".msg-it:has-text('Père Professeur') >> nth=0"); A.wait_for_timeout(300)
+    verifier(A.locator("#msgAppelVideo").count() == 1, "discussion privée : bouton 🎥 absent")
+    A.click("#msgAppelVideo")
+    try: B.wait_for_selector("#msgAppel button[aria-label='Décrocher en vidéo']", timeout=8000)
+    except Exception: fautes.append("la sonnerie n’arrive pas chez l’appelé")
+    verifier(any(x and x.get("action") == "appel_sonner" and x.get("salon") == "s-prive" for x in A.evaluate("window.__invocations")), "notification de sonnerie non demandée")
+    if not fautes:
+        B.click("#msgAppel button[aria-label='Décrocher en vidéo']")
+        ok = False
+        for _ in range(40):
+            A.wait_for_timeout(500)
+            ea = A.evaluate("window.__APPEL.pc && window.__APPEL.pc.connectionState"); eb = B.evaluate("window.__APPEL.pc && window.__APPEL.pc.connectionState")
+            if ea == "connected" and eb == "connected": ok = True; break
+        verifier(ok, f"connexion WebRTC non établie (appelant : {ea}, appelé : {eb})")
+        A.wait_for_timeout(1000)
+        verifier(A.evaluate("!!(window.__APPEL.loin && window.__APPEL.loin.getVideoTracks().length)"), "l’image de l’appelé n’arrive pas")
+        verifier(B.evaluate("!!(window.__APPEL.loin && window.__APPEL.loin.getAudioTracks().length)"), "le son de l’appelant n’arrive pas")
+        verifier("En communication" in A.inner_text("#msgAppel"), "l’écran d’appel n’indique pas « En communication »")
+        A.click("#msgAppel button[aria-label='Micro']")
+        verifier(A.evaluate("window.__APPEL.flux.getAudioTracks()[0].enabled") is False, "couper le micro ne coupe pas la piste")
+        A.click("#msgAppel button[aria-label='Raccrocher']"); A.wait_for_timeout(1800)
+        verifier(B.evaluate("window.__APPEL.id") is None and B.locator("#msgAppel").count() == 0, "raccrocher ne ferme pas l’appel chez l’autre")
+        verifier(A.locator("#msgAppel").count() == 0, "l’écran d’appel reste ouvert chez l’appelant")
+        tr = A.evaluate("window.__envoyes.map(m => m.texte)")
+        verifier(any(t.startswith("🎥 Appel vidéo · ") and " min " in t for t in tr), f"trace de l’appel absente ({tr})")
+
+    # 2. appel vocal refusé
+    A.wait_for_timeout(500)
+    A.click("#msgAppelVoix")
+    try:
+        B.wait_for_selector("#msgAppel button[aria-label='Refuser']", timeout=8000)
+        verifier(B.locator("#msgAppel button[aria-label='Décrocher en vidéo']").count() == 0, "appel vocal : bouton vidéo proposé")
+        B.click("#msgAppel button[aria-label='Refuser']"); A.wait_for_timeout(2500)
+        tr = A.evaluate("window.__envoyes.map(m => m.texte)")
+        verifier(any(t == "📞 Appel vocal · refusé" for t in tr), f"appel refusé : trace {tr}")
+        verifier(A.locator("#msgAppel").count() == 0 and B.locator("#msgAppel").count() == 0, "appel refusé : écrans restés ouverts")
+    except Exception as e:
+        fautes.append("appel vocal : sonnerie absente (" + str(e)[:80] + ")")
+    verifier(not erreurs, f"erreurs JavaScript : {erreurs}")
+    b.close()
+srv.shutdown()
+if fautes:
+    print("ÉCHEC essai_appels :"); [print("  -", x) for x in fautes]; sys.exit(1)
+print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus)")
