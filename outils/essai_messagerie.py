@@ -11,7 +11,8 @@ La base Supabase est remplacée par un faux client (en mémoire) : aucune donné
   - photo : réduite à 1 600 px au plus en JPEG, avec une vignette de 320 px ; la discussion affiche la vignette ;
   - fichier de plus de 90 jours : « effacé après 90 jours » ;
   - salon Annonces : pas de zone d'écriture pour un étudiant ;
-  - v1065 : après l'envoi, la notification est demandée à « inviter » (msg_push) ; 🔔/🔕 met une discussion en sourdine.
+  - v1065 : après l'envoi, la notification est demandée à « inviter » (msg_push) ; 🔔/🔕 met une discussion en sourdine ;
+  - v1066 : réaction, modification de son message, sondage et vote, transfert vers une autre discussion, recherche.
 Usage : python3 outils/essai_messagerie.py [dossier du dépôt]
 """
 import os, sys, tempfile, json, shutil
@@ -64,6 +65,15 @@ Q.prototype.run = function () {
     D.messages.push(m); window.__envoyes.push(m);
     return { data: this.op === "upsert" ? [m] : m, error: null };
   }
+  if (this.t === "msg_messages" && this.op === "update") {
+    (window.__modifs = window.__modifs || []).push([this.f.id, this.ligne]);
+    const m = D.messages.find(x => x.id === this.f.id); if (m) Object.assign(m, this.ligne, { modifie_le: new Date().toISOString() });
+    return { data: m ? [m] : [], error: null };
+  }
+  if (this.t === "msg_reactions" || this.t === "msg_votes") {
+    (window.__extras = window.__extras || []).push([this.t, this.op, this.ligne, this.opts]);
+    return { data: this.op === "select" ? [] : null, error: null };
+  }
   if (this.t === "msg_lus") { window.__lus.push(this.ligne); return { data: null, error: null }; }
   if (this.t === "msg_profils" && this.op !== "select") return { data: null, error: null };
   if (this.t === "msg_profils") return { data: [{ user_id: D.prof, statut: "Disponible" }], error: null };
@@ -77,9 +87,12 @@ window.sb = {
   auth: { getSession: async () => ({ data: { session: D.connecte ? { user: { id: D.moi } } : null } }) },
   from: (t) => new Q(t),
   functions: { invoke: async (n, o) => { (window.__invocations = window.__invocations || []).push([n, o && o.body]); return { data: { ok: true }, error: null }; } },
-  rpc: async (n) => { note({ rpc: n });
+  rpc: async function (n) { note({ rpc: n, args: arguments[1] });
     if (n === "msg_annuaire") return { data: D.annuaire, error: null };
     if (n === "msg_non_lus") return { data: D.non_lus, error: null };
+    if (n === "msg_chercher") return { data: D.messages.filter(m => m.texte && m.texte.toLowerCase().includes(String(arguments[1].p_q).toLowerCase())).map(m => ({ id: m.id, salon_id: m.salon_id, user_id: m.user_id, texte: m.texte, cree_le: m.cree_le })), error: null };
+    if (n === "msg_vu") return { data: null, error: null };
+    if (n === "msg_epingler") return { data: null, error: null };
     if (n === "msg_annonces_publiques") return { data: [{ texte: "Annonce officielle", cree_le: "2026-12-17T06:02:00Z" }], error: null };
     return { data: null, error: { message: "rpc inconnue " + n } }; },
   storage: { from: () => ({
@@ -88,7 +101,7 @@ window.sb = {
     createSignedUrls: async (l) => ({ data: l.map(p => ({ path: p, signedUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" })), error: null }),
     createSignedUrl: async (p) => ({ data: { signedUrl: "about:blank#" + p }, error: null }),
     remove: async () => ({ data: null, error: null }) }) },
-  channel: () => { const c = { on: (a, b, f) => { window.__direct = f; return c; }, subscribe: () => c }; return c; },
+  channel: () => { const c = { on: (a, b, f) => { if (b && b.table === "msg_messages") window.__direct = f; return c; }, subscribe: () => c }; return c; },
 };
 window.toast = (...a) => { (window.__toasts = window.__toasts || []).push(a.join(" | ")); };
 window.errText = (e) => String((e && e.message) || e);
@@ -178,6 +191,7 @@ with sync_playwright() as p:
     verifier(pg.inner_text("#msgFlux").count("Écrit sans réseau") == 1, "retour du réseau : message affiché deux fois")
     verifier(pg.is_hidden("#msgHl"), "retour du réseau : bandeau encore visible")
 
+    n_env = None
     # 6. Direct : message dans une autre discussion
     pg.evaluate("""window.__direct({eventType:'INSERT',new:{id:900,salon_id:'s-etu',user_id:'u-etu2',texte:'Révision ce soir ?',fichier:null,supprime:false,cree_le:new Date().toISOString()}})""")
     pg.wait_for_timeout(150)
@@ -200,6 +214,42 @@ with sync_playwright() as p:
     env = pg.evaluate("window.__envoyes.filter(m=>m.fichier).map(m=>m.fichier)")
     verifier(env and env[-1].get("vignette", "").endswith("-v.jpg") and env[-1]["type"] == "image/jpeg", f"photo : message sans vignette ({env})")
     verifier(pg.locator("#msgFlux img.vign").count() == 1, "photo : vignette non affichée")
+    n_env = len(pg.evaluate("window.__envoyes"))
+
+    # 7 bis. v1066 : réaction, modification, sondage, transfert, recherche
+    pg.click(".msg-b:has-text('Bienvenue à tous')"); pg.wait_for_timeout(150)
+    barre = pg.inner_text("#msgBar")
+    verifier("Transférer" in barre and "Modifier" not in barre and "Épingler" not in barre, f"v1066 : barre d’un message d’autrui ({barre!r})")
+    pg.click("#msgBar button[title='Réagir 👍']"); pg.wait_for_timeout(200)
+    ex = pg.evaluate("window.__extras||[]")
+    verifier(any(x[0] == "msg_reactions" and x[1] == "upsert" and x[2].get("emoji") == "👍" for x in ex), f"v1066 : réaction non envoyée ({ex})")
+    verifier("👍 1" in pg.inner_text("#msgFlux"), "v1066 : réaction non affichée")
+    pg.click(".msg-b.moi:has-text('Bonjour à tous')"); pg.wait_for_timeout(150)
+    pg.click("#msgBar button:has-text('Modifier')"); pg.wait_for_timeout(100)
+    verifier(pg.input_value("#msgTxt") == "Bonjour à tous", "v1066 : texte à modifier absent du champ")
+    pg.fill("#msgTxt", "Bonjour à tous et à toutes"); pg.click("button[aria-label='Envoyer']"); pg.wait_for_timeout(200)
+    mo = pg.evaluate("window.__modifs||[]")
+    verifier(mo and mo[-1][1] == {"texte": "Bonjour à tous et à toutes"}, f"v1066 : modification non envoyée ({mo})")
+    verifier("Bonjour à tous et à toutes" in pg.inner_text("#msgFlux") and "modifié" in pg.inner_text("#msgFlux"), "v1066 : message modifié non affiché")
+    verifier(len(pg.evaluate("window.__envoyes")) == n_env, "v1066 : la modification a créé un nouveau message")
+    pg.click("button[aria-label='Sondage']"); pg.wait_for_timeout(100)
+    pg.fill("#msgBar input", "Sortie samedi ?"); pg.fill("#msgBar textarea", "Oui\nNon")
+    pg.click("#msgBar button:has-text('Envoyer le sondage')"); pg.wait_for_timeout(200)
+    so = pg.evaluate("window.__envoyes.filter(m=>m.sondage).map(m=>m.sondage)")
+    verifier(so == [{"question": "Sortie samedi ?", "options": ["Oui", "Non"]}], f"v1066 : sondage {so}")
+    pg.click(".msg-sond button:has-text('Non')"); pg.wait_for_timeout(200)
+    ex = pg.evaluate("window.__extras||[]")
+    verifier(any(x[0] == "msg_votes" and x[1] == "upsert" and x[2].get("choix") == 1 for x in ex) and "✔ Non" in pg.inner_text("#msgFlux"), "v1066 : vote non enregistré ou non affiché")
+    pg.click(".msg-b:has-text('Bienvenue à tous')"); pg.wait_for_timeout(150)
+    pg.click("#msgBar button:has-text('Transférer')"); pg.wait_for_timeout(150)
+    pg.click("#msgChat .msg-it:has-text('Étudiants')"); pg.wait_for_timeout(300)
+    tr = pg.evaluate("window.__envoyes.filter(m=>m.transfere).map(m=>[m.salon_id,m.texte])")
+    verifier(tr == [["s-etu", "Bienvenue à tous"]], f"v1066 : transfert {tr}")
+    pg.click("button[aria-label='Chercher dans les messages']"); pg.wait_for_timeout(100)
+    pg.fill("#msgCherche", "bienvenue"); pg.wait_for_timeout(600)
+    verifier("Bienvenue à tous" in pg.inner_text("#msgRes"), "v1066 : recherche sans résultat")
+    pg.click("#msgRes .msg-it >> nth=0"); pg.wait_for_timeout(300)
+    verifier(pg.locator("#msgFlux").count() == 1, "v1066 : un résultat de recherche n’ouvre pas sa discussion")
 
     # 8. Annonces : pas d’écriture pour un étudiant
     pg.click(".msg-it:has-text('Annonces')"); pg.wait_for_timeout(300)
@@ -217,4 +267,4 @@ with sync_playwright() as p:
 
 if fautes:
     print("ÉCHEC essai_messagerie :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_messagerie : tout est en ordre (visiteur, liste, annuaire, non lus, envoi, sans réseau, direct, photo, annonces, notifications, sourdine)")
+print("essai_messagerie : tout est en ordre (visiteur, liste, annuaire, non lus, envoi, sans réseau, direct, photo, annonces, notifications, sourdine, réactions, modification, sondage, transfert, recherche)")

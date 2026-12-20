@@ -6,17 +6,20 @@
    mise à jour en direct (Supabase Realtime).
    v1065 : après chaque envoi, le téléphone demande à « inviter » (action msg_push) de prévenir les destinataires
    (discussions privées, groupes, Annonces) ; 🔔/🔕 met une discussion en sourdine (msg_sourdine).
+   v1066 (SQL 347) : modifier son message (15 min), réactions, transférer, chercher dans les messages, « vu » en privé,
+   sondages, message épinglé.
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
 (function () {
   "use strict";
+  const EMOJIS = ["👍", "❤️", "🙏", "😂", "😮", "😢"], MODIF_MIN = 15;
   const MAX = 5 * 1024 * 1024, VOIX_S = 120, PHOTO_PX = 1600, VIGN_PX = 320, ATTENTE = "gstf-msg-attente";
   const TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg"];
   const ROLES = { prefet: "Préfet des études", recteur: "Recteur", secretariat: "Secrétariat", etudiant: "Étudiant", enseignant: "Enseignant", educateur: "Éducateur", foyer: "Responsable de foyer", vicerecteur: "Vice-recteur", ceremoniaire: "Maître des cérémonies", master: "Étudiant Master II" };
   const ADMIN = ["prefet", "recteur", "secretariat"];
-  const S = { moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "" };
+  const S = { moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), reac: {}, votes: {}, vu: null, edit: null, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "" };
   const fr = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const hm = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const err = e => (typeof errText === "function" ? errText(e) : String((e && e.message) || e));
@@ -65,6 +68,15 @@
 .msg-b.attente{opacity:.65}.msg-b .vign{cursor:zoom-in}
 .msg-cherche{margin:.3rem 1rem .4rem;width:calc(100% - 2rem);border:1px solid var(--line);border-radius:14px;padding:.3rem .7rem;font:inherit;background:transparent;color:var(--ink)}
 .msg-hl{padding:.3rem 1rem;font-size:.8rem;background:var(--accent-soft);color:var(--ink)}
+.msg-pin{display:flex;gap:.5rem;align-items:center;padding:.35rem 1rem;border-bottom:1px solid var(--line);font-size:.85rem;background:var(--accent-soft)}
+.msg-pin span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-reac{display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.15rem}.msg-reac span{border:1px solid var(--line);border-radius:10px;padding:0 .35rem;font-size:.8rem;background:var(--surface,transparent)}
+.msg-reac span.moi{border-color:var(--accent)}
+.msg-sond{border:1px solid var(--line);border-radius:8px;padding:.4rem .5rem;margin:.2rem 0;min-width:220px}
+.msg-sond button{display:flex;justify-content:space-between;gap:.5rem;width:100%;text-align:left;border:1px solid var(--line);border-radius:6px;padding:.25rem .5rem;margin-top:.25rem;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.msg-sond button.moi{border-color:var(--accent);font-weight:600}
+.msg-emo{font-size:1.15rem;background:none;border:0;cursor:pointer;padding:0 .15rem}
+.msg-tr{font-size:.72rem;color:var(--muted);font-style:italic}
 @media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}}`));
   }
 
@@ -145,7 +157,7 @@
   function apercu(s) {
     const m = S.dernier[s.id];
     if (!m) return s.kind === "salon" ? "" : "Aucun message";
-    const t = m.supprime ? "🚫 Message supprimé" : (m.texte || (m.fichier ? (/^audio/.test(m.fichier.type) ? "🎤 Message vocal" : /^image/.test(m.fichier.type) ? "📷 Photo" : "📎 " + m.fichier.nom) : ""));
+    const t = m.supprime ? "🚫 Message supprimé" : m.sondage && !m.texte ? "📊 " + (m.sondage.question || "Sondage") : (m.texte || (m.fichier ? (/^audio/.test(m.fichier.type) ? "🎤 Message vocal" : /^image/.test(m.fichier.type) ? "📷 Photo" : "📎 " + m.fichier.nom) : ""));
     return (m.user_id === S.moi ? "Vous : " : (s.kind === "prive" ? "" : nomDe(m.user_id) + " : ")) + t;
   }
   function ligne(s) {
@@ -162,7 +174,7 @@
     const notif = h("div", { class: "notif-zone px-4 pt-2 text-sm" });
     setTimeout(() => { try { if (typeof majBoutonsNotif === "function") majBoutonsNotif(); } catch { } }, 0);
     L.replaceChildren(notif,
-      sec("Salons"), ...S.salons.filter(s => s.kind === "salon").map(ligne),
+      sec("Salons", h("button", { type: "button", class: "btn btn-sm", title: "Chercher dans les messages", "aria-label": "Chercher dans les messages", onclick: panneauRecherche }, "🔎")), ...S.salons.filter(s => s.kind === "salon").map(ligne),
       sec("Groupes", h("button", { type: "button", class: "btn btn-sm", onclick: formGroupe }, "+ Nouveau")),
       ...(S.salons.some(s => s.kind === "groupe") ? S.salons.filter(s => s.kind === "groupe").map(ligne) : [h("p", { class: "msg-vide" }, "Aucun groupe.")]),
       sec("Discussions privées"), ...S.salons.filter(s => s.kind === "prive").map(ligne),
@@ -221,13 +233,45 @@
         sonne(s) ? h("button", { type: "button", class: "btn btn-sm", id: "msgCloche", style: "margin-left:auto", onclick: () => basculerSourdine(s),
           title: S.sourdine.has(s.id) ? "Discussion en sourdine : pas de notification" : "Notifications de cette discussion : activées", "aria-label": "Sourdine" }, S.sourdine.has(s.id) ? "🔕" : "🔔") : null),
       h("div", { class: "msg-hl", id: "msgHl", hidden: navigator.onLine !== false }, "Pas de réseau : vos messages écrits partiront dès le retour de la connexion (les fichiers, non)."),
+      h("div", { class: "msg-pin", id: "msgPin", hidden: true }),
       h("div", { class: "msg-flux", id: "msgFlux" }, h("p", { class: "msg-vide" }, "Chargement…")),
       h("div", { class: "msg-bar", id: "msgBar", hidden: true }),
       peutEcrire ? formulaire() : h("p", { class: "msg-vide" }, "Salon réservé à l’administration."));
     const { data, error } = await sb.from("msg_messages").select("*").eq("salon_id", s.id).order("cree_le", { ascending: false }).limit(100);
     if (error && navigator.onLine !== false) return bad("Messages non chargés", error);
     S.msgs = (data || []).reverse(); S.nl[s.id] = 0;
+    await chargerExtras();
     await dessinerFlux(true); marquerLu(); dessinerListe();
+  }
+  /* v1066 : réactions et votes des messages affichés ; « vu » de l’autre personne (discussions privées) */
+  async function chargerExtras() {
+    const ids = S.msgs.map(m => m.id), sond = S.msgs.filter(m => m.sondage).map(m => m.id), s = S.cur;
+    if (!ids.length || !s) { S.reac = {}; S.votes = {}; S.vu = null; return; }
+    const [r, v, u] = await Promise.all([
+      sb.from("msg_reactions").select("message_id,user_id,emoji").in("message_id", ids).then(x => x, () => ({ data: [] })),
+      sond.length ? sb.from("msg_votes").select("message_id,user_id,choix").in("message_id", sond).then(x => x, () => ({ data: [] })) : Promise.resolve({ data: [] }),
+      s.kind === "prive" ? sb.rpc("msg_vu", { p_salon: s.id }).then(x => x, () => ({ data: null })) : Promise.resolve({ data: null })]);
+    if (S.cur !== s) return;
+    S.reac = {}; ((r && r.data) || []).forEach(x => (S.reac[x.message_id] = S.reac[x.message_id] || []).push(x));
+    S.votes = {}; ((v && v.data) || []).forEach(x => (S.votes[x.message_id] = S.votes[x.message_id] || []).push(x));
+    S.vu = (u && !u.error && u.data) || null;
+  }
+  let extrasT = 0;
+  function rafraichirExtras() { clearTimeout(extrasT); extrasT = setTimeout(async () => { if (!S.cur) return; await chargerExtras(); dessinerFlux(false); }, 300); }
+  const peutEpingler = s => !!s && (s.kind === "prive" || (s.kind === "groupe" && s.cree_par === S.moi) || (s.kind === "salon" && S.admin));
+  const modifiable = m => m.user_id === S.moi && !m.supprime && !!m.texte && Date.now() - new Date(m.cree_le).getTime() < MODIF_MIN * 6e4;
+  function dessinerEpingle() {
+    const P = document.getElementById("msgPin"), s = S.cur; if (!P || !s) return;
+    const m = s.epingle && S.msgs.find(x => x.id === s.epingle && !x.supprime);
+    P.hidden = !m; if (!m) return P.replaceChildren();
+    P.replaceChildren(h("b", {}, "📌"), h("span", {}, nomDe(m.user_id) + " : " + resume(m)),
+      peutEpingler(s) ? h("button", { type: "button", class: "btn btn-sm", onclick: () => epingler(null) }, "Retirer") : null);
+  }
+  async function epingler(m) {
+    const s = S.cur; if (!s) return; annuler();
+    const { error } = await sb.rpc("msg_epingler", { p_salon: s.id, p_message: m ? m.id : null });
+    if (error) return bad("Épingle non enregistrée", error);
+    s.epingle = m ? m.id : null; dessinerEpingle();
   }
 
   function formulaire() {
@@ -237,11 +281,12 @@
     const mic = h("button", { type: "button", class: "btn btn-sm", id: "msgMic", title: "Message vocal", "aria-label": "Message vocal", onclick: voix }, "🎤");
     if (!(navigator.mediaDevices && window.MediaRecorder)) mic.hidden = true;
     return h("form", { class: "msg-form", onsubmit: e => { e.preventDefault(); envoyer(); } },
-      h("button", { type: "button", class: "btn btn-sm", title: "Joindre une photo ou un document", "aria-label": "Joindre", onclick: () => fi.click() }, "📎"), fi, ta, mic,
+      h("button", { type: "button", class: "btn btn-sm", title: "Joindre une photo ou un document", "aria-label": "Joindre", onclick: () => fi.click() }, "📎"), fi,
+      h("button", { type: "button", class: "btn btn-sm", title: "Sondage", "aria-label": "Sondage", onclick: formSondage }, "📊"), ta, mic,
       h("button", { type: "submit", class: "btn btn-sm", "aria-label": "Envoyer" }, "➤"));
   }
 
-  const resume = m => m.supprime ? "🚫 Message supprimé" : (m.texte || (m.fichier ? (/^audio/.test(m.fichier.type) ? "🎤 Message vocal" : /^image/.test(m.fichier.type) ? "📷 Photo" : "📎 " + m.fichier.nom) : "")).slice(0, 80);
+  const resume = m => m.supprime ? "🚫 Message supprimé" : m.sondage && !m.texte ? ("📊 " + (m.sondage.question || "Sondage")).slice(0, 80) : (m.texte || (m.fichier ? (/^audio/.test(m.fichier.type) ? "🎤 Message vocal" : /^image/.test(m.fichier.type) ? "📷 Photo" : "📎 " + m.fichier.nom) : "")).slice(0, 80);
 
   /* Les photos s’affichent par leur vignette (quelques Ko) ; la photo entière n’est chargée que si on la touche. */
   const cheminVu = f => (f && (f.vignette || f.chemin)) || "";
@@ -273,14 +318,39 @@
         else if (/^audio\//.test(t)) kids.push(h("audio", { controls: true, src: u, preload: "none" }));
         else kids.push(h("a", { href: u, target: "_blank", rel: "noopener", class: "underline" }, "📎 " + m.fichier.nom + " (" + Math.max(1, Math.round((m.fichier.taille || 0) / 1024)) + " Ko)"));
       }
+      if (m.transfere && !m.supprime) kids.unshift(h("div", { class: "msg-tr" }, "↪ Transféré"));
       if (m.supprime) kids.push(h("div", { class: "tx s" }, "🚫 Message supprimé"));
       else if (m.texte) kids.push(h("div", { class: "tx" }, m.texte));
-      kids.push(h("div", { class: "h" }, hm(m.cree_le)));
+      if (m.sondage && !m.supprime) kids.push(blocSondage(m));
+      const re = !m.supprime && S.reac[m.id];
+      if (re && re.length) {
+        const n = {}; re.forEach(x => n[x.emoji] = (n[x.emoji] || 0) + 1);
+        const mien = (re.find(x => x.user_id === S.moi) || {}).emoji;
+        kids.push(h("div", { class: "msg-reac" }, Object.keys(n).map(e => h("span", { class: e === mien ? "moi" : "" }, e + " " + n[e]))));
+      }
+      const vu = moi && S.cur.kind === "prive" && !m.supprime ? (S.vu && new Date(S.vu) >= new Date(m.cree_le) ? " ✓✓ Vu" : " ✓") : "";
+      kids.push(h("div", { class: "h" }, (m.modifie_le && !m.supprime ? "modifié · " : "") + hm(m.cree_le) + vu));
       F.append(h("div", { class: "msg-b" + (moi ? " moi" : ""), onclick: () => choisir(m) }, kids));
     });
     attente().filter(x => S.cur && x.salon_id === S.cur.id).forEach(x =>
       F.append(h("div", { class: "msg-b moi attente" }, h("div", { class: "tx" }, x.texte), h("div", { class: "h" }, "⏳ en attente du réseau"))));
     if (bas || proche) F.scrollTop = F.scrollHeight;
+    dessinerEpingle();
+  }
+  function blocSondage(m) {
+    const vs = S.votes[m.id] || [], tot = vs.length, mien = (vs.find(x => x.user_id === S.moi) || {}).choix;
+    return h("div", { class: "msg-sond", onclick: e => e.stopPropagation() }, h("b", {}, "📊 " + (m.sondage.question || "")),
+      (m.sondage.options || []).map((o, i) => {
+        const n = vs.filter(x => x.choix === i).length;
+        return h("button", { type: "button", class: i === mien ? "moi" : "", onclick: () => voter(m, i) }, h("span", {}, (i === mien ? "✔ " : "") + o), h("span", {}, n + (tot ? " · " + Math.round(100 * n / tot) + " %" : "")));
+      }),
+      h("div", { class: "text-xs text-muted mt-1" }, tot + " vote" + (tot > 1 ? "s" : "") + " · touchez une réponse pour voter ou changer"));
+  }
+  async function voter(m, i) {
+    const r = await sb.from("msg_votes").upsert({ message_id: m.id, user_id: S.moi, choix: i, le: new Date().toISOString() }, { onConflict: "message_id,user_id" });
+    if (r.error) return bad("Vote non enregistré", r.error);
+    const l = (S.votes[m.id] || []).filter(x => x.user_id !== S.moi); l.push({ message_id: m.id, user_id: S.moi, choix: i }); S.votes[m.id] = l;
+    dessinerFlux(false);
   }
 
   function choisir(m) {
@@ -291,10 +361,98 @@
     B.hidden = false;
     B.replaceChildren(h("span", {}, nomDe(m.user_id) + " : " + resume(m)),
       ecrit ? h("button", { type: "button", class: "btn btn-sm", onclick: () => { S.rep = m; B.replaceChildren(h("span", {}, "Réponse à " + nomDe(m.user_id) + " : " + resume(m)), h("button", { type: "button", class: "btn btn-sm", onclick: annuler }, "✕")); const t = document.getElementById("msgTxt"); if (t) t.focus(); } }, "Répondre") : null,
+      modifiable(m) ? h("button", { type: "button", class: "btn btn-sm", onclick: () => modifier(m) }, "Modifier") : null,
+      h("button", { type: "button", class: "btn btn-sm", onclick: () => transferer(m) }, "Transférer"),
+      peutEpingler(S.cur) ? h("button", { type: "button", class: "btn btn-sm", onclick: () => epingler(m) }, "Épingler") : null,
       peut ? h("button", { type: "button", class: "btn btn-sm", onclick: () => supprimer(m) }, "Supprimer") : null,
       h("button", { type: "button", class: "btn btn-sm", onclick: annuler, "aria-label": "Fermer" }, "✕"));
+    B.append(h("div", { style: "flex-basis:100%;display:flex;gap:.2rem" }, EMOJIS.map(e => h("button", { type: "button", class: "msg-emo", title: "Réagir " + e, onclick: () => reagir(m, e) }, e))));
+    B.style.flexWrap = "wrap";
   }
-  function annuler() { S.rep = null; const B = document.getElementById("msgBar"); if (B) { B.hidden = true; B.replaceChildren(); } }
+  async function reagir(m, e) {
+    annuler();
+    const mien = (S.reac[m.id] || []).find(x => x.user_id === S.moi);
+    const r = mien && mien.emoji === e ? await sb.from("msg_reactions").delete().eq("message_id", m.id).eq("user_id", S.moi)
+      : await sb.from("msg_reactions").upsert({ message_id: m.id, user_id: S.moi, emoji: e, le: new Date().toISOString() }, { onConflict: "message_id,user_id" });
+    if (r.error) return bad("Réaction non enregistrée", r.error);
+    const l = (S.reac[m.id] || []).filter(x => x.user_id !== S.moi); if (!(mien && mien.emoji === e)) l.push({ message_id: m.id, user_id: S.moi, emoji: e }); S.reac[m.id] = l;
+    dessinerFlux(false);
+  }
+  function modifier(m) {
+    const B = document.getElementById("msgBar"), t = document.getElementById("msgTxt"); if (!B || !t) return;
+    S.edit = m; S.rep = null; t.value = m.texte; t.focus();
+    B.hidden = false; B.style.flexWrap = "";
+    B.replaceChildren(h("span", {}, "✏️ Modifier votre message (" + MODIF_MIN + " minutes après l’envoi au plus)"), h("button", { type: "button", class: "btn btn-sm", onclick: () => { S.edit = null; t.value = ""; annuler(); } }, "✕"));
+  }
+  /* Transférer : choisir la discussion ; un fichier est recopié dans la discussion choisie (sinon ses membres ne le verraient pas) */
+  function transferer(m) {
+    annuler();
+    const C = document.getElementById("msgChat"), retourA = S.cur;
+    const dest = S.salons.filter(s => s.id !== retourA.id && (!s.ecriture_admin || S.admin));
+    const fermer = () => ouvrirSalon(retourA);
+    C.replaceChildren(h("div", { class: "p-4 overflow-auto" },
+      h("p", { class: "font-semibold mb-1" }, "Transférer vers…"), h("p", { class: "text-sm text-muted mb-2" }, resume(m)),
+      dest.map(s => h("button", { type: "button", class: "msg-it", onclick: () => envoyerTransfert(m, s) }, h("div", { class: "msg-av" }, s.kind === "prive" ? initiale(titreDe(s)) : s.kind === "groupe" ? "👥" : "#"), h("div", {}, h("b", {}, titreDe(s))))),
+      dest.length ? null : h("p", { class: "msg-vide" }, "Aucune autre discussion. Ouvrez d’abord une discussion avec la personne voulue."),
+      h("button", { type: "button", class: "btn btn-sm mt-3", onclick: fermer }, "Annuler")));
+  }
+  async function envoyerTransfert(m, s) {
+    let fichier = null;
+    if (m.fichier && m.fichier.chemin) {
+      try {
+        const { data } = await sb.storage.from("messagerie").createSignedUrl(m.fichier.chemin, 120);
+        const blob = await (await fetch(data.signedUrl)).blob();
+        const base = s.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8), ext = (m.fichier.chemin.split(".").pop() || "bin").slice(0, 5);
+        const up = await sb.storage.from("messagerie").upload(base + "." + ext, blob, { contentType: m.fichier.type });
+        if (up.error) throw up.error;
+        fichier = { chemin: base + "." + ext, nom: m.fichier.nom, type: m.fichier.type, taille: m.fichier.taille };
+        if (m.fichier.vignette) { const v = await sb.storage.from("messagerie").createSignedUrl(m.fichier.vignette, 120); const vb = await (await fetch(v.data.signedUrl)).blob(); const u2 = await sb.storage.from("messagerie").upload(base + "-v.jpg", vb, { contentType: "image/jpeg" }); if (!u2.error) fichier.vignette = base + "-v.jpg"; }
+      } catch (e) { return bad("Fichier non transféré", e); }
+    }
+    if (!m.texte && !fichier) return bad("Rien à transférer", "Un sondage ne se transfère pas.");
+    const r = await inserer(Object.assign({ cle: nouvelleCle(), salon_id: s.id, texte: m.texte || "", transfere: true }, fichier ? { fichier } : {}));
+    if (r.error) return bad("Message non transféré", r.error);
+    if (r.data) { annoncer(r.data); S.dernier[s.id] = r.data; }
+    try { toast("↪ Message transféré", "Vers « " + titreDe(s) + " »."); } catch { }
+    ouvrirSalon(s);
+  }
+  /* Chercher dans tous les messages qu’on a le droit de lire (msg_chercher) */
+  function panneauRecherche() {
+    const C = document.getElementById("msgChat"); S.cur = null;
+    document.getElementById("msgWrap").classList.add("ouvert");
+    const q = h("input", { type: "search", id: "msgCherche", class: "msg-cherche", placeholder: "Mot à chercher (2 lettres au moins)", "aria-label": "Chercher dans les messages" });
+    const res = h("div", { id: "msgRes" });
+    let t = 0;
+    q.oninput = () => { clearTimeout(t); t = setTimeout(async () => {
+      const v = q.value.trim(); if (v.length < 2) return res.replaceChildren();
+      const { data, error } = await sb.rpc("msg_chercher", { p_q: v });
+      if (error) return res.replaceChildren(h("p", { class: "msg-vide" }, "Recherche impossible : " + err(error)));
+      if (!data || !data.length) return res.replaceChildren(h("p", { class: "msg-vide" }, "Aucun message trouvé."));
+      res.replaceChildren(...data.map(x => { const s = S.salons.find(y => y.id === x.salon_id);
+        return h("button", { type: "button", class: "msg-it", onclick: () => { if (s) ouvrirSalon(s); } },
+          h("div", {}, h("b", {}, (s ? titreDe(s) : "Discussion") + " · " + fr(x.cree_le)), h("small", { style: "max-width:none;white-space:normal" }, nomDe(x.user_id) + " : " + x.texte))); }));
+    }, 300); };
+    C.replaceChildren(h("div", { class: "msg-head" }, h("button", { type: "button", class: "btn btn-sm msg-retour", onclick: retour, "aria-label": "Retour" }, "←"), h("b", {}, "🔎 Chercher dans les messages")),
+      h("div", { class: "overflow-auto", style: "flex:1" }, q, res));
+    q.focus();
+  }
+  /* Sondage : une question, de 2 à 10 réponses */
+  function formSondage() {
+    const B = document.getElementById("msgBar"); if (!B || !S.cur) return;
+    const q = h("input", { class: "border border-line rounded px-2 py-1 w-full", maxlength: "300", placeholder: "Question du sondage" });
+    const opts = h("textarea", { class: "border border-line rounded px-2 py-1 w-full", rows: "3", placeholder: "Une réponse par ligne (2 à 10)" });
+    B.hidden = false; B.style.flexWrap = "wrap";
+    B.replaceChildren(h("div", { style: "flex-basis:100%" }, h("b", {}, "📊 Nouveau sondage"), q, opts,
+      h("div", { class: "flex gap-2 mt-1" }, h("button", { type: "button", class: "btn btn-sm", onclick: async () => {
+        const o = opts.value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 10);
+        if (!q.value.trim() || o.length < 2) return bad("Sondage incomplet", "Une question et au moins deux réponses.");
+        const r = await inserer({ cle: nouvelleCle(), salon_id: S.cur.id, texte: "", sondage: { question: q.value.trim().slice(0, 300), options: o.map(x => x.slice(0, 100)) } });
+        if (r.error) return bad("Sondage non envoyé", r.error);
+        annuler(); if (r.data) { ajouter(r.data); annoncer(r.data); }
+      } }, "Envoyer le sondage"), h("button", { type: "button", class: "btn btn-sm", onclick: annuler }, "Annuler"))));
+    q.focus();
+  }
+  function annuler() { S.rep = null; const B = document.getElementById("msgBar"); if (B) { B.hidden = true; B.replaceChildren(); B.style.flexWrap = ""; } }
 
   async function supprimer(m) {
     if (!confirm("Supprimer ce message pour tout le monde ?")) return;
@@ -315,6 +473,14 @@
   async function poster(extra) {
     const t = document.getElementById("msgTxt"), texte = t ? t.value.trim() : "";
     if (!texte && !extra) return false;
+    if (S.edit && !extra) {
+      const m = S.edit;
+      if (texte === m.texte) { S.edit = null; t.value = ""; annuler(); return true; }
+      const r = await sb.from("msg_messages").update({ texte: texte.slice(0, 2000) }).eq("id", m.id).select();
+      if (r.error) { bad("Message non modifié", /15 minutes|modifie/i.test(String(r.error.message || "")) ? "Un message se modifie seulement dans les " + MODIF_MIN + " minutes après l’envoi." : r.error); return false; }
+      const n = (r.data && r.data[0]) || { texte, modifie_le: new Date().toISOString() };
+      Object.assign(m, { texte: n.texte, modifie_le: n.modifie_le }); S.edit = null; t.value = ""; annuler(); dessinerFlux(false); return true;
+    }
     const ligne = Object.assign({ cle: nouvelleCle(), salon_id: S.cur.id, texte: texte.slice(0, 2000) }, S.rep ? { repond_a: S.rep.id } : {}, extra ? { fichier: extra } : {});
     const r = navigator.onLine === false && !extra ? { error: { message: "network" } } : await inserer(ligne);
     if (r.error) {
@@ -413,7 +579,7 @@
   function ajouter(m) {
     const d = S.dernier[m.salon_id];
     if (!d || new Date(m.cree_le) >= new Date(d.cree_le)) S.dernier[m.salon_id] = m;
-    if (S.cur && m.salon_id === S.cur.id) { if (!S.msgs.some(x => x.id === m.id)) { S.msgs.push(m); dessinerFlux(false); } marquerLu(); }
+    if (S.cur && m.salon_id === S.cur.id) { if (!S.msgs.some(x => x.id === m.id)) { S.msgs.push(m); dessinerFlux(false); } marquerLu(); if (S.cur.kind === "prive" && m.user_id !== S.moi) rafraichirExtras(); }
     else if (m.user_id !== S.moi && !m.supprime) S.nl[m.salon_id] = (S.nl[m.salon_id] || 0) + 1;
     dessinerListe();
   }
@@ -433,7 +599,8 @@
         if (S.dernier[m.salon_id] && S.dernier[m.salon_id].id === m.id) S.dernier[m.salon_id] = Object.assign({}, S.dernier[m.salon_id], m);
         dessinerFlux(false); dessinerListe();
       }
-    }).subscribe();
+    }).on("postgres_changes", { event: "*", schema: "public", table: "msg_reactions" }, () => rafraichirExtras())
+      .on("postgres_changes", { event: "*", schema: "public", table: "msg_votes" }, () => rafraichirExtras()).subscribe();
   }
   function alerte(m) {
     try { const A = new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), g = A.createGain(); o.connect(g); g.connect(A.destination); o.frequency.value = 880; g.gain.value = .06; o.start(); o.stop(A.currentTime + .12); } catch { }

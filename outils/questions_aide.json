@@ -8394,6 +8394,21 @@
    "role": "e",
    "q": "je ne trouve pas un camarade dans la messagerie",
    "attendu": "Messagerie : message qui ne part pas, photo refusée, micro ou discussion introuvable"
+  },
+  {
+   "role": "e",
+   "q": "comment corriger un message que j'ai envoyé dans la messagerie ?",
+   "attendu": "Messagerie : écrire aux salons, aux groupes et en privé, avec photos, documents et messages vocaux"
+  },
+  {
+   "role": "p",
+   "q": "faire un sondage dans le groupe de ma classe",
+   "attendu": "Messagerie : écrire aux salons, aux groupes et en privé, avec photos, documents et messages vocaux"
+  },
+  {
+   "role": "e",
+   "q": "transférer un message à un camarade",
+   "attendu": "Messagerie : écrire aux salons, aux groupes et en privé, avec photos, documents et messages vocaux"
   }
  ],
  "detresse": [
