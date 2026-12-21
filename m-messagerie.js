@@ -1077,7 +1077,11 @@
   window.__APPEL_INTER = () => { INTER.t = 0; };
   async function appeler(s, video) {
     if (A.id) return bad("Appel en cours", "Raccrochez d’abord l’appel en cours.");
-    { const ic = await appelsCoupes(); if (ic.coupe) return bad("Appels suspendus", ic.motif || "L’administration a suspendu les appels pour le moment. Écrivez plutôt un message."); }   /* v1083 */
+    { const ic = await appelsCoupes(); if (ic.coupe) return bad("Appels suspendus", ic.motif || "L’administration a suspendu les appels pour le moment. Écrivez plutôt un message."); }   /* v1085 */
+    /* v1086 : contre l’insistance, au plus 5 appels par heure dans une même discussion (le serveur le vérifie aussi, SQL 354) */
+    { const k = "gstf-appels-" + s.id, l = (() => { try { return JSON.parse(localStorage.getItem(k) || "[]").filter(x => x > Date.now() - 36e5); } catch { return []; } })();
+      if (l.length >= 5) return bad("Trop d’appels", "5 appels en une heure vers cette personne : écrivez-lui plutôt un message, ou réessayez plus tard.");
+      try { localStorage.setItem(k, JSON.stringify(l.concat(Date.now()))); } catch { } }
     if (video && moiEco() && !confirm(AVERT_VIDEO)) video = false;   /* v1080 */
     const autre = autreDe(s); if (!autre) return bad("Appel impossible", "Personne à appeler dans cette discussion.");
     if (!window.RTCPeerConnection || !navigator.mediaDevices) return bad("Appel impossible", "Ce navigateur ne permet pas les appels. Utilisez Chrome ou l’application GSTF.");
@@ -1099,6 +1103,7 @@
     try { sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id } }).then(r => {
         /* v1074 : dire à l’appelant si la personne a pu être prévenue sur son téléphone */
         const d = (r && r.data) || {}, x = document.getElementById("msgAppelReseau"); if (!x || A.debut) return;
+        if (d.trop) { raccrocher(true, "annule"); return bad("Trop d’appels", d.erreur || "5 appels en une heure vers cette personne : réessayez plus tard."); }   /* v1086 */
         x.textContent = r && r.error ? "⚠️ Notification d’appel impossible pour le moment (fonction « inviter »)."
           : d.ok === false ? "⚠️ Notification d’appel : " + (d.erreur || "erreur")
           : d.envoyes > 0 ? "📲 Notification envoyée sur son téléphone (" + d.envoyes + ")."

@@ -174,6 +174,11 @@ with sync_playwright() as p:
     A.click("#msgAppelVoix"); A.wait_for_timeout(1500)
     verifier(A.locator("#msgAppel").count() == 0 and B.locator("#msgAppel").count() == 0 and any("Appels suspendus" in t for t in A.evaluate("window.__toasts||[]")), "v1083 : appels suspendus, mais l’appel part quand même")
     A.evaluate("window.__INTER=[]; window.__APPEL_INTER()")
+    # v1086 : au plus 5 appels par heure dans une même discussion
+    A.evaluate("localStorage.setItem('gstf-appels-s-prive', JSON.stringify([1,2,3,4,5].map(i=>Date.now()-i*60000))); window.__toasts=[]")
+    A.click("#msgAppelVoix"); A.wait_for_timeout(1200)
+    verifier(A.locator("#msgAppel").count() == 0 and any("Trop d’appels" in t for t in A.evaluate("window.__toasts||[]")), "v1086 : 6e appel de l’heure non arrêté")
+    A.evaluate("localStorage.removeItem('gstf-appels-s-prive')")
     # v1079 : sur téléphone, la discussion ouverte prend tout l’écran et la zone d’écriture reste visible
     A.set_viewport_size({"width": 360, "height": 740}); A.wait_for_timeout(300)
     bx = A.locator("#msgTxt").bounding_box()
@@ -195,4 +200,4 @@ with sync_playwright() as p:
 srv.shutdown()
 if fautes:
     print("ÉCHEC essai_appels :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence)")
+print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence ; 5 appels par heure au plus)")
