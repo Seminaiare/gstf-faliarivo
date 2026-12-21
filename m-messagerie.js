@@ -943,16 +943,30 @@
   /* v1083 : tonalité d’attente chez l’APPELANT (« tuut… tuut… » : 440 Hz, 1,5 s de son, 3,5 s de silence, comme en France),
      de l’appel jusqu’au décroché, au refus, à l’annulation ou à « Pas de réponse ». Avant, l’appelant n’entendait rien et
      croyait l’appel muet (signalé par le Père Préfet le 21 décembre 2026). Silencieuse pendant un office. */
-  function tonalite(on) {
-    clearInterval(A.tonT); A.tonT = 0;
-    try { if (A.tonO) { A.tonO.stop(); A.tonO = null; } } catch { }
-    if (!on) { try { A.tonC && A.tonC.close(); } catch { } A.tonC = null; return; }
-    if (enSilence()) return;
+  /* v1089 : la v1083 ne s’entendait pas sur Android (essai du 21/12) : le son, fabriqué après plusieurs étapes, était bloqué.
+     Maintenant : un vrai fichier son (fabriqué une fois sur le téléphone, sans réseau) est « débloqué » dès le toucher sur 📞,
+     puis joué en boucle (1,5 s de 440 Hz, 3,5 s de silence) ; plus fort qu’avant. */
+  const TON = { el: null };
+  function tonaliteWav() {
+    const f = 8000, n = f * 5, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+    const ec = (o, t) => { for (let k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); };
+    ec(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); ec(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, f, true); v.setUint32(28, f * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ec(36, "data"); v.setUint32(40, n * 2, true);
+    const son = f * 1.5, fondu = f * 0.02;
+    for (let k = 0; k < n; k++) { let a = 0; if (k < son) { a = Math.sin(2 * Math.PI * 440 * k / f) * 0.45; if (k < fondu) a *= k / fondu; if (k > son - fondu) a *= (son - k) / fondu; } v.setInt16(44 + k * 2, Math.round(a * 32767), true); }
+    return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+  }
+  function debloquerTonalite() {   /* à appeler PENDANT le toucher sur 📞 / 🎥, avant toute attente */
     try {
-      const C = A.tonC || (A.tonC = new (window.AudioContext || window.webkitAudioContext)());
-      const bip = () => { try { if (C.state === "suspended") C.resume(); const o = C.createOscillator(), g = C.createGain(); o.frequency.value = 440; g.gain.value = .06; o.connect(g); g.connect(C.destination); o.start(); o.stop(C.currentTime + 1.5); A.tonO = o; } catch { } };
-      bip(); A.tonT = setInterval(bip, 5000);
+      if (!TON.el) { TON.el = new Audio(tonaliteWav()); TON.el.loop = true; TON.el.preload = "auto"; }
+      const e = TON.el; e.muted = true; const p = e.play(); if (p && p.then) p.then(() => { if (!A.tonA) { e.pause(); e.currentTime = 0; } e.muted = false; }, () => { e.muted = false; }); else e.muted = false;
     } catch { }
+  }
+  function tonalite(on) {
+    const e = TON.el;
+    if (!on) { A.tonA = null; try { if (e) { e.pause(); e.currentTime = 0; } } catch { } return; }
+    if (enSilence() || !e) return;
+    A.tonA = e; try { e.muted = false; e.currentTime = 0; const p = e.play(); if (p && p.catch) p.catch(() => { }); } catch { }
   }
   function ecran(titre, sous, boutons, video) {
     fermerEcran();
@@ -1093,6 +1107,7 @@
   window.__APPEL_INTER = () => { INTER.t = 0; };
   async function appeler(s, video) {
     if (A.id) return bad("Appel en cours", "Raccrochez d’abord l’appel en cours.");
+    debloquerTonalite();   /* v1089 : pendant le toucher, avant toute attente */
     { const ic = await appelsCoupes(); if (ic.coupe) return bad("Appels suspendus", ic.motif || "L’administration a suspendu les appels pour le moment. Écrivez plutôt un message."); }   /* v1085 */
     /* v1086 : contre l’insistance, au plus 5 appels par heure dans une même discussion (le serveur le vérifie aussi, SQL 354) */
     { const k = "gstf-appels-" + s.id, l = (() => { try { return JSON.parse(localStorage.getItem(k) || "[]").filter(x => x > Date.now() - 36e5); } catch { return []; } })();
@@ -1104,7 +1119,8 @@
     Object.assign(A, { id: nouvelleCle(), salon: s, video: !!video, role: "appelant", debut: 0, file: [], loin: null, rang: 0 });
     ecran("Appel en cours…", video ? "Appel vidéo" : "Appel vocal", [h("button", { type: "button", class: "rouge", title: "Annuler", "aria-label": "Annuler", onclick: () => raccrocher(true, "annule") }, "✆")], A.video);
     tonalite(true);   /* v1083 */
-    try { A.flux = await media(A.video); } catch (e) { tonalite(false); fermerEcran(); A.id = null; return bad("Micro ou caméra refusés", "Autorisez le micro (et la caméra) pour ce site, puis réessayez."); }
+    /* v1089 : appel vocal : le micro ne s’ouvre qu’au décroché (Android passerait sinon le son dans l’écouteur pendant la sonnerie) */
+    if (A.video) { try { A.flux = await media(true); } catch (e) { tonalite(false); fermerEcran(); A.id = null; return bad("Micro ou caméra refusés", "Autorisez le micro (et la caméra) pour ce site, puis réessayez."); } }
     attacherFlux();
     if (!(await rejoindre(s.id))) { raccrocher(false); return bad("Appel impossible", "Le canal d’appel est fermé (SQL 348 à exécuter ?)."); }
     const sonneA = sb.channel("appels:" + autre, { config: { private: true } });
@@ -1129,6 +1145,7 @@
   async function accepteRecu(p) {
     tonalite(false);   /* v1083 */
     if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie); appelFin(A.salon && A.salon.id, A.id);
+    if (!A.flux) { try { A.flux = await media(false); } catch (e) { raccrocher(true, "erreur"); return bad("Micro refusé", "Autorisez le micro pour ce site, puis rappelez."); } }   /* v1089 */
     etat("Connexion…"); ecran("Connexion…", "", boutonsEnCours(), A.video);
     const pc = await preparerPc();
     const o = sdpEco(await pc.createOffer()); await pc.setLocalDescription(o);
