@@ -214,9 +214,15 @@ with sync_playwright() as p:
         verifier("📋 Copier le rapport" in B.inner_text("#msgDiagF") or "📋 Copier le rapport" in B.inner_text("#msgChat"), "v1081 : bouton « Copier le rapport » absent")
     except Exception as e:
         fautes.append("v1081 : diagnostic impossible (" + str(e)[:120] + ")")
+    # v1090 : le bouton Retour du téléphone revient d’abord à la liste des discussions
+    if not A.evaluate("document.getElementById('msgWrap').classList.contains('ouvert')"):
+        A.click(".msg-it:has-text('Père Professeur') >> nth=0"); A.wait_for_timeout(300)
+    ouvert1 = A.evaluate("document.getElementById('msgWrap').classList.contains('ouvert') && !!(history.state && history.state.msgOuvert)")
+    A.evaluate("history.back()"); A.wait_for_timeout(400)
+    verifier(ouvert1 and not A.evaluate("document.getElementById('msgWrap').classList.contains('ouvert')") and A.locator("#msgList").is_visible(), f"v1090 : Retour ne revient pas à la liste ({ouvert1})")
     verifier(not erreurs, f"erreurs JavaScript : {erreurs}")
     b.close()
 srv.shutdown()
 if fautes:
     print("ÉCHEC essai_appels :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence ; 5 appels par heure au plus ; appels regroupés, zone d’écriture fixe avec 80 messages ; appel vocal décroché, micro ouvert au décroché)")
+print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence ; 5 appels par heure au plus ; appels regroupés, zone d’écriture fixe avec 80 messages ; appel vocal décroché, micro ouvert au décroché ; Retour par étapes)")

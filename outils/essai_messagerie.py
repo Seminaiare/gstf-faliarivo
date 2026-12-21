@@ -167,6 +167,14 @@ with sync_playwright() as p:
     badge = pg.eval_on_selector_all(".msg-it", "l=>l.filter(x=>x.textContent.includes('Général')).map(x=>(x.querySelector('.msg-n')||{}).textContent||'')")
     verifier(badge == [""], f"Général ouvert : compteur {badge}")
 
+    # v1090 : appui long (menu contextuel) = menu de GSTF ; « Supprimer pour moi » cache le message sur cet appareil seulement
+    pg.click(".msg-b:has-text('Bienvenue à tous')", button="right"); pg.wait_for_timeout(200)
+    barre = pg.inner_text("#msgBar") if pg.locator("#msgBar").count() else ""
+    verifier("Supprimer pour moi" in barre and "Copier" in barre, f"v1090 : appui long sans le menu de GSTF ({barre[:120]})")
+    pg.once("dialog", lambda dl: dl.accept())
+    pg.click("#msgBar button:has-text('Supprimer pour moi')"); pg.wait_for_timeout(300)
+    verifier("Bienvenue à tous" not in pg.inner_text("#msgFlux"), "v1090 : « Supprimer pour moi » n’a pas caché le message")
+    pg.evaluate("localStorage.removeItem('gstf-msg-caches-' + (window.__DONNEES && window.__DONNEES.moi || ''))")
     # 4. Envoyer
     pg.fill("#msgTxt", "Bonjour à tous"); pg.click("button[aria-label='Envoyer']"); pg.wait_for_timeout(200)
     env = pg.evaluate("window.__envoyes")
@@ -352,4 +360,4 @@ with sync_playwright() as p:
 
 if fautes:
     print("ÉCHEC essai_messagerie :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_messagerie : tout est en ordre (visiteur, liste, annuaire, non lus, envoi, sans réseau, direct, photo, annonces, notifications, sourdine, réactions, modification, sondage, transfert, recherche, urgent, qui a lu, permissions, lecture sans connexion, gérer un groupe)")
+print("essai_messagerie : tout est en ordre (visiteur, liste, annuaire, non lus, envoi, sans réseau, direct, photo, annonces, notifications, sourdine, réactions, modification, sondage, transfert, recherche, urgent, qui a lu, permissions, lecture sans connexion, gérer un groupe, appui long, supprimer pour moi)")
