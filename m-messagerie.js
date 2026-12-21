@@ -23,6 +23,8 @@
    (250 kbit/s, demi-taille, 15 images/s), puis la vidéo se coupe pour garder la voix, et revient quand le réseau va mieux.
    v1072 : le téléphone écoute les appels dès qu’on est connecté, quel que soit l’onglet ouvert (MESSAGERIE.veiller,
    appelé par app.js) ; le créateur d’un groupe ajoute des membres (👤+ en haut du groupe).
+   v1073 : ⚙ Gérer le groupe : liste des membres ; le créateur retire un membre et renomme le groupe ; chacun peut
+   quitter un groupe (règles du SQL 345, sans nouveau SQL).
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
@@ -318,8 +320,9 @@
         h("div", {}, h("b", {}, titreDe(s)), h("div", { class: "text-xs text-muted", id: "msgSous" }, s.kind === "groupe" ? S.membres.filter(x => x.salon_id === s.id).length + " membres" : "")),
         s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVoix", style: "margin-left:auto", title: "Appel vocal", "aria-label": "Appel vocal", onclick: () => appeler(s, false) }, "📞") : null,
         s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVideo", title: "Appel vidéo", "aria-label": "Appel vidéo", onclick: () => appeler(s, true) }, "🎥") : null,
-        s.kind === "groupe" && s.cree_par === S.moi ? h("button", { type: "button", class: "btn btn-sm", id: "msgAjout", style: "margin-left:auto", title: "Ajouter des membres", "aria-label": "Ajouter des membres", onclick: () => formAjout(s) }, "👤+") : null,
-        sonne(s) ? h("button", { type: "button", class: "btn btn-sm", id: "msgCloche", style: s.kind === "prive" || (s.kind === "groupe" && s.cree_par === S.moi) ? "" : "margin-left:auto", onclick: () => basculerSourdine(s),
+        s.kind === "groupe" ? h("button", { type: "button", class: "btn btn-sm", id: "msgGerer", style: "margin-left:auto", title: "Gérer le groupe", "aria-label": "Gérer le groupe", onclick: () => gererGroupe(s) }, "⚙") : null,
+        s.kind === "groupe" && s.cree_par === S.moi ? h("button", { type: "button", class: "btn btn-sm", id: "msgAjout", title: "Ajouter des membres", "aria-label": "Ajouter des membres", onclick: () => formAjout(s) }, "👤+") : null,
+        sonne(s) ? h("button", { type: "button", class: "btn btn-sm", id: "msgCloche", style: s.kind === "prive" || s.kind === "groupe" ? "" : "margin-left:auto", onclick: () => basculerSourdine(s),
           title: S.sourdine.has(s.id) ? "Discussion en sourdine : pas de notification" : "Notifications de cette discussion : activées", "aria-label": "Sourdine" }, S.sourdine.has(s.id) ? "🔕" : "🔔") : null),
       h("div", { class: "msg-hl", id: "msgHl", hidden: navigator.onLine !== false }, "Pas de réseau : vos messages écrits partiront dès le retour de la connexion (les fichiers, non)."),
       h("div", { class: "msg-pin", id: "msgPin", hidden: true }),
@@ -619,6 +622,50 @@
   }
   function majReseau() { const b = document.getElementById("msgHl"); if (b) b.hidden = navigator.onLine !== false; }
   const envoyer = () => poster(null);
+
+  /* ───── v1073 : gérer un groupe (membres, retirer, renommer, quitter) ───── */
+  function gererGroupe(s) {
+    const B = document.getElementById("msgBar"); if (!B) return;
+    const chef = s.cree_par === S.moi;
+    const membres = S.membres.filter(x => x.salon_id === s.id).map(x => x.user_id).sort((a, b) => nomDe(a).localeCompare(nomDe(b), "fr"));
+    const nom = chef ? h("input", { type: "text", id: "msgGrpNom", class: "msg-cherche", maxlength: "60", value: s.nom, "aria-label": "Nom du groupe", style: "flex:1" }) : null;
+    B.hidden = false; B.style.flexWrap = "wrap";
+    B.replaceChildren(h("b", { style: "flex-basis:100%" }, "⚙ " + s.nom + " · " + membres.length + " membres" + (s.cree_par ? " · créé par " + (s.cree_par === S.moi ? "vous" : nomDe(s.cree_par)) : "")),
+      chef ? h("div", { style: "flex-basis:100%;display:flex;gap:.3rem" }, nom, h("button", { type: "button", class: "btn btn-sm", id: "msgGrpRenommer", onclick: () => renommerGroupe(s, nom.value) }, "Renommer")) : null,
+      h("div", { class: "msg-lect", id: "msgGrpMembres" }, membres.map(u => h("div", { style: "display:flex;justify-content:space-between;gap:.4rem;padding:.15rem 0" },
+        h("span", {}, nomDe(u) + (u === s.cree_par ? " · créateur" : "") + (u === S.moi ? " (vous)" : "")),
+        chef && u !== S.moi ? h("button", { type: "button", class: "btn btn-sm", onclick: () => retirerMembre(s, u) }, "Retirer") : null))),
+      chef ? h("button", { type: "button", class: "btn btn-sm", onclick: () => formAjout(s) }, "👤+ Ajouter") : h("button", { type: "button", class: "btn btn-sm", id: "msgQuitter", onclick: () => quitterGroupe(s) }, "Quitter le groupe"),
+      h("button", { type: "button", class: "btn btn-sm", onclick: annuler, "aria-label": "Fermer" }, "✕"));
+  }
+  async function majGroupe(s) {
+    await charger(); dessinerListe();
+    const n = S.salons.find(x => x.id === s.id); if (n) { Object.assign(s, n); S.cur = s; }
+    const x = document.getElementById("msgSous"); if (x) x.textContent = S.membres.filter(y => y.salon_id === s.id).length + " membres";
+  }
+  async function retirerMembre(s, u) {
+    if (!confirm("Retirer " + nomDe(u) + " du groupe « " + s.nom + " » ?")) return;
+    const r = await sb.from("msg_membres").delete().eq("salon_id", s.id).eq("user_id", u);
+    if (r.error) return bad("Membre non retiré", r.error);
+    await majGroupe(s); gererGroupe(s);
+    try { toast("Membre retiré", nomDe(u) + " ne fait plus partie du groupe."); } catch { }
+  }
+  async function renommerGroupe(s, v) {
+    v = String(v || "").trim().slice(0, 60);
+    if (!v || v === s.nom) return;
+    const r = await sb.from("msg_salons").update({ nom: v }).eq("id", s.id);
+    if (r.error) return bad("Nom non changé", r.error);
+    s.nom = v; await majGroupe(s); s.nom = v;
+    const t = document.querySelector("#msgChat .msg-head b"); if (t) t.textContent = v;
+    dessinerListe(); gererGroupe(s);
+  }
+  async function quitterGroupe(s) {
+    if (!confirm("Quitter le groupe « " + s.nom + " » ? Vous ne recevrez plus ses messages.")) return;
+    const r = await sb.from("msg_membres").delete().eq("salon_id", s.id).eq("user_id", S.moi);
+    if (r.error) return bad("Impossible de quitter le groupe", r.error);
+    annuler(); await charger(); retour();
+    try { toast("Groupe quitté", "Vous ne faites plus partie de « " + s.nom + " »."); } catch { }
+  }
 
   /* ───── v1072 : ajouter des membres à son groupe ───── */
   function formAjout(s) {

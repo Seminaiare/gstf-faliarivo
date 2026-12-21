@@ -311,6 +311,25 @@ with sync_playwright() as p:
     pg.check("#msgAjoutListe input[type=checkbox] >> nth=0"); pg.click("#msgAjoutOk"); pg.wait_for_timeout(300)
     ins = [a["ligne"] for a in pg.evaluate("window.__appels") if a.get("t") == "msg_membres" and a.get("op") == "insert"]
     verifier(ins and ins[-1] == [{"salon_id": "s-grp", "user_id": "u-master"}], f"v1071 : membre non ajouté au groupe ({ins})")
+    # v1073 : gérer le groupe (créateur : renommer, retirer ; membre : quitter)
+    pg.on("dialog", lambda dl: dl.accept())
+    dg["membres"] = [{"salon_id": "s-grp", "user_id": MOI}, {"salon_id": "s-grp", "user_id": ETU2}]; ouvrir(dg)
+    pg.click(".msg-it:has-text('Éducateur GSTF')"); pg.wait_for_timeout(300)
+    pg.click("#msgGerer"); pg.wait_for_timeout(100)
+    verifier("Deux ÉTUDIANT" in pg.inner_text("#msgGrpMembres") and "créateur" in pg.inner_text("#msgGrpMembres"), "v1073 : liste des membres du groupe")
+    pg.fill("#msgGrpNom", "Éducateurs 2027"); pg.click("#msgGrpRenommer"); pg.wait_for_timeout(300)
+    up = [a["ligne"] for a in pg.evaluate("window.__appels") if a.get("t") == "msg_salons" and a.get("op") == "update"]
+    verifier(up and up[-1] == {"nom": "Éducateurs 2027"}, f"v1073 : groupe non renommé ({up})")
+    pg.click("#msgGrpMembres button:has-text('Retirer')"); pg.wait_for_timeout(300)
+    verifier(any(a.get("t") == "msg_membres" and a.get("op") == "delete" for a in pg.evaluate("window.__appels")), "v1073 : membre non retiré")
+    GRP2 = dict(GRP, cree_par=PROF)
+    dq = donnees(True); dq.update({"salons": SALONS + [GRP2], "membres": [{"salon_id": "s-grp", "user_id": MOI}, {"salon_id": "s-grp", "user_id": PROF}]}); ouvrir(dq)
+    pg.click(".msg-it:has-text('Éducateur GSTF')"); pg.wait_for_timeout(300)
+    verifier(pg.locator("#msgAjout").count() == 0, "v1073 : un simple membre voit 👤+")
+    pg.click("#msgGerer"); pg.wait_for_timeout(100)
+    verifier(pg.locator("#msgGrpMembres button:has-text('Retirer')").count() == 0 and pg.locator("#msgGrpNom").count() == 0, "v1073 : un simple membre peut retirer ou renommer")
+    pg.click("#msgQuitter"); pg.wait_for_timeout(300)
+    verifier(any(a.get("t") == "msg_membres" and a.get("op") == "delete" for a in pg.evaluate("window.__appels")), "v1073 : quitter le groupe")
     # v1072 : lecture sans connexion (la copie gardée sert quand le réseau manque)
     pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(300)
     cache = pg.evaluate("JSON.parse(localStorage.getItem('gstf-msg-cache')||'null')")
@@ -333,4 +352,4 @@ with sync_playwright() as p:
 
 if fautes:
     print("ÉCHEC essai_messagerie :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_messagerie : tout est en ordre (visiteur, liste, annuaire, non lus, envoi, sans réseau, direct, photo, annonces, notifications, sourdine, réactions, modification, sondage, transfert, recherche, urgent, qui a lu, permissions, lecture sans connexion)")
+print("essai_messagerie : tout est en ordre (visiteur, liste, annuaire, non lus, envoi, sans réseau, direct, photo, annonces, notifications, sourdine, réactions, modification, sondage, transfert, recherche, urgent, qui a lu, permissions, lecture sans connexion, gérer un groupe)")
