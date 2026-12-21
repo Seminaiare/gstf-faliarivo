@@ -44,7 +44,7 @@ Q.prototype.run = function () {
 };
 const canaux = [];
 window.sb = {
-  auth: { getSession: async () => ({ data: { session: { user: { id: D.moi } } } }) },
+  auth: { getSession: async () => ({ data: { session: { user: { id: D.moi, email: D.moi + "@essai.mg" } } } }) },
   from: t => new Q(t),
   rpc: async function (n) { if (n === "msg_annuaire") return { data: D.annuaire, error: null }; if (n === "msg_non_lus") return { data: [], error: null }; return { data: null, error: null }; },
   functions: { invoke: async (n, o) => { window.__invocations.push(o && o.body); return { data: o && o.body && o.body.action === "appel_relais" ? { iceServers: [] } : { ok: true }, error: null }; } },
@@ -171,11 +171,11 @@ with sync_playwright() as p:
     verifier(pos == "fixed" and bx and bx["y"] + bx["height"] <= 740 and A.evaluate("(()=>{const r=document.getElementById('msgTxt').getBoundingClientRect();const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&e.id==='msgTxt'})()"), f"v1079 : téléphone, zone d’écriture cachée ou hors de l’écran ({pos}, {bx})")
     # v1081 : 🔧 Vérifier ce téléphone
     B.set_viewport_size({"width": 360, "height": 740}); B.evaluate("localStorage.setItem('gstf_fcm','jeton-essai-1234567890abcdef')")
-    B.evaluate("window.state.profil.email='prof@essai.mg'")
+    # v1082 : profil d’enseignant SANS email (comme dans la base) : le compte est reconnu par la connexion
     try:
         B.evaluate("MESSAGERIE.ouvrir()"); B.wait_for_timeout(400); B.click("#msgDiag"); B.wait_for_function("window.__GSTF_DIAG && window.__GSTF_DIAG.length >= 8", timeout=15000)
         dg = B.evaluate("window.__GSTF_DIAG")
-        verifier(any("Téléphone inscrit pour la vraie sonnerie" in x and x.startswith("✅") for x in dg) and any("Compte connecté" in x for x in dg) and any("Réseau" in x for x in dg) and any("Micro" in x for x in dg), f"v1081 : diagnostic incomplet ({dg})")
+        verifier(any("Téléphone inscrit pour la vraie sonnerie" in x and x.startswith("✅") for x in dg) and any("Compte connecté" in x and x.startswith("✅") for x in dg) and any("Réseau" in x for x in dg) and any("Micro" in x for x in dg), f"v1081 : diagnostic incomplet ({dg})")
         verifier(any(x.get("action") == "etat" for x in B.evaluate("window.__invocations") if x), "v1081 : le diagnostic n’interroge pas « inviter »")
         verifier("📋 Copier le rapport" in B.inner_text("#msgDiagF") or "📋 Copier le rapport" in B.inner_text("#msgChat"), "v1081 : bouton « Copier le rapport » absent")
     except Exception as e:

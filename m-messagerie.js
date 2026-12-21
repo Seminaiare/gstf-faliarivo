@@ -1183,7 +1183,8 @@
     };
     const ls = k => { try { return localStorage.getItem(k); } catch { return null; } };
     F.replaceChildren(h("p", { class: "text-sm" }, "Vérification en cours…"), liste);
-    const email = (typeof state !== "undefined" && state.profil && state.profil.email) || "";
+    /* v1082 : le profil des professeurs, éducateurs et de l’administration n’a pas d’email : celui de la connexion */
+    const email = (typeof state !== "undefined" && state.profil && state.profil.email) || (S.moi ? await sb.auth.getSession().then(x => (x && x.data && x.data.session && x.data.session.user && x.data.session.user.email) || "", () => "") : "") || "";
     // 1. application
     const appli = (() => { try { return sessionStorage.getItem("gstf_appli") === "1" || /android-app:\/\/ovh\.gstf_faliarivo\.app/.test(document.referrer); } catch { return false; } })();
     const fcm = ls("gstf_fcm"), fcmOk = ls("gstf_fcm_ok");
