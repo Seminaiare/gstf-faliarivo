@@ -123,7 +123,7 @@
 .msg-appel .bts{position:absolute;bottom:2rem;display:flex;gap:1rem;z-index:2}
 .msg-appel .bts button{width:60px;height:60px;border-radius:50%;border:0;font-size:1.5rem;cursor:pointer;background:#ffffff33;color:#fff}
 .msg-appel .bts button.rouge{background:#d93025}.msg-appel .bts button.vert{background:#1e8e3e}.msg-appel .bts button.off{background:#fff;color:#0b1530}
-@media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}}`));
+@media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}.msg-wrap.ouvert{position:fixed;inset:0;z-index:70;height:100vh;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;background:var(--surface,#fff);padding-bottom:env(safe-area-inset-bottom)}}`));
   }
 
   /* ───── Entrée ───── */
@@ -864,6 +864,8 @@
     sb.from("msg_lus").upsert({ user_id: S.moi, salon_id: S.cur.id, lu_jusque: t }).then(() => { }, () => { });
   }
 
+  /* v1079 : sur téléphone, une discussion ouverte prend tout l’écran (comme WhatsApp). Avant, la zone d’écriture tombait
+     sous la barre du bas, le bouton « ? » et « ⚠️ » : on croyait ne pas pouvoir envoyer de message. */
   /* ═════════ v1069 : appels vocaux et vidéo à deux (discussions privées) ═════════
      Signalisation : canal privé « appel:<discussion> » (offre, réponse, candidats, raccroche) ; sonnerie : canal privé
      « appels:<personne appelée> » toutes les 3 s pendant 60 s (v1076, avant 45 s), plus une notification par « inviter » (action appel_sonner).
