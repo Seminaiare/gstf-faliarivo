@@ -25,6 +25,8 @@
    appelé par app.js) ; le créateur d’un groupe ajoute des membres (👤+ en haut du groupe).
    v1073 : ⚙ Gérer le groupe : liste des membres ; le créateur retire un membre et renomme le groupe ; chacun peut
    quitter un groupe (règles du SQL 345, sans nouveau SQL).
+   v1074 : l’écran d’appel dit à l’appelant si la personne a été prévenue sur son téléphone (notification envoyée,
+   ou notifications non activées chez elle).
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
@@ -1003,7 +1005,14 @@
       const tic = () => { if (!A.id || A.role !== "appelant" || A.debut || A.accepte) return clearInterval(A.sonnerie); if (Date.now() - t0 > SONNE_MS) { etat("Pas de réponse"); clearInterval(A.sonnerie); setTimeout(() => raccrocher(true, "manque"), 1500); return; } try { sonneA.send({ type: "broadcast", event: "sonne", payload: p }); } catch { } };
       tic(); A.sonnerie = setInterval(tic, 3000);
     });
-    try { sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id } }).catch(() => { }); } catch { }
+    try { sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id } }).then(r => {
+        /* v1074 : dire à l’appelant si la personne a pu être prévenue sur son téléphone */
+        const d = (r && r.data) || {}, x = document.getElementById("msgAppelReseau"); if (!x || A.debut) return;
+        x.textContent = r && r.error ? "⚠️ Notification d’appel impossible pour le moment (fonction « inviter »)."
+          : d.ok === false ? "⚠️ Notification d’appel : " + (d.erreur || "erreur")
+          : d.envoyes > 0 ? "📲 Notification envoyée sur son téléphone (" + d.envoyes + ")."
+          : d.deja ? "" : "ℹ️ Cette personne n’a pas activé les notifications : elle n’entend l’appel que si GSTF est ouvert chez elle.";
+      }, () => { }); } catch { }
   }
   async function accepteRecu(p) {
     if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie);
