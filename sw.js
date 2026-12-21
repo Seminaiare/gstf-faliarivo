@@ -152,9 +152,12 @@ self.addEventListener('push', e => {
   /* v1071 : pendant un office (horaire gardé par la messagerie), la notification arrive sans son ni vibration, sauf 🚨 Urgent */
   e.waitUntil(enOffice().then(off => {
     const calme = off && !(m.urgent || /🚨|urgent/i.test(String(m.title || '') + ' ' + String(m.tag || '')));
+    /* v1075 : un appel (📞 / 🎥) reste affiché jusqu'à ce qu'on le touche, avec une longue vibration (environ 10 s) */
+    const appel = !!m.appel || /^\s*(📞|🎥)/.test(String(m.title || '')) || /^appel/i.test(String(m.tag || ''));
+    const vib = appel ? [800, 400, 800, 400, 800, 400, 800, 400, 800, 400, 800, 400, 800, 400] : [80, 40, 80];
     return self.registration.showNotification(m.title || 'Grand Séminaire de Faliarivo', Object.assign({
       body: m.body || '', icon: '/icon-192.png', badge: '/badge-96.png', tag: m.tag || undefined, renotify: !!m.tag && !calme, image: m.image || undefined,
-      data: { url: m.url || '/?app=1' }, lang: 'fr' }, calme ? { silent: true } : { vibrate: [80, 40, 80] }));
+      data: { url: m.url || '/?app=1' }, lang: 'fr' }, appel && !calme ? { requireInteraction: true } : {}, calme ? { silent: true } : { vibrate: vib }));
   }));
 });
 async function enOffice() {
