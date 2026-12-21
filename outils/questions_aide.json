@@ -8433,6 +8433,30 @@
     "Messagerie : silence pendant les offices, tours de service et résumé du soir"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "mon téléphone ne sonne pas quand on m'appelle sur GSTF",
+   "attendu": [
+    "Mon téléphone ne sonne pas pour les appels GSTF (batterie, Tecno, Infinix, Xiaomi)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "mon Tecno ne sonne pas pour les appels, que faire ?",
+   "attendu": [
+    "Mon téléphone ne sonne pas pour les appels GSTF (batterie, Tecno, Infinix, Xiaomi)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "l'appel GSTF n'arrive pas sur mon Infinix quand l'écran est éteint",
+   "attendu": [
+    "Mon téléphone ne sonne pas pour les appels GSTF (batterie, Tecno, Infinix, Xiaomi)"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [

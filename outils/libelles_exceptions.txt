@@ -69,3 +69,11 @@ Ajuster à la page
 🖨 Imprimer le guide du secrétariat
 ✅ Terminer le geste
 Legacy API Keys
+# v1087 : réglages d’Android cités par la fiche « Mon téléphone ne sonne pas » (pas des boutons du site)
+Afficher sur l’écran verrouillé
+Démarrage automatique
+Gérer manuellement
+Ne pas optimiser
+Non restreinte
+Pas de restrictions
+Économiseur de batterie

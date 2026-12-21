@@ -1243,6 +1243,7 @@
     if (appli || fcm) ligne("ok", "Application GSTF 2", fcm ? "ce téléphone a reçu son identifiant de sonnerie" : "ouverte par l’application");
     else if (android) ligne("warn", "Application GSTF 2 non utilisée", autonome ? "GSTF est ouvert comme l’ancienne application : installez la version 2 (vraie sonnerie, écran plein)." : "GSTF est ouvert dans un navigateur : installez l’application GSTF 2 pour que le téléphone sonne même verrouillé.");
     else ligne("info", "Appareil", "ordinateur ou iPhone : les appels sonnent quand GSTF est ouvert ; notifications seulement sinon.");
+    if (android) ligne("info", "Batterie", "si le téléphone ne sonne pas écran éteint (Tecno, Infinix, Xiaomi…) : Paramètres › Applications › GSTF › Batterie › « Sans restriction ». Détails : Aide, « Mon téléphone ne sonne pas pour les appels GSTF ».");   /* v1087 */
     // 2. compte
     ligne(S.moi && email ? "ok" : "bad", "Compte connecté", S.moi && email ? email.replace(/^(.{2}).*(@.*)$/, "$1…$2") : "connectez-vous dans GSTF (dans l’application si vous l’utilisez : elle n’a pas la connexion du navigateur).");
     // 3. inscription du téléphone pour la vraie sonnerie
