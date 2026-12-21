@@ -302,6 +302,15 @@ with sync_playwright() as p:
     pg.click("button[aria-label='Demande de permission']"); pg.fill("#msgDemMotif", "Visite médicale"); pg.fill("#msgDemDu", "2026-12-22T08:00"); pg.click("#msgDemEnvoi"); pg.wait_for_timeout(300)
     env = pg.evaluate("window.__envoyes.filter(m=>m.demande).map(m=>m.demande)")
     verifier(env and env[-1]["motif"] == "Visite médicale" and env[-1]["du"] == "2026-12-22T08:00", f"v1071 : demande non envoyée ({env})")
+    # v1071 : le créateur d’un groupe ajoute des membres
+    GRP = {"id": "s-grp", "cle": None, "nom": "Éducateur GSTF", "kind": "groupe", "ecriture_admin": False, "cree_par": MOI, "cree_le": "2026-12-03T08:00:00Z"}
+    dg = donnees(True); dg.update({"salons": SALONS + [GRP], "membres": [{"salon_id": "s-grp", "user_id": MOI}]}); ouvrir(dg)
+    pg.click(".msg-it:has-text('Éducateur GSTF')"); pg.wait_for_timeout(300)
+    pg.click("#msgAjout"); pg.wait_for_timeout(100)
+    pg.fill("#msgBar .msg-cherche", "master"); pg.wait_for_timeout(100)
+    pg.check("#msgAjoutListe input[type=checkbox] >> nth=0"); pg.click("#msgAjoutOk"); pg.wait_for_timeout(300)
+    ins = [a["ligne"] for a in pg.evaluate("window.__appels") if a.get("t") == "msg_membres" and a.get("op") == "insert"]
+    verifier(ins and ins[-1] == [{"salon_id": "s-grp", "user_id": "u-master"}], f"v1071 : membre non ajouté au groupe ({ins})")
     # v1072 : lecture sans connexion (la copie gardée sert quand le réseau manque)
     pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(300)
     cache = pg.evaluate("JSON.parse(localStorage.getItem('gstf-msg-cache')||'null')")

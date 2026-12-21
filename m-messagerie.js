@@ -19,6 +19,10 @@
    v1072 : lecture sans connexion : la liste et les dernières discussions ouvertes restent sur le téléphone (pas sur un
    appareil prêté ; effacées à la déconnexion) ; on les relit et on écrit sans réseau, tout part au retour.
    v1071 (SQL 351) : ⛪ silence pendant les offices, 🧹 tours de service, 🌙 résumé du soir (voir en fin de fichier).
+   v1072 : appels en réseau faible : toutes les 4 s, le téléphone mesure le débit et les pertes ; l’image se réduit
+   (250 kbit/s, demi-taille, 15 images/s), puis la vidéo se coupe pour garder la voix, et revient quand le réseau va mieux.
+   v1072 : le téléphone écoute les appels dès qu’on est connecté, quel que soit l’onglet ouvert (MESSAGERIE.veiller,
+   appelé par app.js) ; le créateur d’un groupe ajoute des membres (👤+ en haut du groupe).
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
@@ -60,6 +64,7 @@
 .msg-n{margin-left:auto;background:var(--gold);color:#1a2440;border-radius:11px;padding:0 7px;font-size:.75rem;font-weight:700;min-width:22px;text-align:center}
 .msg-chat{display:flex;flex-direction:column;min-width:0}
 .msg-head{display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--line)}
+.msg-head>div:nth-child(3){flex:1;min-width:0}.msg-head>div:nth-child(3) b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}.msg-head .btn,.msg-head .msg-av{flex:none}
 .msg-flux{flex:1;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:.3rem}
 .msg-b{max-width:80%;padding:.35rem .65rem;border-radius:10px;border:1px solid var(--line);overflow-wrap:anywhere;align-self:flex-start}
 .msg-b.moi{background:var(--accent-soft);align-self:flex-end}
@@ -313,7 +318,8 @@
         h("div", {}, h("b", {}, titreDe(s)), h("div", { class: "text-xs text-muted", id: "msgSous" }, s.kind === "groupe" ? S.membres.filter(x => x.salon_id === s.id).length + " membres" : "")),
         s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVoix", style: "margin-left:auto", title: "Appel vocal", "aria-label": "Appel vocal", onclick: () => appeler(s, false) }, "📞") : null,
         s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVideo", title: "Appel vidéo", "aria-label": "Appel vidéo", onclick: () => appeler(s, true) }, "🎥") : null,
-        sonne(s) ? h("button", { type: "button", class: "btn btn-sm", id: "msgCloche", style: s.kind === "prive" ? "" : "margin-left:auto", onclick: () => basculerSourdine(s),
+        s.kind === "groupe" && s.cree_par === S.moi ? h("button", { type: "button", class: "btn btn-sm", id: "msgAjout", style: "margin-left:auto", title: "Ajouter des membres", "aria-label": "Ajouter des membres", onclick: () => formAjout(s) }, "👤+") : null,
+        sonne(s) ? h("button", { type: "button", class: "btn btn-sm", id: "msgCloche", style: s.kind === "prive" || (s.kind === "groupe" && s.cree_par === S.moi) ? "" : "margin-left:auto", onclick: () => basculerSourdine(s),
           title: S.sourdine.has(s.id) ? "Discussion en sourdine : pas de notification" : "Notifications de cette discussion : activées", "aria-label": "Sourdine" }, S.sourdine.has(s.id) ? "🔕" : "🔔") : null),
       h("div", { class: "msg-hl", id: "msgHl", hidden: navigator.onLine !== false }, "Pas de réseau : vos messages écrits partiront dès le retour de la connexion (les fichiers, non)."),
       h("div", { class: "msg-pin", id: "msgPin", hidden: true }),
@@ -614,6 +620,31 @@
   function majReseau() { const b = document.getElementById("msgHl"); if (b) b.hidden = navigator.onLine !== false; }
   const envoyer = () => poster(null);
 
+  /* ───── v1072 : ajouter des membres à son groupe ───── */
+  function formAjout(s) {
+    const B = document.getElementById("msgBar"); if (!B) return;
+    const deja = new Set(S.membres.filter(x => x.salon_id === s.id).map(x => x.user_id));
+    const gens = Object.values(S.profils).filter(x => x.user_id !== S.moi && !deja.has(x.user_id)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    const q = h("input", { type: "search", class: "msg-cherche", placeholder: "Chercher un nom", "aria-label": "Chercher un nom", style: "flex:1 1 100%" });
+    const liste = h("div", { class: "msg-lect", id: "msgAjoutListe" });
+    const coches = new Set();
+    const dessiner = () => { const v = sansAccent(q.value.trim()); liste.replaceChildren(...gens.filter(x => !v || sansAccent(x.nom).includes(v)).map(x =>
+      h("label", { style: "display:flex;gap:.4rem;align-items:center;padding:.15rem 0" }, h("input", { type: "checkbox", value: x.user_id, checked: coches.has(x.user_id), onchange: e => e.target.checked ? coches.add(x.user_id) : coches.delete(x.user_id) }), x.nom + (x.role ? " · " + x.role : "")))); };
+    q.oninput = dessiner;
+    B.hidden = false; B.style.flexWrap = "wrap";
+    B.replaceChildren(h("b", { style: "flex-basis:100%" }, "👤+ Ajouter des membres à « " + s.nom + " »"), q, liste,
+      h("button", { type: "button", class: "btn btn-sm", id: "msgAjoutOk", onclick: async () => {
+        if (!coches.size) return bad("Aucun membre choisi", "Cochez au moins une personne.");
+        const r = await sb.from("msg_membres").insert([...coches].map(u => ({ salon_id: s.id, user_id: u })));
+        if (r.error) return bad("Membres non ajoutés", r.error);
+        await charger(); annuler(); dessinerListe();
+        const x = document.getElementById("msgSous"); if (x) x.textContent = S.membres.filter(y => y.salon_id === s.id).length + " membres";
+        try { toast("👤+ Membres ajoutés", coches.size + " personne(s) ajoutée(s) au groupe."); } catch { }
+      } }, "Ajouter"),
+      h("button", { type: "button", class: "btn btn-sm", onclick: annuler, "aria-label": "Fermer" }, "✕"));
+    dessiner(); q.focus();
+  }
+
   /* ───── v1070 : message urgent, « qui a lu ? » ───── */
   function basculerUrgent() {
     S.urg = !S.urg;
@@ -821,7 +852,7 @@
       video ? h("video", { class: "loin", id: "msgVidLoin", autoplay: true, playsinline: true }) : h("audio", { id: "msgVidLoin", autoplay: true }),
       video ? h("video", { class: "moi", id: "msgVidMoi", autoplay: true, playsinline: true, muted: true }) : null,
       h("div", { class: "av", id: "msgAppelAv" }, initiale(nomDe(qui))),
-      h("div", { class: "qui" }, h("b", {}, nomDe(qui)), h("span", { id: "msgAppelEtat" }, titre), h("div", { id: "msgAppelSous", class: "text-sm" }, sous || "")),
+      h("div", { class: "qui" }, h("b", {}, nomDe(qui)), h("span", { id: "msgAppelEtat" }, titre), h("div", { id: "msgAppelSous", class: "text-sm" }, sous || ""), h("div", { id: "msgAppelReseau", class: "text-xs" })),
       h("div", { class: "bts" }, boutons));
     document.body.append(E);
     const m = document.getElementById("msgVidMoi"); if (m) m.muted = true;
@@ -852,12 +883,44 @@
     pc.onicecandidate = ev => { if (ev.candidate) signal("ice", { c: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate }); };
     pc.onconnectionstatechange = () => {
       const c = pc.connectionState;
-      if (c === "connected") { if (!A.debut) { A.debut = Date.now(); A.minuterie = setInterval(() => etat("En communication", duree()), 1000); } etat("En communication", duree()); }
+      if (c === "connected") {
+        if (!A.debut) { A.debut = Date.now(); A.minuterie = setInterval(() => etat("En communication", duree()), 1000); }
+        if (!A.qualite && A.video) { A.qualite = setInterval(mesurer, 4000); try { if (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || "")) regler(1); } catch { } }
+        etat("En communication", duree());
+      }
       else if (c === "failed") { etat("Connexion impossible", "Le réseau ne permet pas l’appel (relais nécessaire)."); setTimeout(() => raccrocher(true, "echec"), 2500); }
       else if (c === "disconnected") etat("Connexion instable…");
     };
     return pc;
   }
+  /* v1072 : réseau faible (0 normal, 1 image réduite, 2 vidéo coupée) */
+  async function regler(n) {
+    if (!A.pc || (A.niveau || 0) === n) return; A.niveau = n;
+    const x = document.getElementById("msgAppelReseau");
+    if (x) x.textContent = n === 1 ? "📶 Réseau faible : image réduite" : n === 2 ? "📶 Réseau très faible : vidéo coupée pour garder la voix" : "";
+    const snd = A.pc.getSenders().find(y => y.track && y.track.kind === "video"); if (!snd) return;
+    try {
+      const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+      const e = p.encodings[0]; e.active = n < 2;
+      if (n === 1) { e.maxBitrate = 250000; e.scaleResolutionDownBy = 2; e.maxFramerate = 15; } else { delete e.maxBitrate; e.scaleResolutionDownBy = 1; delete e.maxFramerate; }
+      await snd.setParameters(p);
+    } catch { }
+  }
+  async function mesurer() {
+    if (!A.pc || !A.video) return;
+    let debit = 0, perte = 0;
+    try {
+      (await A.pc.getStats()).forEach(r => {
+        if (r.type === "candidate-pair" && r.nominated && r.state === "succeeded" && r.availableOutgoingBitrate) debit = r.availableOutgoingBitrate;
+        if (r.type === "remote-inbound-rtp" && r.kind === "video" && typeof r.fractionLost === "number") perte = Math.max(perte, r.fractionLost);
+      });
+    } catch { return; }
+    const n = A.niveau || 0;
+    if ((debit && debit < 150000) || perte > 0.2) { A.bons = 0; regler(2); }
+    else if ((debit && debit < 400000) || perte > 0.08) { A.bons = 0; if (n < 1) regler(1); }
+    else if ((!debit || debit > 700000) && perte < 0.03) { A.bons = (A.bons || 0) + 1; if (A.bons >= 3 && n > 0) { A.bons = 0; regler(n - 1); } }
+  }
+  window.__APPEL_RESEAU = { regler, mesurer };
   const duree = () => { const s = Math.round((Date.now() - (A.debut || Date.now())) / 1000); return Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s"; };
   function signal(ev, p) { try { A.canal && A.canal.send({ type: "broadcast", event: ev, payload: Object.assign({ id: A.id, de: S.moi }, p || {}) }); } catch { } }
   function rejoindre(salonId) {
@@ -942,12 +1005,12 @@
     if (!A.id) { fermerEcran(); return; }
     if (prevenir) { signal("raccroche", {}); if (A.canalSonne && A.role === "appelant" && !A.debut) { try { A.canalSonne.send({ type: "broadcast", event: "annule", payload: { id: A.id, de: S.moi } }); } catch { } } }
     const fut = A.debut ? duree() : "", salon = A.salon, appelant = A.role === "appelant", video = A.video;
-    finSonnerie(); clearInterval(A.minuterie);
+    finSonnerie(); clearInterval(A.minuterie); clearInterval(A.qualite);
     try { A.pc && A.pc.close(); } catch { }
     try { A.flux && A.flux.getTracks().forEach(t => t.stop()); } catch { }
     const c1 = A.canal, c2 = A.canalSonne;
     setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } }, 800);
-    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [] });
+    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0 });
     setTimeout(fermerEcran, motif === "fini" || motif === "echec" ? 1200 : 0);
     /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */
     if (appelant && salon && motif !== "erreur") {
@@ -1157,6 +1220,17 @@
     majBandeau();
   }
 
-  window.MESSAGERIE = { ouvrir: rendre };
+  /* v1072 : écoute des appels dès la connexion, sans ouvrir l’onglet */
+  async function veiller() {
+    try {
+      if (S.moi || typeof sb === "undefined" || !sb) return;
+      const { data: { session } } = await sb.auth.getSession();
+      const p = typeof state !== "undefined" ? state.profil : null;
+      if (!session || !p || p.type === "inconnu") return;
+      css(); S.moi = session.user.id; reglerRoles(p);
+      await charger(); ecouterAppels();
+    } catch { }
+  }
+  window.MESSAGERIE = { ouvrir: rendre, veiller };
   window.__M_messagerie = 1;
 })();

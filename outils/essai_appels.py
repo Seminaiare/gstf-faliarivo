@@ -95,7 +95,7 @@ with sync_playwright() as p:
     erreurs = []
     for pg in (A, B): pg.on("pageerror", lambda e: erreurs.append(str(e)))
     A.goto(url(ETU, "etudiant")); B.goto(url(PROF, "enseignant"))
-    for pg in (A, B): pg.evaluate("MESSAGERIE.ouvrir()")
+    A.evaluate("MESSAGERIE.ouvrir()"); B.evaluate("MESSAGERIE.veiller()")   # v1071 : l’appelé n’a pas ouvert l’onglet Messagerie
     A.wait_for_timeout(400)
 
     # pas d'appel dans un salon
@@ -121,6 +121,16 @@ with sync_playwright() as p:
         verifier(A.evaluate("!!(window.__APPEL.loin && window.__APPEL.loin.getVideoTracks().length)"), "l’image de l’appelé n’arrive pas")
         verifier(B.evaluate("!!(window.__APPEL.loin && window.__APPEL.loin.getAudioTracks().length)"), "le son de l’appelant n’arrive pas")
         verifier("En communication" in A.inner_text("#msgAppel"), "l’écran d’appel n’indique pas « En communication »")
+        verifier(A.evaluate("!!window.__APPEL.qualite"), "v1071 : la mesure du réseau ne tourne pas pendant l’appel vidéo")
+        A.evaluate("window.__APPEL_RESEAU.regler(1)"); A.wait_for_timeout(300)
+        p1 = A.evaluate("(()=>{const s=window.__APPEL.pc.getSenders().find(x=>x.track&&x.track.kind==='video');const e=s.getParameters().encodings[0];return [e.maxBitrate,e.scaleResolutionDownBy,e.active]})()")
+        verifier(p1[0] == 250000 and p1[1] == 2 and p1[2] is not False and "Réseau faible" in A.inner_text("#msgAppel"), f"v1071 : réseau faible, image non réduite ({p1})")
+        A.evaluate("window.__APPEL_RESEAU.regler(2)"); A.wait_for_timeout(300)
+        p2 = A.evaluate("(()=>{const s=window.__APPEL.pc.getSenders().find(x=>x.track&&x.track.kind==='video');return s.getParameters().encodings[0].active})()")
+        verifier(p2 is False and "vidéo coupée" in A.inner_text("#msgAppel") and A.evaluate("window.__APPEL.pc.connectionState") == "connected", f"v1071 : réseau très faible, vidéo non coupée ou appel perdu ({p2})")
+        A.evaluate("window.__APPEL_RESEAU.regler(0)"); A.wait_for_timeout(300)
+        p0 = A.evaluate("(()=>{const s=window.__APPEL.pc.getSenders().find(x=>x.track&&x.track.kind==='video');const e=s.getParameters().encodings[0];return [e.active, e.maxBitrate||0]})()")
+        verifier(p0[0] is not False and p0[1] == 0, f"v1071 : la vidéo ne revient pas ({p0})")
         A.click("#msgAppel button[aria-label='Micro']")
         verifier(A.evaluate("window.__APPEL.flux.getAudioTracks()[0].enabled") is False, "couper le micro ne coupe pas la piste")
         A.click("#msgAppel button[aria-label='Raccrocher']"); A.wait_for_timeout(1800)
@@ -146,4 +156,4 @@ with sync_playwright() as p:
 srv.shutdown()
 if fautes:
     print("ÉCHEC essai_appels :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus)")
+print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie)")
