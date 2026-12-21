@@ -8409,6 +8409,30 @@
    "role": "e",
    "q": "transférer un message à un camarade",
    "attendu": "Messagerie : écrire aux salons, aux groupes et en privé, avec photos, documents et messages vocaux"
+  },
+  {
+   "role": "e",
+   "q": "régler l’horaire des offices pour le silence de la messagerie",
+   "attendu": [
+    "Messagerie : silence pendant les offices, tours de service et résumé du soir"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "qui est de service vaisselle cette semaine ?",
+   "attendu": [
+    "Messagerie : silence pendant les offices, tours de service et résumé du soir"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "où voir le résumé du soir de la messagerie ?",
+   "attendu": [
+    "Messagerie : silence pendant les offices, tours de service et résumé du soir"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
