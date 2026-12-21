@@ -991,7 +991,7 @@
     if (A.id) return bad("Appel en cours", "Raccrochez d’abord l’appel en cours.");
     const autre = autreDe(s); if (!autre) return bad("Appel impossible", "Personne à appeler dans cette discussion.");
     if (!window.RTCPeerConnection || !navigator.mediaDevices) return bad("Appel impossible", "Ce navigateur ne permet pas les appels. Utilisez Chrome ou l’application GSTF.");
-    Object.assign(A, { id: nouvelleCle(), salon: s, video: !!video, role: "appelant", debut: 0, file: [], loin: null });
+    Object.assign(A, { id: nouvelleCle(), salon: s, video: !!video, role: "appelant", debut: 0, file: [], loin: null, rang: 0 });
     ecran("Appel en cours…", video ? "Appel vidéo" : "Appel vocal", [h("button", { type: "button", class: "rouge", title: "Annuler", "aria-label": "Annuler", onclick: () => raccrocher(true, "annule") }, "✆")], A.video);
     try { A.flux = await media(A.video); } catch (e) { fermerEcran(); A.id = null; return bad("Micro ou caméra refusés", "Autorisez le micro (et la caméra) pour ce site, puis réessayez."); }
     attacherFlux();
@@ -1002,7 +1002,7 @@
       if (st !== "SUBSCRIBED") return;
       const p = { id: A.id, de: S.moi, salon: s.id, video: A.video };
       const t0 = Date.now();
-      const tic = () => { if (!A.id || A.role !== "appelant" || A.debut || A.accepte) return clearInterval(A.sonnerie); if (Date.now() - t0 > SONNE_MS) { etat("Pas de réponse"); clearInterval(A.sonnerie); setTimeout(() => raccrocher(true, "manque"), 1500); return; } try { sonneA.send({ type: "broadcast", event: "sonne", payload: p }); } catch { } };
+      const tic = () => { if (!A.id || A.role !== "appelant" || A.debut || A.accepte) return clearInterval(A.sonnerie); if (Date.now() - t0 > SONNE_MS) { etat("Pas de réponse"); clearInterval(A.sonnerie); setTimeout(() => raccrocher(true, "manque"), 1500); return; } { const r = Date.now() - t0 >= 40000 ? 2 : Date.now() - t0 >= 20000 ? 1 : 0; if (r > (A.rang || 0)) { A.rang = r; try { sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id, rang: r } }).catch(() => { }); } catch { } } } /* v1078 : notification renvoyée à 20 s et 40 s */ try { sonneA.send({ type: "broadcast", event: "sonne", payload: p }); } catch { } };
       tic(); A.sonnerie = setInterval(tic, 3000);
     });
     try { sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id } }).then(r => {
@@ -1015,7 +1015,7 @@
       }, () => { }); } catch { }
   }
   async function accepteRecu(p) {
-    if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie);
+    if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie); appelFin(A.salon && A.salon.id, A.id);
     etat("Connexion…"); ecran("Connexion…", "", boutonsEnCours(), A.video);
     const pc = await preparerPc();
     const o = await pc.createOffer(); await pc.setLocalDescription(o);
@@ -1036,13 +1036,13 @@
     if (!s) charger().then(() => dessinerListe());
   }
   async function refuser(p) {
-    finSonnerie(); fermerEcran(); A.entrant = null;
+    finSonnerie(); fermerEcran(); A.entrant = null; appelFin(p.salon, p.id);
     Object.assign(A, { id: p.id, role: "appele" });
     if (await rejoindre(p.salon)) signal("refuse", {});
     raccrocher(false);
   }
   async function decrocher(p, video) {
-    finSonnerie();
+    finSonnerie(); appelFin(p.salon, p.id);
     Object.assign(A, { id: p.id, salon: S.salons.find(x => x.id === p.salon) || { id: p.salon, kind: "prive" }, video: !!video, role: "appele", debut: 0, file: [], loin: null });
     A.entrant = null;
     ecran("Connexion…", "", [], A.video);
@@ -1057,8 +1057,11 @@
     const r = await pc.createAnswer(); await pc.setLocalDescription(r);
     signal("reponse", { sdp: pc.localDescription.toJSON ? pc.localDescription.toJSON() : pc.localDescription });
   }
+  /* v1078 : arrête la vraie sonnerie de l’application Android 2.0 (décroché, refusé, annulé, sans réponse) */
+  function appelFin(salon, id) { try { salon && id && sb.functions.invoke("inviter", { body: { action: "appel_fin", salon, id } }).catch(() => { }); } catch { } }
   function raccrocher(prevenir, motif) {
     if (!A.id) { fermerEcran(); return; }
+    if (A.role === "appelant" && !A.debut && !A.accepte && A.salon) appelFin(A.salon.id, A.id);
     if (prevenir) { signal("raccroche", {}); if (A.canalSonne && A.role === "appelant" && !A.debut) { try { A.canalSonne.send({ type: "broadcast", event: "annule", payload: { id: A.id, de: S.moi } }); } catch { } } }
     const fut = A.debut ? duree() : "", salon = A.salon, appelant = A.role === "appelant", video = A.video;
     finSonnerie(); clearInterval(A.minuterie); clearInterval(A.qualite);
