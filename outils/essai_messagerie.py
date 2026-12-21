@@ -79,7 +79,7 @@ Q.prototype.run = function () {
   if (this.t === "msg_profils") return { data: [{ user_id: D.prof, statut: "Disponible" }], error: null };
   if (this.t === "msg_sourdine") { (window.__sourdine = window.__sourdine || []).push([this.op, this.ligne, this.f]); return { data: this.op === "select" ? [] : null, error: null }; }
   if (this.t === "msg_salons") return { data: D.salons, error: null };
-  if (this.t === "msg_membres") return { data: [], error: null };
+  if (this.t === "msg_membres") return { data: D.membres || [], error: null };
   if (this.t === "msg_messages") return { data: D.messages.filter(m => !this.f.salon_id || m.salon_id === this.f.salon_id).slice().reverse(), error: null };
   return { data: [], error: null };
 };
@@ -93,6 +93,9 @@ window.sb = {
     if (n === "msg_chercher") return { data: D.messages.filter(m => m.texte && m.texte.toLowerCase().includes(String(arguments[1].p_q).toLowerCase())).map(m => ({ id: m.id, salon_id: m.salon_id, user_id: m.user_id, texte: m.texte, cree_le: m.cree_le })), error: null };
     if (n === "msg_vu") return { data: null, error: null };
     if (n === "msg_epingler") return { data: null, error: null };
+    if (n === "msg_lecteurs") return { data: [{ user_id: "u-etu1", nom: "Un ETUDIANT", telephone: "034 00 000 01", lu: false }, { user_id: "u-etu2", nom: "Deux ÉTUDIANT", telephone: null, lu: false }, { user_id: "u-master", nom: "Master UN", telephone: "032 11 222 33", lu: true }], error: null };
+    if (n === "msg_permission_repondre") return { data: { type: "permission", motif: "Visite médicale", etat: arguments[1].p_accord ? "accorde" : "refuse", le: "2026-12-21T07:00:00Z" }, error: null };
+    if (n === "msg_permissions") return { data: [{ id: 9, salon_id: "s-priv", demandeur_nom: "Un ETUDIANT", motif: "Visite médicale", du: "2026-12-22T08:00", au: "", etat: "accorde", par_nom: "Père Professeur", cree_le: "2026-12-21T06:00:00Z" }], error: null };
     if (n === "msg_annonces_publiques") return { data: [{ texte: "Annonce officielle", cree_le: "2026-12-17T06:02:00Z" }], error: null };
     return { data: null, error: { message: "rpc inconnue " + n } }; },
   storage: { from: () => ({
@@ -114,7 +117,7 @@ open(os.path.join(d, "faux.js"), "w", encoding="utf-8").write(FAUX)
 open(os.path.join(d, "p.html"), "w", encoding="utf-8").write(
     '<!doctype html><meta charset=utf-8><style>:root{--line:#ccc;--muted:#666;--ink:#111;--accent:#13295c;--accent-ink:#fff;--accent-soft:#eef;--gold:#c90}</style>'
     '<body><div id="msgApp"></div><script>window.__DONNEES=JSON.parse(decodeURIComponent(location.search.slice(3)));'
-    'window.state={profil:window.__DONNEES.connecte?{type:"etudiant",nom:"ETUDIANT",prenoms:"Un",role:null}:null};</script>'
+    'window.state={profil:window.__DONNEES.connecte?(window.__DONNEES.profil||{type:"etudiant",nom:"ETUDIANT",prenoms:"Un",role:null}):null};</script>'
     '<script src="faux.js"></script><script src="m-messagerie.js"></script>')
 
 def donnees(connecte=True):
@@ -262,9 +265,63 @@ with sync_playwright() as p:
     so = pg.evaluate("window.__sourdine||[]")
     verifier(pg.inner_text("#msgCloche") == "🔔" and any(x[0] == "delete" and x[2].get("salon_id") == "s-ann" for x in so), f"v1065 : sourdine non retirée ({so})")
 
+    # v1070 : un enseignant envoie un message urgent ; « qui a lu ? » avec téléphones et SMS prêt
+    PRIV = {"id": "s-priv", "cle": None, "nom": "Privé", "kind": "prive", "ecriture_admin": False, "cree_le": "2026-12-02T08:00:00Z"}
+    MEMB = [{"salon_id": "s-priv", "user_id": MOI}, {"salon_id": "s-priv", "user_id": PROF}]
+    dp = donnees(True); dp.update({"moi": PROF, "profil": {"type": "enseignant", "nom": "Père Professeur", "role": "enseignant"}, "salons": SALONS + [PRIV], "membres": MEMB})
+    ouvrir(dp)
+    pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(300)
+    verifier(pg.locator("#msgUrg").count() == 1, "v1070 : bouton 🚨 absent pour un enseignant")
+    pg.click("#msgUrg"); pg.fill("#msgTxt", "Réunion à 10 h"); pg.click("button[aria-label='Envoyer']"); pg.wait_for_timeout(300)
+    env = pg.evaluate("window.__envoyes.map(m=>[m.texte,!!m.urgent])")
+    verifier(["Réunion à 10 h", True] in env, f"v1070 : message urgent non envoyé comme tel ({env})")
+    verifier(pg.get_attribute("#msgUrg", "aria-pressed") == "false", "v1070 : 🚨 reste enfoncé après l’envoi")
+    verifier(pg.locator(".msg-b.urg:has-text('Réunion à 10 h')").count() == 1 and "🚨 URGENT" in pg.inner_text("#msgFlux"), "v1070 : message urgent non signalé")
+    pg.click(".msg-b.urg .msg-lus"); pg.wait_for_timeout(300)
+    bar = pg.inner_text("#msgBar")
+    verifier("Lu par 1 sur 3" in bar and "Deux ÉTUDIANT" in bar and "pas de téléphone" in bar, f"v1070 : liste des lecteurs ({bar[:160]!r})")
+    sms = pg.get_attribute("#msgSms", "href") or ""
+    verifier(sms.startswith("sms:0340000001?body=") and "URGENT" in urllib.parse.unquote(sms), f"v1070 : SMS mal préparé ({sms[:80]})")
+    verifier(pg.locator("#msgPasLu a[href='tel:0340000001']").count() == 1, "v1070 : lien d’appel (bip) absent")
+    # v1071 : l’enseignant répond à une demande de permission
+    dem = {"id": 50, "salon_id": "s-priv", "user_id": MOI, "texte": "📝 Demande de permission : Visite médicale", "fichier": None, "repond_a": None, "supprime": False,
+           "cree_le": "2026-12-21T06:00:00Z", "cle": "d1", "demande": {"type": "permission", "motif": "Visite médicale", "du": "2026-12-22T08:00", "au": "", "etat": "attente"}}
+    dp["messages"] = MESSAGES + [dem]; ouvrir(dp)
+    pg.click(".msg-it:has-text('Un ETUDIANT')"); pg.wait_for_timeout(300)
+    verifier("⏳ En attente" in pg.inner_text("#msgFlux"), "v1071 : demande non affichée")
+    pg.click(".msg-dem button:has-text('Accorder')"); pg.wait_for_timeout(300)
+    f = pg.inner_text("#msgFlux")
+    verifier("✅ Accordée" in f and any(a.get("rpc") == "msg_permission_repondre" and a["args"]["p_accord"] is True for a in pg.evaluate("window.__appels")), "v1071 : réponse non enregistrée")
+    verifier(any(m.get("repond_a") == 50 and m["texte"].startswith("✅ Permission accordée") for m in pg.evaluate("window.__envoyes")), "v1071 : message de réponse non envoyé")
+    pg.click("button[aria-label='Demandes de permission']"); pg.wait_for_timeout(300)
+    verifier("Visite médicale" in pg.inner_text("#msgPerm") and "Père Professeur" in pg.inner_text("#msgPerm"), "v1071 : historique des permissions")
+    # v1071 : l’étudiant fait sa demande
+    de = donnees(True); de.update({"salons": SALONS + [PRIV], "membres": MEMB}); ouvrir(de)
+    pg.click(".msg-it:not(.msg-pers):has(b:text-is('Père Professeur'))"); pg.wait_for_timeout(300)
+    verifier(pg.locator("#msgUrg").count() == 0, "v1070 : un étudiant voit le bouton 🚨")
+    pg.click("button[aria-label='Demande de permission']"); pg.fill("#msgDemMotif", "Visite médicale"); pg.fill("#msgDemDu", "2026-12-22T08:00"); pg.click("#msgDemEnvoi"); pg.wait_for_timeout(300)
+    env = pg.evaluate("window.__envoyes.filter(m=>m.demande).map(m=>m.demande)")
+    verifier(env and env[-1]["motif"] == "Visite médicale" and env[-1]["du"] == "2026-12-22T08:00", f"v1071 : demande non envoyée ({env})")
+    # v1072 : lecture sans connexion (la copie gardée sert quand le réseau manque)
+    pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(300)
+    cache = pg.evaluate("JSON.parse(localStorage.getItem('gstf-msg-cache')||'null')")
+    verifier(cache and cache["u"] == MOI and "s-gen" in cache.get("msgs", {}), "v1072 : discussion non gardée sur le téléphone")
+    pg.evaluate("""() => { window.__horsLigne = true; const de = window.sb.from, rp = window.sb.rpc;
+      window.sb.from = (t) => { const q = de(t); const r = q.run.bind(q); q.run = () => t === "msg_lus" ? r() : ({ data: null, error: { message: "Failed to fetch" } }); return q; };
+      window.sb.rpc = async () => ({ data: null, error: { message: "Failed to fetch" } }); }""")
+    pg.evaluate("MESSAGERIE.ouvrir()"); pg.wait_for_timeout(400)
+    t = pg.inner_text("#msgList")
+    verifier("Hors connexion" in t and "Général" in t, f"v1072 : liste non relue sans réseau ({t[:120]!r})")
+    pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(300)
+    verifier("Bienvenue à tous" in pg.inner_text("#msgFlux"), "v1072 : discussion non relue sans réseau")
+    pg.goto("file://" + os.path.join(d, "p.html") + "?d=" + urllib.parse.quote(json.dumps(donnees(True))))
+    pg.evaluate("localStorage.clear(); window.PAS_A_MOI = () => true; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(300)
+    pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(300)
+    verifier(pg.evaluate("localStorage.getItem('gstf-msg-cache')") is None, "v1072 : copie gardée sur un appareil prêté")
+
     verifier(not erreurs, f"erreurs JavaScript : {erreurs}")
     b.close()
 
 if fautes:
     print("ÉCHEC essai_messagerie :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_messagerie : tout est en ordre (visiteur, liste, annuaire, non lus, envoi, sans réseau, direct, photo, annonces, notifications, sourdine, réactions, modification, sondage, transfert, recherche)")
+print("essai_messagerie : tout est en ordre (visiteur, liste, annuaire, non lus, envoi, sans réseau, direct, photo, annonces, notifications, sourdine, réactions, modification, sondage, transfert, recherche, urgent, qui a lu, permissions, lecture sans connexion)")
