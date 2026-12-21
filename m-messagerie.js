@@ -264,7 +264,8 @@
     L.replaceChildren(S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : notif, bandeauVie(),
       h("div", { class: "vie-boutons" }, h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauOffices }, "⛪ Offices"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: () => panneauServices(0) }, "🧹 Services"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauResume }, "🌙 Résumé")),
       sec("Salons", h("span", {}, (S.ens || S.admin) ? h("button", { type: "button", class: "btn btn-sm", title: "Demandes de permission", "aria-label": "Demandes de permission", onclick: panneauPermissions }, "📋") : null,
-        h("button", { type: "button", class: "btn btn-sm", title: "Chercher dans les messages", "aria-label": "Chercher dans les messages", onclick: panneauRecherche }, "🔎"))), ...S.salons.filter(s => s.kind === "salon").map(ligne),
+        h("button", { type: "button", class: "btn btn-sm", title: "Chercher dans les messages", "aria-label": "Chercher dans les messages", onclick: panneauRecherche }, "🔎"),
+        h("button", { type: "button", class: "btn btn-sm", id: "msgDiag", title: "Vérifier ce téléphone : appels et notifications", "aria-label": "Vérifier ce téléphone", onclick: panneauDiagnostic }, "🔧"))), ...S.salons.filter(s => s.kind === "salon").map(ligne),
       sec("Groupes", h("button", { type: "button", class: "btn btn-sm", onclick: formGroupe }, "+ Nouveau")),
       ...(S.salons.some(s => s.kind === "groupe") ? S.salons.filter(s => s.kind === "groupe").map(ligne) : [h("p", { class: "msg-vide" }, "Aucun groupe.")]),
       sec("Discussions privées"), ...S.salons.filter(s => s.kind === "prive").map(ligne),
@@ -790,7 +791,7 @@
     let type = String(f.type || "").split(";")[0], nom = voixFlag ? "Message vocal" : String(f.name || "fichier").slice(0, 80), vign = null;
     if (!TYPES.includes(type)) return bad("Fichier refusé", "Types admis : photos, PDF, Word, sons.");
     if (/^image\/(jpeg|png|webp)$/.test(type)) {
-      try { const g = await reduire(f, PHOTO_PX, .8); if (g && g.size < f.size) { f = g; type = "image/jpeg"; nom = nom.replace(/\.[a-z0-9]+$/i, "") + ".jpg"; } vign = await reduire(f, VIGN_PX, .6); } catch { vign = null; }
+      try { const g = await reduire(f, moiEco() ? 1280 : PHOTO_PX, moiEco() ? .72 : .8);   /* v1080 : sur les données mobiles, photo envoyée plus légère (environ 40 % de moins) */ if (g && g.size < f.size) { f = g; type = "image/jpeg"; nom = nom.replace(/\.[a-z0-9]+$/i, "") + ".jpg"; } vign = await reduire(f, VIGN_PX, .6); } catch { vign = null; }
     }
     if (f.size > MAX) return bad("Fichier trop gros", "5 Mo au maximum.");
     const base = S.cur.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
@@ -873,6 +874,33 @@
   const SONNE_MS = 60000, STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
   const A = { pc: null, canal: null, flux: null, id: null, salon: null, video: false, role: null, etat: "", debut: 0, minuterie: 0, sonnerie: 0, son: null, file: [], ecoute: null, relais: null, entrant: null };
   const autreDe = s => ((S.membres || []).find(x => x.salon_id === s.id && x.user_id !== S.moi) || {}).user_id;
+  /* v1080 : appels économes. La voix est toujours légère (Opus 20 kbit/s, rien pendant les silences, pertes corrigées).
+     Sur les données mobiles (ou « 📶 toujours économiser »), la vidéo est petite et lente ; chaque téléphone dit à l’autre
+     s’il paie ses données (« eco ») et l’image envoyée s’aligne sur le plus économe des deux. Un téléphone qui ne regarde
+     pas l’image (GSTF caché, budget atteint) demande à l’autre de ne plus l’envoyer (« voir »). Budget vidéo : 5 Mo par
+     appel sur les données mobiles. La consommation s’affiche pendant l’appel et reste dans la trace de la discussion. */
+  const ECO_CLE = "gstf_eco", BUDGET_MO = 5, MOIS_CLE = "gstf_mo_appels";
+  function surMobile() { try { const c = navigator.connection; if (!c) return false; return c.type === "cellular" || !!c.saveData || (!c.type && /(^|-)2g|3g/.test(c.effectiveType || "")); } catch { return false; } }
+  function moiEco() { try { return localStorage.getItem(ECO_CLE) === "1" || surMobile(); } catch { return surMobile(); } }
+  const ecoAppel = () => !!(A.moiEco || A.autreEco);
+  const mo = o => (o / 1048576).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " Mo";
+  function sdpEco(d) {
+    try {
+      const m = /a=rtpmap:(\d+) opus\/48000/i.exec(d.sdp); if (!m) return d;
+      const pt = m[1], re = new RegExp("a=fmtp:" + pt + " ([^\\r\\n]*)"), aj = ["maxaveragebitrate=20000", "usedtx=1", "useinbandfec=1", "stereo=0"];
+      const sdp = re.test(d.sdp) ? d.sdp.replace(re, (x, q) => "a=fmtp:" + pt + " " + q.split(";").map(k => k.trim()).filter(k => k && !/^(maxaveragebitrate|usedtx|useinbandfec|stereo)=/.test(k)).concat(aj).join(";"))
+        : d.sdp.replace(m[0], m[0] + "\r\na=fmtp:" + pt + " " + aj.join(";"));
+      return { type: d.type, sdp };
+    } catch { return d; }
+  }
+  async function prioriteVoix() {
+    try { const snd = A.pc && A.pc.getSenders().find(y => y.track && y.track.kind === "audio"); if (!snd) return; const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].priority = "high"; p.encodings[0].networkPriority = "high"; p.encodings[0].maxBitrate = 32000; await snd.setParameters(p); } catch { }
+  }
+  const appliquer = () => regler(A.niveau || 0, true);
+  function ecoBasculer() { try { localStorage.getItem(ECO_CLE) === "1" ? localStorage.removeItem(ECO_CLE) : localStorage.setItem(ECO_CLE, "1"); } catch { } A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); appliquer(); return A.moiEco; }
+  try { navigator.connection && navigator.connection.addEventListener("change", () => { if (!A.id || !A.debut) return; const e = moiEco(); if (e !== A.moiEco) { A.moiEco = e; signal("eco", { on: e }); appliquer(); } }); } catch { }
+  document.addEventListener("visibilitychange", () => { if (A.id && A.debut && A.video) signal("voir", { on: !document.hidden && !A.budgetAtteint }); });
+  const AVERT_VIDEO = "🎥 Vous êtes sur les données mobiles.\n\nUn appel vidéo consomme beaucoup plus de données que la voix seule, même en petite image.\n\nOK : appel vidéo · Annuler : voix seule";
   async function serveursIce() {
     if (A.relais && A.relais.t > Date.now() - 6 * 36e5) return A.relais.l;
     let l = [];
@@ -903,7 +931,7 @@
       video ? h("video", { class: "loin", id: "msgVidLoin", autoplay: true, playsinline: true }) : h("audio", { id: "msgVidLoin", autoplay: true }),
       video ? h("video", { class: "moi", id: "msgVidMoi", autoplay: true, playsinline: true, muted: true }) : null,
       h("div", { class: "av", id: "msgAppelAv" }, initiale(nomDe(qui))),
-      h("div", { class: "qui" }, h("b", {}, nomDe(qui)), h("span", { id: "msgAppelEtat" }, titre), h("div", { id: "msgAppelSous", class: "text-sm" }, sous || ""), h("div", { id: "msgAppelReseau", class: "text-xs" })),
+      h("div", { class: "qui" }, h("b", {}, nomDe(qui)), h("span", { id: "msgAppelEtat" }, titre), h("div", { id: "msgAppelSous", class: "text-sm" }, sous || ""), h("div", { id: "msgAppelReseau", class: "text-xs" }), h("div", { id: "msgAppelMo", class: "text-xs" })),
       h("div", { class: "bts" }, boutons));
     document.body.append(E);
     const m = document.getElementById("msgVidMoi"); if (m) m.muted = true;
@@ -920,23 +948,25 @@
   function boutonsEnCours() {
     const micro = h("button", { type: "button", title: "Couper le micro", "aria-label": "Micro", onclick: () => { const t = A.flux && A.flux.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; micro.classList.toggle("off", !t.enabled); micro.textContent = t.enabled ? "🎙️" : "🔇"; } }, "🎙️");
     const cam = A.video ? h("button", { type: "button", title: "Couper la caméra", "aria-label": "Caméra", onclick: () => { const t = A.flux && A.flux.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; cam.classList.toggle("off", !t.enabled); cam.textContent = t.enabled ? "📷" : "🚫"; } }, "📷") : null;
-    return [micro, cam, h("button", { type: "button", class: "rouge", title: "Raccrocher", "aria-label": "Raccrocher", onclick: () => raccrocher(true) }, "✆")];
+    const eco = A.video ? h("button", { type: "button", title: "Économiser les données (petite image)", "aria-label": "Économie de données", class: moiEco() ? "" : "off", onclick: () => { eco.classList.toggle("off", !ecoBasculer()); } }, "📶") : null;
+    return [micro, cam, eco, h("button", { type: "button", class: "rouge", title: "Raccrocher", "aria-label": "Raccrocher", onclick: () => raccrocher(true) }, "✆")];
   }
   async function media(video) {
-    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: video ? { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } : false }); }
+    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: video ? Object.assign({ facingMode: "user" }, moiEco() ? { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 15 } } : { width: { ideal: 640 }, height: { ideal: 480 } }) : false }); }
     catch (e) { if (video) { try { const f = await navigator.mediaDevices.getUserMedia({ audio: true }); A.video = false; toast("Caméra indisponible", "L’appel continue en voix seule."); return f; } catch { } } throw e; }
   }
   async function preparerPc() {
     const pc = new RTCPeerConnection({ iceServers: await serveursIce() });
     A.pc = pc; A.loin = new MediaStream();
     A.flux.getTracks().forEach(t => pc.addTrack(t, A.flux));
+    try { const caps = RTCRtpSender.getCapabilities && RTCRtpSender.getCapabilities("video"), rang = c => /vp9/i.test(c.mimeType) ? 0 : /vp8/i.test(c.mimeType) ? 1 : /h264/i.test(c.mimeType) ? 2 : 3; if (caps) pc.getTransceivers().forEach(t => { if (t.sender.track && t.sender.track.kind === "video" && t.setCodecPreferences) t.setCodecPreferences(caps.codecs.slice().sort((a, b) => rang(a) - rang(b))); }); } catch { }   /* v1080 : VP9, environ 30 % de moins que VP8 */
     pc.ontrack = ev => { ev.streams[0] ? (A.loin = ev.streams[0]) : A.loin.addTrack(ev.track); attacherFlux(); };
     pc.onicecandidate = ev => { if (ev.candidate) signal("ice", { c: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate }); };
     pc.onconnectionstatechange = () => {
       const c = pc.connectionState;
       if (c === "connected") {
         if (!A.debut) { A.debut = Date.now(); A.minuterie = setInterval(() => etat("En communication", duree()), 1000); }
-        if (!A.qualite && A.video) { A.qualite = setInterval(mesurer, 4000); try { if (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || "")) regler(1); } catch { } }
+        if (!A.qualite) { A.qualite = setInterval(mesurer, 4000); A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); prioriteVoix(); if (A.video) { try { if (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || "")) regler(1); else appliquer(); } catch { } } }
         etat("En communication", duree());
       }
       else if (c === "failed") { etat("Connexion impossible", "Le réseau ne permet pas l’appel (relais nécessaire)."); setTimeout(() => raccrocher(true, "echec"), 2500); }
@@ -944,34 +974,45 @@
     };
     return pc;
   }
-  /* v1072 : réseau faible (0 normal, 1 image réduite, 2 vidéo coupée) */
-  async function regler(n) {
-    if (!A.pc || (A.niveau || 0) === n) return; A.niveau = n;
-    const x = document.getElementById("msgAppelReseau");
-    if (x) x.textContent = n === 1 ? "📶 Réseau faible : image réduite" : n === 2 ? "📶 Réseau très faible : vidéo coupée pour garder la voix" : "";
+  /* v1072 : réseau faible (0 normal, 1 image réduite, 2 vidéo coupée) ; v1080 : en économie, 0 = petite image (240 lignes,
+     15 images/s, 120 kbit/s), 1 = très petite (160 lignes, 8 images/s, 60 kbit/s) ; l’image n’est pas envoyée si l’autre ne la
+     regarde pas (A.cache) ou si le budget est atteint. */
+  async function regler(n, force) {
+    if (!A.pc || ((A.niveau || 0) === n && !force)) return; A.niveau = n;
+    const eco = ecoAppel(), x = document.getElementById("msgAppelReseau");
+    if (x) x.textContent = A.budgetAtteint ? "📶 Budget vidéo atteint (" + BUDGET_MO + " Mo) : vidéo coupée, l’appel continue en voix"
+      : n === 1 ? "📶 Réseau faible : image réduite" : n === 2 ? "📶 Réseau très faible : vidéo coupée pour garder la voix" : eco && A.video ? "📶 Économie de données : petite image" : "";
     const snd = A.pc.getSenders().find(y => y.track && y.track.kind === "video"); if (!snd) return;
     try {
       const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-      const e = p.encodings[0]; e.active = n < 2;
-      if (n === 1) { e.maxBitrate = 250000; e.scaleResolutionDownBy = 2; e.maxFramerate = 15; } else { delete e.maxBitrate; e.scaleResolutionDownBy = 1; delete e.maxFramerate; }
+      const e = p.encodings[0], h = (snd.track.getSettings && snd.track.getSettings().height) || 480;
+      e.active = n < 2 && !A.cache && !A.budgetAtteint;
+      if (n === 1) { if (eco) { e.maxBitrate = 60000; e.scaleResolutionDownBy = Math.max(1, h / 160); e.maxFramerate = 8; } else { e.maxBitrate = 250000; e.scaleResolutionDownBy = 2; e.maxFramerate = 15; } }
+      else if (eco) { e.maxBitrate = 120000; e.scaleResolutionDownBy = Math.max(1, h / 240); e.maxFramerate = 15; }
+      else { delete e.maxBitrate; e.scaleResolutionDownBy = 1; delete e.maxFramerate; }
       await snd.setParameters(p);
     } catch { }
   }
   async function mesurer() {
-    if (!A.pc || !A.video) return;
-    let debit = 0, perte = 0;
+    if (!A.pc) return;
+    let debit = 0, perte = 0, oct = 0, vid = 0;
     try {
       (await A.pc.getStats()).forEach(r => {
         if (r.type === "candidate-pair" && r.nominated && r.state === "succeeded" && r.availableOutgoingBitrate) debit = r.availableOutgoingBitrate;
         if (r.type === "remote-inbound-rtp" && r.kind === "video" && typeof r.fractionLost === "number") perte = Math.max(perte, r.fractionLost);
+        if (r.type === "transport") oct += (r.bytesSent || 0) + (r.bytesReceived || 0);   /* v1080 : ce que ce téléphone paie (envoi + réception) */
+        if (r.kind === "video" && (r.type === "outbound-rtp" || r.type === "inbound-rtp")) vid += (r.bytesSent || 0) + (r.bytesReceived || 0);
       });
     } catch { return; }
+    if (oct) { A.octets = oct; const z = document.getElementById("msgAppelMo"); if (z) z.textContent = "📶 " + mo(oct) + (A.video && ecoAppel() && !A.budgetAtteint ? " · vidéo " + mo(vid) + " sur " + BUDGET_MO + " Mo" : ""); }
+    if (A.video && ecoAppel() && !A.budgetAtteint && vid > BUDGET_MO * 1048576) { A.budgetAtteint = true; signal("voir", { on: false }); regler(2, true); }
+    if (!A.video || A.budgetAtteint) return;
     const n = A.niveau || 0;
     if ((debit && debit < 150000) || perte > 0.2) { A.bons = 0; regler(2); }
     else if ((debit && debit < 400000) || perte > 0.08) { A.bons = 0; if (n < 1) regler(1); }
     else if ((!debit || debit > 700000) && perte < 0.03) { A.bons = (A.bons || 0) + 1; if (A.bons >= 3 && n > 0) { A.bons = 0; regler(n - 1); } }
   }
-  window.__APPEL_RESEAU = { regler, mesurer };
+  window.__APPEL_RESEAU = { regler, mesurer, eco: v => { if (!!v !== moiEco()) ecoBasculer(); return A.moiEco; }, sdpEco };
   const duree = () => { const s = Math.round((Date.now() - (A.debut || Date.now())) / 1000); return Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s"; };
   function signal(ev, p) { try { A.canal && A.canal.send({ type: "broadcast", event: ev, payload: Object.assign({ id: A.id, de: S.moi }, p || {}) }); } catch { } }
   function rejoindre(salonId) {
@@ -983,6 +1024,8 @@
         .on("broadcast", { event: "offre" }, ({ payload: p }) => p.id === A.id && A.role === "appele" && offreRecue(p))
         .on("broadcast", { event: "reponse" }, ({ payload: p }) => p.id === A.id && A.pc && A.pc.setRemoteDescription(p.sdp).then(viderFile).catch(() => { }))
         .on("broadcast", { event: "ice" }, ({ payload: p }) => { if (p.id !== A.id) return; if (A.pc && A.pc.remoteDescription) A.pc.addIceCandidate(p.c).catch(() => { }); else A.file.push(p.c); })
+        .on("broadcast", { event: "eco" }, ({ payload: p }) => { if (p.id === A.id) { A.autreEco = !!p.on; appliquer(); } })
+        .on("broadcast", { event: "voir" }, ({ payload: p }) => { if (p.id === A.id) { A.cache = !p.on; appliquer(); } })
         .on("broadcast", { event: "raccroche" }, ({ payload: p }) => { if (p.id === A.id) { etat("Appel terminé"); raccrocher(false, "fini"); } })
         .subscribe(st => { if (st === "SUBSCRIBED") fin(true); else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") fin(false); });
       setTimeout(() => fin(false), 10000);
@@ -991,6 +1034,7 @@
   function viderFile() { const l = A.file; A.file = []; l.forEach(c => A.pc.addIceCandidate(c).catch(() => { })); }
   async function appeler(s, video) {
     if (A.id) return bad("Appel en cours", "Raccrochez d’abord l’appel en cours.");
+    if (video && moiEco() && !confirm(AVERT_VIDEO)) video = false;   /* v1080 */
     const autre = autreDe(s); if (!autre) return bad("Appel impossible", "Personne à appeler dans cette discussion.");
     if (!window.RTCPeerConnection || !navigator.mediaDevices) return bad("Appel impossible", "Ce navigateur ne permet pas les appels. Utilisez Chrome ou l’application GSTF.");
     Object.assign(A, { id: nouvelleCle(), salon: s, video: !!video, role: "appelant", debut: 0, file: [], loin: null, rang: 0 });
@@ -1020,7 +1064,7 @@
     if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie); appelFin(A.salon && A.salon.id, A.id);
     etat("Connexion…"); ecran("Connexion…", "", boutonsEnCours(), A.video);
     const pc = await preparerPc();
-    const o = await pc.createOffer(); await pc.setLocalDescription(o);
+    const o = sdpEco(await pc.createOffer()); await pc.setLocalDescription(o);
     signal("offre", { sdp: pc.localDescription.toJSON ? pc.localDescription.toJSON() : pc.localDescription });
   }
   function appelEntrant(p) {
@@ -1044,6 +1088,7 @@
     raccrocher(false);
   }
   async function decrocher(p, video) {
+    if (video && moiEco() && !confirm(AVERT_VIDEO)) video = false;   /* v1080 */
     finSonnerie(); appelFin(p.salon, p.id);
     Object.assign(A, { id: p.id, salon: S.salons.find(x => x.id === p.salon) || { id: p.salon, kind: "prive" }, video: !!video, role: "appele", debut: 0, file: [], loin: null });
     A.entrant = null;
@@ -1056,7 +1101,7 @@
   async function offreRecue(p) {
     const pc = A.pc || await preparerPc();
     await pc.setRemoteDescription(p.sdp); viderFile();
-    const r = await pc.createAnswer(); await pc.setLocalDescription(r);
+    const r = sdpEco(await pc.createAnswer()); await pc.setLocalDescription(r);
     signal("reponse", { sdp: pc.localDescription.toJSON ? pc.localDescription.toJSON() : pc.localDescription });
   }
   /* v1078 : arrête la vraie sonnerie de l’application Android 2.0 (décroché, refusé, annulé, sans réponse) */
@@ -1065,17 +1110,18 @@
     if (!A.id) { fermerEcran(); return; }
     if (A.role === "appelant" && !A.debut && !A.accepte && A.salon) appelFin(A.salon.id, A.id);
     if (prevenir) { signal("raccroche", {}); if (A.canalSonne && A.role === "appelant" && !A.debut) { try { A.canalSonne.send({ type: "broadcast", event: "annule", payload: { id: A.id, de: S.moi } }); } catch { } } }
-    const fut = A.debut ? duree() : "", salon = A.salon, appelant = A.role === "appelant", video = A.video;
+    const fut = A.debut ? duree() : "", salon = A.salon, appelant = A.role === "appelant", video = A.video, octets = A.octets || 0;
+    if (octets) { try { const m = new Date().toISOString().slice(0, 7), t = JSON.parse(localStorage.getItem(MOIS_CLE) || "{}"), o = (t.m === m ? t.o : 0) + octets; localStorage.setItem(MOIS_CLE, JSON.stringify({ m, o })); toast("📶 Appel : " + mo(octets), "Ce mois-ci : " + mo(o) + " d’appels sur ce téléphone."); } catch { } }
     finSonnerie(); clearInterval(A.minuterie); clearInterval(A.qualite);
     try { A.pc && A.pc.close(); } catch { }
     try { A.flux && A.flux.getTracks().forEach(t => t.stop()); } catch { }
     const c1 = A.canal, c2 = A.canalSonne;
     setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } }, 800);
-    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0 });
+    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false });
     setTimeout(fermerEcran, motif === "fini" || motif === "echec" ? 1200 : 0);
     /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */
     if (appelant && salon && motif !== "erreur") {
-      const t = (video ? "🎥 Appel vidéo" : "📞 Appel vocal") + (fut ? " · " + fut : motif === "refuse" ? " · refusé" : " · sans réponse");
+      const t = (video ? "🎥 Appel vidéo" : "📞 Appel vocal") + (fut ? " · " + fut + (octets ? " · " + mo(octets) : "") : motif === "refuse" ? " · refusé" : " · sans réponse");
       inserer({ cle: nouvelleCle(), salon_id: salon.id, texte: t }).then(r => { if (r && r.data) { ajouter(r.data); if (!fut) annoncer(r.data); } }, () => { });
     }
   }
@@ -1124,6 +1170,91 @@
     garderHoraire();
   }
   const pasActive = () => h("p", { class: "msg-vide" }, "Pas encore activé : SQL 351 à exécuter.");
+  /* v1081 : 🔧 Vérifier ce téléphone. Un seul écran dit ce qui empêche un appel ou une notification d’arriver, et quoi faire :
+     application GSTF 2 (vraie sonnerie), compte, notifications, inscription du téléphone (SQL 353), fonction « inviter »,
+     réseau, micro (niveau mesuré), haut-parleur, connexion directe ou relais, office en cours, enregistrements refusés.
+     « 📋 Copier le rapport » donne un texte sans secret (identifiant du téléphone abrégé) à envoyer au développeur. */
+  try { if (/android-app:\/\/ovh\.gstf_faliarivo\.app/.test(document.referrer)) sessionStorage.setItem("gstf_appli", "1"); } catch { }
+  async function panneauDiagnostic() {
+    const F = panneau("🔧 Vérifier ce téléphone", "msgDiagF"); if (!F) return;
+    const R = [], liste = h("div", { class: "vie" }), ligne = (niv, titre, detail, action) => {
+      R.push((niv === "ok" ? "✅ " : niv === "warn" ? "⚠️ " : niv === "info" ? "ℹ️ " : "❌ ") + titre + (detail ? " : " + detail : ""));
+      liste.append(h("div", { class: "vie-bloc" }, h("b", {}, (niv === "ok" ? "✅ " : niv === "warn" ? "⚠️ " : niv === "info" ? "ℹ️ " : "❌ ") + titre), detail ? h("p", { class: "text-sm" }, detail) : null, action || null));
+    };
+    const ls = k => { try { return localStorage.getItem(k); } catch { return null; } };
+    F.replaceChildren(h("p", { class: "text-sm" }, "Vérification en cours…"), liste);
+    const email = (typeof state !== "undefined" && state.profil && state.profil.email) || "";
+    // 1. application
+    const appli = (() => { try { return sessionStorage.getItem("gstf_appli") === "1" || /android-app:\/\/ovh\.gstf_faliarivo\.app/.test(document.referrer); } catch { return false; } })();
+    const fcm = ls("gstf_fcm"), fcmOk = ls("gstf_fcm_ok");
+    const android = /Android/i.test(navigator.userAgent), autonome = (() => { try { return matchMedia("(display-mode: standalone)").matches; } catch { return false; } })();
+    if (appli || fcm) ligne("ok", "Application GSTF 2", fcm ? "ce téléphone a reçu son identifiant de sonnerie" : "ouverte par l’application");
+    else if (android) ligne("warn", "Application GSTF 2 non utilisée", autonome ? "GSTF est ouvert comme l’ancienne application : installez la version 2 (vraie sonnerie, écran plein)." : "GSTF est ouvert dans un navigateur : installez l’application GSTF 2 pour que le téléphone sonne même verrouillé.");
+    else ligne("info", "Appareil", "ordinateur ou iPhone : les appels sonnent quand GSTF est ouvert ; notifications seulement sinon.");
+    // 2. compte
+    ligne(S.moi && email ? "ok" : "bad", "Compte connecté", S.moi && email ? email.replace(/^(.{2}).*(@.*)$/, "$1…$2") : "connectez-vous dans GSTF (dans l’application si vous l’utilisez : elle n’a pas la connexion du navigateur).");
+    // 3. inscription du téléphone pour la vraie sonnerie
+    if (fcm) {
+      if (email && fcmOk === email + "|" + fcm) ligne("ok", "Téléphone inscrit pour la vraie sonnerie", "identifiant " + fcm.slice(0, 8) + "…");
+      else if (!email) ligne("bad", "Téléphone pas encore inscrit", "il faut être connecté pour l’inscrire.");
+      else {
+        const r = await sb.rpc("push_fcm_enregistrer", { p_jeton: fcm }).then(x => x, e => ({ error: e }));
+        if (r && !r.error) { try { localStorage.setItem("gstf_fcm_ok", email + "|" + fcm); } catch { } ligne("ok", "Téléphone inscrit pour la vraie sonnerie", "inscrit à l’instant (identifiant " + fcm.slice(0, 8) + "…)"); }
+        else ligne("bad", "Inscription du téléphone refusée", (/push_fcm|schema cache|Could not find/i.test(String(r && r.error && r.error.message || "")) ? "SQL 353 à exécuter. " : "") + String(r && r.error && (r.error.message || r.error) || "erreur inconnue").slice(0, 160));
+      }
+    } else if (appli) ligne("bad", "Identifiant de sonnerie absent", "fermez GSTF complètement (balayage dans les applications récentes) puis rouvrez-le : le téléphone le reçoit au premier lancement et le donne au suivant.");
+    // 4. notifications du site
+    let perm = "absent", abo = false;
+    try { perm = typeof Notification === "undefined" ? "absent" : Notification.permission; } catch { }
+    try { const reg = await Promise.race([navigator.serviceWorker.ready, new Promise(ok => setTimeout(() => ok(null), 2500))]); abo = !!(reg && await reg.pushManager.getSubscription()); } catch { }
+    if (perm === "granted" && abo) ligne("ok", "Notifications du site", "activées et abonnées");
+    else if (perm === "denied") ligne("bad", "Notifications du site refusées", "réglages du téléphone › Applications › " + (appli ? "GSTF" : "navigateur") + " › Notifications › autoriser.");
+    else ligne(fcm ? "info" : "warn", "Notifications du site non activées", "touchez « 🔔 Recevoir les notifications » en haut de la Messagerie." + (fcm ? " (La vraie sonnerie Android passe par l’application, sans cela.)" : ""),
+      typeof activerNotifications === "function" ? h("button", { type: "button", class: "btn btn-sm", onclick: () => activerNotifications() }, "🔔 Activer maintenant") : null);
+    // 5. serveur
+    const et = await sb.functions.invoke("inviter", { body: { action: "etat" } }).then(x => x, e => ({ error: e }));
+    const d = (et && et.data) || {};
+    if (et && et.error) ligne("bad", "Fonction « inviter » injoignable", String(et.error.message || et.error).slice(0, 120));
+    else ligne(d.version >= 93 && d.secrets && d.secrets.firebase ? "ok" : "warn", "Serveur des appels", "« inviter » v" + (d.version || "?") + (d.secrets ? " · Firebase " + (d.secrets.firebase ? "réglé" : "NON réglé") + " · notifications " + (d.secrets.vapid ? "réglées" : "NON réglées") : ""));
+    // 6. réseau
+    const c = navigator.connection || {};
+    ligne(navigator.onLine === false ? "bad" : "ok", "Réseau", (navigator.onLine === false ? "hors connexion" : (c.type === "cellular" ? "données mobiles" : c.type === "wifi" ? "Wi-Fi" : "connecté")) + (c.effectiveType ? " · " + c.effectiveType.toUpperCase() : "") + (c.downlink ? " · ~" + c.downlink + " Mbit/s" : "") + (moiEco() ? " · économie de données active" : ""));
+    if (typeof enSilence === "function" && enSilence()) ligne("info", "Office en cours", "les appels s’affichent sans sonner jusqu’à la fin de l’office (sauf 🚨 Urgent).");
+    // 7. connexion pour les appels (directe, relais)
+    try {
+      const ice = await serveursIce(), pc = new RTCPeerConnection({ iceServers: ice }), types = new Set();
+      pc.createDataChannel("t"); pc.onicecandidate = e => { if (e.candidate && e.candidate.type) types.add(e.candidate.type); };
+      await pc.setLocalDescription(await pc.createOffer()); await new Promise(ok => setTimeout(ok, 3500)); pc.close();
+      const relais = ice.some(x => /turns?:/.test(JSON.stringify(x.urls || "")));
+      ligne(types.has("srflx") || types.has("relay") ? "ok" : "warn", "Connexion pour les appels", (types.has("srflx") ? "adresse publique trouvée" : "pas d’adresse publique (réseau fermé)") + " · relais " + (types.has("relay") ? "joignable" : relais ? "réglé mais non joint" : "non réglé") + (types.has("srflx") || types.has("relay") ? "" : " : sans relais, l’appel peut se connecter sans son."));
+    } catch { ligne("bad", "Connexion pour les appels", "ce navigateur ne permet pas les appels (utilisez Chrome ou l’application GSTF)."); }
+    // 8. micro et haut-parleur
+    let pm = "?"; try { pm = (await navigator.permissions.query({ name: "microphone" })).state; } catch { }
+    const niveau = h("span", { class: "text-sm" });
+    ligne(pm === "denied" ? "bad" : pm === "granted" ? "ok" : "info", "Micro", pm === "denied" ? "refusé : réglages › Applications › " + (appli ? "GSTF" : "navigateur") + " › Autorisations › Micro." : pm === "granted" ? "autorisé" : "sera demandé au premier appel",
+      h("div", {}, h("button", { type: "button", class: "btn btn-sm", onclick: async () => {
+        niveau.textContent = " Parlez pendant 3 secondes…";
+        try {
+          const f = await navigator.mediaDevices.getUserMedia({ audio: true }), C = new (window.AudioContext || window.webkitAudioContext)(), a = C.createAnalyser(), buf = new Uint8Array(a.fftSize); C.createMediaStreamSource(f).connect(a);
+          let max = 0; const t0 = Date.now(); while (Date.now() - t0 < 3000) { a.getByteTimeDomainData(buf); for (const v of buf) max = Math.max(max, Math.abs(v - 128)); await new Promise(ok => setTimeout(ok, 60)); }
+          f.getTracks().forEach(t => t.stop()); C.close();
+          niveau.textContent = max > 12 ? " ✅ Le micro entend votre voix (" + max + ")." : " ❌ Aucun son reçu : micro coupé, protégé par une coque, ou utilisé par une autre application.";
+          R.push("Essai du micro : niveau " + max);
+        } catch (e) { niveau.textContent = " ❌ Micro refusé ou indisponible."; R.push("Essai du micro : refusé"); }
+      } }, "🎤 Tester le micro"), " ", h("button", { type: "button", class: "btn btn-sm", onclick: () => {
+        try { const C = new (window.AudioContext || window.webkitAudioContext)(), o = C.createOscillator(), g = C.createGain(); o.connect(g); g.connect(C.destination); o.frequency.value = 520; g.gain.value = .2; o.start(); o.stop(C.currentTime + 1.2); setTimeout(() => C.close(), 1600); niveau.textContent = " 🔊 Vous devez entendre un son d’une seconde. Sinon : volume « Multimédia » du téléphone."; } catch { niveau.textContent = " ❌ Son impossible."; }
+      } }, "🔊 Tester le son"), niveau));
+    // 9. enregistrements refusés
+    const errs = (() => { try { return typeof erreursLire === "function" ? erreursLire() : []; } catch { return []; } })();
+    if (errs.length) ligne("warn", "Enregistrements refusés sur ce téléphone : " + errs.length, errs.slice(0, 5).map(x => (x.quoi || "?") + " (" + (x.statut || 0) + ") " + (x.msg || "")).join(" · ").slice(0, 400));
+    else ligne("ok", "Aucun enregistrement refusé", "");
+    // rapport
+    const tete = ["GSTF · Vérifier ce téléphone · " + new Date().toLocaleString("fr-FR") + " · site v" + (window.VERSION_SITE || window.GSTF_V || "?"), navigator.userAgent.replace(/\s+/g, " ").slice(0, 160)];
+    F.firstChild.replaceWith(h("div", { class: "flex flex-wrap gap-2", style: "padding:.6rem 1rem" },
+      h("button", { type: "button", class: "btn btn-sm", onclick: () => { const t = tete.concat(R).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("📋 Rapport copié", "Collez-le dans un message au développeur."), () => prompt("Copiez ce rapport :", t)); } }, "📋 Copier le rapport"),
+      h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauDiagnostic }, "↻ Refaire")));
+    window.__GSTF_DIAG = R;
+  }
   function panneau(titre, id) {
     const C = document.getElementById("msgChat"); if (!C) return null; S.cur = null;
     document.getElementById("msgWrap").classList.add("ouvert");
