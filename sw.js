@@ -30,7 +30,7 @@ async function garderRestauration() {
 }
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(HORS_LIGNE)).then(() => garderPage().catch(() => {})).then(() => garderRestauration().catch(() => {})).then(() => self.skipWaiting())); });
 // « gstf-donnees » : la dernière copie des contenus (prières, agenda, livres, articles…) gardée par la page, à ne pas effacer
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE && n !== 'gstf-donnees' && n !== LUS).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE && n !== 'gstf-donnees' && n !== 'gstf-vie' && n !== LUS).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 // Le code du site (app.js?v=…, espace.js?v=… pour le personnel, aide.js?v=… pour « Aide ») : une version = un contenu ; gardée sur le téléphone, les anciennes versions effacées
 /* v530 : avant de garder un fichier, le téléphone recalcule son empreinte (sha-256, 10 premiers caractères) et la compare
    à celle de son adresse (?v=…). Si elles diffèrent (fichier pas encore à jour chez GitHub), il s'en sert cette fois mais
@@ -149,11 +149,24 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (_) { m = { title: 'Grand Séminaire de Faliarivo', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(m.title || 'Grand Séminaire de Faliarivo', {
-    body: m.body || '', icon: '/icon-192.png', badge: '/badge-96.png', tag: m.tag || undefined, renotify: !!m.tag, image: m.image || undefined,
-    data: { url: m.url || '/?app=1' }, lang: 'fr', vibrate: [80, 40, 80]
+  /* v1071 : pendant un office (horaire gardé par la messagerie), la notification arrive sans son ni vibration, sauf 🚨 Urgent */
+  e.waitUntil(enOffice().then(off => {
+    const calme = off && !(m.urgent || /🚨|urgent/i.test(String(m.title || '') + ' ' + String(m.tag || '')));
+    return self.registration.showNotification(m.title || 'Grand Séminaire de Faliarivo', Object.assign({
+      body: m.body || '', icon: '/icon-192.png', badge: '/badge-96.png', tag: m.tag || undefined, renotify: !!m.tag && !calme, image: m.image || undefined,
+      data: { url: m.url || '/?app=1' }, lang: 'fr' }, calme ? { silent: true } : { vibrate: [80, 40, 80] }));
   }));
 });
+async function enOffice() {
+  try {
+    const r = await (await caches.open('gstf-vie')).match('/__vie_offices.json'); if (!r) return false;
+    const l = await r.json(), p = {};
+    new Intl.DateTimeFormat('fr-FR', { timeZone: 'Indian/Antananarivo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(x => p[x.type] = x.value);
+    const hm = p.hour + ':' + p.minute, dow = ((new Date(`${p.year}-${p.month}-${p.day}T12:00:00Z`).getUTCDay() + 6) % 7) + 1;
+    return Array.isArray(l) && l.some(o => (o.jours || []).includes(dow) && o.debut <= hm && hm < o.fin);
+  } catch (_) { return false; }
+}
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || '/?app=1', self.location.origin).href;

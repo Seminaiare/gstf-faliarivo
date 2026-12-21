@@ -182,3 +182,5 @@ m-membre.js	m(`Supprimer définitivement la fiche de	String(f.nom).toUpperCase()
 m-membre.js	fiche de ${String(f.nom).toUpperCase()}	f.prenoms||""	v1068 : textContent, recherche, confirm() ou prompt() (jamais du HTML)
 m-membre.js	up));if(!confirm(`Retirer le quartier «	q.nom	v1068 : textContent, recherche, confirm() ou prompt() (jamais du HTML)
 m-membre.js	c()=>{if(!confirm(`Supprimer l’espace «	E.nom	v1068 : textContent, recherche, confirm() ou prompt() (jamais du HTML)
+m-messagerie.js	: "vie-bandeau", id: "vieBandeau" }, `⛪	o.nom	v1071 : texte inséré par createTextNode (fonction h), jamais du HTML
+m-messagerie.js	, h("p", {}, off.length ? off.map(o => `	o.nom	v1071 : texte inséré par createTextNode (fonction h), jamais du HTML

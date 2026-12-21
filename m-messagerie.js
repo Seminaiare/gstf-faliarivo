@@ -18,6 +18,7 @@
    réponse « Accorder » ou « Refuser » une seule fois ; 📋 historique des demandes (90 jours).
    v1072 : lecture sans connexion : la liste et les dernières discussions ouvertes restent sur le téléphone (pas sur un
    appareil prêté ; effacées à la déconnexion) ; on les relit et on écrit sans réseau, tout part au retour.
+   v1071 (SQL 351) : ⛪ silence pendant les offices, 🧹 tours de service, 🌙 résumé du soir (voir en fin de fichier).
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
@@ -78,6 +79,15 @@
 .msg-b.attente{opacity:.65}.msg-b .vign{cursor:zoom-in}
 .msg-cherche{margin:.3rem 1rem .4rem;width:calc(100% - 2rem);border:1px solid var(--line);border-radius:14px;padding:.3rem .7rem;font:inherit;background:transparent;color:var(--ink)}
 .msg-hl{padding:.3rem 1rem;font-size:.8rem;background:var(--accent-soft);color:var(--ink)}
+.vie-bandeau{display:block;width:100%;text-align:left;margin:.3rem 0;padding:.45rem 1rem;font-size:.85rem;background:var(--accent-soft);color:var(--ink);border:0;border-left:3px solid var(--gold)}
+.vie-boutons{display:flex;flex-wrap:wrap;gap:.3rem;padding:.3rem 1rem 0}
+.vie{padding:.8rem 1rem;display:flex;flex-direction:column;gap:.6rem}
+.vie-off{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;padding:.4rem 0;border-bottom:1px solid var(--line)}
+.vie-off .vie-nom{flex:1 1 8rem;min-width:7rem}.vie-jours{display:flex;gap:.25rem;font-size:.8rem}.vie-jours label{display:flex;flex-direction:column;align-items:center}
+.vie-sem{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.vie-moi{font-weight:600}
+.vie-serv{border:1px solid var(--line);border-radius:.5rem;padding:.5rem .7rem}.vie-qui{display:flex;flex-wrap:wrap;gap:.3rem;margin:.3rem 0}
+.vie-pers{background:var(--accent-soft);border-radius:999px;padding:.1rem .55rem;font-size:.85rem}.vie-pers.moi{background:var(--gold);color:#fff}.vie-pers button{border:0;background:none;margin-left:.2rem;cursor:pointer;color:inherit}
+.vie-ajout{width:100%;max-width:18rem}.vie-bloc{border-bottom:1px solid var(--line);padding-bottom:.5rem}
 .msg-b.urg{border:2px solid #dc2626;background:#fef2f2;color:#111}
 .msg-urg{font-size:.7rem;font-weight:800;letter-spacing:.06em;color:#b91c1c}
 #msgUrg.msg-on{background:#dc2626;color:#fff}
@@ -154,12 +164,14 @@
     racine.replaceChildren(h("div", { class: "msg-wrap", id: "msgWrap" }, h("div", { class: "msg-list", id: "msgList" }), h("div", { class: "msg-chat", id: "msgChat" })));
     await charger();
     dessinerListe(); chatVide(); abonner(); viderAttente(); ecouterAppels(); ecoutes();
+    chargerVie().then(majBandeau, () => { }); if (!S.vieMinute) S.vieMinute = setInterval(majBandeau, 60000);   /* v1071 */
     majReseau();
   }
   function reglerRoles(p) {
     S.admin = ADMIN.some(r => r === p.role || (Array.isArray(p.roles) && p.roles.includes(r)));
     S.ens = p.type === "enseignant"; S.etu = p.type === "etudiant" || p.type === "master";
     S.peutUrgent = S.admin || S.ens;
+    S.gere = S.admin || p.role === "educateur" || (Array.isArray(p.roles) && p.roles.includes("educateur"));   /* v1071 : offices et tours de service */
   }
   function ecoutes() {
     if (S.ecoute) return; S.ecoute = 1;
@@ -240,7 +252,8 @@
     const sec = (t, bouton) => h("div", { class: "msg-sec" }, h("span", {}, t), bouton || null);
     const notif = h("div", { class: "notif-zone px-4 pt-2 text-sm" });
     setTimeout(() => { try { if (typeof majBoutonsNotif === "function") majBoutonsNotif(); } catch { } }, 0);
-    L.replaceChildren(S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : notif,
+    L.replaceChildren(S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : notif, bandeauVie(),
+      h("div", { class: "vie-boutons" }, h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauOffices }, "⛪ Offices"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: () => panneauServices(0) }, "🧹 Services"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauResume }, "🌙 Résumé")),
       sec("Salons", h("span", {}, (S.ens || S.admin) ? h("button", { type: "button", class: "btn btn-sm", title: "Demandes de permission", "aria-label": "Demandes de permission", onclick: panneauPermissions }, "📋") : null,
         h("button", { type: "button", class: "btn btn-sm", title: "Chercher dans les messages", "aria-label": "Chercher dans les messages", onclick: panneauRecherche }, "🔎"))), ...S.salons.filter(s => s.kind === "salon").map(ligne),
       sec("Groupes", h("button", { type: "button", class: "btn btn-sm", onclick: formGroupe }, "+ Nouveau")),
@@ -761,6 +774,7 @@
       .on("postgres_changes", { event: "*", schema: "public", table: "msg_votes" }, () => rafraichirExtras()).subscribe();
   }
   function alerte(m) {
+    if (enSilence() && !m.urgent) return;   /* v1071 : silence pendant les offices */
     try { const A = new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), g = A.createGain(); o.connect(g); g.connect(A.destination); o.frequency.value = 880; g.gain.value = .06; o.start(); o.stop(A.currentTime + .12); } catch { }
     try { if (window.Notification && Notification.permission === "granted" && document.hidden) new Notification("GSTF · " + nomDe(m.user_id), { body: resume(m) }); } catch { }
   }
@@ -795,6 +809,7 @@
   function sonnerie(on) {
     clearInterval(A.son); A.son = null;
     if (!on) { try { navigator.vibrate && navigator.vibrate(0); } catch { } return; }
+    if (enSilence()) return;   /* v1071 : pendant un office, l’appel s’affiche sans sonner */
     const bip = () => { try { const C = new (window.AudioContext || window.webkitAudioContext)(), o = C.createOscillator(), g = C.createGain(); o.connect(g); g.connect(C.destination); o.frequency.value = 660; g.gain.value = .08; o.start(); o.stop(C.currentTime + .45); setTimeout(() => C.close(), 800); } catch { } try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch { } };
     bip(); A.son = setInterval(bip, 2000);
   }
@@ -941,6 +956,206 @@
     }
   }
   window.__APPEL = A;
+
+
+  /* ═════════ v1071 (SQL 351) : vie du Séminaire, dans la messagerie ═════════
+     ⛪ Silence pendant les offices : l’administration et les éducateurs fixent l’horaire (vie_offices) ;
+        pendant un office, les notifications arrivent sans son ni vibration (sw.js lit l’horaire gardé sur le téléphone),
+        la messagerie ne sonne pas, sauf 🚨 Urgent.
+     🧹 Tours de service : services (vie_services) et personnes de service, semaine par semaine (vie_tours).
+     🌙 Résumé du soir : à partir de 19 h, en haut de la messagerie (et à tout moment par 🌙) : messages non lus,
+        demandes de permission en attente, offices et services de demain. */
+  const MADA = "Indian/Antananarivo", JOURS = ["L", "M", "M", "J", "V", "S", "D"], JOURS_L = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+  const V = { offices: [], services: [], tours: [], absent: false, charge: false };
+  function madaMaintenant(d) {
+    const p = {}; new Intl.DateTimeFormat("fr-FR", { timeZone: MADA, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" })
+      .formatToParts(d || new Date()).forEach(x => p[x.type] = x.value);
+    const jour = `${p.year}-${p.month}-${p.day}`, dow = ((new Date(jour + "T12:00:00Z").getUTCDay() + 6) % 7) + 1;
+    return { jour, dow, hm: `${p.hour}:${p.minute}`, h: +p.hour };
+  }
+  const plusJours = (jour, n) => { const d = new Date(jour + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const lundiDe = jour => plusJours(jour, -(((new Date(jour + "T12:00:00Z").getUTCDay() + 6) % 7)));
+  const hm5 = t => String(t || "").slice(0, 5);
+  const hFr = t => { const [a, b] = hm5(t).split(":"); return (+a) + " h" + (b && b !== "00" ? " " + b : ""); };
+  const jourFr = j => new Date(j + "T12:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
+  function officeEnCours(d) {
+    const n = madaMaintenant(d);
+    return V.offices.find(o => o.actif !== false && (o.jours || [1, 2, 3, 4, 5, 6, 7]).includes(n.dow) && hm5(o.debut) <= n.hm && n.hm < hm5(o.fin)) || null;
+  }
+  const enSilence = () => { try { return !!officeEnCours(); } catch { return false; } };
+  async function garderHoraire() {
+    /* Pour sw.js : l’horaire reste sur le téléphone, même application fermée */
+    try { if (!window.caches) return; const c = await caches.open("gstf-vie");
+      await c.put("/__vie_offices.json", new Response(JSON.stringify(V.offices.filter(o => o.actif !== false).map(o => ({ debut: hm5(o.debut), fin: hm5(o.fin), jours: o.jours || [1, 2, 3, 4, 5, 6, 7] }))), { headers: { "content-type": "application/json" } })); } catch { }
+  }
+  async function chargerVie() {
+    const lundi = lundiDe(madaMaintenant().jour);
+    const [a, b, c] = await Promise.all([
+      sb.from("vie_offices").select("*").order("debut"),
+      sb.from("vie_services").select("*").order("ordre"),
+      sb.from("vie_tours").select("*").gte("semaine", plusJours(lundi, -7)).lte("semaine", plusJours(lundi, 7))].map(p => p.then(x => x, e => ({ error: e }))));
+    const ko = [a, b, c].find(x => x.error);
+    if (ko) { V.absent = /vie_|relation|does not exist|schema cache/i.test(String((ko.error && ko.error.message) || "")); V.charge = true; return; }
+    Object.assign(V, { offices: a.data || [], services: b.data || [], tours: c.data || [], absent: false, charge: true });
+    garderHoraire();
+  }
+  const pasActive = () => h("p", { class: "msg-vide" }, "Pas encore activé : SQL 351 à exécuter.");
+  function panneau(titre, id) {
+    const C = document.getElementById("msgChat"); if (!C) return null; S.cur = null;
+    document.getElementById("msgWrap").classList.add("ouvert");
+    const F = h("div", { class: "msg-flux vie", id });
+    C.replaceChildren(h("div", { class: "msg-head" }, h("button", { type: "button", class: "btn btn-sm msg-retour", onclick: retour, "aria-label": "Retour" }, "←"), h("b", {}, titre)), F);
+    return F;
+  }
+  function bandeauVie() {
+    const o = V.charge && !V.absent ? officeEnCours() : null, n = madaMaintenant();
+    const vu = (() => { try { return localStorage.getItem("gstf-vie-resume") === n.jour; } catch { return false; } })();
+    if (o) return h("div", { class: "vie-bandeau", id: "vieBandeau" }, `⛪ ${o.nom} jusqu’à ${hFr(o.fin)} : notifications en silence, sauf 🚨 Urgent.`);
+    if (n.h >= 19 && !vu && V.charge) return h("button", { type: "button", class: "vie-bandeau", id: "vieBandeau", onclick: panneauResume }, "🌙 Résumé du soir : touchez pour le voir.");
+    return h("div", { id: "vieBandeau", hidden: true });
+  }
+  function majBandeau() { const b = document.getElementById("vieBandeau"); if (b) b.replaceWith(bandeauVie()); }
+
+  /* ⛪ Horaire des offices */
+  async function panneauOffices() {
+    const F = panneau("⛪ Silence pendant les offices", "vieOff"); if (!F) return;
+    if (!V.charge) await chargerVie();
+    if (V.absent) return F.replaceChildren(pasActive());
+    const aide = h("p", { class: "text-sm text-muted" }, "Pendant ces heures (heure de Madagascar), les notifications de la messagerie arrivent sans son ni vibration, et les appels ne sonnent pas. Les messages 🚨 Urgent sonnent toujours.");
+    if (!S.gere) return F.replaceChildren(aide, ...(V.offices.length ? V.offices.filter(o => o.actif !== false).map(o =>
+      h("div", { class: "msg-it" }, h("div", { class: "msg-av" }, "⛪"), h("div", {}, h("b", {}, o.nom), h("small", {}, `${hFr(o.debut)} – ${hFr(o.fin)} · ${joursTexte(o.jours)}`))))
+      : [h("p", { class: "msg-vide" }, "L’horaire des offices n’est pas encore fixé.")]));
+    const lignes = h("div", {});
+    const ajouter = o => {
+      const j = o.jours || [1, 2, 3, 4, 5, 6, 7];
+      const L = h("div", { class: "vie-off" },
+        h("input", { type: "text", class: "vie-nom", value: o.nom || "", placeholder: "Laudes", maxlength: 40, "aria-label": "Nom de l’office" }),
+        h("input", { type: "time", class: "vie-deb", value: hm5(o.debut) || "06:00", "aria-label": "Début" }),
+        h("input", { type: "time", class: "vie-fin", value: hm5(o.fin) || "06:30", "aria-label": "Fin" }),
+        h("span", { class: "vie-jours" }, ...JOURS.map((x, i) => h("label", { title: JOURS_L[i] }, h("input", { type: "checkbox", value: i + 1, checked: j.includes(i + 1) || null }), x))),
+        h("button", { type: "button", class: "btn btn-sm btn-ghost", "aria-label": "Retirer", onclick: () => L.remove() }, "✕"));
+      L.dataset.id = o.id || ""; lignes.append(L);
+    };
+    V.offices.forEach(ajouter);
+    if (!V.offices.length) [["Laudes", "06:00", "06:30"], ["Messe", "06:30", "07:15"], ["Vêpres", "18:00", "18:30"], ["Complies", "20:30", "20:50"]].forEach(([nom, debut, fin]) => ajouter({ nom, debut, fin }));
+    const etat = h("p", { class: "text-sm", role: "status" });
+    F.replaceChildren(aide, lignes,
+      h("div", { class: "flex flex-wrap gap-2 mt-3" },
+        h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: () => ajouter({}) }, "+ Un office"),
+        h("button", { type: "button", class: "btn btn-sm", id: "vieOffOk", onclick: enregistrer }, "Enregistrer l’horaire")), etat,
+      !V.offices.length ? h("p", { class: "text-sm text-muted" }, "Horaire proposé pour commencer : corrigez les heures, puis « Enregistrer ».") : null);
+    async function enregistrer() {
+      const l = [...lignes.children].map((L, i) => ({ id: L.dataset.id ? +L.dataset.id : null, nom: L.querySelector(".vie-nom").value.trim().slice(0, 40), debut: L.querySelector(".vie-deb").value,
+        fin: L.querySelector(".vie-fin").value, jours: [...L.querySelectorAll(".vie-jours input:checked")].map(x => +x.value), ordre: i }));
+      const faux = l.find(x => !x.nom || !x.debut || !x.fin || x.fin <= x.debut || !x.jours.length);
+      if (faux) { etat.textContent = "Chaque office a besoin d’un nom, d’une heure de fin après l’heure de début (le même jour) et d’au moins un jour."; return; }
+      etat.textContent = "Enregistrement…";
+      const gardes = l.filter(x => x.id).map(x => x.id), retires = V.offices.filter(o => !gardes.includes(o.id)).map(o => o.id);
+      const r1 = retires.length ? await sb.from("vie_offices").delete().in("id", retires) : {};
+      const champs = x => ({ nom: x.nom, debut: x.debut, fin: x.fin, jours: x.jours, ordre: x.ordre, actif: true });
+      const anciens = l.filter(x => x.id), nouveaux = l.filter(x => !x.id);   /* deux envois : un « upsert » mêlé enverrait id = null pour les nouveaux */
+      const r2 = anciens.length ? await sb.from("vie_offices").upsert(anciens.map(x => Object.assign({ id: x.id }, champs(x)))) : {};
+      const r3 = nouveaux.length ? await sb.from("vie_offices").insert(nouveaux.map(champs)) : {};
+      const e = r1.error || r2.error || r3.error; if (e) { etat.textContent = "Non enregistré : " + err(e); return; }
+      await chargerVie(); etat.textContent = "✅ Horaire enregistré. Il s’applique sur chaque téléphone à la prochaine ouverture de la messagerie.";
+      try { toast("⛪ Horaire des offices enregistré", ""); } catch { }
+    }
+  }
+  const joursTexte = j => { j = j || [1, 2, 3, 4, 5, 6, 7]; return j.length === 7 ? "tous les jours" : j.map(x => JOURS_L[x - 1]).join(", "); };
+
+  /* 🧹 Tours de service */
+  async function panneauServices(decal) {
+    const F = panneau("🧹 Tours de service", "vieServ"); if (!F) return;
+    if (!V.charge) await chargerVie();
+    if (V.absent) return F.replaceChildren(pasActive());
+    S.vieSem = decal === undefined ? (S.vieSem || 0) : decal;
+    const lundi = plusJours(lundiDe(madaMaintenant().jour), 7 * S.vieSem);
+    if (S.vieSem < -1 || S.vieSem > 1) { const r = await sb.from("vie_tours").select("*").eq("semaine", lundi); if (!r.error) V.tours = V.tours.filter(t => t.semaine !== lundi).concat(r.data || []); }
+    const tours = V.tours.filter(t => t.semaine === lundi), actifs = V.services.filter(s => s.actif !== false);
+    const miens = actifs.filter(s => tours.some(t => t.service_id === s.id && t.user_id === S.moi));
+    const tete = h("div", { class: "vie-sem" },
+      h("button", { type: "button", class: "btn btn-sm btn-ghost", "aria-label": "Semaine précédente", onclick: () => panneauServices(S.vieSem - 1) }, "←"),
+      h("b", {}, (S.vieSem === 0 ? "Cette semaine" : S.vieSem === 1 ? "Semaine prochaine" : "Semaine") + " · du " + jourFr(lundi).replace(/^lundi /, "") + " au " + jourFr(plusJours(lundi, 6)).replace(/^dimanche /, "")),
+      h("button", { type: "button", class: "btn btn-sm btn-ghost", "aria-label": "Semaine suivante", onclick: () => panneauServices(S.vieSem + 1) }, "→"));
+    const moi = h("p", { class: "vie-moi" }, miens.length ? "Vos services : " + miens.map(s => s.nom).join(", ") + "." : "Vous n’avez pas de service cette semaine-là.");
+    const liste = actifs.map(s => {
+      const qui = tours.filter(t => t.service_id === s.id);
+      return h("div", { class: "vie-serv" }, h("b", {}, s.nom),
+        h("div", { class: "vie-qui" }, ...(qui.length ? qui.map(t => h("span", { class: "vie-pers" + (t.user_id === S.moi ? " moi" : "") }, nomDe(t.user_id),
+          S.gere ? h("button", { type: "button", "aria-label": "Retirer " + nomDe(t.user_id), onclick: () => retirer(t) }, "✕") : null)) : [h("small", { class: "text-muted" }, "Personne")]),
+          S.gere ? choisirPersonne(s, lundi, qui.map(t => t.user_id)) : null));
+    });
+    F.replaceChildren(tete, moi, ...(actifs.length ? liste : [h("p", { class: "msg-vide" }, S.gere ? "Aucun service pour l’instant : ajoutez-en ci-dessous (réfectoire, vaisselle, sacristie, lecteur…)." : "Les tours de service ne sont pas encore préparés.")]),
+      S.gere ? gestionServices(lundi, tours) : null);
+    async function retirer(t) {
+      const r = await sb.from("vie_tours").delete().eq("id", t.id); if (r.error) return bad("Non retiré", r.error);
+      V.tours = V.tours.filter(x => x.id !== t.id); panneauServices();
+    }
+  }
+  function choisirPersonne(s, lundi, deja) {
+    const id = "vieDl" + s.id, champ = h("input", { type: "search", list: id, class: "vie-ajout", placeholder: "+ Ajouter quelqu’un", "aria-label": "Ajouter une personne à " + s.nom });
+    const gens = Object.values(S.profils).filter(x => !deja.includes(x.user_id)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    const dl = h("datalist", { id }, ...gens.map(x => h("option", { value: x.nom + (x.annee && x.type === "etudiant" ? " (" + x.annee + "e)" : "") })));
+    champ.onchange = async () => {
+      const v = champ.value.trim(), p = gens.find(x => (x.nom + (x.annee && x.type === "etudiant" ? " (" + x.annee + "e)" : "")) === v) || gens.find(x => x.nom === v);
+      if (!p || champ.disabled || V.tours.some(t => t.semaine === lundi && t.service_id === s.id && t.user_id === p.user_id)) return;
+      champ.disabled = true;
+      const r = await sb.from("vie_tours").insert({ semaine: lundi, service_id: s.id, user_id: p.user_id }).select().single();
+      champ.disabled = false; if (r.error) return bad("Non ajouté", r.error);
+      V.tours.push(r.data || { id: Date.now(), semaine: lundi, service_id: s.id, user_id: p.user_id }); panneauServices();
+    };
+    return h("span", {}, champ, dl);
+  }
+  function gestionServices(lundi, tours) {
+    const nom = h("input", { type: "text", maxlength: 50, placeholder: "Nouveau service (ex. Vaisselle)", "aria-label": "Nom du nouveau service" });
+    return h("details", { class: "vie-gestion" }, h("summary", {}, "⚙️ Préparer les services"),
+      h("div", { class: "flex flex-wrap gap-2 mt-2" }, nom, h("button", { type: "button", class: "btn btn-sm", onclick: async () => {
+        const n = nom.value.trim(); if (!n) return;
+        const r = await sb.from("vie_services").insert({ nom: n.slice(0, 50), ordre: V.services.length }).select().single();
+        if (r.error) return bad("Service non ajouté", r.error);
+        V.services.push(r.data || { id: Date.now(), nom: n, ordre: V.services.length }); panneauServices();
+      } }, "+ Ajouter le service")),
+      h("button", { type: "button", class: "btn btn-sm btn-ghost mt-2", onclick: async () => {
+        const avant = V.tours.filter(t => t.semaine === plusJours(lundi, -7)).filter(t => !tours.some(x => x.service_id === t.service_id && x.user_id === t.user_id));
+        if (!avant.length) { try { toast("Rien à copier", "La semaine précédente n’a pas d’autre service à reprendre."); } catch { } return; }
+        const r = await sb.from("vie_tours").insert(avant.map(t => ({ semaine: lundi, service_id: t.service_id, user_id: t.user_id }))).select();
+        if (r.error) return bad("Non copié", r.error);
+        V.tours = V.tours.concat(r.data || []); panneauServices();
+      } }, "↺ Reprendre les services de la semaine précédente"),
+      h("div", { class: "mt-2" }, ...V.services.filter(s => s.actif !== false).map(s => h("div", { class: "flex gap-2 items-center" }, h("span", {}, s.nom),
+        h("button", { type: "button", class: "btn btn-sm btn-ghost", "aria-label": "Ne plus utiliser " + s.nom, onclick: async () => {
+          const r = await sb.from("vie_services").update({ actif: false }).eq("id", s.id); if (r.error) return bad("Non modifié", r.error);
+          s.actif = false; panneauServices();
+        } }, "Ne plus utiliser")))));
+  }
+
+  /* 🌙 Résumé du soir */
+  async function panneauResume() {
+    const F = panneau("🌙 Résumé du soir", "vieRes"); if (!F) return;
+    if (!V.charge) await chargerVie();
+    const n = madaMaintenant(), demain = plusJours(n.jour, 1), dowD = n.dow % 7 + 1, semD = lundiDe(demain);
+    try { localStorage.setItem("gstf-vie-resume", n.jour); } catch { }
+    const nl = S.salons.filter(s => (S.nl[s.id] || 0) > 0), total = nl.reduce((t, s) => t + S.nl[s.id], 0);
+    const bloc = (titre, ...kids) => h("div", { class: "vie-bloc" }, h("b", {}, titre), ...kids);
+    const parts = [bloc("✉️ Messages", total ? h("p", {}, `${total} message${total > 1 ? "s" : ""} non lu${total > 1 ? "s" : ""} :`) : h("p", {}, "Tout est lu. 👍"),
+      ...nl.slice(0, 8).map(s => h("button", { type: "button", class: "msg-it", onclick: () => ouvrirSalon(s) }, h("div", {}, h("b", {}, titreDe(s)), h("small", {}, apercu(s))), h("span", { class: "msg-n" }, S.nl[s.id]))))];
+    if (S.ens || S.admin) {
+      const r = await sb.rpc("msg_permissions", { p_jours: 7 }).then(x => x, () => ({}));
+      const att = ((r && r.data) || []).filter(x => x.etat !== "accorde" && x.etat !== "refuse");
+      if (r && !r.error) parts.push(bloc("📝 Demandes de permission", h("p", {}, att.length ? `${att.length} en attente de réponse.` : "Aucune en attente."),
+        att.length ? h("button", { type: "button", class: "btn btn-sm", onclick: panneauPermissions }, "Voir les demandes") : null));
+    }
+    if (!V.absent) {
+      const off = V.offices.filter(o => o.actif !== false && (o.jours || [1, 2, 3, 4, 5, 6, 7]).includes(dowD));
+      parts.push(bloc("⛪ Demain, " + JOURS_L[dowD - 1], h("p", {}, off.length ? off.map(o => `${o.nom} à ${hFr(o.debut)}`).join(" · ") : "Pas d’office enregistré.")));
+      let tours = V.tours.filter(t => t.semaine === semD);
+      if (semD !== lundiDe(n.jour) && !tours.length) { const r = await sb.from("vie_tours").select("*").eq("semaine", semD).then(x => x, () => ({})); if (r && r.data) { tours = r.data; V.tours = V.tours.filter(t => t.semaine !== semD).concat(r.data); } }
+      const miens = V.services.filter(s => tours.some(t => t.service_id === s.id && t.user_id === S.moi));
+      parts.push(bloc("🧹 Vos services", h("p", {}, miens.length ? (semD === lundiDe(n.jour) ? "Cette semaine : " : "Semaine qui commence demain : ") + miens.map(s => s.nom).join(", ") + "." : "Aucun service pour vous.")));
+    }
+    F.replaceChildren(h("p", { class: "text-sm text-muted" }, jourFr(n.jour) + ", " + hFr(n.hm)), ...parts);
+    majBandeau();
+  }
 
   window.MESSAGERIE = { ouvrir: rendre };
   window.__M_messagerie = 1;
