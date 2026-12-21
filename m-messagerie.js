@@ -866,9 +866,9 @@
 
   /* ═════════ v1069 : appels vocaux et vidéo à deux (discussions privées) ═════════
      Signalisation : canal privé « appel:<discussion> » (offre, réponse, candidats, raccroche) ; sonnerie : canal privé
-     « appels:<personne appelée> » toutes les 3 s pendant 45 s, plus une notification par « inviter » (action appel_sonner).
+     « appels:<personne appelée> » toutes les 3 s pendant 60 s (v1076, avant 45 s), plus une notification par « inviter » (action appel_sonner).
      Les règles d’accès aux canaux sont dans le SQL 348 (seuls les deux membres de la discussion). */
-  const SONNE_MS = 45000, STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+  const SONNE_MS = 60000, STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
   const A = { pc: null, canal: null, flux: null, id: null, salon: null, video: false, role: null, etat: "", debut: 0, minuterie: 0, sonnerie: 0, son: null, file: [], ecoute: null, relais: null, entrant: null };
   const autreDe = s => ((S.membres || []).find(x => x.salon_id === s.id && x.user_id !== S.moi) || {}).user_id;
   async function serveursIce() {
