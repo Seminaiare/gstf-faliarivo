@@ -790,7 +790,7 @@
     let type = String(f.type || "").split(";")[0], nom = voixFlag ? "Message vocal" : String(f.name || "fichier").slice(0, 80), vign = null;
     if (!TYPES.includes(type)) return bad("Fichier refusé", "Types admis : photos, PDF, Word, sons.");
     if (/^image\/(jpeg|png|webp)$/.test(type)) {
-      try { const g = await reduire(f, PHOTO_PX, .8); if (g && g.size < f.size) { f = g; type = "image/jpeg"; nom = nom.replace(/\.[a-z0-9]+$/i, "") + ".jpg"; } vign = await reduire(f, VIGN_PX, .6); } catch { vign = null; }
+      try { const g = await reduire(f, moiEco() ? 1280 : PHOTO_PX, moiEco() ? .72 : .8);   /* v1079 : sur les données mobiles, photo envoyée plus légère (environ 40 % de moins) */ if (g && g.size < f.size) { f = g; type = "image/jpeg"; nom = nom.replace(/\.[a-z0-9]+$/i, "") + ".jpg"; } vign = await reduire(f, VIGN_PX, .6); } catch { vign = null; }
     }
     if (f.size > MAX) return bad("Fichier trop gros", "5 Mo au maximum.");
     const base = S.cur.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
@@ -871,6 +871,33 @@
   const SONNE_MS = 60000, STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
   const A = { pc: null, canal: null, flux: null, id: null, salon: null, video: false, role: null, etat: "", debut: 0, minuterie: 0, sonnerie: 0, son: null, file: [], ecoute: null, relais: null, entrant: null };
   const autreDe = s => ((S.membres || []).find(x => x.salon_id === s.id && x.user_id !== S.moi) || {}).user_id;
+  /* v1079 : appels économes. La voix est toujours légère (Opus 20 kbit/s, rien pendant les silences, pertes corrigées).
+     Sur les données mobiles (ou « 📶 toujours économiser »), la vidéo est petite et lente ; chaque téléphone dit à l’autre
+     s’il paie ses données (« eco ») et l’image envoyée s’aligne sur le plus économe des deux. Un téléphone qui ne regarde
+     pas l’image (GSTF caché, budget atteint) demande à l’autre de ne plus l’envoyer (« voir »). Budget vidéo : 5 Mo par
+     appel sur les données mobiles. La consommation s’affiche pendant l’appel et reste dans la trace de la discussion. */
+  const ECO_CLE = "gstf_eco", BUDGET_MO = 5, MOIS_CLE = "gstf_mo_appels";
+  function surMobile() { try { const c = navigator.connection; if (!c) return false; return c.type === "cellular" || !!c.saveData || (!c.type && /(^|-)2g|3g/.test(c.effectiveType || "")); } catch { return false; } }
+  function moiEco() { try { return localStorage.getItem(ECO_CLE) === "1" || surMobile(); } catch { return surMobile(); } }
+  const ecoAppel = () => !!(A.moiEco || A.autreEco);
+  const mo = o => (o / 1048576).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " Mo";
+  function sdpEco(d) {
+    try {
+      const m = /a=rtpmap:(\d+) opus\/48000/i.exec(d.sdp); if (!m) return d;
+      const pt = m[1], re = new RegExp("a=fmtp:" + pt + " ([^\\r\\n]*)"), aj = ["maxaveragebitrate=20000", "usedtx=1", "useinbandfec=1", "stereo=0"];
+      const sdp = re.test(d.sdp) ? d.sdp.replace(re, (x, q) => "a=fmtp:" + pt + " " + q.split(";").map(k => k.trim()).filter(k => k && !/^(maxaveragebitrate|usedtx|useinbandfec|stereo)=/.test(k)).concat(aj).join(";"))
+        : d.sdp.replace(m[0], m[0] + "\r\na=fmtp:" + pt + " " + aj.join(";"));
+      return { type: d.type, sdp };
+    } catch { return d; }
+  }
+  async function prioriteVoix() {
+    try { const snd = A.pc && A.pc.getSenders().find(y => y.track && y.track.kind === "audio"); if (!snd) return; const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].priority = "high"; p.encodings[0].networkPriority = "high"; p.encodings[0].maxBitrate = 32000; await snd.setParameters(p); } catch { }
+  }
+  const appliquer = () => regler(A.niveau || 0, true);
+  function ecoBasculer() { try { localStorage.getItem(ECO_CLE) === "1" ? localStorage.removeItem(ECO_CLE) : localStorage.setItem(ECO_CLE, "1"); } catch { } A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); appliquer(); return A.moiEco; }
+  try { navigator.connection && navigator.connection.addEventListener("change", () => { if (!A.id || !A.debut) return; const e = moiEco(); if (e !== A.moiEco) { A.moiEco = e; signal("eco", { on: e }); appliquer(); } }); } catch { }
+  document.addEventListener("visibilitychange", () => { if (A.id && A.debut && A.video) signal("voir", { on: !document.hidden && !A.budgetAtteint }); });
+  const AVERT_VIDEO = "🎥 Vous êtes sur les données mobiles.\n\nUn appel vidéo consomme environ 1,8 Mo par minute (petite image), la voix seule environ 0,15 Mo.\n\nOK : appel vidéo · Annuler : voix seule";
   async function serveursIce() {
     if (A.relais && A.relais.t > Date.now() - 6 * 36e5) return A.relais.l;
     let l = [];
@@ -901,7 +928,7 @@
       video ? h("video", { class: "loin", id: "msgVidLoin", autoplay: true, playsinline: true }) : h("audio", { id: "msgVidLoin", autoplay: true }),
       video ? h("video", { class: "moi", id: "msgVidMoi", autoplay: true, playsinline: true, muted: true }) : null,
       h("div", { class: "av", id: "msgAppelAv" }, initiale(nomDe(qui))),
-      h("div", { class: "qui" }, h("b", {}, nomDe(qui)), h("span", { id: "msgAppelEtat" }, titre), h("div", { id: "msgAppelSous", class: "text-sm" }, sous || ""), h("div", { id: "msgAppelReseau", class: "text-xs" })),
+      h("div", { class: "qui" }, h("b", {}, nomDe(qui)), h("span", { id: "msgAppelEtat" }, titre), h("div", { id: "msgAppelSous", class: "text-sm" }, sous || ""), h("div", { id: "msgAppelReseau", class: "text-xs" }), h("div", { id: "msgAppelMo", class: "text-xs" })),
       h("div", { class: "bts" }, boutons));
     document.body.append(E);
     const m = document.getElementById("msgVidMoi"); if (m) m.muted = true;
@@ -918,23 +945,25 @@
   function boutonsEnCours() {
     const micro = h("button", { type: "button", title: "Couper le micro", "aria-label": "Micro", onclick: () => { const t = A.flux && A.flux.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; micro.classList.toggle("off", !t.enabled); micro.textContent = t.enabled ? "🎙️" : "🔇"; } }, "🎙️");
     const cam = A.video ? h("button", { type: "button", title: "Couper la caméra", "aria-label": "Caméra", onclick: () => { const t = A.flux && A.flux.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; cam.classList.toggle("off", !t.enabled); cam.textContent = t.enabled ? "📷" : "🚫"; } }, "📷") : null;
-    return [micro, cam, h("button", { type: "button", class: "rouge", title: "Raccrocher", "aria-label": "Raccrocher", onclick: () => raccrocher(true) }, "✆")];
+    const eco = A.video ? h("button", { type: "button", title: "Économiser les données (petite image)", "aria-label": "Économie de données", class: moiEco() ? "" : "off", onclick: () => { eco.classList.toggle("off", !ecoBasculer()); } }, "📶") : null;
+    return [micro, cam, eco, h("button", { type: "button", class: "rouge", title: "Raccrocher", "aria-label": "Raccrocher", onclick: () => raccrocher(true) }, "✆")];
   }
   async function media(video) {
-    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: video ? { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } : false }); }
+    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: video ? Object.assign({ facingMode: "user" }, moiEco() ? { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 15 } } : { width: { ideal: 640 }, height: { ideal: 480 } }) : false }); }
     catch (e) { if (video) { try { const f = await navigator.mediaDevices.getUserMedia({ audio: true }); A.video = false; toast("Caméra indisponible", "L’appel continue en voix seule."); return f; } catch { } } throw e; }
   }
   async function preparerPc() {
     const pc = new RTCPeerConnection({ iceServers: await serveursIce() });
     A.pc = pc; A.loin = new MediaStream();
     A.flux.getTracks().forEach(t => pc.addTrack(t, A.flux));
+    try { const caps = RTCRtpSender.getCapabilities && RTCRtpSender.getCapabilities("video"), rang = c => /vp9/i.test(c.mimeType) ? 0 : /vp8/i.test(c.mimeType) ? 1 : /h264/i.test(c.mimeType) ? 2 : 3; if (caps) pc.getTransceivers().forEach(t => { if (t.sender.track && t.sender.track.kind === "video" && t.setCodecPreferences) t.setCodecPreferences(caps.codecs.slice().sort((a, b) => rang(a) - rang(b))); }); } catch { }   /* v1079 : VP9, environ 30 % de moins que VP8 */
     pc.ontrack = ev => { ev.streams[0] ? (A.loin = ev.streams[0]) : A.loin.addTrack(ev.track); attacherFlux(); };
     pc.onicecandidate = ev => { if (ev.candidate) signal("ice", { c: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate }); };
     pc.onconnectionstatechange = () => {
       const c = pc.connectionState;
       if (c === "connected") {
         if (!A.debut) { A.debut = Date.now(); A.minuterie = setInterval(() => etat("En communication", duree()), 1000); }
-        if (!A.qualite && A.video) { A.qualite = setInterval(mesurer, 4000); try { if (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || "")) regler(1); } catch { } }
+        if (!A.qualite) { A.qualite = setInterval(mesurer, 4000); A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); prioriteVoix(); if (A.video) { try { if (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || "")) regler(1); else appliquer(); } catch { } } }
         etat("En communication", duree());
       }
       else if (c === "failed") { etat("Connexion impossible", "Le réseau ne permet pas l’appel (relais nécessaire)."); setTimeout(() => raccrocher(true, "echec"), 2500); }
@@ -942,34 +971,45 @@
     };
     return pc;
   }
-  /* v1072 : réseau faible (0 normal, 1 image réduite, 2 vidéo coupée) */
-  async function regler(n) {
-    if (!A.pc || (A.niveau || 0) === n) return; A.niveau = n;
-    const x = document.getElementById("msgAppelReseau");
-    if (x) x.textContent = n === 1 ? "📶 Réseau faible : image réduite" : n === 2 ? "📶 Réseau très faible : vidéo coupée pour garder la voix" : "";
+  /* v1072 : réseau faible (0 normal, 1 image réduite, 2 vidéo coupée) ; v1079 : en économie, 0 = petite image (240 lignes,
+     15 images/s, 120 kbit/s), 1 = très petite (160 lignes, 8 images/s, 60 kbit/s) ; l’image n’est pas envoyée si l’autre ne la
+     regarde pas (A.cache) ou si le budget est atteint. */
+  async function regler(n, force) {
+    if (!A.pc || ((A.niveau || 0) === n && !force)) return; A.niveau = n;
+    const eco = ecoAppel(), x = document.getElementById("msgAppelReseau");
+    if (x) x.textContent = A.budgetAtteint ? "📶 Budget vidéo atteint (" + BUDGET_MO + " Mo) : vidéo coupée, l’appel continue en voix"
+      : n === 1 ? "📶 Réseau faible : image réduite" : n === 2 ? "📶 Réseau très faible : vidéo coupée pour garder la voix" : eco && A.video ? "📶 Économie de données : petite image" : "";
     const snd = A.pc.getSenders().find(y => y.track && y.track.kind === "video"); if (!snd) return;
     try {
       const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-      const e = p.encodings[0]; e.active = n < 2;
-      if (n === 1) { e.maxBitrate = 250000; e.scaleResolutionDownBy = 2; e.maxFramerate = 15; } else { delete e.maxBitrate; e.scaleResolutionDownBy = 1; delete e.maxFramerate; }
+      const e = p.encodings[0], h = (snd.track.getSettings && snd.track.getSettings().height) || 480;
+      e.active = n < 2 && !A.cache && !A.budgetAtteint;
+      if (n === 1) { if (eco) { e.maxBitrate = 60000; e.scaleResolutionDownBy = Math.max(1, h / 160); e.maxFramerate = 8; } else { e.maxBitrate = 250000; e.scaleResolutionDownBy = 2; e.maxFramerate = 15; } }
+      else if (eco) { e.maxBitrate = 120000; e.scaleResolutionDownBy = Math.max(1, h / 240); e.maxFramerate = 15; }
+      else { delete e.maxBitrate; e.scaleResolutionDownBy = 1; delete e.maxFramerate; }
       await snd.setParameters(p);
     } catch { }
   }
   async function mesurer() {
-    if (!A.pc || !A.video) return;
-    let debit = 0, perte = 0;
+    if (!A.pc) return;
+    let debit = 0, perte = 0, oct = 0, vid = 0;
     try {
       (await A.pc.getStats()).forEach(r => {
         if (r.type === "candidate-pair" && r.nominated && r.state === "succeeded" && r.availableOutgoingBitrate) debit = r.availableOutgoingBitrate;
         if (r.type === "remote-inbound-rtp" && r.kind === "video" && typeof r.fractionLost === "number") perte = Math.max(perte, r.fractionLost);
+        if (r.type === "transport") oct += (r.bytesSent || 0) + (r.bytesReceived || 0);   /* v1079 : ce que ce téléphone paie (envoi + réception) */
+        if (r.kind === "video" && (r.type === "outbound-rtp" || r.type === "inbound-rtp")) vid += (r.bytesSent || 0) + (r.bytesReceived || 0);
       });
     } catch { return; }
+    if (oct) { A.octets = oct; const z = document.getElementById("msgAppelMo"); if (z) z.textContent = "📶 " + mo(oct) + (A.video && ecoAppel() && !A.budgetAtteint ? " · vidéo " + mo(vid) + " sur " + BUDGET_MO + " Mo" : ""); }
+    if (A.video && ecoAppel() && !A.budgetAtteint && vid > BUDGET_MO * 1048576) { A.budgetAtteint = true; signal("voir", { on: false }); regler(2, true); }
+    if (!A.video || A.budgetAtteint) return;
     const n = A.niveau || 0;
     if ((debit && debit < 150000) || perte > 0.2) { A.bons = 0; regler(2); }
     else if ((debit && debit < 400000) || perte > 0.08) { A.bons = 0; if (n < 1) regler(1); }
     else if ((!debit || debit > 700000) && perte < 0.03) { A.bons = (A.bons || 0) + 1; if (A.bons >= 3 && n > 0) { A.bons = 0; regler(n - 1); } }
   }
-  window.__APPEL_RESEAU = { regler, mesurer };
+  window.__APPEL_RESEAU = { regler, mesurer, eco: v => { if (!!v !== moiEco()) ecoBasculer(); return A.moiEco; }, sdpEco };
   const duree = () => { const s = Math.round((Date.now() - (A.debut || Date.now())) / 1000); return Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s"; };
   function signal(ev, p) { try { A.canal && A.canal.send({ type: "broadcast", event: ev, payload: Object.assign({ id: A.id, de: S.moi }, p || {}) }); } catch { } }
   function rejoindre(salonId) {
@@ -981,6 +1021,8 @@
         .on("broadcast", { event: "offre" }, ({ payload: p }) => p.id === A.id && A.role === "appele" && offreRecue(p))
         .on("broadcast", { event: "reponse" }, ({ payload: p }) => p.id === A.id && A.pc && A.pc.setRemoteDescription(p.sdp).then(viderFile).catch(() => { }))
         .on("broadcast", { event: "ice" }, ({ payload: p }) => { if (p.id !== A.id) return; if (A.pc && A.pc.remoteDescription) A.pc.addIceCandidate(p.c).catch(() => { }); else A.file.push(p.c); })
+        .on("broadcast", { event: "eco" }, ({ payload: p }) => { if (p.id === A.id) { A.autreEco = !!p.on; appliquer(); } })
+        .on("broadcast", { event: "voir" }, ({ payload: p }) => { if (p.id === A.id) { A.cache = !p.on; appliquer(); } })
         .on("broadcast", { event: "raccroche" }, ({ payload: p }) => { if (p.id === A.id) { etat("Appel terminé"); raccrocher(false, "fini"); } })
         .subscribe(st => { if (st === "SUBSCRIBED") fin(true); else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") fin(false); });
       setTimeout(() => fin(false), 10000);
@@ -989,6 +1031,7 @@
   function viderFile() { const l = A.file; A.file = []; l.forEach(c => A.pc.addIceCandidate(c).catch(() => { })); }
   async function appeler(s, video) {
     if (A.id) return bad("Appel en cours", "Raccrochez d’abord l’appel en cours.");
+    if (video && moiEco() && !confirm(AVERT_VIDEO)) video = false;   /* v1079 */
     const autre = autreDe(s); if (!autre) return bad("Appel impossible", "Personne à appeler dans cette discussion.");
     if (!window.RTCPeerConnection || !navigator.mediaDevices) return bad("Appel impossible", "Ce navigateur ne permet pas les appels. Utilisez Chrome ou l’application GSTF.");
     Object.assign(A, { id: nouvelleCle(), salon: s, video: !!video, role: "appelant", debut: 0, file: [], loin: null, rang: 0 });
@@ -1018,7 +1061,7 @@
     if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie); appelFin(A.salon && A.salon.id, A.id);
     etat("Connexion…"); ecran("Connexion…", "", boutonsEnCours(), A.video);
     const pc = await preparerPc();
-    const o = await pc.createOffer(); await pc.setLocalDescription(o);
+    const o = sdpEco(await pc.createOffer()); await pc.setLocalDescription(o);
     signal("offre", { sdp: pc.localDescription.toJSON ? pc.localDescription.toJSON() : pc.localDescription });
   }
   function appelEntrant(p) {
@@ -1042,6 +1085,7 @@
     raccrocher(false);
   }
   async function decrocher(p, video) {
+    if (video && moiEco() && !confirm(AVERT_VIDEO)) video = false;   /* v1079 */
     finSonnerie(); appelFin(p.salon, p.id);
     Object.assign(A, { id: p.id, salon: S.salons.find(x => x.id === p.salon) || { id: p.salon, kind: "prive" }, video: !!video, role: "appele", debut: 0, file: [], loin: null });
     A.entrant = null;
@@ -1054,7 +1098,7 @@
   async function offreRecue(p) {
     const pc = A.pc || await preparerPc();
     await pc.setRemoteDescription(p.sdp); viderFile();
-    const r = await pc.createAnswer(); await pc.setLocalDescription(r);
+    const r = sdpEco(await pc.createAnswer()); await pc.setLocalDescription(r);
     signal("reponse", { sdp: pc.localDescription.toJSON ? pc.localDescription.toJSON() : pc.localDescription });
   }
   /* v1078 : arrête la vraie sonnerie de l’application Android 2.0 (décroché, refusé, annulé, sans réponse) */
@@ -1063,17 +1107,18 @@
     if (!A.id) { fermerEcran(); return; }
     if (A.role === "appelant" && !A.debut && !A.accepte && A.salon) appelFin(A.salon.id, A.id);
     if (prevenir) { signal("raccroche", {}); if (A.canalSonne && A.role === "appelant" && !A.debut) { try { A.canalSonne.send({ type: "broadcast", event: "annule", payload: { id: A.id, de: S.moi } }); } catch { } } }
-    const fut = A.debut ? duree() : "", salon = A.salon, appelant = A.role === "appelant", video = A.video;
+    const fut = A.debut ? duree() : "", salon = A.salon, appelant = A.role === "appelant", video = A.video, octets = A.octets || 0;
+    if (octets) { try { const m = new Date().toISOString().slice(0, 7), t = JSON.parse(localStorage.getItem(MOIS_CLE) || "{}"), o = (t.m === m ? t.o : 0) + octets; localStorage.setItem(MOIS_CLE, JSON.stringify({ m, o })); toast("📶 Appel : " + mo(octets), "Ce mois-ci : " + mo(o) + " d’appels sur ce téléphone."); } catch { } }
     finSonnerie(); clearInterval(A.minuterie); clearInterval(A.qualite);
     try { A.pc && A.pc.close(); } catch { }
     try { A.flux && A.flux.getTracks().forEach(t => t.stop()); } catch { }
     const c1 = A.canal, c2 = A.canalSonne;
     setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } }, 800);
-    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0 });
+    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false });
     setTimeout(fermerEcran, motif === "fini" || motif === "echec" ? 1200 : 0);
     /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */
     if (appelant && salon && motif !== "erreur") {
-      const t = (video ? "🎥 Appel vidéo" : "📞 Appel vocal") + (fut ? " · " + fut : motif === "refuse" ? " · refusé" : " · sans réponse");
+      const t = (video ? "🎥 Appel vidéo" : "📞 Appel vocal") + (fut ? " · " + fut + (octets ? " · " + mo(octets) : "") : motif === "refuse" ? " · refusé" : " · sans réponse");
       inserer({ cle: nouvelleCle(), salon_id: salon.id, texte: t }).then(r => { if (r && r.data) { ajouter(r.data); if (!fut) annoncer(r.data); } }, () => { });
     }
   }
