@@ -214,6 +214,48 @@ erreurs.extend(_csp)
 if not _csp:
     bons.append(f"règle CSP stricte : {len(csp_empreintes.empreintes(lire('index.html')))} codes de la page autorisés par leur empreinte, « unsafe-inline » absent")
 
+# 10. (v1082) numéros des nouveautés : chacun une seule fois, dans l'ordre, sans trou au sommet.
+#     Deux conversations qui préparent chacune « leur » version sous le même numéro sont ainsi arrêtées ici.
+try:
+    _nv = [int(x) for x in re.findall(r"\{v:(\d+),d:", lire("nouveautes.js"))]
+    _dbl = sorted({x for x in _nv if _nv.count(x) > 1})
+    _desordre = [f"{a} avant {b}" for a, b in zip(_nv, _nv[1:]) if a <= b]
+    _trou = [f"{a} puis {b}" for a, b in zip(_nv[:10], _nv[1:11]) if a - b != 1]
+    for x in _dbl:
+        erreurs.append(f"nouveautes.js : la version {x} apparaît plusieurs fois (numéro pris deux fois : renuméroter la seconde)")
+    for x in _desordre:
+        erreurs.append(f"nouveautes.js : versions dans le désordre ({x})")
+    for x in _trou:
+        erreurs.append(f"nouveautes.js : trou dans les dernières versions ({x}) : une version sans sa ligne, ou un numéro sauté")
+    if not (_dbl or _desordre or _trou):
+        bons.append(f"nouveautes.js : {len(_nv)} versions, chacune une fois et dans l'ordre")
+except Exception as e:
+    erreurs.append(f"contrôle des numéros de nouveautes.js impossible ({e})")
+
+# 11. (v1082) pas de chiffre de consommation non mesuré : un débit ou une consommation (« 0,15 Mo par minute »,
+#     « 40 % de données en moins ») donné aux utilisateurs doit porter le mot « mesuré » tout près (même phrase).
+#     Contrôlé dans l'Aide, la messagerie et les nouveautés à partir de la v1082 (les anciennes restent l'histoire).
+_CONSO = re.compile(r"\d+(?:[,.]\d+)?\s*(?:Mo|Ko|Go|kbit/s|Mbit/s)\s*(?:par|/)\s*(?:minute|min\b|heure|jour|mois)"
+                    r"|\d+\s*%\s*(?:de\s+)?(?:moins|données en moins|plus léger)", re.I)
+def _conso_non_mesuree(texte):
+    out = []
+    for m in _CONSO.finditer(texte):
+        a, b = max(0, m.start() - 160), m.end() + 160
+        if not re.search(r"mesur", texte[a:b], re.I):
+            out.append(texte[max(0, m.start() - 40):m.end() + 20].replace("\n", " "))
+    return out
+_nc = []
+for _f in ("aide.js", "m-messagerie.js"):
+    if os.path.exists(os.path.join(RACINE, _f)):
+        _nc += [(_f, x) for x in _conso_non_mesuree(re.sub(r"/\*.*?\*/", " ", lire(_f), flags=re.S))]   # les commentaires du code ne sont pas montrés
+for _m in re.finditer(r"\{v:(\d+),d:.*?\]\s*,\s*aide:", lire("nouveautes.js")):
+    if int(_m.group(1)) >= 1082:
+        _nc += [(f"nouveautes.js v{_m.group(1)}", x) for x in _conso_non_mesuree(_m.group(0))]
+for f, x in _nc:
+    erreurs.append(f"{f} : chiffre de consommation sans « mesuré » (… {x} …) : le retirer, ou le mesurer et l'écrire « mesuré le … »")
+if not _nc:
+    bons.append("aucun chiffre de consommation non mesuré (Aide, messagerie, nouveautés)")
+
 # résumé
 lignes = ["## Garde-fou GSTF", ""]
 lignes += [f"- ✅ {b}" for b in bons]
