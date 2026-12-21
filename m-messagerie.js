@@ -87,7 +87,7 @@
 .msg-cherche{margin:.3rem 1rem .4rem;width:calc(100% - 2rem);border:1px solid var(--line);border-radius:14px;padding:.3rem .7rem;font:inherit;background:transparent;color:var(--ink)}
 .msg-hl{padding:.3rem 1rem;font-size:.8rem;background:var(--accent-soft);color:var(--ink)}
 .vie-bandeau{display:block;width:100%;text-align:left;margin:.3rem 0;padding:.45rem 1rem;font-size:.85rem;background:var(--accent-soft);color:var(--ink);border:0;border-left:3px solid var(--gold)}
-.vie-boutons{display:flex;flex-wrap:wrap;gap:.3rem;padding:.3rem 1rem 0}
+.vie-boutons{display:flex;flex-wrap:nowrap;gap:.25rem;padding:.3rem 1rem 0}.vie-boutons .btn{flex:1 1 0;min-width:0;padding:.25rem .3rem;font-size:.78rem;white-space:nowrap;justify-content:center}
 .vie{padding:.8rem 1rem;display:flex;flex-direction:column;gap:.6rem}
 .vie-off{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;padding:.4rem 0;border-bottom:1px solid var(--line)}
 .vie-off .vie-nom{flex:1 1 8rem;min-width:7rem}.vie-jours{display:flex;gap:.25rem;font-size:.8rem}.vie-jours label{display:flex;flex-direction:column;align-items:center}
