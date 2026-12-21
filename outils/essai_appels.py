@@ -106,6 +106,8 @@ with sync_playwright() as p:
     A.click(".msg-it:has-text('Père Professeur') >> nth=0"); A.wait_for_timeout(300)
     verifier(A.locator("#msgAppelVideo").count() == 1, "discussion privée : bouton 🎥 absent")
     A.click("#msgAppelVideo")
+    A.wait_for_timeout(300)
+    verifier(A.evaluate("!!(window.__APPEL.tonC && window.__APPEL.tonT)"), "v1083 : pas de tonalité d’attente chez l’appelant")
     try: B.wait_for_selector("#msgAppel button[aria-label='Décrocher en vidéo']", timeout=8000)
     except Exception: fautes.append("la sonnerie n’arrive pas chez l’appelé")
     verifier(any(x and x.get("action") == "appel_sonner" and x.get("salon") == "s-prive" for x in A.evaluate("window.__invocations")), "notification de sonnerie non demandée")
@@ -121,6 +123,7 @@ with sync_playwright() as p:
         verifier(A.evaluate("!!(window.__APPEL.loin && window.__APPEL.loin.getVideoTracks().length)"), "l’image de l’appelé n’arrive pas")
         verifier(B.evaluate("!!(window.__APPEL.loin && window.__APPEL.loin.getAudioTracks().length)"), "le son de l’appelant n’arrive pas")
         verifier("En communication" in A.inner_text("#msgAppel"), "l’écran d’appel n’indique pas « En communication »")
+        verifier(A.evaluate("!window.__APPEL.tonT && !window.__APPEL.tonC"), "v1083 : la tonalité d’attente continue après le décroché")
         verifier(A.evaluate("!!window.__APPEL.qualite"), "v1071 : la mesure du réseau ne tourne pas pendant l’appel vidéo")
         A.evaluate("window.__APPEL_RESEAU.regler(1)"); A.wait_for_timeout(300)
         p1 = A.evaluate("(()=>{const s=window.__APPEL.pc.getSenders().find(x=>x.track&&x.track.kind==='video');const e=s.getParameters().encodings[0];return [e.maxBitrate,e.scaleResolutionDownBy,e.active]})()")
@@ -161,6 +164,7 @@ with sync_playwright() as p:
         B.click("#msgAppel button[aria-label='Refuser']"); A.wait_for_timeout(2500)
         tr = A.evaluate("window.__envoyes.map(m => m.texte)")
         verifier(any(t == "📞 Appel vocal · refusé" for t in tr), f"appel refusé : trace {tr}")
+        verifier(A.evaluate("!window.__APPEL.tonT"), "v1083 : la tonalité d’attente continue après le refus")
         verifier(A.locator("#msgAppel").count() == 0 and B.locator("#msgAppel").count() == 0, "appel refusé : écrans restés ouverts")
     except Exception as e:
         fautes.append("appel vocal : sonnerie absente (" + str(e)[:80] + ")")
@@ -185,4 +189,4 @@ with sync_playwright() as p:
 srv.shutdown()
 if fautes:
     print("ÉCHEC essai_appels :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone)")
+print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente)")

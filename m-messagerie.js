@@ -923,7 +923,21 @@
     const bip = () => { try { const C = new (window.AudioContext || window.webkitAudioContext)(), o = C.createOscillator(), g = C.createGain(); o.connect(g); g.connect(C.destination); o.frequency.value = 660; g.gain.value = .08; o.start(); o.stop(C.currentTime + .45); setTimeout(() => C.close(), 800); } catch { } try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch { } };
     bip(); A.son = setInterval(bip, 2000);
   }
-  function finSonnerie() { sonnerie(false); clearInterval(A.sonnerie); A.sonnerie = 0; }
+  function finSonnerie() { sonnerie(false); clearInterval(A.sonnerie); A.sonnerie = 0; tonalite(false); }
+  /* v1083 : tonalité d’attente chez l’APPELANT (« tuut… tuut… » : 440 Hz, 1,5 s de son, 3,5 s de silence, comme en France),
+     de l’appel jusqu’au décroché, au refus, à l’annulation ou à « Pas de réponse ». Avant, l’appelant n’entendait rien et
+     croyait l’appel muet (signalé par le Père Préfet le 21 décembre 2026). Silencieuse pendant un office. */
+  function tonalite(on) {
+    clearInterval(A.tonT); A.tonT = 0;
+    try { if (A.tonO) { A.tonO.stop(); A.tonO = null; } } catch { }
+    if (!on) { try { A.tonC && A.tonC.close(); } catch { } A.tonC = null; return; }
+    if (enSilence()) return;
+    try {
+      const C = A.tonC || (A.tonC = new (window.AudioContext || window.webkitAudioContext)());
+      const bip = () => { try { if (C.state === "suspended") C.resume(); const o = C.createOscillator(), g = C.createGain(); o.frequency.value = 440; g.gain.value = .06; o.connect(g); g.connect(C.destination); o.start(); o.stop(C.currentTime + 1.5); A.tonO = o; } catch { } };
+      bip(); A.tonT = setInterval(bip, 5000);
+    } catch { }
+  }
   function ecran(titre, sous, boutons, video) {
     fermerEcran();
     const qui = (A.salon && autreDe(A.salon)) || (A.entrant && A.entrant.de);
@@ -1020,7 +1034,7 @@
       let fini = false; const fin = v => { if (!fini) { fini = true; ok(v); } };
       A.canal = sb.channel("appel:" + salonId, { config: { private: true, broadcast: { self: false, ack: false } } })
         .on("broadcast", { event: "accepte" }, ({ payload: p }) => p.id === A.id && A.role === "appelant" && accepteRecu(p))
-        .on("broadcast", { event: "refuse" }, ({ payload: p }) => { if (p.id === A.id && A.role === "appelant") { etat("Appel refusé"); setTimeout(() => raccrocher(false, "refuse"), 1500); } })
+        .on("broadcast", { event: "refuse" }, ({ payload: p }) => { if (p.id === A.id && A.role === "appelant") { tonalite(false); etat("Appel refusé"); setTimeout(() => raccrocher(false, "refuse"), 1500); } })
         .on("broadcast", { event: "offre" }, ({ payload: p }) => p.id === A.id && A.role === "appele" && offreRecue(p))
         .on("broadcast", { event: "reponse" }, ({ payload: p }) => p.id === A.id && A.pc && A.pc.setRemoteDescription(p.sdp).then(viderFile).catch(() => { }))
         .on("broadcast", { event: "ice" }, ({ payload: p }) => { if (p.id !== A.id) return; if (A.pc && A.pc.remoteDescription) A.pc.addIceCandidate(p.c).catch(() => { }); else A.file.push(p.c); })
@@ -1039,7 +1053,8 @@
     if (!window.RTCPeerConnection || !navigator.mediaDevices) return bad("Appel impossible", "Ce navigateur ne permet pas les appels. Utilisez Chrome ou l’application GSTF.");
     Object.assign(A, { id: nouvelleCle(), salon: s, video: !!video, role: "appelant", debut: 0, file: [], loin: null, rang: 0 });
     ecran("Appel en cours…", video ? "Appel vidéo" : "Appel vocal", [h("button", { type: "button", class: "rouge", title: "Annuler", "aria-label": "Annuler", onclick: () => raccrocher(true, "annule") }, "✆")], A.video);
-    try { A.flux = await media(A.video); } catch (e) { fermerEcran(); A.id = null; return bad("Micro ou caméra refusés", "Autorisez le micro (et la caméra) pour ce site, puis réessayez."); }
+    tonalite(true);   /* v1083 */
+    try { A.flux = await media(A.video); } catch (e) { tonalite(false); fermerEcran(); A.id = null; return bad("Micro ou caméra refusés", "Autorisez le micro (et la caméra) pour ce site, puis réessayez."); }
     attacherFlux();
     if (!(await rejoindre(s.id))) { raccrocher(false); return bad("Appel impossible", "Le canal d’appel est fermé (SQL 348 à exécuter ?)."); }
     const sonneA = sb.channel("appels:" + autre, { config: { private: true } });
@@ -1061,6 +1076,7 @@
       }, () => { }); } catch { }
   }
   async function accepteRecu(p) {
+    tonalite(false);   /* v1083 */
     if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie); appelFin(A.salon && A.salon.id, A.id);
     etat("Connexion…"); ecran("Connexion…", "", boutonsEnCours(), A.video);
     const pc = await preparerPc();
