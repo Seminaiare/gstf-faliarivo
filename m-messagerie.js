@@ -264,7 +264,8 @@
     L.replaceChildren(S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : notif, bandeauVie(),
       h("div", { class: "vie-boutons" }, h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauOffices }, "⛪ Offices"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: () => panneauServices(0) }, "🧹 Services"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauResume }, "🌙 Résumé")),
       sec("Salons", h("span", {}, (S.ens || S.admin) ? h("button", { type: "button", class: "btn btn-sm", title: "Demandes de permission", "aria-label": "Demandes de permission", onclick: panneauPermissions }, "📋") : null,
-        h("button", { type: "button", class: "btn btn-sm", title: "Chercher dans les messages", "aria-label": "Chercher dans les messages", onclick: panneauRecherche }, "🔎"))), ...S.salons.filter(s => s.kind === "salon").map(ligne),
+        h("button", { type: "button", class: "btn btn-sm", title: "Chercher dans les messages", "aria-label": "Chercher dans les messages", onclick: panneauRecherche }, "🔎"),
+        h("button", { type: "button", class: "btn btn-sm", id: "msgDiag", title: "Vérifier ce téléphone : appels et notifications", "aria-label": "Vérifier ce téléphone", onclick: panneauDiagnostic }, "🔧"))), ...S.salons.filter(s => s.kind === "salon").map(ligne),
       sec("Groupes", h("button", { type: "button", class: "btn btn-sm", onclick: formGroupe }, "+ Nouveau")),
       ...(S.salons.some(s => s.kind === "groupe") ? S.salons.filter(s => s.kind === "groupe").map(ligne) : [h("p", { class: "msg-vide" }, "Aucun groupe.")]),
       sec("Discussions privées"), ...S.salons.filter(s => s.kind === "prive").map(ligne),
@@ -1169,6 +1170,91 @@
     garderHoraire();
   }
   const pasActive = () => h("p", { class: "msg-vide" }, "Pas encore activé : SQL 351 à exécuter.");
+  /* v1081 : 🔧 Vérifier ce téléphone. Un seul écran dit ce qui empêche un appel ou une notification d’arriver, et quoi faire :
+     application GSTF 2 (vraie sonnerie), compte, notifications, inscription du téléphone (SQL 353), fonction « inviter »,
+     réseau, micro (niveau mesuré), haut-parleur, connexion directe ou relais, office en cours, enregistrements refusés.
+     « 📋 Copier le rapport » donne un texte sans secret (identifiant du téléphone abrégé) à envoyer au développeur. */
+  try { if (/android-app:\/\/ovh\.gstf_faliarivo\.app/.test(document.referrer)) sessionStorage.setItem("gstf_appli", "1"); } catch { }
+  async function panneauDiagnostic() {
+    const F = panneau("🔧 Vérifier ce téléphone", "msgDiagF"); if (!F) return;
+    const R = [], liste = h("div", { class: "vie" }), ligne = (niv, titre, detail, action) => {
+      R.push((niv === "ok" ? "✅ " : niv === "warn" ? "⚠️ " : niv === "info" ? "ℹ️ " : "❌ ") + titre + (detail ? " : " + detail : ""));
+      liste.append(h("div", { class: "vie-bloc" }, h("b", {}, (niv === "ok" ? "✅ " : niv === "warn" ? "⚠️ " : niv === "info" ? "ℹ️ " : "❌ ") + titre), detail ? h("p", { class: "text-sm" }, detail) : null, action || null));
+    };
+    const ls = k => { try { return localStorage.getItem(k); } catch { return null; } };
+    F.replaceChildren(h("p", { class: "text-sm" }, "Vérification en cours…"), liste);
+    const email = (typeof state !== "undefined" && state.profil && state.profil.email) || "";
+    // 1. application
+    const appli = (() => { try { return sessionStorage.getItem("gstf_appli") === "1" || /android-app:\/\/ovh\.gstf_faliarivo\.app/.test(document.referrer); } catch { return false; } })();
+    const fcm = ls("gstf_fcm"), fcmOk = ls("gstf_fcm_ok");
+    const android = /Android/i.test(navigator.userAgent), autonome = (() => { try { return matchMedia("(display-mode: standalone)").matches; } catch { return false; } })();
+    if (appli || fcm) ligne("ok", "Application GSTF 2", fcm ? "ce téléphone a reçu son identifiant de sonnerie" : "ouverte par l’application");
+    else if (android) ligne("warn", "Application GSTF 2 non utilisée", autonome ? "GSTF est ouvert comme l’ancienne application : installez la version 2 (vraie sonnerie, écran plein)." : "GSTF est ouvert dans un navigateur : installez l’application GSTF 2 pour que le téléphone sonne même verrouillé.");
+    else ligne("info", "Appareil", "ordinateur ou iPhone : les appels sonnent quand GSTF est ouvert ; notifications seulement sinon.");
+    // 2. compte
+    ligne(S.moi && email ? "ok" : "bad", "Compte connecté", S.moi && email ? email.replace(/^(.{2}).*(@.*)$/, "$1…$2") : "connectez-vous dans GSTF (dans l’application si vous l’utilisez : elle n’a pas la connexion du navigateur).");
+    // 3. inscription du téléphone pour la vraie sonnerie
+    if (fcm) {
+      if (email && fcmOk === email + "|" + fcm) ligne("ok", "Téléphone inscrit pour la vraie sonnerie", "identifiant " + fcm.slice(0, 8) + "…");
+      else if (!email) ligne("bad", "Téléphone pas encore inscrit", "il faut être connecté pour l’inscrire.");
+      else {
+        const r = await sb.rpc("push_fcm_enregistrer", { p_jeton: fcm }).then(x => x, e => ({ error: e }));
+        if (r && !r.error) { try { localStorage.setItem("gstf_fcm_ok", email + "|" + fcm); } catch { } ligne("ok", "Téléphone inscrit pour la vraie sonnerie", "inscrit à l’instant (identifiant " + fcm.slice(0, 8) + "…)"); }
+        else ligne("bad", "Inscription du téléphone refusée", (/push_fcm|schema cache|Could not find/i.test(String(r && r.error && r.error.message || "")) ? "SQL 353 à exécuter. " : "") + String(r && r.error && (r.error.message || r.error) || "erreur inconnue").slice(0, 160));
+      }
+    } else if (appli) ligne("bad", "Identifiant de sonnerie absent", "fermez GSTF complètement (balayage dans les applications récentes) puis rouvrez-le : le téléphone le reçoit au premier lancement et le donne au suivant.");
+    // 4. notifications du site
+    let perm = "absent", abo = false;
+    try { perm = typeof Notification === "undefined" ? "absent" : Notification.permission; } catch { }
+    try { const reg = await Promise.race([navigator.serviceWorker.ready, new Promise(ok => setTimeout(() => ok(null), 2500))]); abo = !!(reg && await reg.pushManager.getSubscription()); } catch { }
+    if (perm === "granted" && abo) ligne("ok", "Notifications du site", "activées et abonnées");
+    else if (perm === "denied") ligne("bad", "Notifications du site refusées", "réglages du téléphone › Applications › " + (appli ? "GSTF" : "navigateur") + " › Notifications › autoriser.");
+    else ligne(fcm ? "info" : "warn", "Notifications du site non activées", "touchez « 🔔 Recevoir les notifications » en haut de la Messagerie." + (fcm ? " (La vraie sonnerie Android passe par l’application, sans cela.)" : ""),
+      typeof activerNotifications === "function" ? h("button", { type: "button", class: "btn btn-sm", onclick: () => activerNotifications() }, "🔔 Activer maintenant") : null);
+    // 5. serveur
+    const et = await sb.functions.invoke("inviter", { body: { action: "etat" } }).then(x => x, e => ({ error: e }));
+    const d = (et && et.data) || {};
+    if (et && et.error) ligne("bad", "Fonction « inviter » injoignable", String(et.error.message || et.error).slice(0, 120));
+    else ligne(d.version >= 93 && d.secrets && d.secrets.firebase ? "ok" : "warn", "Serveur des appels", "« inviter » v" + (d.version || "?") + (d.secrets ? " · Firebase " + (d.secrets.firebase ? "réglé" : "NON réglé") + " · notifications " + (d.secrets.vapid ? "réglées" : "NON réglées") : ""));
+    // 6. réseau
+    const c = navigator.connection || {};
+    ligne(navigator.onLine === false ? "bad" : "ok", "Réseau", (navigator.onLine === false ? "hors connexion" : (c.type === "cellular" ? "données mobiles" : c.type === "wifi" ? "Wi-Fi" : "connecté")) + (c.effectiveType ? " · " + c.effectiveType.toUpperCase() : "") + (c.downlink ? " · ~" + c.downlink + " Mbit/s" : "") + (moiEco() ? " · économie de données active" : ""));
+    if (typeof enSilence === "function" && enSilence()) ligne("info", "Office en cours", "les appels s’affichent sans sonner jusqu’à la fin de l’office (sauf 🚨 Urgent).");
+    // 7. connexion pour les appels (directe, relais)
+    try {
+      const ice = await serveursIce(), pc = new RTCPeerConnection({ iceServers: ice }), types = new Set();
+      pc.createDataChannel("t"); pc.onicecandidate = e => { if (e.candidate && e.candidate.type) types.add(e.candidate.type); };
+      await pc.setLocalDescription(await pc.createOffer()); await new Promise(ok => setTimeout(ok, 3500)); pc.close();
+      const relais = ice.some(x => /turns?:/.test(JSON.stringify(x.urls || "")));
+      ligne(types.has("srflx") || types.has("relay") ? "ok" : "warn", "Connexion pour les appels", (types.has("srflx") ? "adresse publique trouvée" : "pas d’adresse publique (réseau fermé)") + " · relais " + (types.has("relay") ? "joignable" : relais ? "réglé mais non joint" : "non réglé") + (types.has("srflx") || types.has("relay") ? "" : " : sans relais, l’appel peut se connecter sans son."));
+    } catch { ligne("bad", "Connexion pour les appels", "ce navigateur ne permet pas les appels (utilisez Chrome ou l’application GSTF)."); }
+    // 8. micro et haut-parleur
+    let pm = "?"; try { pm = (await navigator.permissions.query({ name: "microphone" })).state; } catch { }
+    const niveau = h("span", { class: "text-sm" });
+    ligne(pm === "denied" ? "bad" : pm === "granted" ? "ok" : "info", "Micro", pm === "denied" ? "refusé : réglages › Applications › " + (appli ? "GSTF" : "navigateur") + " › Autorisations › Micro." : pm === "granted" ? "autorisé" : "sera demandé au premier appel",
+      h("div", {}, h("button", { type: "button", class: "btn btn-sm", onclick: async () => {
+        niveau.textContent = " Parlez pendant 3 secondes…";
+        try {
+          const f = await navigator.mediaDevices.getUserMedia({ audio: true }), C = new (window.AudioContext || window.webkitAudioContext)(), a = C.createAnalyser(), buf = new Uint8Array(a.fftSize); C.createMediaStreamSource(f).connect(a);
+          let max = 0; const t0 = Date.now(); while (Date.now() - t0 < 3000) { a.getByteTimeDomainData(buf); for (const v of buf) max = Math.max(max, Math.abs(v - 128)); await new Promise(ok => setTimeout(ok, 60)); }
+          f.getTracks().forEach(t => t.stop()); C.close();
+          niveau.textContent = max > 12 ? " ✅ Le micro entend votre voix (" + max + ")." : " ❌ Aucun son reçu : micro coupé, protégé par une coque, ou utilisé par une autre application.";
+          R.push("Essai du micro : niveau " + max);
+        } catch (e) { niveau.textContent = " ❌ Micro refusé ou indisponible."; R.push("Essai du micro : refusé"); }
+      } }, "🎤 Tester le micro"), " ", h("button", { type: "button", class: "btn btn-sm", onclick: () => {
+        try { const C = new (window.AudioContext || window.webkitAudioContext)(), o = C.createOscillator(), g = C.createGain(); o.connect(g); g.connect(C.destination); o.frequency.value = 520; g.gain.value = .2; o.start(); o.stop(C.currentTime + 1.2); setTimeout(() => C.close(), 1600); niveau.textContent = " 🔊 Vous devez entendre un son d’une seconde. Sinon : volume « Multimédia » du téléphone."; } catch { niveau.textContent = " ❌ Son impossible."; }
+      } }, "🔊 Tester le son"), niveau));
+    // 9. enregistrements refusés
+    const errs = (() => { try { return typeof erreursLire === "function" ? erreursLire() : []; } catch { return []; } })();
+    if (errs.length) ligne("warn", "Enregistrements refusés sur ce téléphone : " + errs.length, errs.slice(0, 5).map(x => (x.quoi || "?") + " (" + (x.statut || 0) + ") " + (x.msg || "")).join(" · ").slice(0, 400));
+    else ligne("ok", "Aucun enregistrement refusé", "");
+    // rapport
+    const tete = ["GSTF · Vérifier ce téléphone · " + new Date().toLocaleString("fr-FR") + " · site v" + (window.VERSION_SITE || window.GSTF_V || "?"), navigator.userAgent.replace(/\s+/g, " ").slice(0, 160)];
+    F.firstChild.replaceWith(h("div", { class: "flex flex-wrap gap-2", style: "padding:.6rem 1rem" },
+      h("button", { type: "button", class: "btn btn-sm", onclick: () => { const t = tete.concat(R).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("📋 Rapport copié", "Collez-le dans un message au développeur."), () => prompt("Copiez ce rapport :", t)); } }, "📋 Copier le rapport"),
+      h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauDiagnostic }, "↻ Refaire")));
+    window.__GSTF_DIAG = R;
+  }
   function panneau(titre, id) {
     const C = document.getElementById("msgChat"); if (!C) return null; S.cur = null;
     document.getElementById("msgWrap").classList.add("ouvert");

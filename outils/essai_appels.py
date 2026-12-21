@@ -169,9 +169,20 @@ with sync_playwright() as p:
     bx = A.locator("#msgTxt").bounding_box()
     pos = A.evaluate("getComputedStyle(document.getElementById('msgWrap')).position")
     verifier(pos == "fixed" and bx and bx["y"] + bx["height"] <= 740 and A.evaluate("(()=>{const r=document.getElementById('msgTxt').getBoundingClientRect();const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&e.id==='msgTxt'})()"), f"v1080 : téléphone, zone d’écriture cachée ou hors de l’écran ({pos}, {bx})")
+    # v1081 : 🔧 Vérifier ce téléphone
+    B.set_viewport_size({"width": 360, "height": 740}); B.evaluate("localStorage.setItem('gstf_fcm','jeton-essai-1234567890abcdef')")
+    B.evaluate("window.state.profil.email='prof@essai.mg'")
+    try:
+        B.evaluate("MESSAGERIE.ouvrir()"); B.wait_for_timeout(400); B.click("#msgDiag"); B.wait_for_function("window.__GSTF_DIAG && window.__GSTF_DIAG.length >= 8", timeout=15000)
+        dg = B.evaluate("window.__GSTF_DIAG")
+        verifier(any("Téléphone inscrit pour la vraie sonnerie" in x and x.startswith("✅") for x in dg) and any("Compte connecté" in x for x in dg) and any("Réseau" in x for x in dg) and any("Micro" in x for x in dg), f"v1081 : diagnostic incomplet ({dg})")
+        verifier(any(x.get("action") == "etat" for x in B.evaluate("window.__invocations") if x), "v1081 : le diagnostic n’interroge pas « inviter »")
+        verifier("📋 Copier le rapport" in B.inner_text("#msgDiagF") or "📋 Copier le rapport" in B.inner_text("#msgChat"), "v1081 : bouton « Copier le rapport » absent")
+    except Exception as e:
+        fautes.append("v1081 : diagnostic impossible (" + str(e)[:120] + ")")
     verifier(not erreurs, f"erreurs JavaScript : {erreurs}")
     b.close()
 srv.shutdown()
 if fautes:
     print("ÉCHEC essai_appels :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible)")
+print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone)")
