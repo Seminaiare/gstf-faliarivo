@@ -179,8 +179,12 @@ with sync_playwright() as p:
     A.click("#msgAppelVoix"); A.wait_for_timeout(1200)
     verifier(A.locator("#msgAppel").count() == 0 and any("Trop d’appels" in t for t in A.evaluate("window.__toasts||[]")), "v1086 : 6e appel de l’heure non arrêté")
     A.evaluate("localStorage.removeItem('gstf-appels-s-prive')")
+    # v1088 : les traces d’appel qui se suivent sont regroupées sur une ligne
+    verifier(A.locator("#msgFlux .msg-appels").count() >= 1, "v1088 : appels qui se suivent non regroupés")
     # v1079 : sur téléphone, la discussion ouverte prend tout l’écran et la zone d’écriture reste visible
     A.set_viewport_size({"width": 360, "height": 740}); A.wait_for_timeout(300)
+    # v1088 : même avec 80 messages, la zone d’écriture reste fixée en bas de l’écran
+    A.evaluate("(()=>{const F=document.getElementById('msgFlux');for(let i=0;i<80;i++){const d=document.createElement('div');d.className='msg-b';d.textContent='Message '+i;F.append(d);}})()"); A.wait_for_timeout(300)
     bx = A.locator("#msgTxt").bounding_box()
     pos = A.evaluate("getComputedStyle(document.getElementById('msgWrap')).position")
     verifier(pos == "fixed" and bx and bx["y"] + bx["height"] <= 740 and A.evaluate("(()=>{const r=document.getElementById('msgTxt').getBoundingClientRect();const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&e.id==='msgTxt'})()"), f"v1079 : téléphone, zone d’écriture cachée ou hors de l’écran ({pos}, {bx})")
@@ -200,4 +204,4 @@ with sync_playwright() as p:
 srv.shutdown()
 if fautes:
     print("ÉCHEC essai_appels :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence ; 5 appels par heure au plus)")
+print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence ; 5 appels par heure au plus ; appels regroupés, zone d’écriture fixe avec 80 messages)")

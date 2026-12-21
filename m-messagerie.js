@@ -66,10 +66,10 @@
 .msg-av{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;flex:none}
 .msg-it small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .msg-n{margin-left:auto;background:var(--gold);color:#1a2440;border-radius:11px;padding:0 7px;font-size:.75rem;font-weight:700;min-width:22px;text-align:center}
-.msg-chat{display:flex;flex-direction:column;min-width:0}
+.msg-chat{display:flex;flex-direction:column;min-width:0;min-height:0}
 .msg-head{display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--line)}
 .msg-head>div:nth-child(3){flex:1;min-width:0}.msg-head>div:nth-child(3) b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}.msg-head .btn,.msg-head .msg-av{flex:none}
-.msg-flux{flex:1;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:.3rem}
+.msg-flux{flex:1;min-height:0;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:.3rem}
 .msg-b{max-width:80%;padding:.35rem .65rem;border-radius:10px;border:1px solid var(--line);overflow-wrap:anywhere;align-self:flex-start}
 .msg-b.moi{background:var(--accent-soft);align-self:flex-end}
 .msg-b .nm{font-size:.78rem;font-weight:700;color:var(--accent)}
@@ -123,7 +123,7 @@
 .msg-appel .bts{position:absolute;bottom:2rem;display:flex;gap:1rem;z-index:2}
 .msg-appel .bts button{width:60px;height:60px;border-radius:50%;border:0;font-size:1.5rem;cursor:pointer;background:#ffffff33;color:#fff}
 .msg-appel .bts button.rouge{background:#d93025}.msg-appel .bts button.vert{background:#1e8e3e}.msg-appel .bts button.off{background:#fff;color:#0b1530}
-@media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}.msg-wrap.ouvert{position:fixed;inset:0;z-index:70;height:100vh;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;background:var(--surface,#fff);padding-bottom:env(safe-area-inset-bottom)}}`));
+@media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}.msg-wrap.ouvert{grid-template-rows:minmax(0,1fr);position:fixed;inset:0;z-index:70;height:100vh;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;background:var(--surface,#fff);padding-bottom:env(safe-area-inset-bottom)}}`));
   }
 
   /* ───── Entrée ───── */
@@ -403,9 +403,25 @@
     F.replaceChildren();
     if (!S.msgs.length) F.append(h("p", { class: "msg-vide" }, "Aucun message. Écrivez le premier !"));
     let jour = "";
-    S.msgs.forEach(m => {
-      const j = new Date(m.cree_le).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    /* v1088 : les traces d’appel qui se suivent (même personne, même jour) tiennent sur une seule ligne, à déplier */
+    const jourDe = m => new Date(m.cree_le).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    const estAppel = m => m && !m.supprime && !m.fichier && !m.sondage && !m.demande && /^(📞 Appel vocal|🎥 Appel vidéo) · /.test(m.texte || "");
+    const sauter = new Set();
+    S.msgs.forEach((m, i) => {
+      if (sauter.has(i)) return;
+      const j = jourDe(m);
       if (j !== jour) { jour = j; F.append(h("div", { class: "msg-jour" }, j)); }
+      if (estAppel(m)) {
+        const g = [m];
+        for (let k = i + 1; k < S.msgs.length && estAppel(S.msgs[k]) && S.msgs[k].user_id === m.user_id && jourDe(S.msgs[k]) === j; k++) { g.push(S.msgs[k]); sauter.add(k); }
+        if (g.length > 1) {
+          const sans = g.every(x => / · sans réponse$/.test(x.texte)), moiG = m.user_id === S.moi;
+          F.append(h("div", { class: "msg-b" + (moiG ? " moi" : "") + " msg-appels" },
+            h("details", {}, h("summary", { class: "tx" }, "📞 " + g.length + " appels" + (sans ? " sans réponse" : "") + " · " + hm(g[0].cree_le) + " – " + hm(g[g.length - 1].cree_le)),
+              h("div", { class: "text-sm" }, g.map(x => h("div", {}, x.texte + " · " + hm(x.cree_le)))))));
+          return;
+        }
+      }
       const moi = m.user_id === S.moi, kids = [];
       if (!moi && S.cur.kind !== "prive") kids.push(h("div", { class: "nm" }, nomDe(m.user_id)));
       const q = m.repond_a && S.msgs.find(x => x.id === m.repond_a);
