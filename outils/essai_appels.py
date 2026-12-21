@@ -38,6 +38,7 @@ Q.prototype.run = function () {
     const m = Object.assign({ id: 100 + window.__envoyes.length, user_id: D.moi, fichier: null, supprime: false, cree_le: new Date().toISOString() }, this.ligne);
     window.__envoyes.push(m); return { data: [m], error: null };
   }
+  if (this.t === "interrupteurs") return { data: window.__INTER || [], error: null };   // v1083
   if (this.t === "msg_salons") return { data: D.salons, error: null };
   if (this.t === "msg_membres") return { data: D.membres, error: null };
   return { data: [], error: null };
@@ -168,6 +169,11 @@ with sync_playwright() as p:
         verifier(A.locator("#msgAppel").count() == 0 and B.locator("#msgAppel").count() == 0, "appel refusé : écrans restés ouverts")
     except Exception as e:
         fautes.append("appel vocal : sonnerie absente (" + str(e)[:80] + ")")
+    # v1083 : 🚦 interrupteur d’urgence : appels suspendus, rien ne sonne, un message le dit
+    A.wait_for_timeout(500); A.evaluate("window.__INTER=[{coupe:true,motif:'Appels suspendus (essai)'}]; window.__APPEL_INTER()"); A.evaluate("window.__toasts=[]")
+    A.click("#msgAppelVoix"); A.wait_for_timeout(1500)
+    verifier(A.locator("#msgAppel").count() == 0 and B.locator("#msgAppel").count() == 0 and any("Appels suspendus" in t for t in A.evaluate("window.__toasts||[]")), "v1083 : appels suspendus, mais l’appel part quand même")
+    A.evaluate("window.__INTER=[]; window.__APPEL_INTER()")
     # v1079 : sur téléphone, la discussion ouverte prend tout l’écran et la zone d’écriture reste visible
     A.set_viewport_size({"width": 360, "height": 740}); A.wait_for_timeout(300)
     bx = A.locator("#msgTxt").bounding_box()
@@ -189,4 +195,4 @@ with sync_playwright() as p:
 srv.shutdown()
 if fautes:
     print("ÉCHEC essai_appels :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente)")
+print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence)")

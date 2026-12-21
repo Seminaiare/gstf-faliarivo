@@ -265,7 +265,7 @@
       h("div", { class: "vie-boutons" }, h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauOffices }, "⛪ Offices"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: () => panneauServices(0) }, "🧹 Services"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauResume }, "🌙 Résumé")),
       sec("Salons", h("span", {}, (S.ens || S.admin) ? h("button", { type: "button", class: "btn btn-sm", title: "Demandes de permission", "aria-label": "Demandes de permission", onclick: panneauPermissions }, "📋") : null,
         h("button", { type: "button", class: "btn btn-sm", title: "Chercher dans les messages", "aria-label": "Chercher dans les messages", onclick: panneauRecherche }, "🔎"),
-        h("button", { type: "button", class: "btn btn-sm", id: "msgDiag", title: "Vérifier ce téléphone : appels et notifications", "aria-label": "Vérifier ce téléphone", onclick: panneauDiagnostic }, "🔧"))), ...S.salons.filter(s => s.kind === "salon").map(ligne),
+        h("button", { type: "button", class: "btn btn-sm", id: "msgDiag", title: "Vérifier ce téléphone : appels et notifications", "aria-label": "Vérifier ce téléphone", onclick: panneauDiagnostic }, "🔧"), S.admin ? h("button", { type: "button", class: "btn btn-sm", id: "msgInter", title: "Interrupteur d’urgence : suspendre ou remettre les appels pour tout le monde (administration)", "aria-label": "Interrupteur d’urgence des appels", onclick: basculerAppels }, "🚦") : null)), ...S.salons.filter(s => s.kind === "salon").map(ligne),
       sec("Groupes", h("button", { type: "button", class: "btn btn-sm", onclick: formGroupe }, "+ Nouveau")),
       ...(S.salons.some(s => s.kind === "groupe") ? S.salons.filter(s => s.kind === "groupe").map(ligne) : [h("p", { class: "msg-vide" }, "Aucun groupe.")]),
       sec("Discussions privées"), ...S.salons.filter(s => s.kind === "prive").map(ligne),
@@ -1046,8 +1046,38 @@
     });
   }
   function viderFile() { const l = A.file; A.file = []; l.forEach(c => A.pc.addIceCandidate(c).catch(() => { })); }
+  /* v1083 (SQL 354) : 🚦 interrupteur d’urgence. L’administration (est_admin : Préfet, secrétariat, deuxième code) suspend
+     les appels pour tout le monde en un geste, sans nouvelle version, si un défaut grave apparaît ; la messagerie continue.
+     Lu au plus une fois par minute. Sans le SQL 354 (table absente), les appels restent possibles. */
+  let INTER = { t: 0, coupe: false, motif: "" };
+  async function appelsCoupes() {
+    if (Date.now() - INTER.t < 60000) return INTER;
+    try {
+      const r = await sb.from("interrupteurs").select("coupe, motif").eq("cle", "appels");
+      if (!r.error) { const l = (r.data || [])[0] || {}; INTER = { t: Date.now(), coupe: !!l.coupe, motif: l.motif || "" }; }
+    } catch { }
+    return INTER;
+  }
+  async function basculerAppels() {
+    INTER.t = 0; const i = await appelsCoupes();
+    let ligne;
+    if (!i.coupe) {
+      const m = prompt("🚦 Suspendre les appels pour TOUT le monde ?\n\nLa messagerie continue. Motif montré à ceux qui essaient d’appeler :", "Appels suspendus pour quelques heures (vérification en cours). Écrivez plutôt un message.");
+      if (m === null) return;
+      ligne = { cle: "appels", coupe: true, motif: m.trim().slice(0, 300) || null, le: new Date().toISOString() };
+    } else {
+      if (!confirm("🚦 Les appels sont suspendus" + (i.motif ? " (« " + i.motif + " »)" : "") + ".\n\nLes remettre en service pour tout le monde ?")) return;
+      ligne = { cle: "appels", coupe: false, motif: null, le: new Date().toISOString() };
+    }
+    const r = await sb.from("interrupteurs").upsert(ligne);
+    if (r.error) return bad("Interrupteur non changé", /interrupteurs/.test(err(r.error)) ? "Exécutez d’abord le SQL 354 dans Supabase." : r.error);
+    INTER = { t: Date.now(), coupe: ligne.coupe, motif: ligne.motif || "" };
+    toast(ligne.coupe ? "🚦 Appels suspendus pour tout le monde" : "🚦 Appels remis en service", ligne.coupe ? "La messagerie continue. Retouchez 🚦 pour les remettre." : "");
+  }
+  window.__APPEL_INTER = () => { INTER.t = 0; };
   async function appeler(s, video) {
     if (A.id) return bad("Appel en cours", "Raccrochez d’abord l’appel en cours.");
+    { const ic = await appelsCoupes(); if (ic.coupe) return bad("Appels suspendus", ic.motif || "L’administration a suspendu les appels pour le moment. Écrivez plutôt un message."); }   /* v1083 */
     if (video && moiEco() && !confirm(AVERT_VIDEO)) video = false;   /* v1080 */
     const autre = autreDe(s); if (!autre) return bad("Appel impossible", "Personne à appeler dans cette discussion.");
     if (!window.RTCPeerConnection || !navigator.mediaDevices) return bad("Appel impossible", "Ce navigateur ne permet pas les appels. Utilisez Chrome ou l’application GSTF.");
