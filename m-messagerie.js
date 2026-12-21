@@ -922,14 +922,19 @@
   function sdpEco(d) {
     try {
       const m = /a=rtpmap:(\d+) opus\/48000/i.exec(d.sdp); if (!m) return d;
-      const pt = m[1], re = new RegExp("a=fmtp:" + pt + " ([^\\r\\n]*)"), aj = ["maxaveragebitrate=20000", "usedtx=1", "useinbandfec=1", "stereo=0"];
-      const sdp = re.test(d.sdp) ? d.sdp.replace(re, (x, q) => "a=fmtp:" + pt + " " + q.split(";").map(k => k.trim()).filter(k => k && !/^(maxaveragebitrate|usedtx|useinbandfec|stereo)=/.test(k)).concat(aj).join(";"))
+      /* v1091 : épargner les octets des séminaristes : voix « large bande » (16 kHz, la parole entière), 16 kbit/s au plus
+         (12 en 2G), rien pendant les silences, pertes corrigées, et paquets de 60 ms au lieu de 20 : trois fois moins
+         d’en-têtes, qui pèsent autant que la voix elle-même à ce débit. Un peu plus de délai (40 ms), inaudible. */
+      const g2 = (() => { try { return /2g/.test((navigator.connection && navigator.connection.effectiveType) || ""); } catch { return false; } })();
+      const pt = m[1], re = new RegExp("a=fmtp:" + pt + " ([^\\r\\n]*)"), aj = ["maxaveragebitrate=" + (g2 ? 12000 : 16000), "maxplaybackrate=16000", "sprop-maxcapturerate=16000", "usedtx=1", "useinbandfec=1", "stereo=0", "minptime=20"];
+      let sdp = re.test(d.sdp) ? d.sdp.replace(re, (x, q) => "a=fmtp:" + pt + " " + q.split(";").map(k => k.trim()).filter(k => k && !/^(maxaveragebitrate|maxplaybackrate|sprop-maxcapturerate|usedtx|useinbandfec|stereo|minptime)=/.test(k)).concat(aj).join(";"))
         : d.sdp.replace(m[0], m[0] + "\r\na=fmtp:" + pt + " " + aj.join(";"));
+      sdp = sdp.replace(/(m=audio[^\r\n]*\r\n)((?:(?!m=)[^\r\n]*\r\n)*)/, (x, ligne, reste) => ligne + reste.replace(/a=(ptime|maxptime):[^\r\n]*\r\n/g, "") + "a=ptime:60\r\na=maxptime:120\r\n");
       return { type: d.type, sdp };
     } catch { return d; }
   }
   async function prioriteVoix() {
-    try { const snd = A.pc && A.pc.getSenders().find(y => y.track && y.track.kind === "audio"); if (!snd) return; const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].priority = "high"; p.encodings[0].networkPriority = "high"; p.encodings[0].maxBitrate = 32000; await snd.setParameters(p); } catch { }
+    try { const snd = A.pc && A.pc.getSenders().find(y => y.track && y.track.kind === "audio"); if (!snd) return; const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].priority = "high"; p.encodings[0].networkPriority = "high"; p.encodings[0].maxBitrate = 16000;   /* v1091 */ await snd.setParameters(p); } catch { }
   }
   const appliquer = () => regler(A.niveau || 0, true);
   function ecoBasculer() { try { localStorage.getItem(ECO_CLE) === "1" ? localStorage.removeItem(ECO_CLE) : localStorage.setItem(ECO_CLE, "1"); } catch { } A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); appliquer(); return A.moiEco; }
@@ -1014,8 +1019,10 @@
     const eco = A.video ? h("button", { type: "button", title: "Économiser les données (petite image)", "aria-label": "Économie de données", class: moiEco() ? "" : "off", onclick: () => { eco.classList.toggle("off", !ecoBasculer()); } }, "📶") : null;
     return [micro, cam, eco, h("button", { type: "button", class: "rouge", title: "Raccrocher", "aria-label": "Raccrocher", onclick: () => raccrocher(true) }, "✆")];
   }
+  /* v1091 : rues bruyantes (Antananarivo) : suppression du bruit, de l’écho, volume réglé tout seul, isolement de la voix
+     quand le téléphone le sait faire ; une seule voie (mono) : la qualité vient de là, pas du débit. */
   async function media(video) {
-    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: video ? Object.assign({ facingMode: "user" }, moiEco() ? { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 15 } } : { width: { ideal: 640 }, height: { ideal: 480 } }) : false }); }
+    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, voiceIsolation: true }, video: video ? Object.assign({ facingMode: "user" }, moiEco() ? { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 15 } } : { width: { ideal: 640 }, height: { ideal: 480 } }) : false }); }
     catch (e) { if (video) { try { const f = await navigator.mediaDevices.getUserMedia({ audio: true }); A.video = false; toast("Caméra indisponible", "L’appel continue en voix seule."); return f; } catch { } } throw e; }
   }
   async function preparerPc() {

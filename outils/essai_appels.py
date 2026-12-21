@@ -137,7 +137,7 @@ with sync_playwright() as p:
         p0 = A.evaluate("(()=>{const s=window.__APPEL.pc.getSenders().find(x=>x.track&&x.track.kind==='video');const e=s.getParameters().encodings[0];return [e.active, e.maxBitrate||0]})()")
         verifier(p0[0] is not False and p0[1] == 0, f"v1071 : la vidéo ne revient pas ({p0})")
         # v1080 : appels économes
-        verifier("usedtx=1" in A.evaluate("window.__APPEL.pc.localDescription.sdp") and "maxaveragebitrate=20000" in B.evaluate("window.__APPEL.pc.localDescription.sdp"), "v1080 : voix non allégée (Opus 20 kbit/s, silences)")
+        verifier("usedtx=1" in A.evaluate("window.__APPEL.pc.localDescription.sdp") and "maxaveragebitrate=16000" in B.evaluate("window.__APPEL.pc.localDescription.sdp"), "v1080-v1091 : voix non allégée (Opus 16 kbit/s, silences)")
         verifier((A.evaluate("window.__APPEL_RESEAU.mesurer().then(()=>window.__APPEL.octets||0)") or 0) > 0, "v1080 : la consommation de l’appel n’est pas mesurée")
         A.evaluate("window.__APPEL_RESEAU.eco(true)"); A.wait_for_timeout(800)
         cap = lambda P: P.evaluate("(()=>{const s=window.__APPEL.pc.getSenders().find(x=>x.track&&x.track.kind==='video');const e=s.getParameters().encodings[0];return [e.maxBitrate||0,e.maxFramerate||0,e.active]})()")
@@ -181,6 +181,13 @@ with sync_playwright() as p:
             if A.evaluate("window.__APPEL.pc && window.__APPEL.pc.connectionState") == "connected" and B.evaluate("window.__APPEL.pc && window.__APPEL.pc.connectionState") == "connected": okv = True; break
         A.wait_for_timeout(1500)
         verifier(okv and A.evaluate("!!(window.__APPEL.flux && window.__APPEL.flux.getAudioTracks().length)") and B.evaluate("!!(window.__APPEL.loin && window.__APPEL.loin.getAudioTracks().length)") and A.evaluate("!!(window.__APPEL.loin && window.__APPEL.loin.getAudioTracks().length)"), "v1089 : appel vocal décroché sans son dans les deux sens")
+        # v1091 : paquets de 60 ms et 16 kbit/s au plus (mesure de laboratoire, voix simulée continue)
+        m1 = A.evaluate("window.__APPEL.pc.getStats().then(s=>{let p=0,b=0;s.forEach(r=>{if(r.type==='outbound-rtp'&&r.kind==='audio'){p=r.packetsSent;b=r.bytesSent}});return [p,b,Date.now()]})")
+        A.wait_for_timeout(4000)
+        m2 = A.evaluate("window.__APPEL.pc.getStats().then(s=>{let p=0,b=0;s.forEach(r=>{if(r.type==='outbound-rtp'&&r.kind==='audio'){p=r.packetsSent;b=r.bytesSent}});return [p,b,Date.now()]})")
+        dt = (m2[2] - m1[2]) / 1000; pps = (m2[0] - m1[0]) / dt; kbps = (m2[1] - m1[1]) * 8 / dt / 1000
+        print(f"  (laboratoire) voix envoyée : {pps:.1f} paquets/s, {kbps:.1f} kbit/s de voix (sans en-têtes)")
+        verifier("a=ptime:60" in (A.evaluate("window.__APPEL.pc.remoteDescription.sdp") or "") and pps < 25 and kbps < 20, f"v1091 : voix non allégée ({pps:.1f} paquets/s, {kbps:.1f} kbit/s)")
         A.click("#msgAppel button[aria-label='Raccrocher']"); A.wait_for_timeout(1800)
     except Exception as e:
         fautes.append("v1089 : appel vocal décroché impossible (" + str(e)[:80] + ")")
@@ -225,4 +232,4 @@ with sync_playwright() as p:
 srv.shutdown()
 if fautes:
     print("ÉCHEC essai_appels :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence ; 5 appels par heure au plus ; appels regroupés, zone d’écriture fixe avec 80 messages ; appel vocal décroché, micro ouvert au décroché ; Retour par étapes)")
+print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence ; 5 appels par heure au plus ; appels regroupés, zone d’écriture fixe avec 80 messages ; appel vocal décroché, micro ouvert au décroché ; Retour par étapes ; voix 16 kbit/s en paquets de 60 ms)")
