@@ -42,9 +42,31 @@ async function empreinteJuste(u, r) {
 }
 // v530 : vrai seulement si le fichier est maintenant gardé sur le téléphone (empreinte juste)
 async function garde(u) { const r = await scriptVersionne(u).catch(() => null); if (!r || !r.ok) return false; return !!(await (await caches.open(CACHE)).match(u.pathname + u.search)); }
+/* v1100 : mise à jour par correctif. Le téléphone a gardé l'ancienne version d'un fichier : il demande seulement les
+   lignes qui ont changé (maj/<fichier>/<ancienne>-<nouvelle>.json, fabriqué à la publication par outils/publication/correctifs.py),
+   reconstruit le nouveau fichier et vérifie son empreinte (sha-256). Au moindre écart, ou sans correctif, il télécharge
+   le fichier entier comme avant. Économie : souvent plus de 90 % des octets d'une mise à jour. */
+async function parCorrectif(c, u) {
+  const v = u.searchParams.get('v'); if (!/^[0-9a-f]{10}$/.test(v || '') || self.navigator.onLine === false) return null;
+  let k = null; for (const x of await c.keys()) { const y = new URL(x.url); if (y.pathname === u.pathname && /^[0-9a-f]{10}$/.test(y.searchParams.get('v') || '') && y.search !== u.search) { k = x; break; } }
+  if (!k) return null;
+  const vieux = new URL(k.url).searchParams.get('v'), r = await fetch('/maj' + u.pathname + '/' + vieux + '-' + v + '.json', { credentials: 'same-origin' });
+  if (!r.ok) return null;
+  const ops = await r.json(), a = (await (await c.match(k)).text()).split('\n'), out = []; let i = 0;
+  if (!Array.isArray(ops)) return null;
+  for (const o of ops) { if (typeof o === 'number') { if (o > 0) { for (let j = 0; j < o; j++) out.push(a[i + j]); i += o; } else i -= o; } else if (typeof o === 'string') out.push(o); else return null; }
+  if (out.some(x => x === undefined)) return null;
+  const b = new TextEncoder().encode(out.join('\n')), h = new Uint8Array(await crypto.subtle.digest('SHA-256', b));
+  if ([...h.slice(0, 5)].map(x => x.toString(16).padStart(2, '0')).join('') !== v) return null;
+  const rep = new Response(b, { status: 200, headers: { 'content-type': (u.pathname.endsWith('.css') ? 'text/css' : 'text/javascript') + '; charset=utf-8', 'x-gstf-correctif': '1' } });
+  const cle = u.pathname + u.search; await c.put(cle, rep.clone());
+  for (const x of await c.keys()) { const y = new URL(x.url); if (y.pathname === u.pathname && y.search !== u.search) await c.delete(x); }
+  return rep;
+}
 async function scriptVersionne(u) {
   const c = await caches.open(CACHE), cle = u.pathname + u.search, enCache = await c.match(cle);
   if (enCache) return enCache;
+  const corrige = await parCorrectif(c, u).catch(() => null); if (corrige) return corrige;   // v1100
   /* v777 : sans réseau, la copie gardée d'une autre version du même fichier (l'Aide d'hier répond mieux que pas d'Aide) */
   const r = await fetch(u.href, { credentials: 'same-origin' }).catch(async err => {
     for (const k of await c.keys()) if (new URL(k.url).pathname === u.pathname) { const x = await c.match(k); if (x) return x; }

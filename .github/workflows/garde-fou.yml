@@ -259,6 +259,11 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_couverture.py .
 
+      - name: Mises à jour par correctif (v1100, lignes changées seulement, empreinte vérifiée)
+        id: correctifs
+        continue-on-error: true
+        run: python3 outils/essai_correctifs.py .
+
       - name: Captures d'écran
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -541,10 +546,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 1
+          fetch-depth: 120   # v1100 : les versions précédentes, pour les correctifs de mise à jour
 
       - name: Construire le site à partir de la liste blanche
         run: python3 outils/publication/construire.py . "$RUNNER_TEMP/site"
+
+      - name: Correctifs de mise à jour (v1100, les téléphones ne téléchargent que les lignes changées)
+        run: python3 outils/publication/correctifs.py . "$RUNNER_TEMP/site"
 
       - name: Garder le site construit (pièce jointe « site-a-publier »)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
