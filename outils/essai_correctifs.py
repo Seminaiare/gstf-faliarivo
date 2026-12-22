@@ -36,8 +36,13 @@ def nouvelle(faux):
     return e0, e1
 
 
+JOURNAL = os.path.join(T, "journal.txt")
+
+
 def serveur(d, port):
-    return subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # v1100 : le journal du faux serveur dit ce que le téléphone a demandé (le navigateur du garde-fou ne montre pas
+    # toujours les demandes faites par le service worker)
+    return subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=d, stdout=subprocess.DEVNULL, stderr=open(JOURNAL, "a"))
 
 
 for faux, port in ((False, 8781), (True, 8782)):
@@ -49,14 +54,19 @@ for faux, port in ((False, 8781), (True, 8782)):
             # tout ce qui n'est pas le faux serveur est refusé (aucune vraie base, aucun site extérieur)
             ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{port}") else r.fulfill(status=204, body=""))
             pg.goto(f"http://127.0.0.1:{port}/"); pg.evaluate("()=>{navigator.serviceWorker.register('/sw.js');return 1}")
-            pg.wait_for_timeout(3000); pg.reload(); pg.wait_for_function("navigator.serviceWorker.controller!==null", timeout=30000); pg.wait_for_timeout(2500)
+            pg.wait_for_timeout(3000); pg.reload(); pg.wait_for_function("navigator.serviceWorker.controller!==null", timeout=60000)
+            # v1100 : attendre que le téléphone ait vraiment gardé l'ancien app.js (machine du garde-fou plus lente)
+            pg.wait_for_function(f"caches.open('gstf-v8').then(c=>c.keys()).then(k=>k.some(x=>x.url.includes('app.js?v={e0}')))", timeout=60000, polling=500)
             srv.terminate(); srv.wait(); srv = serveur(B, port); time.sleep(1)
             vues = []; ctx.on("request", lambda r: vues.append(r.url.split(str(port))[-1]))
-            for _ in range(3):
+            for _ in range(8):   # jusqu'à ce que la nouvelle version soit gardée (ou 8 essais)
                 pg.reload(); pg.wait_for_timeout(4000)
+                if pg.evaluate(f"caches.open('gstf-v8').then(c=>c.keys()).then(k=>k.some(x=>x.url.includes('app.js?v={e1}')))") and pg.evaluate("window.__ESSAI_CORRECTIF||0"):
+                    break
             cache = pg.evaluate("caches.open('gstf-v8').then(async c=>{const o={};for(const k of await c.keys()){if(/\\/app\\.js/.test(k.url)){const r=await c.match(k);o[k.url.split('v=')[1]]=r.headers.get('x-gstf-correctif')}}return o})")
             neuf = pg.evaluate("window.__ESSAI_CORRECTIF||0")
-            demande = any(f"/maj/app.js/{e0}-{e1}.json" in x for x in vues)
+            srv.terminate(); srv.wait()
+            demande = any(f"/maj/app.js/{e0}-{e1}.json" in x for x in vues) or f"/maj/app.js/{e0}-{e1}.json" in open(JOURNAL, encoding="utf-8", errors="replace").read()
             if not demande:
                 pb.append(("faux : " if faux else "") + "le correctif n'a pas été demandé")
             if neuf != 1:
