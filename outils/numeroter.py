@@ -24,6 +24,19 @@ def emp(nom):
         return hashlib.sha256(f.read()).hexdigest()[:10]
 
 
+# v1095 : nouveautes-recentes.js = les 30 dernières nouveautés (quelques Ko), seules chargées par « Quoi de neuf ? » ;
+# nouveautes.js (tout l'historique, environ 140 Ko compressés) ne se charge plus que sur « Toutes les nouveautés ».
+# Fabriqué ici à chaque version, depuis nouveautes.js (qui reste la seule source à modifier).
+import subprocess
+_js = ("const fs=require('fs');eval(fs.readFileSync(process.argv[1],'utf8')+';globalThis.__n=nouveautesTout');"
+       "const t=globalThis.__n();process.stdout.write('/* Fabriqué par outils/numeroter.py depuis nouveautes.js : ne pas modifier. */\\n'"
+       "+'function nouveautesRecentes(){return '+JSON.stringify(t.slice(0,30))+'}\\nvar NOUVEAUTES_TOTAL='+t.length+';\\n')")
+_r = subprocess.run(["node", "-e", _js, os.path.join(RACINE, "nouveautes.js")], capture_output=True, text=True)
+if _r.returncode != 0:
+    sys.exit("nouveautes-recentes.js : node a échoué : " + _r.stderr[-400:])
+with open(os.path.join(RACINE, "nouveautes-recentes.js"), "w", encoding="utf-8") as f:
+    f.write(_r.stdout)
+
 chemin = os.path.join(RACINE, "index.html")
 with open(chemin, encoding="utf-8") as f:
     s = f.read()

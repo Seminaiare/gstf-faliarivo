@@ -663,10 +663,10 @@ Gardée : fiche n° ${u}
 Désactivée : fiche n° ${p}
 
 Toutes les données passent sur la fiche gardée. Cette opération est notée dans le journal.`))return;o.disabled=!0;const f=await sb.rpc("etudiants_reunir",{p_garde:u,p_retire:p});if(f.error){o.disabled=!1,alert(errText(f.error));return}toast("Fiches réunies",`${m.nom} ${m.prenoms} : une seule fiche (n° ${u}).`),state.adminStudents=null,ouvrirDoublons()}))}
-/*-*/async function quoiDeNeuf(){let e;try{e=await nouveautesCharger()}catch{toast("Pas de connexion","La liste des nouveautés se charge avec Internet.","bad");return}dialogueBiblio(`<div class="qdn"><p class="eyebrow mb-1">Quoi de neuf ?</p><h2 class="h2 mb-2">Les nouveautés du site</h2>
+/*-*/async function quoiDeNeuf(tout){let e;try{e=await nouveautesCharger(!!tout)}catch{toast("Pas de connexion","La liste des nouveautés se charge avec Internet.","bad");return}dialogueBiblio(`<div class="qdn"><p class="eyebrow mb-1">Quoi de neuf ?</p><h2 class="h2 mb-2">Les nouveautés du site</h2>
     <p class="text-sm text-muted">Vous utilisez la version ${VERSION_SITE}. Pour savoir comment faire : bouton « Aide ».</p>
     ${e.map(t=>`<h3>Version ${t.v} <span class="text-sm text-muted font-normal">· ${fmtDate(t.d,{day:"numeric",month:"long",year:"numeric"})}</span></h3><ul class="text-sm">${t.l.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`).join("")}
-    <div class="flex gap-3 mt-5"><button type="button" class="btn" data-dl-fermer>Fermer</button></div></div>`)}
+    <div class="flex gap-3 mt-5">${!tout&&typeof NOUVEAUTES_TOTAL=="number"&&NOUVEAUTES_TOTAL>e.length?`<button type="button" class="btn" id="qdnTout">Toutes les nouveautés (${NOUVEAUTES_TOTAL})</button>`:""}<button type="button" class="btn" data-dl-fermer>Fermer</button></div></div>`);const b=document.getElementById("qdnTout");b&&b.addEventListener("click",()=>quoiDeNeuf(!0))}
 /*-*/function aideClavier(){let e=$("#clavDlg");e||(document.body.insertAdjacentHTML("beforeend",`<div id="clavDlg" class="rech-fond" hidden><div class="rech-boite" style="max-width:26rem" role="dialog" aria-label="Raccourcis clavier"><div class="p-5">
     <h2 class="font-display text-2xl font-semibold mb-3">Raccourcis clavier</h2>
     <table class="text-sm clav-t"><tbody><tr><td><kbd>/</kbd></td><td>Rechercher dans le site</td></tr>${ORDRE_CLAVIER.map((t,s)=>`<tr><td><kbd>${s+1}</kbd></td><td>${esc((INFO_ONGLETS[t]||t).split(" : ")[0])}</td></tr>`).join("")}

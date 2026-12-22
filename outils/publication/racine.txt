@@ -54,6 +54,7 @@ impression.js
 biblio-normes.js
 i18n.js
 nouveautes.js
+nouveautes-recentes.js
 sw.js
 text.js
 m-accueil.js
