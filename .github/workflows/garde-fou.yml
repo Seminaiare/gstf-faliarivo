@@ -35,12 +35,13 @@ permissions:
 
 concurrency:
   group: garde-fou
-  cancel-in-progress: true
+  # v1097 : un run commencé va jusqu’au bout (le passage de chaque heure attend au lieu de l’annuler)
+  cancel-in-progress: false
 
 jobs:
   verifier:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -77,55 +78,44 @@ jobs:
           fi
           rm -f gitleaks
 
+
+      - name: Verdict (fichiers et secrets)
+        if: always()
+        env:
+          ETAPES: ${{ toJSON(steps) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          mauvais = [k for k, v in json.loads(os.environ["ETAPES"]).items() if v.get("outcome") not in ("success", "skipped", None)]
+          if mauvais:
+              print("❌ Le garde-fou a trouvé un problème (" + ", ".join(mauvais) + ") : voir le résumé du run (en haut de la page).")
+              raise SystemExit(1)
+          print("✅ Tout est en ordre.")
+          PY
+
+  # v1097 : les essais dans le navigateur tournent en 4 groupes EN MÊME TEMPS (environ 10 minutes au lieu de 30 à 50).
+  essais_1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}     # le même envoi pour les contrôles et pour la publication
+          fetch-depth: 1
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
       - name: Installer le navigateur
         run: |
           pip install --quiet playwright==1.49.1
           python -m playwright install --with-deps chromium
 
-      - name: 2. Essai dans un navigateur (ordinateur et téléphone)
-        id: navigateur
-        continue-on-error: true
-        run: python3 outils/essai_page.py . captures
-
       - name: 2 bis. Organiser mon menu (ordre, onglets masqués, par compte)
         id: menu
         continue-on-error: true
         run: python3 outils/essai_menu.py .
-
-      - name: 2 ter. Hors connexion (page et Aide gardées, Aide sans Internet)
-        id: hors_ligne
-        continue-on-error: true
-        run: python3 outils/essai_hors_ligne.py .
-
-      - name: 2 quater. Langue du panneau « Aide » (une seule langue)
-        id: langue_aide
-        continue-on-error: true
-        run: python3 outils/essai_langue_aide.py .
-
-      - name: 2 quinquies. Hors connexion, moteur commun (file, compteur, refus, déconnexion)
-        id: file_hl
-        continue-on-error: true
-        run: python3 outils/essai_file_hl.py .
-
-      - name: 2 sexies. Me former (C1, Premiers pas, progression, droits)
-        id: former
-        continue-on-error: true
-        run: python3 outils/essai_former.py .
-
-      - name: 2 septies. Réponses par les données (D1, six questions, droits)
-        id: donnees
-        continue-on-error: true
-        run: python3 outils/essai_donnees.py .
-
-      - name: 2 octies. Mode exercice (C2, aucune requête vers la vraie base)
-        id: exercice
-        continue-on-error: true
-        run: python3 outils/essai_exercice.py .
-
-      - name: 2 nonies. Fabriquer tout document (D2, bon modèle, bon séminariste)
-        id: documents
-        continue-on-error: true
-        run: python3 outils/essai_documents.py .
 
       - name: 2 decies. Écrire comme le Père Préfet (E4, formules et proposition de réponse)
         id: ecrire
@@ -137,20 +127,194 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_erreurs.py .
 
-      - name: 2 duodecies. L’Aide prépare, un administrateur valide (E7)
-        id: valider
+      - name: 2 sexvicies quater. Fiches de présence du jour (photos dessinées → fiches reconnues → appels enregistrés)
+        id: fichespresence
         continue-on-error: true
-        run: python3 outils/essai_valider.py .
+        run: python3 outils/essai_fiches_presence.py .
+
+      - name: Plagiat, fiche d’entretien notée et test avant dépôt des TP
+        id: entretien
+        continue-on-error: true
+        run: python3 outils/essai_entretien_plagiat.py .
+
+      - name: 2 sexvicies bis. Fiabilité du contrôle du plagiat (banc de cas connus, copies trouvées et fausses alertes)
+        id: plagiat_banc
+        continue-on-error: true
+        run: python3 outils/essai_plagiat_banc.py .
+
+      - name: 2 sexvicies ter. Rédaction surveillée (modèle d’écriture de chaque étudiant)
+        id: redaction
+        continue-on-error: true
+        run: python3 outils/essai_redaction.py .
+
+      - name: 4 quater. Emploi du temps (onglet, données du site)
+        id: edt
+        continue-on-error: true
+        run: set -o pipefail; python3 outils/essai_edt.py . | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: 5. Aide (questions écrites comme les vraies, détresse)
+        id: aide
+        continue-on-error: true
+        run: python3 outils/essai_aide.py .
+
+      - name: Captures d'écran
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: captures-1
+          path: captures
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Verdict
+        if: always()
+        env:
+          ETAPES: ${{ toJSON(steps) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          mauvais = [k for k, v in json.loads(os.environ["ETAPES"]).items() if v.get("outcome") not in ("success", "skipped", None)]
+          if mauvais:
+              print("❌ Le garde-fou a trouvé un problème (" + ", ".join(mauvais) + ") : voir le résumé du run (en haut de la page).")
+              raise SystemExit(1)
+          print("✅ Tout est en ordre.")
+          PY
+
+  # v1097 : les essais dans le navigateur tournent en 4 groupes EN MÊME TEMPS (environ 10 minutes au lieu de 30 à 50).
+  essais_2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}     # le même envoi pour les contrôles et pour la publication
+          fetch-depth: 1
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer le navigateur
+        run: |
+          pip install --quiet playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: 2 quinquies. Hors connexion, moteur commun (file, compteur, refus, déconnexion)
+        id: file_hl
+        continue-on-error: true
+        run: python3 outils/essai_file_hl.py .
+
+      - name: 2 octies. Mode exercice (C2, aucune requête vers la vraie base)
+        id: exercice
+        continue-on-error: true
+        run: python3 outils/essai_exercice.py .
 
       - name: 2 terdecies. Fenêtres d’impression sans code dans la page
         id: impression
         continue-on-error: true
         run: python3 outils/essai_impression.py .
 
-      - name: 2 quaterdecies. Règle de sécurité stricte (CSP sans unsafe-inline)
-        id: csp
+      - name: 2 septendecies. Discrétion (I5, bandeau sur les écrans de notes, de suivi et d’évaluation)
+        id: confidentiel
         continue-on-error: true
-        run: python3 outils/essai_csp.py .
+        run: python3 outils/essai_confidentiel.py .
+
+      - name: 2 duovicies. Documents, écran et journal (règles du 8 décembre 2026)
+        id: autorisations
+        continue-on-error: true
+        run: python3 outils/essai_autorisations.py .
+
+      - name: 2 sexvicies ter. Étiquettes QR vierges de la bibliothèque (codes, couverture → livre, scan, liaison, prêt, planches)
+        id: etiquettes
+        continue-on-error: true
+        run: python3 outils/essai_etiquettes.py .
+
+      - name: 2 sexvicies sexies. Les 3 premiers de chaque classe (rangs, ex æquo, signalements, examen final)
+        id: classement
+        continue-on-error: true
+        run: python3 outils/essai_classement.py .
+
+      - name: 2 sexvicies quater. Dépôt en étapes (plan, brouillon, puis TP final, au choix du directeur)
+        id: etapes
+        continue-on-error: true
+        run: python3 outils/essai_etapes.py .
+
+      - name: 2 sexvicies sexies. « Déposer mon TP pas à pas » (Aide et Mes travaux pratiques)
+        id: assistant_tp
+        continue-on-error: true
+        run: python3 outils/essai_assistant_tp.py .
+
+      - name: 2 septemvicies. Demandes d’inscription (seulement celles en attente, doublons classés aussitôt)
+        id: demandes
+        continue-on-error: true
+        run: python3 outils/essai_demandes.py .
+
+      - name: 4 quinquies. Sakafom-pitiavana (répartition, ventes, contrôle à l’entrée)
+        id: sakafo
+        continue-on-error: true
+        run: python3 outils/essai_sakafo.py .
+
+      - name: 5 bis. Couverture de l'Aide (D0 et G1, onglets et rubriques, aucun recul)
+        id: couverture
+        continue-on-error: true
+        run: python3 outils/essai_couverture.py .
+
+      - name: Captures d'écran
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: captures-2
+          path: captures
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Verdict
+        if: always()
+        env:
+          ETAPES: ${{ toJSON(steps) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          mauvais = [k for k, v in json.loads(os.environ["ETAPES"]).items() if v.get("outcome") not in ("success", "skipped", None)]
+          if mauvais:
+              print("❌ Le garde-fou a trouvé un problème (" + ", ".join(mauvais) + ") : voir le résumé du run (en haut de la page).")
+              raise SystemExit(1)
+          print("✅ Tout est en ordre.")
+          PY
+
+  # v1097 : les essais dans le navigateur tournent en 4 groupes EN MÊME TEMPS (environ 10 minutes au lieu de 30 à 50).
+  essais_3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}     # le même envoi pour les contrôles et pour la publication
+          fetch-depth: 1
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer le navigateur
+        run: |
+          pip install --quiet playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: 2. Essai dans un navigateur (ordinateur et téléphone)
+        id: navigateur
+        continue-on-error: true
+        run: python3 outils/essai_page.py . captures
+
+      - name: 2 nonies. Fabriquer tout document (D2, bon modèle, bon séminariste)
+        id: documents
+        continue-on-error: true
+        run: python3 outils/essai_documents.py .
+
+      - name: 2 duodecies. L’Aide prépare, un administrateur valide (E7)
+        id: valider
+        continue-on-error: true
+        run: python3 outils/essai_valider.py .
 
       - name: 2 quindecies. Mémoire du poste (H3, brouillons au Préfet seul, gestes sans nom ni saisie)
         id: memoire
@@ -162,16 +326,6 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_panne.py .
 
-      - name: 2 septendecies. Discrétion (I5, bandeau sur les écrans de notes, de suivi et d’évaluation)
-        id: confidentiel
-        continue-on-error: true
-        run: python3 outils/essai_confidentiel.py .
-
-      - name: 2 duodevicies. Passation des accès et dossier du mois (H6, J1, aucun secret)
-        id: passation
-        continue-on-error: true
-        run: python3 outils/essai_passation.py .
-
       - name: 2 undevicies. L’année qui se pilote seule (H5, jalons du calendrier publié)
         id: jalons
         continue-on-error: true
@@ -181,16 +335,6 @@ jobs:
         id: consequences
         continue-on-error: true
         run: python3 outils/essai_consequences.py .
-
-      - name: 2 unvicies. Masquage des mots de passe dans les questions à l’Aide
-        id: masquage
-        continue-on-error: true
-        run: python3 outils/essai_masquage.py .
-
-      - name: 2 duovicies. Documents, écran et journal (règles du 8 décembre 2026)
-        id: autorisations
-        continue-on-error: true
-        run: python3 outils/essai_autorisations.py .
 
       - name: 2 trevicies. Lecture des photos de la Transcription (feuilles inventées, planchers)
         id: lecture
@@ -202,35 +346,112 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_fiches_nouvelles.py .
 
-      - name: 2 quinvicies. Travaux pratiques de bout en bout (fiches imprimées, Word et PDF relus, dépôt, plagiat)
-        id: tp_complet
-        continue-on-error: true
-        run: python3 outils/essai_tp_complet.py .
-
       - name: 2 sexvicies. Onglet « Préfet des études » (qui le voit, chiffres, tableau, outils, symposium, plagiat, téléphone)
         id: prefet
         continue-on-error: true
         run: python3 outils/essai_prefet.py .
 
-      - name: 2 sexvicies ter. Étiquettes QR vierges de la bibliothèque (codes, couverture → livre, scan, liaison, prêt, planches)
-        id: etiquettes
+      - name: Notes des TP dans « Mes notes » (Portail Étudiant)
+        id: notes_tp
         continue-on-error: true
-        run: python3 outils/essai_etiquettes.py .
+        run: python3 outils/essai_notes_tp_etudiant.py .
 
-      - name: 2 sexvicies quater. Fiches de présence du jour (photos dessinées → fiches reconnues → appels enregistrés)
-        id: fichespresence
+      - name: 2 sexvicies quinquies. Rapport de conformité aux normes rédactionnelles des TP (directeur et Préfet seulement)
+        id: normes_tp
         continue-on-error: true
-        run: python3 outils/essai_fiches_presence.py .
+        run: python3 outils/essai_normes_tp.py .
+
+      - name: 7. Noms de boutons cités par l'Aide (G2, un bouton renommé ou disparu bloque)
+        id: libelles
+        continue-on-error: true
+        run: set -o pipefail; python3 outils/verifier_libelles.py . --strict | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Captures d'écran
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: captures-3
+          path: captures
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Verdict
+        if: always()
+        env:
+          ETAPES: ${{ toJSON(steps) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          mauvais = [k for k, v in json.loads(os.environ["ETAPES"]).items() if v.get("outcome") not in ("success", "skipped", None)]
+          if mauvais:
+              print("❌ Le garde-fou a trouvé un problème (" + ", ".join(mauvais) + ") : voir le résumé du run (en haut de la page).")
+              raise SystemExit(1)
+          print("✅ Tout est en ordre.")
+          PY
+
+  # v1097 : les essais dans le navigateur tournent en 4 groupes EN MÊME TEMPS (environ 10 minutes au lieu de 30 à 50).
+  essais_4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}     # le même envoi pour les contrôles et pour la publication
+          fetch-depth: 1
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer le navigateur
+        run: |
+          pip install --quiet playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: 2 ter. Hors connexion (page et Aide gardées, Aide sans Internet)
+        id: hors_ligne
+        continue-on-error: true
+        run: python3 outils/essai_hors_ligne.py .
+
+      - name: 2 quater. Langue du panneau « Aide » (une seule langue)
+        id: langue_aide
+        continue-on-error: true
+        run: python3 outils/essai_langue_aide.py .
+
+      - name: 2 sexies. Me former (C1, Premiers pas, progression, droits)
+        id: former
+        continue-on-error: true
+        run: python3 outils/essai_former.py .
+
+      - name: 2 septies. Réponses par les données (D1, six questions, droits)
+        id: donnees
+        continue-on-error: true
+        run: python3 outils/essai_donnees.py .
+
+      - name: 2 quaterdecies. Règle de sécurité stricte (CSP sans unsafe-inline)
+        id: csp
+        continue-on-error: true
+        run: python3 outils/essai_csp.py .
+
+      - name: 2 duodevicies. Passation des accès et dossier du mois (H6, J1, aucun secret)
+        id: passation
+        continue-on-error: true
+        run: python3 outils/essai_passation.py .
+
+      - name: 2 unvicies. Masquage des mots de passe dans les questions à l’Aide
+        id: masquage
+        continue-on-error: true
+        run: python3 outils/essai_masquage.py .
+
+      - name: 2 quinvicies. Travaux pratiques de bout en bout (fiches imprimées, Word et PDF relus, dépôt, plagiat)
+        id: tp_complet
+        continue-on-error: true
+        run: python3 outils/essai_tp_complet.py .
 
       - name: 2 sexvicies quinquies. Options des fiches de notes (pages, colonnes, en-tête répété, numéros de page)
         id: ficheoptions
         continue-on-error: true
         run: python3 outils/essai_fiche_options.py .
-
-      - name: 2 sexvicies sexies. Les 3 premiers de chaque classe (rangs, ex æquo, signalements, examen final)
-        id: classement
-        continue-on-error: true
-        run: python3 outils/essai_classement.py .
 
       - name: Messagerie (annuaire, non lus, envoi sans réseau puis sans doublon, photos, notifications, confort)
         id: messagerie
@@ -247,50 +468,10 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_vie.py .
 
-      - name: Plagiat, fiche d’entretien notée et test avant dépôt des TP
-        id: entretien
-        continue-on-error: true
-        run: python3 outils/essai_entretien_plagiat.py .
-
-      - name: Notes des TP dans « Mes notes » (Portail Étudiant)
-        id: notes_tp
-        continue-on-error: true
-        run: python3 outils/essai_notes_tp_etudiant.py .
-
       - name: Espaces paroisse, diocèse, école
         id: espaces
         continue-on-error: true
         run: python3 outils/essai_espaces.py .
-
-      - name: 2 sexvicies bis. Fiabilité du contrôle du plagiat (banc de cas connus, copies trouvées et fausses alertes)
-        id: plagiat_banc
-        continue-on-error: true
-        run: python3 outils/essai_plagiat_banc.py .
-
-      - name: 2 sexvicies ter. Rédaction surveillée (modèle d’écriture de chaque étudiant)
-        id: redaction
-        continue-on-error: true
-        run: python3 outils/essai_redaction.py .
-
-      - name: 2 sexvicies quater. Dépôt en étapes (plan, brouillon, puis TP final, au choix du directeur)
-        id: etapes
-        continue-on-error: true
-        run: python3 outils/essai_etapes.py .
-
-      - name: 2 sexvicies quinquies. Rapport de conformité aux normes rédactionnelles des TP (directeur et Préfet seulement)
-        id: normes_tp
-        continue-on-error: true
-        run: python3 outils/essai_normes_tp.py .
-
-      - name: 2 sexvicies sexies. « Déposer mon TP pas à pas » (Aide et Mes travaux pratiques)
-        id: assistant_tp
-        continue-on-error: true
-        run: python3 outils/essai_assistant_tp.py .
-
-      - name: 2 septemvicies. Demandes d’inscription (seulement celles en attente, doublons classés aussitôt)
-        id: demandes
-        continue-on-error: true
-        run: python3 outils/essai_demandes.py .
 
       - name: 3. Correcteur de bibliographie (exemples de la Méthodologie)
         id: correcteur
@@ -312,26 +493,6 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_factures.py .
 
-      - name: 4 quinquies. Sakafom-pitiavana (répartition, ventes, contrôle à l’entrée)
-        id: sakafo
-        continue-on-error: true
-        run: python3 outils/essai_sakafo.py .
-
-      - name: 4 quater. Emploi du temps (onglet, données du site)
-        id: edt
-        continue-on-error: true
-        run: set -o pipefail; python3 outils/essai_edt.py . | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: 5. Aide (questions écrites comme les vraies, détresse)
-        id: aide
-        continue-on-error: true
-        run: python3 outils/essai_aide.py .
-
-      - name: 5 bis. Couverture de l'Aide (D0 et G1, onglets et rubriques, aucun recul)
-        id: couverture
-        continue-on-error: true
-        run: python3 outils/essai_couverture.py .
-
       - name: 5 ter. Définition de « fini » (G3, nouveautés et 3 questions au banc par fiche nouvelle)
         id: fini
         continue-on-error: true
@@ -342,27 +503,28 @@ jobs:
         continue-on-error: true
         run: python3 outils/relire_aide.py .
 
-      - name: 7. Noms de boutons cités par l'Aide (G2, un bouton renommé ou disparu bloque)
-        id: libelles
-        continue-on-error: true
-        run: set -o pipefail; python3 outils/verifier_libelles.py . --strict | tee -a "$GITHUB_STEP_SUMMARY"
-
       - name: Captures d'écran
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: captures
+          name: captures-4
           path: captures
           retention-days: 14
+          if-no-files-found: ignore
 
       - name: Verdict
         if: always()
+        env:
+          ETAPES: ${{ toJSON(steps) }}
         run: |
-          if [ "${{ steps.fichiers.outcome }}" != "success" ] || [ "${{ steps.secrets.outcome }}" != "success" ] || [ "${{ steps.navigateur.outcome }}" != "success" ] || [ "${{ steps.correcteur.outcome }}" != "success" ] || [ "${{ steps.normes.outcome }}" != "success" ] || [ "${{ steps.ospa.outcome }}" != "success" ] || [ "${{ steps.factures.outcome }}" != "success" ] || [ "${{ steps.sakafo.outcome }}" != "success" ] || [ "${{ steps.menu.outcome }}" != "success" ] || [ "${{ steps.hors_ligne.outcome }}" != "success" ] || [ "${{ steps.langue_aide.outcome }}" != "success" ] || [ "${{ steps.file_hl.outcome }}" != "success" ] || [ "${{ steps.edt.outcome }}" != "success" ] || [ "${{ steps.aide.outcome }}" != "success" ] || [ "${{ steps.documents.outcome }}" != "success" ] || [ "${{ steps.ecrire.outcome }}" != "success" ] || [ "${{ steps.erreurs.outcome }}" != "success" ] || [ "${{ steps.valider.outcome }}" != "success" ] || [ "${{ steps.impression.outcome }}" != "success" ] || [ "${{ steps.csp.outcome }}" != "success" ] || [ "${{ steps.exercice.outcome }}" != "success" ] || [ "${{ steps.donnees.outcome }}" != "success" ] || [ "${{ steps.former.outcome }}" != "success" ] || [ "${{ steps.libelles.outcome }}" != "success" ] || [ "${{ steps.couverture.outcome }}" != "success" ] || [ "${{ steps.relecture.outcome }}" != "success" ] || [ "${{ steps.fini.outcome }}" != "success" ] || [ "${{ steps.memoire.outcome }}" != "success" ] || [ "${{ steps.panne.outcome }}" != "success" ] || [ "${{ steps.confidentiel.outcome }}" != "success" ] || [ "${{ steps.passation.outcome }}" != "success" ] || [ "${{ steps.jalons.outcome }}" != "success" ] || [ "${{ steps.consequences.outcome }}" != "success" ] || [ "${{ steps.masquage.outcome }}" != "success" ] || [ "${{ steps.autorisations.outcome }}" != "success" ] || [ "${{ steps.lecture.outcome }}" != "success" ] || [ "${{ steps.fiches_tp.outcome }}" != "success" ] || [ "${{ steps.tp_complet.outcome }}" != "success" ] || [ "${{ steps.prefet.outcome }}" != "success" ] || [ "${{ steps.etiquettes.outcome }}" != "success" ] || [ "${{ steps.fichespresence.outcome }}" != "success" ] || [ "${{ steps.ficheoptions.outcome }}" != "success" ] || [ "${{ steps.classement.outcome }}" != "success" ] || [ "${{ steps.messagerie.outcome }}" != "success" ] || [ "${{ steps.appels.outcome }}" != "success" ] || [ "${{ steps.vie.outcome }}" != "success" ] || [ "${{ steps.notes_tp.outcome }}" != "success" ] || [ "${{ steps.espaces.outcome }}" != "success" ] || [ "${{ steps.entretien.outcome }}" != "success" ] || [ "${{ steps.plagiat_banc.outcome }}" != "success" ] || [ "${{ steps.redaction.outcome }}" != "success" ] || [ "${{ steps.etapes.outcome }}" != "success" ] || [ "${{ steps.normes_tp.outcome }}" != "success" ] || [ "${{ steps.assistant_tp.outcome }}" != "success" ] || [ "${{ steps.demandes.outcome }}" != "success" ]; then
-            echo "❌ Le garde-fou a trouvé un problème : voir le résumé du run (en haut de la page)."
-            exit 1
-          fi
-          echo "✅ Tout est en ordre."
+          python3 - <<'PY'
+          import json, os
+          mauvais = [k for k, v in json.loads(os.environ["ETAPES"]).items() if v.get("outcome") not in ("success", "skipped", None)]
+          if mauvais:
+              print("❌ Le garde-fou a trouvé un problème (" + ", ".join(mauvais) + ") : voir le résumé du run (en haut de la page).")
+              raise SystemExit(1)
+          print("✅ Tout est en ordre.")
+          PY
 
   # 6. Publication, en deux travaux (v720) : comme le recommande GitHub, le paquet du site est préparé
   #    dans un travail (« construction ») et mis en ligne dans un AUTRE travail (« publication »), qui ne
@@ -370,7 +532,7 @@ jobs:
   #    n'avait pas encore vu le paquet « github-pages » préparé une seconde plus tôt.
   #    Ne démarre que si TOUS les contrôles ci-dessus sont verts (« needs: verifier »).
   construction:
-    needs: verifier
+    needs: [verifier, essais_1, essais_2, essais_3, essais_4]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
