@@ -1366,7 +1366,7 @@
       pc.createDataChannel("t"); pc.onicecandidate = e => { if (e.candidate && e.candidate.type) types.add(e.candidate.type); };
       await pc.setLocalDescription(await pc.createOffer()); await new Promise(ok => setTimeout(ok, 3500)); pc.close();
       const relais = ice.some(x => /turns?:/.test(JSON.stringify(x.urls || "")));
-      ligne(types.has("srflx") || types.has("relay") ? "ok" : "warn", "Connexion pour les appels", (types.has("srflx") ? "adresse publique trouvée" : "pas d’adresse publique (réseau fermé)") + " · relais " + (types.has("relay") ? "joignable" : relais ? "réglé mais non joint" : "non réglé") + (types.has("srflx") || types.has("relay") ? "" : " : sans relais, l’appel peut se connecter sans son."));
+      ligne(types.has("relay") || (types.has("srflx") && !relais) ? "ok" : "warn", "Connexion pour les appels", (types.has("srflx") ? "adresse publique trouvée" : "pas d’adresse publique (réseau fermé)") + " · relais " + (types.has("relay") ? "joignable" : relais ? "réglé mais non joint (v1096 : si cela dure, le quota gratuit du mois du relais Metered, 500 Mo, est sans doute épuisé : l’administration le voit sur dashboard.metered.ca)" : "non réglé") + (types.has("srflx") || types.has("relay") ? "" : " : sans relais, l’appel peut se connecter sans son."));
     } catch { ligne("bad", "Connexion pour les appels", "ce navigateur ne permet pas les appels (utilisez Chrome ou l’application GSTF)."); }
     // 8. micro et haut-parleur
     let pm = "?"; try { pm = (await navigator.permissions.query({ name: "microphone" })).state; } catch { }
