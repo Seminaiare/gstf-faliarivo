@@ -201,6 +201,13 @@ with sync_playwright() as p:
     A.click("#msgAppelVoix"); A.wait_for_timeout(1200)
     verifier(A.locator("#msgAppel").count() == 0 and any("Trop d’appels" in t for t in A.evaluate("window.__toasts||[]")), "v1086 : 6e appel de l’heure non arrêté")
     A.evaluate("localStorage.removeItem('gstf-appels-s-prive')")
+    # v1093 : bulle 💬 : présente, cachée dans la Messagerie, visible ailleurs
+    A.evaluate("window.MESSAGERIE && document.getElementById('msgBulle') || null")
+    b1 = A.evaluate("(()=>{const b=document.getElementById('msgBulle');return b?b.hidden:null})()")
+    A.evaluate("document.getElementById('msgApp').style.display='none'"); A.wait_for_timeout(1800)
+    b2 = A.evaluate("(()=>{const b=document.getElementById('msgBulle');return b?b.hidden:null})()")
+    A.evaluate("document.getElementById('msgApp').style.display=''"); A.wait_for_timeout(1600)
+    verifier(b1 is True and b2 is False, f"v1093 : bulle 💬 mal cachée ou absente (dans la Messagerie : {b1}, ailleurs : {b2})")
     # v1088 : les traces d’appel qui se suivent sont regroupées sur une ligne
     verifier(A.locator("#msgFlux .msg-appels").count() >= 1, "v1088 : appels qui se suivent non regroupés")
     # v1079 : sur téléphone, la discussion ouverte prend tout l’écran et la zone d’écriture reste visible
@@ -232,4 +239,4 @@ with sync_playwright() as p:
 srv.shutdown()
 if fautes:
     print("ÉCHEC essai_appels :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence ; 5 appels par heure au plus ; appels regroupés, zone d’écriture fixe avec 80 messages ; appel vocal décroché, micro ouvert au décroché ; Retour par étapes ; voix 16 kbit/s en paquets de 60 ms)")
+print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir la Messagerie, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence ; 5 appels par heure au plus ; appels regroupés, zone d’écriture fixe avec 80 messages ; appel vocal décroché, micro ouvert au décroché ; Retour par étapes ; voix 16 kbit/s en paquets de 60 ms ; bulle 💬)")

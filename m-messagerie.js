@@ -58,6 +58,9 @@
   function css() {
     if (document.getElementById("msgCss")) return;
     document.head.append(h("style", { id: "msgCss" }, `
+.msg-bulle{position:fixed;right:76px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:40;width:48px;height:48px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink,#fff);font-size:22px;display:grid;place-items:center;box-shadow:0 4px 14px #0003;cursor:pointer}
+.msg-bulle .n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--bad,#c62828);color:#fff;font:700 12px/20px system-ui,sans-serif}
+@media (min-width:768px){.msg-bulle{right:16px;bottom:128px}}
 .msg-wrap{display:grid;grid-template-columns:320px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:60vh;height:calc(100vh - 230px);max-height:760px}
 .msg-list{border-right:1px solid var(--line);overflow-y:auto}
 .msg-sec{padding:.6rem 1rem .2rem;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
@@ -172,7 +175,7 @@
     reglerRoles(p); S.horsLigne = 0;
     racine.replaceChildren(h("div", { class: "msg-wrap", id: "msgWrap" }, h("div", { class: "msg-list", id: "msgList" }), h("div", { class: "msg-chat", id: "msgChat" })));
     await charger();
-    dessinerListe(); chatVide(); abonner(); viderAttente(); ecouterAppels(); ecoutes();
+    dessinerListe(); chatVide(); abonner(); viderAttente(); ecouterAppels(); ecoutes(); bulle();
     chargerVie().then(majBandeau, () => { }); if (!S.vieMinute) S.vieMinute = setInterval(majBandeau, 60000);   /* v1071 */
     majReseau();
   }
@@ -1532,8 +1535,24 @@
       const p = typeof state !== "undefined" ? state.profil : null;
       if (!session || !p || p.type === "inconnu") return;
       css(); S.moi = session.user.id; reglerRoles(p);
-      await charger(); ecouterAppels();
+      await charger(); ecouterAppels(); abonner(); bulle();   /* v1093 : messages en direct partout, pour la bulle 💬 */
     } catch { }
+  }
+  /* v1093 : bouton flottant 💬 sur toutes les pages, avec le nombre de messages non lus ; un toucher ouvre la Messagerie.
+     Caché dans la Messagerie elle-même et pendant un appel. Rien n’est chargé en plus : il lit les compteurs déjà tenus. */
+  function bulle() {
+    if (!S.moi) return;
+    let b = document.getElementById("msgBulle");
+    if (!b) {
+      b = h("button", { type: "button", id: "msgBulle", class: "msg-bulle", title: "Messagerie", "aria-label": "Messagerie",
+        onclick: () => { try { if (typeof showTab === "function") showTab("messagerie"); else location.hash = "#messagerie"; } catch { } } }, "💬", h("span", { class: "n", hidden: true }));
+      document.body.append(b); setInterval(bulle, 1500);
+    }
+    const W = document.getElementById("msgWrap"), dansMsg = !!(W && W.offsetParent !== null) || (typeof currentTab !== "undefined" && currentTab === "messagerie");
+    b.hidden = dansMsg || !!document.getElementById("msgAppel");
+    const n = S.salons.reduce((t, s) => t + (S.sourdine.has(s.id) ? 0 : (S.nl[s.id] || 0)), 0), c = b.querySelector(".n");
+    c.hidden = !n; c.textContent = n > 99 ? "99+" : String(n);
+    b.setAttribute("aria-label", n ? "Messagerie : " + n + " message(s) non lu(s)" : "Messagerie");
   }
   window.MESSAGERIE = { ouvrir: rendre, veiller };
   window.__M_messagerie = 1;
