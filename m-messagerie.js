@@ -126,6 +126,11 @@
 .msg-appel .bts{position:absolute;bottom:2rem;display:flex;gap:1rem;z-index:2}
 .msg-appel .bts button{width:60px;height:60px;border-radius:50%;border:0;font-size:1.5rem;cursor:pointer;background:#ffffff33;color:#fff}
 .msg-appel .bts button.rouge{background:#d93025}.msg-appel .bts button.vert{background:#1e8e3e}.msg-appel .bts button.off{background:#fff;color:#0b1530}
+.msg-appel.plein .qui,.msg-appel.plein .av{display:none}
+.msg-appel .bts,.msg-appel .infos{transition:opacity .3s}
+.msg-appel.plein.calme .bts{opacity:0;pointer-events:none}
+.msg-appel .infos{position:absolute;top:1rem;left:1rem;right:calc(28vw + 2rem);z-index:2;text-shadow:0 1px 3px #000;display:none}
+.msg-appel.plein:not(.calme) .infos{display:block}
 @media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}.msg-wrap.ouvert{grid-template-rows:minmax(0,1fr);position:fixed;inset:0;z-index:70;height:100vh;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;background:var(--surface,#fff);padding-bottom:env(safe-area-inset-bottom)}}`));
   }
 
@@ -1003,7 +1008,10 @@
       video ? h("video", { class: "moi", id: "msgVidMoi", autoplay: true, playsinline: true, muted: true }) : null,
       h("div", { class: "av", id: "msgAppelAv" }, initiale(nomDe(qui))),
       h("div", { class: "qui" }, h("b", {}, nomDe(qui)), h("span", { id: "msgAppelEtat" }, titre), h("div", { id: "msgAppelSous", class: "text-sm" }, sous || ""), h("div", { id: "msgAppelReseau", class: "text-xs" }), h("div", { id: "msgAppelMo", class: "text-xs" })),
+      h("div", { class: "infos" }, h("b", {}, nomDe(qui)), h("div", { id: "msgAppelDuree", class: "text-sm" })),
       h("div", { class: "bts" }, boutons));
+    /* v1094 : en vidéo, dès que l’image de l’autre arrive, plein écran sans écritures ; un toucher les montre 4 s */
+    E.addEventListener("click", ev => { if (!E.classList.contains("plein") || ev.target.closest(".bts button")) return; E.classList.remove("calme"); clearTimeout(A.calmeT); A.calmeT = setTimeout(() => E.classList.add("calme"), 4000); });
     document.body.append(E);
     const m = document.getElementById("msgVidMoi"); if (m) m.muted = true;
     attacherFlux();
@@ -1015,6 +1023,17 @@
     const m = document.getElementById("msgVidMoi"); if (m && A.flux && m.srcObject !== A.flux) m.srcObject = A.flux;
     const l = document.getElementById("msgVidLoin"); if (l && A.loin && l.srcObject !== A.loin) { l.srcObject = A.loin; l.play && l.play().catch(() => { }); }
     const av = document.getElementById("msgAppelAv"); if (av) av.hidden = !!(A.video && A.loin && A.loin.getVideoTracks().length);
+    if (l && A.video && !l.dataset.ecoute) { l.dataset.ecoute = "1"; ["loadeddata", "playing", "resize"].forEach(e => l.addEventListener(e, pleinEcran)); }
+    pleinEcran();
+  }
+  function pleinEcran() {   /* v1094 */
+    const E = document.getElementById("msgAppel"), l = document.getElementById("msgVidLoin");
+    const t = A.loin && A.loin.getVideoTracks()[0], image = !!(E && A.video && A.debut && l && l.videoWidth > 0 && t && !t.muted && t.readyState === "live");
+    if (!E) return;
+    if (image && !E.classList.contains("plein")) { E.classList.add("plein"); clearTimeout(A.calmeT); A.calmeT = setTimeout(() => E.classList.add("calme"), 4000); }
+    else if (!image && E.classList.contains("plein")) E.classList.remove("plein", "calme");
+    if (t && !t.__ecoute) { t.__ecoute = 1; t.addEventListener("mute", pleinEcran); t.addEventListener("unmute", pleinEcran); }
+    const d = document.getElementById("msgAppelDuree"); if (d && A.debut) d.textContent = duree();
   }
   function boutonsEnCours() {
     const micro = h("button", { type: "button", title: "Couper le micro", "aria-label": "Micro", onclick: () => { const t = A.flux && A.flux.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; micro.classList.toggle("off", !t.enabled); micro.textContent = t.enabled ? "🎙️" : "🔇"; } }, "🎙️");
@@ -1038,7 +1057,7 @@
     pc.onconnectionstatechange = () => {
       const c = pc.connectionState;
       if (c === "connected") {
-        if (!A.debut) { A.debut = Date.now(); A.minuterie = setInterval(() => etat("En communication", duree()), 1000); }
+        if (!A.debut) { A.debut = Date.now(); A.minuterie = setInterval(() => { etat("En communication", duree()); const d = document.getElementById("msgAppelDuree"); if (d) d.textContent = duree(); }, 1000); pleinEcran(); }
         if (!A.qualite) { A.qualite = setInterval(mesurer, 4000); A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); prioriteVoix(); if (A.video) { try { if (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || "")) regler(1); else appliquer(); } catch { } } }
         etat("En communication", duree());
       }
@@ -1137,6 +1156,7 @@
   async function appeler(s, video) {
     if (A.id) return bad("Appel en cours", "Raccrochez d’abord l’appel en cours.");
     debloquerTonalite();   /* v1089 : pendant le toucher, avant toute attente */
+    serveursIce().catch(() => { });   /* v1094 : relais demandé pendant que ça sonne */
     { const ic = await appelsCoupes(); if (ic.coupe) return bad("Appels suspendus", ic.motif || "L’administration a suspendu les appels pour le moment. Écrivez plutôt un message."); }   /* v1085 */
     /* v1086 : contre l’insistance, au plus 5 appels par heure dans une même discussion (le serveur le vérifie aussi, SQL 354) */
     { const k = "gstf-appels-" + s.id, l = (() => { try { return JSON.parse(localStorage.getItem(k) || "[]").filter(x => x > Date.now() - 36e5); } catch { return []; } })();
@@ -1174,7 +1194,9 @@
   async function accepteRecu(p) {
     tonalite(false);   /* v1083 */
     if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie); appelFin(A.salon && A.salon.id, A.id);
+    const ice = serveursIce().catch(() => STUN);   /* v1094 : en même temps que le micro (déjà prêt d’ordinaire : demandé pendant la sonnerie) */
     if (!A.flux) { try { A.flux = await media(false); } catch (e) { raccrocher(true, "erreur"); return bad("Micro refusé", "Autorisez le micro pour ce site, puis rappelez."); } }   /* v1089 */
+    await ice;
     etat("Connexion…"); ecran("Connexion…", "", boutonsEnCours(), A.video);
     const pc = await preparerPc();
     const o = sdpEco(await pc.createOffer()); await pc.setLocalDescription(o);
@@ -1185,6 +1207,7 @@
     if (A.id && A.id !== p.id) return;                         /* déjà en ligne : la sonnerie suivante sera ignorée */
     if (A.entrant && A.entrant.id === p.id) return;           /* même appel : déjà affiché */
     A.entrant = p; A.entrantT = Date.now();
+    serveursIce().catch(() => { });   /* v1094 : relais demandé pendant la sonnerie, prêt au décroché */
     const s = S.salons.find(x => x.id === p.salon);
     ecran("📞 " + (p.video ? "Appel vidéo" : "Appel vocal"), "", [
       h("button", { type: "button", class: "rouge", title: "Refuser", "aria-label": "Refuser", onclick: () => refuser(p) }, "✆"),
@@ -1206,9 +1229,11 @@
     Object.assign(A, { id: p.id, salon: S.salons.find(x => x.id === p.salon) || { id: p.salon, kind: "prive" }, video: !!video, role: "appele", debut: 0, file: [], loin: null });
     A.entrant = null;
     ecran("Connexion…", "", [], A.video);
+    /* v1094 : caméra/micro et canal d’appel en même temps (avant : l’un après l’autre) */
+    const canal = rejoindre(p.salon);
     try { A.flux = await media(A.video); } catch { fermerEcran(); A.id = null; return bad("Micro ou caméra refusés", "Autorisez le micro (et la caméra) pour ce site, puis réessayez."); }
     ecran("Connexion…", "", boutonsEnCours(), A.video);
-    if (!(await rejoindre(p.salon))) { raccrocher(false); return bad("Appel impossible", "Le canal d’appel est fermé."); }
+    if (!(await canal)) { raccrocher(false); return bad("Appel impossible", "Le canal d’appel est fermé."); }
     signal("accepte", { video: A.video });
   }
   async function offreRecue(p) {
