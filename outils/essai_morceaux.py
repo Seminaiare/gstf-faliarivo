@@ -49,7 +49,9 @@ if not re.search(r'[\w$]+&&setTimeout\(\(\)=>\{try\{chargerMorceau\("membre"\)\}
 
 # 3. rien ne s’exécute au chargement
 for l in MEMBRE.split("\n/*-*/") + VISITEUR.split("\n/*-*/"):
-    l = l.split("*/\n", 1)[1] if l.startswith("/* GSTF") else l
+    l = l.split("*/", 1)[1].lstrip("\n") if l.startswith("/* GSTF") else l   # v1097 : l’en-tête peut être suivi directement d’un /*-*/
+    if not l.strip():
+        continue
     l = re.sub(r"\nwindow\.__M_(membre|visiteur)=1;\n", "", l)
     if not re.match(r"(async function |function |const |let )", l) or re.match(r"(const|let) [\w$]+=\((\(\)|function|async)", l):
         pb.append("m-membre.js ou m-visiteur.js exécute quelque chose en se chargeant : " + l[:80])
