@@ -1062,15 +1062,32 @@
     pc.onconnectionstatechange = () => {
       const c = pc.connectionState;
       if (c === "connected") {
+        if (A.perdu) { A.perdu = 0; clearTimeout(A.tRelance); clearTimeout(A.tAbandon); }
         if (!A.debut) { A.debut = Date.now(); A.minuterie = setInterval(() => { etat("En communication", duree()); const d = document.getElementById("msgAppelDuree"); if (d) d.textContent = duree(); }, 1000); pleinEcran(); }
         if (!A.qualite) { A.qualite = setInterval(mesurer, 4000); A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); prioriteVoix(); if (A.video) { try { if (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || "")) regler(1); else appliquer(); } catch { } } }
         etat("En communication", duree());
       }
-      else if (c === "failed") { etat("Connexion impossible", "Le réseau ne permet pas l’appel (relais nécessaire)."); setTimeout(() => raccrocher(true, "echec"), 2500); }
-      else if (c === "disconnected") etat("Connexion instable…");
+      else if (c === "failed" || c === "disconnected") {
+        /* v1101 : la 4G coupe ou le téléphone passe au Wi-Fi : l’appel se reconnecte tout seul (nouvelle négociation, « ICE restart »)
+           au lieu de tomber. Abandon seulement après 20 secondes sans retour (avant : raccroché 2,5 s après l’échec). */
+        if (!A.debut) { if (c === "failed") { etat("Connexion impossible", "Le réseau ne permet pas l’appel (relais nécessaire)."); setTimeout(() => raccrocher(true, "echec"), 2500); } return; }
+        etat("Reconnexion…", "Le réseau a changé : l’appel reprend tout seul.");
+        if (!A.perdu) A.perdu = Date.now();
+        clearTimeout(A.tRelance); A.tRelance = setTimeout(() => relancer(pc), c === "failed" ? 0 : 2500);
+        clearTimeout(A.tAbandon); A.tAbandon = setTimeout(() => { if (A.pc === pc && pc.connectionState !== "connected") { etat("Appel coupé", "Le réseau n’est pas revenu."); raccrocher(true, "echec"); } }, 20000);
+      }
     };
     return pc;
   }
+  /* v1101 : seul l’appelant relance la négociation (sinon les deux offres se croisent) ; l’appelé répond comme au début */
+  async function relancer(pc, force) {
+    if (A.pc !== pc || (!force && pc.connectionState === "connected") || pc.signalingState !== "stable" || A.role !== "appelant") return;
+    try { pc.restartIce && pc.restartIce(); const o = sdpEco(await pc.createOffer({ iceRestart: true })); await pc.setLocalDescription(o); signal("offre", { sdp: pc.localDescription.toJSON ? pc.localDescription.toJSON() : pc.localDescription, relance: 1 }); } catch { }
+    clearTimeout(A.tRelance); A.tRelance = setTimeout(() => relancer(pc), 6000);   // pas de réponse : on réessaie
+  }
+  /* le téléphone change de réseau (Wi-Fi ↔ données mobiles) : relance tout de suite, sans attendre la coupure */
+  try { navigator.connection && navigator.connection.addEventListener("change", () => { if (A.pc && A.debut && A.role === "appelant") { const pc = A.pc; setTimeout(() => relancer(pc, true), 800); } }); } catch { }
+  addEventListener("online", () => { if (A.pc && A.debut && A.role === "appelant" && A.pc.connectionState !== "connected") relancer(A.pc); });
   /* v1072 : réseau faible (0 normal, 1 image réduite, 2 vidéo coupée) ; v1080 : en économie, 0 = petite image (240 lignes,
      15 images/s, 120 kbit/s), 1 = très petite (160 lignes, 8 images/s, 60 kbit/s) ; l’image n’est pas envoyée si l’autre ne la
      regarde pas (A.cache) ou si le budget est atteint. */
@@ -1092,16 +1109,20 @@
   }
   async function mesurer() {
     if (!A.pc) return;
-    let debit = 0, perte = 0, oct = 0, vid = 0;
+    let debit = 0, perte = 0, oct = 0, vid = 0, env = 0, rec = 0;
     try {
-      (await A.pc.getStats()).forEach(r => {
+      const st = await A.pc.getStats();
+      st.forEach(r => {
+        /* v1101 : la paire de connexion choisie passe-t-elle par le relais ? (mesure réelle, notée en fin d’appel) */
+        if (r.type === "candidate-pair" && r.nominated && r.state === "succeeded") { const l = st.get(r.localCandidateId), d = st.get(r.remoteCandidateId); if ((l && l.candidateType === "relay") || (d && d.candidateType === "relay")) A.parRelais = true; }
+        if (r.type === "transport") { env += r.bytesSent || 0; rec += r.bytesReceived || 0; }
         if (r.type === "candidate-pair" && r.nominated && r.state === "succeeded" && r.availableOutgoingBitrate) debit = r.availableOutgoingBitrate;
         if (r.type === "remote-inbound-rtp" && r.kind === "video" && typeof r.fractionLost === "number") perte = Math.max(perte, r.fractionLost);
         if (r.type === "transport") oct += (r.bytesSent || 0) + (r.bytesReceived || 0);   /* v1080 : ce que ce téléphone paie (envoi + réception) */
         if (r.kind === "video" && (r.type === "outbound-rtp" || r.type === "inbound-rtp")) vid += (r.bytesSent || 0) + (r.bytesReceived || 0);
       });
     } catch { return; }
-    if (oct) { A.octets = oct; const z = document.getElementById("msgAppelMo"); if (z) z.textContent = "📶 " + mo(oct) + (A.video && ecoAppel() && !A.budgetAtteint ? " · vidéo " + mo(vid) + " sur " + BUDGET_MO + " Mo" : ""); }
+    if (oct) { A.octets = oct; A.env = env; A.rec = rec; const z = document.getElementById("msgAppelMo"); if (z) z.textContent = "📶 " + mo(oct) + (A.video && ecoAppel() && !A.budgetAtteint ? " · vidéo " + mo(vid) + " sur " + BUDGET_MO + " Mo" : ""); }
     if (A.video && ecoAppel() && !A.budgetAtteint && vid > BUDGET_MO * 1048576) { A.budgetAtteint = true; signal("voir", { on: false }); regler(2, true); }
     if (!A.video || A.budgetAtteint) return;
     const n = A.niveau || 0;
@@ -1109,7 +1130,7 @@
     else if ((debit && debit < 400000) || perte > 0.08) { A.bons = 0; if (n < 1) regler(1); }
     else if ((!debit || debit > 700000) && perte < 0.03) { A.bons = (A.bons || 0) + 1; if (A.bons >= 3 && n > 0) { A.bons = 0; regler(n - 1); } }
   }
-  window.__APPEL_RESEAU = { regler, mesurer, eco: v => { if (!!v !== moiEco()) ecoBasculer(); return A.moiEco; }, sdpEco };
+  window.__APPEL_RESEAU = { regler, mesurer, relancer, eco: v => { if (!!v !== moiEco()) ecoBasculer(); return A.moiEco; }, sdpEco };
   const duree = () => { const s = Math.round((Date.now() - (A.debut || Date.now())) / 1000); return Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s"; };
   function signal(ev, p) { try { A.canal && A.canal.send({ type: "broadcast", event: ev, payload: Object.assign({ id: A.id, de: S.moi }, p || {}) }); } catch { } }
   function rejoindre(salonId) {
@@ -1249,18 +1270,27 @@
   }
   /* v1078 : arrête la vraie sonnerie de l’application Android 2.0 (décroché, refusé, annulé, sans réponse) */
   function appelFin(salon, id) { try { salon && id && sb.functions.invoke("inviter", { body: { action: "appel_fin", salon, id } }).catch(() => { }); } catch { } }
+  /* v1101 (SQL 355) : la vraie consommation, mesurée par le téléphone (nombres seulement, aucun contenu) ; sans la table, rien ne se passe */
+  function noterMesure(m) {
+    try {
+      if (!m || m.duree_s < 5 || !(m.envoye_o + m.recu_o)) return;
+      const c = navigator.connection || {}, reseau = c.type === "wifi" ? "wifi" : c.type === "cellular" ? "mobile" : "inconnu";
+      sb.from("appels_mesures").insert(Object.assign({}, m, { duree_s: Math.min(36000, m.duree_s), reseau, version: typeof VERSION_SITE === "number" ? VERSION_SITE : null })).then(() => { }, () => { });
+    } catch { }
+  }
   function raccrocher(prevenir, motif) {
     if (!A.id) { fermerEcran(); return; }
     if (A.role === "appelant" && !A.debut && !A.accepte && A.salon) appelFin(A.salon.id, A.id);
     if (prevenir) { signal("raccroche", {}); if (A.canalSonne && A.role === "appelant" && !A.debut) { try { A.canalSonne.send({ type: "broadcast", event: "annule", payload: { id: A.id, de: S.moi } }); } catch { } } }
     const fut = A.debut ? duree() : "", salon = A.salon, appelant = A.role === "appelant", video = A.video, octets = A.octets || 0;
+    noterMesure({ video: !!video, duree_s: A.debut ? Math.round((Date.now() - A.debut) / 1000) : 0, envoye_o: A.env || 0, recu_o: A.rec || 0, relais: !!A.parRelais });
     if (octets) { try { const m = new Date().toISOString().slice(0, 7), t = JSON.parse(localStorage.getItem(MOIS_CLE) || "{}"), o = (t.m === m ? t.o : 0) + octets; localStorage.setItem(MOIS_CLE, JSON.stringify({ m, o })); toast("📶 Appel : " + mo(octets), "Ce mois-ci : " + mo(o) + " d’appels sur ce téléphone."); } catch { } }
     finSonnerie(); clearInterval(A.minuterie); clearInterval(A.qualite);
     try { A.pc && A.pc.close(); } catch { }
     try { A.flux && A.flux.getTracks().forEach(t => t.stop()); } catch { }
     const c1 = A.canal, c2 = A.canalSonne;
     setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } }, 800);
-    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false });
+    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false, parRelais: false, env: 0, rec: 0, perdu: 0 }); clearTimeout(A.tRelance); clearTimeout(A.tAbandon);
     setTimeout(fermerEcran, motif === "fini" || motif === "echec" ? 1200 : 0);
     /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */
     if (appelant && salon && motif !== "erreur") {

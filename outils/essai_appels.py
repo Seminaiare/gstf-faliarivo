@@ -38,6 +38,7 @@ Q.prototype.run = function () {
     const m = Object.assign({ id: 100 + window.__envoyes.length, user_id: D.moi, fichier: null, supprime: false, cree_le: new Date().toISOString() }, this.ligne);
     window.__envoyes.push(m); return { data: [m], error: null };
   }
+  if (this.t === "appels_mesures" && this.op === "insert") { (window.__mesures = window.__mesures || []).push(this.ligne); return { data: null, error: null }; }   // v1101
   if (this.t === "interrupteurs") return { data: window.__INTER || [], error: null };   // v1083
   if (this.t === "msg_salons") return { data: D.salons, error: null };
   if (this.t === "msg_membres") return { data: D.membres, error: null };
@@ -157,6 +158,12 @@ with sync_playwright() as p:
         A.evaluate("window.__APPEL_RESEAU.eco(false)"); A.evaluate("window.__APPEL_RESEAU.regler(0)"); A.wait_for_timeout(800)
         verifier(cap(A)[0] == 0 and cap(B)[0] == 0, f"v1080 : la vidéo normale ne revient pas en Wi-Fi ({cap(A)}, {cap(B)})")
         B.evaluate("window.__APPEL.id && document.dispatchEvent(new Event('visibilitychange'))")
+        # v1101 : reconnexion après changement de réseau (nouvelle négociation, « ICE restart ») sans couper l’appel
+        u1 = A.evaluate("(window.__APPEL.pc.localDescription.sdp.match(/a=ice-ufrag:(\\S+)/)||[])[1]")
+        A.evaluate("window.__APPEL_RESEAU.relancer(window.__APPEL.pc, true)"); A.wait_for_timeout(3000)
+        u2 = A.evaluate("(window.__APPEL.pc.localDescription.sdp.match(/a=ice-ufrag:(\\S+)/)||[])[1]")
+        verifier(u1 and u2 and u1 != u2 and A.evaluate("window.__APPEL.pc.connectionState") == "connected" and B.evaluate("window.__APPEL.pc.connectionState") == "connected", f"v1101 : reconnexion (ICE restart) ratée ({u1} → {u2})")
+        A.click("#msgVidLoin"); A.wait_for_timeout(300)   # un toucher sur l’image montre de nouveau les boutons
         A.click("#msgAppel button[aria-label='Micro']")
         verifier(A.evaluate("window.__APPEL.flux.getAudioTracks()[0].enabled") is False, "couper le micro ne coupe pas la piste")
         A.click("#msgAppel button[aria-label='Raccrocher']"); A.wait_for_timeout(1800)
@@ -164,6 +171,8 @@ with sync_playwright() as p:
         verifier(A.locator("#msgAppel").count() == 0, "l’écran d’appel reste ouvert chez l’appelant")
         tr = A.evaluate("window.__envoyes.map(m => m.texte)")
         verifier(any(t.startswith("🎥 Appel vidéo · ") and " min " in t for t in tr), f"trace de l’appel absente ({tr})")
+        ms = A.evaluate("window.__mesures||[]")
+        verifier(ms and ms[-1].get("video") is True and ms[-1].get("duree_s", 0) >= 5 and ms[-1].get("envoye_o", 0) > 0 and ms[-1].get("recu_o", 0) > 0 and "relais" in ms[-1], f"v1101 : mesure de fin d’appel absente ou incomplète ({ms})")
 
     # 2. appel vocal refusé
     A.wait_for_timeout(500)
