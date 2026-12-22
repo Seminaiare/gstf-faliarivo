@@ -232,6 +232,21 @@ try:
 except Exception as e:
     erreurs.append(f"contrôle des numéros de nouveautes.js impossible ({e})")
 
+# 12. (v1098) nouveautes-recentes.js (lu par « Quoi de neuf ? ») = exactement le début de nouveautes.js :
+#     sinon quelqu’un a modifié nouveautes.js sans relancer outils/numeroter.py, et la liste affichée serait périmée.
+try:
+    import subprocess as _sp12
+    _js12 = ("const fs=require('fs');const c=fs.readFileSync(process.argv[1],'utf8'),r=fs.readFileSync(process.argv[2],'utf8');"
+             "eval(c+';globalThis.T=nouveautesTout');eval(r+';globalThis.R=nouveautesRecentes;globalThis.N=NOUVEAUTES_TOTAL');"
+             "const t=T(),x=R();process.stdout.write(JSON.stringify(t.slice(0,x.length))===JSON.stringify(x)&&N===t.length&&x.length>=Math.min(30,t.length)?'ok':'diff')")
+    _r12 = _sp12.run(["node", "-e", _js12, os.path.join(RACINE, "nouveautes.js"), os.path.join(RACINE, "nouveautes-recentes.js")], capture_output=True, text=True)
+    if _r12.stdout == "ok":
+        bons.append("nouveautes-recentes.js : identique au début de nouveautes.js")
+    else:
+        erreurs.append("nouveautes-recentes.js ne correspond plus à nouveautes.js : relancer python3 outils/numeroter.py <version> . " + _r12.stderr[-200:])
+except Exception as e:
+    erreurs.append(f"contrôle de nouveautes-recentes.js impossible ({e})")
+
 # 11. (v1082) pas de chiffre de consommation non mesuré : un débit ou une consommation (« 0,15 Mo par minute »,
 #     « 40 % de données en moins ») donné aux utilisateurs doit porter le mot « mesuré » tout près (même phrase).
 #     Contrôlé dans l'Aide, la messagerie et les nouveautés à partir de la v1082 (les anciennes restent l'histoire).

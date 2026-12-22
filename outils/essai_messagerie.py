@@ -220,10 +220,10 @@ with sync_playwright() as p:
     fi = pg.evaluate("window.__fichiers")
     grand = [v for k, v in fi.items() if not k.endswith("-v.jpg")]
     vign = [v for k, v in fi.items() if k.endswith("-v.jpg")]
-    verifier(grand and grand[0]["type"] == "image/jpeg" and max(grand[0]["l"], grand[0]["h"]) == 1600, f"photo : non réduite à 1 600 px ({grand})")
+    verifier(grand and grand[0]["type"] == "image/webp" and max(grand[0]["l"], grand[0]["h"]) == 1600, f"photo : non réduite à 1 600 px ({grand})")
     verifier(vign and max(vign[0]["l"], vign[0]["h"]) == 320, f"photo : vignette absente ou mauvaise ({vign})")
     env = pg.evaluate("window.__envoyes.filter(m=>m.fichier).map(m=>m.fichier)")
-    verifier(env and env[-1].get("vignette", "").endswith("-v.jpg") and env[-1]["type"] == "image/jpeg", f"photo : message sans vignette ({env})")
+    verifier(env and env[-1].get("vignette", "").endswith("-v.jpg") and env[-1]["type"] == "image/webp" and env[-1]["chemin"].endswith(".webp"), f"photo : message sans vignette ({env})")
     verifier(pg.locator("#msgFlux img.vign").count() == 1, "photo : vignette non affichée")
     n_env = len(pg.evaluate("window.__envoyes"))
 

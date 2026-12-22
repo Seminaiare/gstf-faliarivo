@@ -819,12 +819,14 @@
   }
 
   /* Photo réduite sur le téléphone (1 600 px au plus, JPEG) et vignette de 320 px : moins de données pour tous. */
-  async function reduire(f, px, q) {
+  async function reduire(f, px, q, webp) {
     const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(f); });
     try {
       const k = Math.min(1, px / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
       const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
       const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      /* v1098 : WebP quand le téléphone sait le fabriquer (même netteté, fichier plus petit) ; sinon JPEG comme avant */
+      if (webp) { const w = await new Promise(ok => c.toBlob(b => ok(b), "image/webp", q - .08)); if (w && w.type === "image/webp") return w; }
       return await new Promise(ok => c.toBlob(b => ok(b), "image/jpeg", q));
     } finally { URL.revokeObjectURL(img.src); }
   }
@@ -833,14 +835,17 @@
     if (navigator.onLine === false) return bad("Pas de réseau", "Les fichiers partent seulement avec une connexion. Les messages écrits, eux, attendent le réseau.");
     let type = String(f.type || "").split(";")[0], nom = voixFlag ? "Message vocal" : String(f.name || "fichier").slice(0, 80), vign = null;
     if (!TYPES.includes(type)) return bad("Fichier refusé", "Types admis : photos, PDF, Word, sons.");
+    const f0 = f;
     if (/^image\/(jpeg|png|webp)$/.test(type)) {
-      try { const g = await reduire(f, moiEco() ? 1280 : PHOTO_PX, moiEco() ? .72 : .8);   /* v1080 : sur les données mobiles, photo envoyée plus légère (environ 40 % de moins) */ if (g && g.size < f.size) { f = g; type = "image/jpeg"; nom = nom.replace(/\.[a-z0-9]+$/i, "") + ".jpg"; } vign = await reduire(f, VIGN_PX, .6); } catch { vign = null; }
+      try { const g = await reduire(f, moiEco() ? 1280 : PHOTO_PX, moiEco() ? .72 : .8, true);   /* v1080 : sur les données mobiles, photo envoyée plus légère (environ 40 % de moins) */ if (g && g.size < f.size) { f = g; type = g.type === "image/webp" ? "image/webp" : "image/jpeg"; nom = nom.replace(/\.[a-z0-9]+$/i, "") + (type === "image/webp" ? ".webp" : ".jpg"); } vign = await reduire(f, VIGN_PX, .6); } catch { vign = null; }
     }
     if (f.size > MAX) return bad("Fichier trop gros", "5 Mo au maximum.");
     const base = S.cur.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
-    const ext = type === "image/jpeg" ? "jpg" : (String(f.name || "").split(".").pop() || type.split("/")[1] || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 5).toLowerCase();
-    const chemin = base + "." + ext, cv = vign ? base + "-v.jpg" : null;
-    const up = await sb.storage.from("messagerie").upload(chemin, f, { contentType: type });
+    const ext = type === "image/jpeg" ? "jpg" : type === "image/webp" ? "webp" : (String(f.name || "").split(".").pop() || type.split("/")[1] || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 5).toLowerCase();
+    let chemin = base + "." + ext; const cv = vign ? base + "-v.jpg" : null;
+    let up = await sb.storage.from("messagerie").upload(chemin, f, { contentType: type });
+    /* v1098 : si l’espace des fichiers refuse le WebP, la photo repart aussitôt en JPEG */
+    if (up.error && type === "image/webp" && f0) { try { const j = await reduire(f0, moiEco() ? 1280 : PHOTO_PX, moiEco() ? .72 : .8); if (j) { f = j; type = "image/jpeg"; chemin = base + ".jpg"; nom = nom.replace(/\.webp$/i, ".jpg"); up = await sb.storage.from("messagerie").upload(chemin, f, { contentType: type }); } } catch {} }
     if (up.error) return bad("Fichier non envoyé", /quota|row-level|policy/i.test(String(up.error.message || "")) ? "L’espace des fichiers de la messagerie est plein pour le moment : les messages écrits continuent." : up.error);
     if (cv) { const v = await sb.storage.from("messagerie").upload(cv, vign, { contentType: "image/jpeg" }); if (v.error) vign = null; }
     const ok = await poster(Object.assign({ chemin, nom, type, taille: f.size }, vign ? { vignette: cv } : {}));
