@@ -157,8 +157,14 @@ with sync_playwright() as p:
     verifier(pers == ["Master UN"], f"recherche « master » : {pers}")
     pg.fill(".msg-cherche", ""); pg.wait_for_timeout(100)
 
+    # v1101 : partage reçu d’une autre application → bandeau « Choisissez la discussion », puis texte déjà écrit
+    pg.evaluate("localStorage.setItem('gstf-partage', JSON.stringify({t:'https://www.facebook.com/share/essai', le:Date.now()}))")
+    pg.fill(".msg-cherche", "x"); pg.wait_for_timeout(100); pg.fill(".msg-cherche", ""); pg.wait_for_timeout(100)
+    verifier(pg.locator("#msgPartage").count() == 1 and "facebook.com/share/essai" in pg.inner_text("#msgPartage"), "v1101 : bandeau du partage reçu absent")
     # 3. Ouvrir le Général
     pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(300)
+    verifier(pg.input_value("#msgTxt") == "https://www.facebook.com/share/essai" and pg.evaluate("localStorage.getItem('gstf-partage')") is None, "v1101 : texte partagé absent du champ (ou gardé après usage)")
+    pg.fill("#msgTxt", "")
     f = pg.inner_text("#msgFlux")
     verifier("Bienvenue à tous" in f, "Général : message absent")
     verifier("effacé après 90 jours" in f, "fichier expiré : mention absente")

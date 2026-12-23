@@ -91,6 +91,7 @@
 .msg-b.attente{opacity:.65}.msg-b .vign{cursor:zoom-in}
 .msg-cherche{margin:.3rem 1rem .4rem;width:calc(100% - 2rem);border:1px solid var(--line);border-radius:14px;padding:.3rem .7rem;font:inherit;background:transparent;color:var(--ink)}
 .msg-hl{padding:.3rem 1rem;font-size:.8rem;background:var(--accent-soft);color:var(--ink)}
+.msg-partage{display:grid;gap:.25rem;margin:.5rem .75rem;padding:.6rem .8rem;border:1px solid var(--accent);border-radius:12px;background:var(--accent-soft);color:var(--ink)}.msg-partage small{overflow-wrap:anywhere;opacity:.85}.msg-partage .btn{justify-self:start}
 .vie-bandeau{display:block;width:100%;text-align:left;margin:.3rem 0;padding:.45rem 1rem;font-size:.85rem;background:var(--accent-soft);color:var(--ink);border:0;border-left:3px solid var(--gold)}
 .vie-boutons{display:flex;flex-wrap:nowrap;gap:.25rem;padding:.3rem 1rem 0}.vie-boutons .btn{flex:1 1 0;min-width:0;padding:.25rem .3rem;font-size:.78rem;white-space:nowrap;justify-content:center}
 .vie{padding:.8rem 1rem;display:flex;flex-direction:column;gap:.6rem}
@@ -263,13 +264,20 @@
       h("div", {}, h("b", {}, titreDe(s)), h("small", {}, apercu(s))),
       n ? h("span", { class: "msg-n" }, n > 99 ? "99+" : n) : null);
   }
+  /* v1101 : partage reçu d’une autre application (Facebook, WhatsApp, Chrome…) : on choisit la discussion, le texte y est déjà écrit */
+  function partage() { try { const p = JSON.parse(localStorage.getItem("gstf-partage") || "null"); if (p && p.t && Date.now() - p.le < 18e5) return p.t; localStorage.removeItem("gstf-partage"); } catch { } return ""; }
+  function bandeauPartage() {
+    const t = partage(); if (!t) return null;
+    return h("div", { class: "msg-partage", id: "msgPartage" }, h("b", {}, "📤 Choisissez la discussion où envoyer :"), h("small", {}, t.length > 140 ? t.slice(0, 140) + "…" : t),
+      h("button", { type: "button", class: "btn btn-sm", onclick: () => { try { localStorage.removeItem("gstf-partage"); } catch { } dessinerListe(); } }, "✕ Annuler"));
+  }
   function dessinerListe() {
     const L = document.getElementById("msgList"); if (!L) return;
     const cherche = champCherche(dessinerListe);
     const sec = (t, bouton) => h("div", { class: "msg-sec" }, h("span", {}, t), bouton || null);
     const notif = h("div", { class: "notif-zone px-4 pt-2 text-sm" });
     setTimeout(() => { try { if (typeof majBoutonsNotif === "function") majBoutonsNotif(); } catch { } }, 0);
-    L.replaceChildren(S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : notif, bandeauVie(),
+    L.replaceChildren(S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : notif, bandeauPartage(), bandeauVie(),
       h("div", { class: "vie-boutons" }, h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauOffices }, "⛪ Offices"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: () => panneauServices(0) }, "🧹 Services"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauResume }, "🌙 Résumé")),
       sec("Salons", h("span", {}, (S.ens || S.admin) ? h("button", { type: "button", class: "btn btn-sm", title: "Demandes de permission", "aria-label": "Demandes de permission", onclick: panneauPermissions }, "📋") : null,
         h("button", { type: "button", class: "btn btn-sm", title: "Chercher dans les messages", "aria-label": "Chercher dans les messages", onclick: panneauRecherche }, "🔎"),
@@ -348,6 +356,8 @@
       h("div", { class: "msg-flux", id: "msgFlux" }, h("p", { class: "msg-vide" }, "Chargement…")),
       h("div", { class: "msg-bar", id: "msgBar", hidden: true }),
       peutEcrire ? formulaire() : h("p", { class: "msg-vide" }, "Salon réservé à l’administration."));
+    { const t = peutEcrire && partage(), ta = document.getElementById("msgTxt");   // v1101 : texte partagé, prêt à envoyer (on peut le modifier)
+      if (t && ta) { ta.value = t; try { localStorage.removeItem("gstf-partage"); } catch { } ta.dispatchEvent(new Event("input")); setTimeout(() => ta.focus(), 50); } }
     const { data, error } = await sb.from("msg_messages").select("*").eq("salon_id", s.id).order("cree_le", { ascending: false }).limit(100);
     if (error && !coupure(error)) return bad("Messages non chargés", error);
     S.msgs = error ? (((lireCache() || {}).msgs || {})[s.id] || []).slice() : (data || []).reverse(); S.nl[s.id] = 0;
