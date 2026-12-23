@@ -468,6 +468,16 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_appels.py .
 
+      - name: Notifications (v1104, chaque sorte a son image et ouvre la bonne page)
+        id: notifications
+        continue-on-error: true
+        run: python3 outils/essai_notifications.py .
+
+      - name: Aide légère (v1103, une fois par jour, jamais en économie de données)
+        id: aidelegere
+        continue-on-error: true
+        run: python3 outils/essai_aide_legere.py .
+
       - name: Vie du Séminaire (silence pendant les offices, tours de service, résumé du soir)
         id: vie
         continue-on-error: true
