@@ -58,6 +58,7 @@
   function css() {
     if (document.getElementById("msgCss")) return;
     document.head.append(h("style", { id: "msgCss" }, `
+body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-bulle{position:fixed;right:76px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:40;width:48px;height:48px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink,#fff);font-size:22px;display:grid;place-items:center;box-shadow:0 4px 14px #0003;cursor:pointer}
 .msg-bulle .n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--bad,#c62828);color:#fff;font:700 12px/20px system-ui,sans-serif}
 @media (min-width:768px){.msg-bulle{right:16px;bottom:128px}}
@@ -1590,6 +1591,7 @@
     }
     const W = document.getElementById("msgWrap"), dansMsg = !!(W && W.offsetParent !== null) || (typeof currentTab !== "undefined" && currentTab === "messagerie");
     b.hidden = dansMsg || !!document.getElementById("msgAppel");
+    document.body.classList.toggle("avec-bulle", !b.hidden);   // v1102 : place en bas de page pour que la bulle ne cache rien
     const n = S.salons.reduce((t, s) => t + (S.sourdine.has(s.id) ? 0 : (S.nl[s.id] || 0)), 0), c = b.querySelector(".n");
     c.hidden = !n; c.textContent = n > 99 ? "99+" : String(n);
     b.setAttribute("aria-label", n ? "Messagerie : " + n + " message(s) non lu(s)" : "Messagerie");

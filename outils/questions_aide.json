@@ -8457,6 +8457,30 @@
     "Mon téléphone ne sonne pas pour les appels GSTF (batterie, Tecno, Infinix, Xiaomi)"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "comment partager un lien facebook dans GSTF ?",
+   "attendu": [
+    "Partager vers GSTF un lien ou un texte (depuis Facebook, WhatsApp, Chrome…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "je veux envoyer un lien youtube dans la messagerie depuis youtube",
+   "attendu": [
+    "Partager vers GSTF un lien ou un texte (depuis Facebook, WhatsApp, Chrome…)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "GSTF n'apparaît pas quand je touche Partager",
+   "attendu": [
+    "Partager vers GSTF un lien ou un texte (depuis Facebook, WhatsApp, Chrome…)"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
