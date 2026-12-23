@@ -104,6 +104,16 @@ with sync_playwright() as p:
     A.click(".msg-it:has-text('Général')"); A.wait_for_timeout(200)
     verifier(A.locator("#msgAppelVoix").count() == 0, "salon Général : bouton d’appel affiché")
 
+    # v1105 : sonnerie au choix
+    A.click("#msgSon"); A.wait_for_timeout(200)
+    verifier(A.locator("[data-son]").count() == 6 and A.get_attribute("[data-son=classique]", "aria-pressed") == "true", "v1105 : panneau des sonneries incomplet")
+    for k in ("telephone", "cloches", "douce", "montante", "vibreur"): A.click(f"[data-son={k}]")
+    verifier(A.evaluate("localStorage.getItem('gstf-sonnerie')") == "vibreur" and A.locator("[data-son][aria-pressed=true]").count() == 1, "v1105 : choix de la sonnerie non gardé")
+    A.evaluate("localStorage.setItem('gstf-sonnerie','cloches')")   # même navigateur : vaut aussi pour B, l’appelé
+    A.set_viewport_size({"width": 390, "height": 800}); A.wait_for_timeout(200)
+    if os.environ.get("CAPTURE_SON"): A.screenshot(path=os.environ["CAPTURE_SON"])
+    A.click(".msg-retour"); A.wait_for_timeout(200); A.set_viewport_size({"width": 1280, "height": 720}); A.wait_for_timeout(200)
+
     # 1. appel vidéo
     A.click(".msg-it:has-text('Père Professeur') >> nth=0"); A.wait_for_timeout(300)
     verifier(A.locator("#msgAppelVideo").count() == 1, "discussion privée : bouton 🎥 absent")
@@ -113,6 +123,7 @@ with sync_playwright() as p:
     verifier(A.evaluate("!!(window.__APPEL.tonA && !window.__APPEL.tonA.paused && !window.__APPEL.tonA.muted)"), "v1089 : la tonalité d’attente ne joue pas chez l’appelant")
     try: B.wait_for_selector("#msgAppel button[aria-label='Décrocher en vidéo']", timeout=8000)
     except Exception: fautes.append("la sonnerie n’arrive pas chez l’appelé")
+    verifier(B.evaluate("window.__APPEL.sonJoue") == "cloches", "v1105 : la sonnerie choisie ne sonne pas chez l’appelé")
     verifier(any(x and x.get("action") == "appel_sonner" and x.get("salon") == "s-prive" for x in A.evaluate("window.__invocations")), "notification de sonnerie non demandée")
     if not fautes:
         B.click("#msgAppel button[aria-label='Décrocher en vidéo']")

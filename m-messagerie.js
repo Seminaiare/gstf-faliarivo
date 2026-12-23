@@ -295,7 +295,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       h("div", { class: "vie-boutons" }, h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauOffices }, "⛪ Offices"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: () => panneauServices(0) }, "🧹 Services"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauResume }, "🌙 Résumé")),
       sec("Salons", h("span", {}, (S.ens || S.admin) ? h("button", { type: "button", class: "btn btn-sm", title: "Demandes de permission", "aria-label": "Demandes de permission", onclick: panneauPermissions }, "📋") : null,
         h("button", { type: "button", class: "btn btn-sm", title: "Chercher dans les messages", "aria-label": "Chercher dans les messages", onclick: panneauRecherche }, "🔎"),
-        h("button", { type: "button", class: "btn btn-sm", id: "msgDiag", title: "Vérifier ce téléphone : appels et notifications", "aria-label": "Vérifier ce téléphone", onclick: panneauDiagnostic }, "🔧"), S.admin ? h("button", { type: "button", class: "btn btn-sm", id: "msgInter", title: "Interrupteur d’urgence : suspendre ou remettre les appels pour tout le monde (administration)", "aria-label": "Interrupteur d’urgence des appels", onclick: basculerAppels }, "🚦") : null)), ...S.salons.filter(s => s.kind === "salon").map(ligne),
+        h("button", { type: "button", class: "btn btn-sm", id: "msgDiag", title: "Vérifier ce téléphone : appels et notifications", "aria-label": "Vérifier ce téléphone", onclick: panneauDiagnostic }, "🔧"), h("button", { type: "button", class: "btn btn-sm", id: "msgSon", title: "Choisir la sonnerie des appels", "aria-label": "Sonnerie des appels", onclick: panneauSonnerie }, "🎵"), S.admin ? h("button", { type: "button", class: "btn btn-sm", id: "msgInter", title: "Interrupteur d’urgence : suspendre ou remettre les appels pour tout le monde (administration)", "aria-label": "Interrupteur d’urgence des appels", onclick: basculerAppels }, "🚦") : null)), ...S.salons.filter(s => s.kind === "salon").map(ligne),
       sec("Groupes", h("button", { type: "button", class: "btn btn-sm", onclick: formGroupe }, "+ Nouveau")),
       ...(S.salons.some(s => s.kind === "groupe") ? S.salons.filter(s => s.kind === "groupe").map(ligne) : [h("p", { class: "msg-vide" }, "Aucun groupe.")]),
       sec("Discussions privées"), ...S.salons.filter(s => s.kind === "prive").map(ligne),
@@ -1032,8 +1032,46 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     clearInterval(A.son); A.son = null;
     if (!on) { try { navigator.vibrate && navigator.vibrate(0); } catch { } return; }
     if (enSilence()) return;   /* v1071 : pendant un office, l’appel s’affiche sans sonner */
-    const bip = () => { try { const C = new (window.AudioContext || window.webkitAudioContext)(), o = C.createOscillator(), g = C.createGain(); o.connect(g); g.connect(C.destination); o.frequency.value = 660; g.gain.value = .08; o.start(); o.stop(C.currentTime + .45); setTimeout(() => C.close(), 800); } catch { } try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch { } };
-    bip(); A.son = setInterval(bip, 2000);
+    const c = sonnerieChoisie(); A.sonJoue = c;
+    jouerSonnerie(c); A.son = setInterval(() => jouerSonnerie(c), SONNERIES[c].toutes);
+  }
+  /* v1105 : 🎵 sonnerie au choix, gardée sur ce téléphone. Les sons sont fabriqués par le téléphone (notes : fréquence en Hz,
+     début et durée en secondes) : rien à télécharger. Téléphone verrouillé : c’est Android qui sonne, avec son propre réglage. */
+  const SONNERIES = {
+    classique: { nom: "Classique", dit: "un bip toutes les 2 secondes", toutes: 2000, vol: .08, notes: [[660, 0, .45]] },
+    telephone: { nom: "Téléphone", dit: "deux coups rapprochés", toutes: 3000, vol: .16, notes: [[440, 0, .4], [480, 0, .4], [440, .6, .4], [480, .6, .4]] },
+    cloches: { nom: "Cloches", dit: "trois cloches qui descendent", toutes: 3500, vol: .2, doux: true, notes: [[784, 0, 1.4], [659, .5, 1.4], [523, 1, 1.8]] },
+    douce: { nom: "Douce", dit: "deux notes calmes", toutes: 3000, vol: .12, doux: true, notes: [[523, 0, .9], [659, .45, 1.1]] },
+    montante: { nom: "Montante", dit: "vive, pour un lieu bruyant", toutes: 2200, vol: .24, notes: [[523, 0, .16], [659, .18, .16], [784, .36, .16], [1047, .54, .4]] },
+    vibreur: { nom: "Vibreur seul", dit: "aucun son", toutes: 2000, vol: 0, notes: [] }
+  };
+  const sonnerieChoisie = () => { try { const c = localStorage.getItem("gstf-sonnerie"); return Object.prototype.hasOwnProperty.call(SONNERIES, c) ? c : "classique"; } catch { return "classique"; } };
+  function jouerSonnerie(cle) {
+    const s = SONNERIES[cle];
+    try {
+      if (s.notes.length) {
+        const C = new (window.AudioContext || window.webkitAudioContext)(), t0 = C.currentTime + .02; let fin = 0;
+        for (const [f, d, l] of s.notes) {
+          const o = C.createOscillator(), g = C.createGain(); o.connect(g); g.connect(C.destination); o.frequency.value = f;
+          g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(s.vol, t0 + d + .02);
+          if (s.doux) g.gain.exponentialRampToValueAtTime(.001, t0 + d + l); else { g.gain.setValueAtTime(s.vol, t0 + d + l - .03); g.gain.linearRampToValueAtTime(0, t0 + d + l); }
+          o.start(t0 + d); o.stop(t0 + d + l); fin = Math.max(fin, d + l);
+        }
+        setTimeout(() => C.close(), fin * 1000 + 400);
+      }
+    } catch { }
+    try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch { }
+  }
+  function panneauSonnerie() {
+    const F = panneau("🎵 Sonnerie des appels", "msgSonF"); if (!F) return;
+    const choix = sonnerieChoisie();
+    F.replaceChildren(h("p", { class: "text-sm" }, "Touchez une sonnerie pour l’entendre et la choisir. Elle est gardée sur ce téléphone."),
+      ...Object.keys(SONNERIES).map(k => h("button", { type: "button", class: "msg-it", "data-son": k, "aria-pressed": String(k === choix), onclick: () => {
+        try { localStorage.setItem("gstf-sonnerie", k); } catch { }
+        jouerSonnerie(k);
+        F.querySelectorAll("[data-son]").forEach(b => { const oui = b.dataset.son === k; b.setAttribute("aria-pressed", String(oui)); b.querySelector(".msg-av").textContent = oui ? "✅" : "🎵"; });
+      } }, h("div", { class: "msg-av" }, k === choix ? "✅" : "🎵"), h("div", {}, h("b", {}, SONNERIES[k].nom), h("small", {}, SONNERIES[k].dit)))),
+      h("p", { class: "text-sm text-muted" }, "Ce choix vaut quand GSTF est ouvert. Téléphone verrouillé, avec l’application Android : Paramètres › Applications › GSTF › Notifications › « Appels GSTF » › Son. Pendant un office, rien ne sonne."));
   }
   function finSonnerie() { sonnerie(false); clearInterval(A.sonnerie); A.sonnerie = 0; tonalite(false); }
   /* v1083 : tonalité d’attente chez l’APPELANT (« tuut… tuut… » : 440 Hz, 1,5 s de son, 3,5 s de silence, comme en France),
