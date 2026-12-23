@@ -473,6 +473,11 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_notifications.py .
 
+      - name: Base bloquée (v1106, quota dépassé, le site reste utile et personne n'est déconnecté)
+        id: basebloquee
+        continue-on-error: true
+        run: python3 outils/essai_base_bloquee.py .
+
       - name: Aide légère (v1103, une fois par jour, jamais en économie de données)
         id: aidelegere
         continue-on-error: true

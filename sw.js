@@ -12,6 +12,7 @@ async function garderPage() {
   const html = await r.clone().text(), m = html.match(/\/app\.js\?v=[\w.-]+/);
   if (!await stylesGardes(html)) return;   // v515
   if (m) { if (!await garde(new URL(m[0], self.location.origin))) return; await garderTout(m[0].split('v=')[1], html).catch(() => {}); }
+  for (const u of html.match(/\/supabase-\d+\.\d+\.\d+\.js/g) || []) await cdnVersionne(new Request(u, { mode: 'cors' })).catch(() => {});   // v1106 : programme de connexion servi par le site
   for (const u of html.match(/https:\/\/cdn\.jsdelivr\.net\/[^"'\s]+@\d+\.\d+\.\d+\/[^"'\s]+/g) || []) await cdnVersionne(new Request(u, { mode: 'cors' })).catch(() => {});
   const c = await caches.open(CACHE);
   for (const x of STATIQUES) { const y = await fetch(x, { credentials: 'same-origin' }).catch(() => null); if (y && y.ok) await c.put(x, y); }
@@ -121,7 +122,7 @@ async function cdnVersionne(r) {
   const c = await caches.open(CACHE), en = await c.match(r.url);
   if (en) return en;
   const x = await fetch(r);
-  if (x.ok && x.type === 'cors') await c.put(r.url, x.clone());
+  if (x.ok && (x.type === 'cors' || x.type === 'basic')) await c.put(r.url, x.clone());
   return x;
 }
 /* v346 : les pages publiques lues (articles, homélies, pages du Séminaire) restent lisibles hors connexion :
@@ -151,6 +152,7 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method === 'GET' && u.origin === 'https://cdn.jsdelivr.net' && /@\d+\.\d+\.\d+\//.test(u.pathname)) { e.respondWith(cdnVersionne(r).catch(() => fetch(r))); return; }
   if (u.origin !== location.origin || r.method !== 'GET') return;
+  if (/^\/supabase-\d+\.\d+\.\d+\.js$/.test(u.pathname)) { e.respondWith(cdnVersionne(r).catch(() => fetch(r))); return; }   // v1106 : numéro exact dans le nom, ne change jamais
   if (r.mode === 'navigate') {
     if (u.pathname === '/' || u.pathname === '/index.html') { e.respondWith(rapideEtFrais(e, PAGE, '/').catch(() => caches.match('/offline.html'))); return; }
     if (u.pathname === '/aujourdhui.html') {   // v344 : la page légère du jour reste lisible hors ligne (avec la date du jour où elle a été lue)
