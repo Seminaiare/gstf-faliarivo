@@ -131,6 +131,10 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-appel.plein .qui,.msg-appel.plein .av{display:none}
 .msg-appel .bts,.msg-appel .infos{transition:opacity .3s}
 .msg-appel.plein.calme .bts{opacity:0;pointer-events:none}
+.msg-appel .pause{position:absolute;left:1rem;right:1rem;bottom:calc(2rem + 84px);z-index:3;background:#0b1530e6;color:#fff;border:1px solid #ffffff55;border-radius:14px;padding:.8rem 1rem;text-align:center;font-size:1rem;line-height:1.4}
+.msg-appel .pause[hidden]{display:none}
+.msg-appel .pause button{margin:.6rem .3rem 0;padding:.6rem 1rem;min-height:44px;border:0;border-radius:10px;background:#fff;color:#0b1530;font-weight:700;cursor:pointer}
+.msg-appel.figee video.loin{filter:blur(12px) brightness(.5)}
 .msg-appel .infos{position:absolute;top:1rem;left:1rem;right:calc(28vw + 2rem);z-index:2;text-shadow:0 1px 3px #000;display:none}
 .msg-appel.plein:not(.calme) .infos{display:block}
 @media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}.msg-wrap.ouvert{grid-template-rows:minmax(0,1fr);position:fixed;inset:0;z-index:70;height:100vh;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;background:var(--surface,#fff);padding-bottom:env(safe-area-inset-bottom)}}`));
@@ -168,21 +172,23 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 
   /* ───── Démarrage connecté ───── */
   async function demarrer(racine, p) {
+    /* v1104 : la liste gardée sur le téléphone s’affiche tout de suite ; la base la met à jour ensuite */
+    const vite = depuisCache(racine, p, true); if (vite) allerSalon();
     const nom = [p.prenoms, p.nom].filter(Boolean).join(" ").trim() || "Membre du GSTF";
     const role = ROLES[p.role] || ROLES[p.type] || "";
     const up = await sb.from("msg_profils").upsert({ user_id: S.moi, nom: nom.slice(0, 80), role, maj: new Date().toISOString() });
     const nl = up.error ? up : await sb.rpc("msg_non_lus");
     if (up.error || nl.error) {
       const e = up.error || nl.error;
-      if (coupure(e) && depuisCache(racine, p)) return;
+      if (coupure(e)) { if (vite) { S.horsLigne = 1; dessinerListe(); ecoutes(); majReseau(); return; } if (depuisCache(racine, p)) return; }
       const absent = /msg_profils|msg_non_lus|relation|does not exist|schema cache|Could not find the function/i.test(String(e.message || ""));
       racine.replaceChildren(h("p", { class: "msg-vide" }, absent ? "La messagerie n’est pas encore activée sur le site (SQL 345 à exécuter)." : "Erreur : " + err(e)));
       return;
     }
     reglerRoles(p); S.horsLigne = 0;
-    racine.replaceChildren(h("div", { class: "msg-wrap", id: "msgWrap" }, h("div", { class: "msg-list", id: "msgList" }), h("div", { class: "msg-chat", id: "msgChat" })));
+    if (!vite) racine.replaceChildren(h("div", { class: "msg-wrap", id: "msgWrap" }, h("div", { class: "msg-list", id: "msgList" }), h("div", { class: "msg-chat", id: "msgChat" })));
     await charger();
-    dessinerListe(); chatVide(); abonner(); viderAttente(); ecouterAppels(); ecoutes(); bulle();
+    dessinerListe(); if (!S.cur) chatVide(); allerSalon(); abonner(); viderAttente(); ecouterAppels(); ecoutes(); bulle();
     chargerVie().then(majBandeau, () => { }); if (!S.vieMinute) S.vieMinute = setInterval(majBandeau, 60000);   /* v1071 */
     majReseau();
   }
@@ -213,11 +219,18 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const m = {}; c.ordre.forEach(x => { if (x === id) m[x] = msgs.slice(-40); else if (c.msgs && c.msgs[x]) m[x] = c.msgs[x]; });
     garderCache({ msgs: m, ordre: c.ordre });
   }
-  function depuisCache(racine, p) {
+  /* v1104 : une notification touchée ouvre la bonne discussion (#messagerie=<discussion>) */
+  function allerSalon(id) {
+    if (id) window.GSTF_SALON = id;
+    const v = window.GSTF_SALON; if (!v || !document.getElementById("msgChat")) return false;
+    const s = S.salons.find(x => String(x.id) === String(v)); if (!s) return false;
+    window.GSTF_SALON = null; if (!S.cur || S.cur.id !== s.id) ouvrirSalon(s); return true;
+  }
+  function depuisCache(racine, p, vite) {
     const c = lireCache(); if (!c || !c.base) return false;
-    reglerRoles(p); S.horsLigne = 1; poserBase(c.base);
+    reglerRoles(p); S.horsLigne = vite ? 0 : 1; S.cur = null; poserBase(c.base);
     racine.replaceChildren(h("div", { class: "msg-wrap", id: "msgWrap" }, h("div", { class: "msg-list", id: "msgList" }), h("div", { class: "msg-chat", id: "msgChat" })));
-    dessinerListe(); chatVide(); ecoutes(); majReseau();
+    dessinerListe(); chatVide(); if (!vite) { ecoutes(); majReseau(); }
     return true;
   }
   try { if (typeof sb !== "undefined" && sb) sb.auth.onAuthStateChange(e => { if (e === "SIGNED_OUT") try { localStorage.removeItem(CACHE); } catch { } }); } catch { }
@@ -359,7 +372,9 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       peutEcrire ? formulaire() : h("p", { class: "msg-vide" }, "Salon réservé à l’administration."));
     { const t = peutEcrire && partage(), ta = document.getElementById("msgTxt");   // v1101 : texte partagé, prêt à envoyer (on peut le modifier)
       if (t && ta) { ta.value = t; try { localStorage.removeItem("gstf-partage"); } catch { } ta.dispatchEvent(new Event("input")); setTimeout(() => ta.focus(), 50); } }
+    { const g = ((lireCache() || {}).msgs || {})[s.id]; if (g && g.length) { S.msgs = g.slice(); S.reac = {}; S.votes = {}; S.vu = null; dessinerFlux(true); } }   /* v1104 : messages déjà connus, tout de suite */
     const { data, error } = await sb.from("msg_messages").select("*").eq("salon_id", s.id).order("cree_le", { ascending: false }).limit(100);
+    if (S.cur !== s) return;   /* une autre discussion a été ouverte entre-temps */
     if (error && !coupure(error)) return bad("Messages non chargés", error);
     S.msgs = error ? (((lireCache() || {}).msgs || {})[s.id] || []).slice() : (data || []).reverse(); S.nl[s.id] = 0;
     if (!error) garderMsgs(s.id, S.msgs);
@@ -418,14 +433,15 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   const cheminVu = f => (f && (f.vignette || f.chemin)) || "";
   async function urlsDe(msgs) {
     const chemins = msgs.filter(m => m.fichier && m.fichier.chemin && !m.supprime && !S.urls[cheminVu(m.fichier)]).map(m => cheminVu(m.fichier));
-    if (!chemins.length) return;
+    if (!chemins.length) return false;
     const { data } = await sb.storage.from("messagerie").createSignedUrls(chemins, 3600);
-    (data || []).forEach(x => { if (x.signedUrl) S.urls[x.path] = x.signedUrl; });
+    let n = 0; (data || []).forEach(x => { if (x.signedUrl) { S.urls[x.path] = x.signedUrl; n++; } }); return n > 0;
   }
 
   async function dessinerFlux(bas) {
     const F = document.getElementById("msgFlux"); if (!F) return;
-    await urlsDe(S.msgs);
+    /* v1104 : le texte s’affiche tout de suite ; les adresses des photos arrivent ensuite */
+    if (!S.urlsEn) { S.urlsEn = 1; urlsDe(S.msgs).catch(() => false).then(ok => { S.urlsEn = 0; if (ok) dessinerFlux(bas); }); }
     const proche = F.scrollHeight - F.scrollTop - F.clientHeight < 140;
     F.replaceChildren();
     if (!S.msgs.length) F.append(h("p", { class: "msg-vide" }, "Aucun message. Écrivez le premier !"));
@@ -460,6 +476,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
         else if (/^audio\//.test(t)) kids.push(h("audio", { controls: true, src: u, preload: "none" }));
         else kids.push(h("a", { href: u, target: "_blank", rel: "noopener", class: "underline" }, "📎 " + m.fichier.nom + " (" + Math.max(1, Math.round((m.fichier.taille || 0) / 1024)) + " Ko)"));
       }
+      else if (m.fichier && !m.supprime) kids.push(h("div", { class: "tx s" }, resume({ fichier: m.fichier }) + "…"));
       if (m.transfere && !m.supprime) kids.unshift(h("div", { class: "msg-tr" }, "↪ Transféré"));
       if (m.urgent && !m.supprime) kids.unshift(h("div", { class: "msg-urg" }, "🚨 URGENT"));
       if (m.supprime) kids.push(h("div", { class: "tx s" }, "🚫 Message supprimé"));
@@ -478,8 +495,10 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
         kids.push(h("button", { type: "button", class: "msg-lus", onclick: ev => { ev.stopPropagation(); lecteurs(m); } }, "👁 Qui a lu ?"));
       F.append(h("div", { class: "msg-b" + (moi ? " moi" : "") + (m.urgent && !m.supprime ? " urg" : ""), onclick: () => choisir(m), oncontextmenu: ev => { ev.preventDefault(); choisir(m); } }, kids));   /* v1090 : appui long = menu de GSTF */
     });
-    attente().filter(x => S.cur && x.salon_id === S.cur.id).forEach(x =>
-      F.append(h("div", { class: "msg-b moi attente" + (x.urgent ? " urg" : "") }, h("div", { class: "tx" }, x.texte), h("div", { class: "h" }, "⏳ en attente du réseau"))));
+    (S.envois || []).filter(x => S.cur && x.salon === S.cur.id).forEach(x =>
+      F.append(h("div", { class: "msg-b moi attente" }, /^image/.test(x.type) ? h("img", { src: x.url, alt: "", class: "vign" }) : h("div", { class: "tx" }, x.voix ? "🎤 Message vocal" : "📎 " + x.nom), h("div", { class: "h" }, "🕓 envoi…"))));
+    attente().filter(x => S.cur && x.salon_id === S.cur.id && !S.msgs.some(m => m.cle && m.cle === x.cle)).forEach(x =>
+      F.append(h("div", { class: "msg-b moi attente" + (x.urgent ? " urg" : "") }, h("div", { class: "tx" }, x.texte), h("div", { class: "h" }, navigator.onLine === false || S.essaisEnvoi ? "⏳ en attente du réseau" : hm(new Date(x.t || Date.now()).toISOString()) + " 🕓"))));
     if (bas || proche) F.scrollTop = F.scrollHeight;
     dessinerEpingle();
   }
@@ -627,8 +646,10 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     if (r.error) return { error: r.error };
     return { data: (r.data && r.data[0]) || null };
   }
-  async function poster(extra) {
-    const t = document.getElementById("msgTxt"), texte = t ? t.value.trim() : "";
+  /* v1104 : un message écrit s’affiche à l’instant du toucher (🕓), gardé sur l’appareil, puis part en arrière-plan (avant : il
+     n’apparaissait qu’après la réponse de la base, 5 à 6 secondes en 3G). « ou » : discussion et légende notées au départ d’un fichier. */
+  async function poster(extra, ou) {
+    const t = document.getElementById("msgTxt"), texte = ou ? ou.texte : t ? t.value.trim() : "";
     if (!texte && !extra) return false;
     if (S.edit && !extra) {
       const m = S.edit;
@@ -638,13 +659,11 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       const n = (r.data && r.data[0]) || { texte, modifie_le: new Date().toISOString() };
       Object.assign(m, { texte: n.texte, modifie_le: n.modifie_le }); S.edit = null; t.value = ""; annuler(); dessinerFlux(false); return true;
     }
-    const ligne = Object.assign({ cle: nouvelleCle(), salon_id: S.cur.id, texte: texte.slice(0, 2000) }, S.rep ? { repond_a: S.rep.id } : {}, extra ? { fichier: extra } : {}, S.urg ? { urgent: true } : {});
-    const r = navigator.onLine === false && !extra ? { error: { message: "network" } } : await inserer(ligne);
-    if (r.error) {
-      if (!extra && coupure(r.error)) { mettreEnAttente(ligne); if (t) t.value = ""; annuler(); finUrgent(); dessinerFlux(true); return true; }
-      bad("Message non envoyé", r.error); return false;
-    }
-    if (t) t.value = ""; annuler(); finUrgent();
+    const rep = ou ? ou.rep : S.rep, urg = ou ? ou.urg : S.urg;
+    const ligne = Object.assign({ cle: nouvelleCle(), salon_id: ou ? ou.salon : S.cur.id, texte: texte.slice(0, 2000) }, rep ? { repond_a: rep.id } : {}, extra ? { fichier: extra } : {}, urg ? { urgent: true } : {});
+    if (!extra) { mettreEnAttente(ligne); if (t) t.value = ""; annuler(); finUrgent(); dessinerFlux(true); viderAttente(); return true; }
+    const r = await inserer(ligne);
+    if (r.error) { bad("Message non envoyé", r.error); return false; }
     if (r.data) { ajouter(r.data); annoncer(r.data); } return true;
   }
   /* v1065 : prévenir les destinataires (notification sur leur téléphone) ; sans réponse, rien ne bloque */
@@ -665,17 +684,30 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   function attente() { try { const l = JSON.parse(localStorage.getItem(ATTENTE) || "[]"); return Array.isArray(l) ? l.filter(x => x && x.u === S.moi) : []; } catch { return []; } }
   function ecrireAttente(l) { try { const autres = JSON.parse(localStorage.getItem(ATTENTE) || "[]").filter(x => x && x.u !== S.moi); const t = autres.concat(l); t.length ? localStorage.setItem(ATTENTE, JSON.stringify(t.slice(-100))) : localStorage.removeItem(ATTENTE); } catch { } }
   function mettreEnAttente(ligne) { ecrireAttente(attente().concat([{ u: S.moi, cle: ligne.cle, salon_id: ligne.salon_id, texte: ligne.texte, repond_a: ligne.repond_a || null, urgent: !!ligne.urgent, t: Date.now() }])); }
+  const retirerAttente = cle => ecrireAttente(attente().filter(x => x.cle !== cle));
+  const auPlus = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(() => ok({ error: { message: "timeout" } }), ms))]);
   async function viderAttente() {
+    clearTimeout(S.tVidage);
     if (S.vidage || navigator.onLine === false) return;
-    const l = attente(); if (!l.length) return;
-    S.vidage = 1; const reste = [];
-    for (const x of l) {
-      const r = await inserer(Object.assign({ cle: x.cle, salon_id: x.salon_id, texte: x.texte }, x.repond_a ? { repond_a: x.repond_a } : {}, x.urgent ? { urgent: true } : {}));
-      if (r.error) { if (coupure(r.error)) reste.push(x); else bad("Message en attente refusé", r.error); }
-      else if (r.data) { ajouter(r.data); annoncer(r.data); }
-    }
-    ecrireAttente(reste); S.vidage = 0;
-    if (S.cur) dessinerFlux(false);
+    S.vidage = 1; let coupe = false;
+    try {
+      for (let x; (x = attente()[0]);) {   /* relu à chaque tour : on peut écrire pendant l’envoi ; l’ordre est gardé */
+        let r; try { r = await auPlus(inserer(Object.assign({ cle: x.cle, salon_id: x.salon_id, texte: x.texte }, x.repond_a ? { repond_a: x.repond_a } : {}, x.urgent ? { urgent: true } : {})), 25000); } catch (e) { r = { error: e || { message: "network" } }; }
+        if (r.error && coupure(r.error)) { coupe = true; break; }   /* gardé, renvoyé plus tard avec la même clé : jamais en double */
+        retirerAttente(x.cle);
+        if (r.error) {
+          bad("Message non envoyé", r.error);
+          const t = document.getElementById("msgTxt"); if (t && S.cur && S.cur.id === x.salon_id && !t.value.trim()) t.value = x.texte;   /* le texte n’est pas perdu */
+        } else {
+          let m = r.data;
+          if (!m) try { const q = await sb.from("msg_messages").select("*").eq("cle", x.cle).limit(1); m = q && Array.isArray(q.data) && q.data.find(y => y.cle === x.cle); } catch { }
+          if (m) { ajouter(m); annoncer(m); }
+        }
+        if (S.cur && S.cur.id === x.salon_id) dessinerFlux(false);
+      }
+    } finally { S.vidage = 0; }
+    if (coupe) { S.essaisEnvoi = Math.min((S.essaisEnvoi || 0) + 1, 5); S.tVidage = setTimeout(viderAttente, 4000 * S.essaisEnvoi); if (S.cur) dessinerFlux(false); }
+    else S.essaisEnvoi = 0;
   }
   function majReseau() { const b = document.getElementById("msgHl"); if (b) b.hidden = navigator.onLine !== false; }
   const envoyer = () => poster(null);
@@ -841,8 +873,23 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       return await new Promise(ok => c.toBlob(b => ok(b), "image/jpeg", q));
     } finally { URL.revokeObjectURL(img.src); }
   }
+  /* v1104 : la photo se voit tout de suite (🕓) ; elle reste dans la discussion où on l’a choisie, même si on en ouvre une autre */
   async function envoyerFichier(f, voixFlag) {
     if (!S.cur) return;
+    if (navigator.onLine !== false && TYPES.includes(String(f.type || "").split(";")[0])) {
+      const t = document.getElementById("msgTxt"), ou = { salon: S.cur.id, texte: t ? t.value.trim() : "", rep: S.rep, urg: S.urg };
+      const e = { salon: ou.salon, nom: f.name || "fichier", type: f.type || "", voix: !!voixFlag, url: URL.createObjectURL(f) };
+      if (t) t.value = ""; annuler(); finUrgent();
+      (S.envois = S.envois || []).push(e); dessinerFlux(true);
+      let ok = false;
+      try { ok = await envoyerFichier2(f, voixFlag, ou); } catch (x) { bad("Fichier non envoyé", x); }
+      S.envois = S.envois.filter(x => x !== e); if (S.cur) dessinerFlux(false); setTimeout(() => URL.revokeObjectURL(e.url), 2000);
+      if (!ok && ou.texte) { const z = document.getElementById("msgTxt"); if (z && S.cur && S.cur.id === ou.salon && !z.value.trim()) z.value = ou.texte; }
+      return;
+    }
+    return envoyerFichier2(f, voixFlag, { salon: S.cur.id, texte: "", rep: null, urg: false });
+  }
+  async function envoyerFichier2(f, voixFlag, ou) {
     if (navigator.onLine === false) return bad("Pas de réseau", "Les fichiers partent seulement avec une connexion. Les messages écrits, eux, attendent le réseau.");
     let type = String(f.type || "").split(";")[0], nom = voixFlag ? "Message vocal" : String(f.name || "fichier").slice(0, 80), vign = null;
     if (!TYPES.includes(type)) return bad("Fichier refusé", "Types admis : photos, PDF, Word, sons.");
@@ -851,7 +898,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       try { const g = await reduire(f, moiEco() ? 1280 : PHOTO_PX, moiEco() ? .72 : .8, true);   /* v1080 : sur les données mobiles, photo envoyée plus légère (environ 40 % de moins) */ if (g && g.size < f.size) { f = g; type = g.type === "image/webp" ? "image/webp" : "image/jpeg"; nom = nom.replace(/\.[a-z0-9]+$/i, "") + (type === "image/webp" ? ".webp" : ".jpg"); } vign = await reduire(f, VIGN_PX, .6); } catch { vign = null; }
     }
     if (f.size > MAX) return bad("Fichier trop gros", "5 Mo au maximum.");
-    const base = S.cur.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+    const base = ou.salon + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
     const ext = type === "image/jpeg" ? "jpg" : type === "image/webp" ? "webp" : (String(f.name || "").split(".").pop() || type.split("/")[1] || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 5).toLowerCase();
     let chemin = base + "." + ext; const cv = vign ? base + "-v.jpg" : null;
     let up = await sb.storage.from("messagerie").upload(chemin, f, { contentType: type });
@@ -859,8 +906,9 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     if (up.error && type === "image/webp" && f0) { try { const j = await reduire(f0, moiEco() ? 1280 : PHOTO_PX, moiEco() ? .72 : .8); if (j) { f = j; type = "image/jpeg"; chemin = base + ".jpg"; nom = nom.replace(/\.webp$/i, ".jpg"); up = await sb.storage.from("messagerie").upload(chemin, f, { contentType: type }); } } catch {} }
     if (up.error) return bad("Fichier non envoyé", /quota|row-level|policy/i.test(String(up.error.message || "")) ? "L’espace des fichiers de la messagerie est plein pour le moment : les messages écrits continuent." : up.error);
     if (cv) { const v = await sb.storage.from("messagerie").upload(cv, vign, { contentType: "image/jpeg" }); if (v.error) vign = null; }
-    const ok = await poster(Object.assign({ chemin, nom, type, taille: f.size }, vign ? { vignette: cv } : {}));
+    const ok = await poster(Object.assign({ chemin, nom, type, taille: f.size }, vign ? { vignette: cv } : {}), ou);
     if (!ok) { try { await sb.storage.from("messagerie").remove([chemin].concat(vign ? [cv] : [])); } catch { } }
+    return ok;
   }
   async function voirPhoto(fi) {
     const { data, error } = await sb.storage.from("messagerie").createSignedUrl(fi.chemin, 600);
@@ -961,9 +1009,9 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     try { const snd = A.pc && A.pc.getSenders().find(y => y.track && y.track.kind === "audio"); if (!snd) return; const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].priority = "high"; p.encodings[0].networkPriority = "high"; p.encodings[0].maxBitrate = 16000;   /* v1091 */ await snd.setParameters(p); } catch { }
   }
   const appliquer = () => regler(A.niveau || 0, true);
-  function ecoBasculer() { try { localStorage.getItem(ECO_CLE) === "1" ? localStorage.removeItem(ECO_CLE) : localStorage.setItem(ECO_CLE, "1"); } catch { } A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); appliquer(); return A.moiEco; }
+  function ecoBasculer() { try { localStorage.getItem(ECO_CLE) === "1" ? localStorage.removeItem(ECO_CLE) : localStorage.setItem(ECO_CLE, "1"); } catch { } A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); A.mauvais = 0; if (A.niveau === 3) regler(2); else appliquer(); return A.moiEco; }
   try { navigator.connection && navigator.connection.addEventListener("change", () => { if (!A.id || !A.debut) return; const e = moiEco(); if (e !== A.moiEco) { A.moiEco = e; signal("eco", { on: e }); appliquer(); } }); } catch { }
-  document.addEventListener("visibilitychange", () => { if (A.id && A.debut && A.video) signal("voir", { on: !document.hidden && !A.budgetAtteint }); });
+  document.addEventListener("visibilitychange", () => { if (A.id && A.debut && A.video) { signal("voir", { on: !document.hidden && !A.budgetAtteint }); direPause(); } });
   const AVERT_VIDEO = "🎥 Vous êtes sur les données mobiles.\n\nUn appel vidéo consomme beaucoup plus de données que la voix seule, même en petite image.\n\nOK : appel vidéo · Annuler : voix seule";
   async function serveursIce() {
     if (A.relais && A.relais.t > Date.now() - 6 * 36e5) return A.relais.l;
@@ -1025,6 +1073,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       h("div", { class: "av", id: "msgAppelAv" }, initiale(nomDe(qui))),
       h("div", { class: "qui" }, h("b", {}, nomDe(qui)), h("span", { id: "msgAppelEtat" }, titre), h("div", { id: "msgAppelSous", class: "text-sm" }, sous || ""), h("div", { id: "msgAppelReseau", class: "text-xs" }), h("div", { id: "msgAppelMo", class: "text-xs" })),
       h("div", { class: "infos" }, h("b", {}, nomDe(qui)), h("div", { id: "msgAppelDuree", class: "text-sm" })),
+      video ? h("div", { class: "pause", id: "msgAppelPause", role: "status", hidden: true }) : null,
       h("div", { class: "bts" }, boutons));
     /* v1094 : en vidéo, dès que l’image de l’autre arrive, plein écran sans écritures ; un toucher les montre 4 s */
     E.addEventListener("click", ev => { if (!E.classList.contains("plein") || ev.target.closest(".bts button")) return; E.classList.remove("calme"); clearTimeout(A.calmeT); A.calmeT = setTimeout(() => E.classList.add("calme"), 4000); });
@@ -1039,7 +1088,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const m = document.getElementById("msgVidMoi"); if (m && A.flux && m.srcObject !== A.flux) m.srcObject = A.flux;
     const l = document.getElementById("msgVidLoin"); if (l && A.loin && l.srcObject !== A.loin) { l.srcObject = A.loin; l.play && l.play().catch(() => { }); }
     const av = document.getElementById("msgAppelAv"); if (av) av.hidden = !!(A.video && A.loin && A.loin.getVideoTracks().length);
-    if (l && A.video && !l.dataset.ecoute) { l.dataset.ecoute = "1"; ["loadeddata", "playing", "resize"].forEach(e => l.addEventListener(e, pleinEcran)); }
+    if (l && A.video && !l.dataset.ecoute) { l.dataset.ecoute = "1"; ["loadeddata", "playing", "resize"].forEach(e => l.addEventListener(e, pleinEcran)); l.addEventListener("pause", () => { if (A.debut && !document.hidden) setTimeout(() => l.isConnected && l.paused && l.play().catch(() => { }), 300); }); }   /* v1104 : une notification peut arrêter le lecteur : il repart seul */
     pleinEcran();
   }
   function pleinEcran() {   /* v1094 */
@@ -1053,7 +1102,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   }
   function boutonsEnCours() {
     const micro = h("button", { type: "button", title: "Couper le micro", "aria-label": "Micro", onclick: () => { const t = A.flux && A.flux.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; micro.classList.toggle("off", !t.enabled); micro.textContent = t.enabled ? "🎙️" : "🔇"; } }, "🎙️");
-    const cam = A.video ? h("button", { type: "button", title: "Couper la caméra", "aria-label": "Caméra", onclick: () => { const t = A.flux && A.flux.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; cam.classList.toggle("off", !t.enabled); cam.textContent = t.enabled ? "📷" : "🚫"; } }, "📷") : null;
+    const cam = A.video ? h("button", { type: "button", title: "Couper la caméra", "aria-label": "Caméra", onclick: () => { const t = A.flux && A.flux.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; cam.classList.toggle("off", !t.enabled); cam.textContent = t.enabled ? "📷" : "🚫"; direPause(); } }, "📷") : null;
     const eco = A.video ? h("button", { type: "button", title: "Économiser les données (petite image)", "aria-label": "Économie de données", class: moiEco() ? "" : "off", onclick: () => { eco.classList.toggle("off", !ecoBasculer()); } }, "📶") : null;
     return [micro, cam, eco, h("button", { type: "button", class: "rouge", title: "Raccrocher", "aria-label": "Raccrocher", onclick: () => raccrocher(true) }, "✆")];
   }
@@ -1073,54 +1122,123 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     pc.onconnectionstatechange = () => {
       const c = pc.connectionState;
       if (c === "connected") {
+        if (A.perdu) { A.perdu = 0; clearTimeout(A.tRelance); clearTimeout(A.tAbandon); A.sansImage = 0; bandeauPause(); }
         if (!A.debut) { A.debut = Date.now(); A.minuterie = setInterval(() => { etat("En communication", duree()); const d = document.getElementById("msgAppelDuree"); if (d) d.textContent = duree(); }, 1000); pleinEcran(); }
-        if (!A.qualite) { A.qualite = setInterval(mesurer, 4000); A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); prioriteVoix(); if (A.video) { try { if (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || "")) regler(1); else appliquer(); } catch { } } }
+        if (!A.qualite) { A.qualite = setInterval(mesurer, 4000); A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); prioriteVoix(); if (A.video) { try { const t = A.flux && A.flux.getVideoTracks()[0]; if (t) t.contentHint = "motion"; } catch { } try { if (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || "")) regler(1); else appliquer(); } catch { } } }
         etat("En communication", duree());
       }
-      else if (c === "failed") { etat("Connexion impossible", "Le réseau ne permet pas l’appel (relais nécessaire)."); setTimeout(() => raccrocher(true, "echec"), 2500); }
-      else if (c === "disconnected") etat("Connexion instable…");
+      else if (c === "failed" || c === "disconnected") {
+        /* v1104 : la 4G coupe ou le téléphone passe au Wi-Fi : l’appel se reconnecte tout seul (nouvelle négociation, « ICE restart »)
+           au lieu de tomber. Abandon seulement après 20 secondes sans retour (avant : raccroché 2,5 s après l’échec). */
+        if (!A.debut) { if (c === "failed") { etat("Connexion impossible", "Le réseau ne permet pas l’appel (relais nécessaire)."); setTimeout(() => raccrocher(true, "echec"), 2500); } return; }
+        etat("Reconnexion…", "Le réseau a changé : l’appel reprend tout seul.");
+        if (!A.perdu) A.perdu = Date.now(); bandeauPause();
+        clearTimeout(A.tRelance); A.tRelance = setTimeout(() => relancer(pc), c === "failed" ? 0 : 2500);
+        clearTimeout(A.tAbandon); A.tAbandon = setTimeout(() => { if (A.pc === pc && pc.connectionState !== "connected") { etat("Appel coupé", "Le réseau n’est pas revenu."); raccrocher(true, "echec"); } }, 20000);
+      }
     };
     return pc;
   }
-  /* v1072 : réseau faible (0 normal, 1 image réduite, 2 vidéo coupée) ; v1080 : en économie, 0 = petite image (240 lignes,
-     15 images/s, 120 kbit/s), 1 = très petite (160 lignes, 8 images/s, 60 kbit/s) ; l’image n’est pas envoyée si l’autre ne la
-     regarde pas (A.cache) ou si le budget est atteint. */
+  /* v1104 : seul l’appelant relance la négociation (sinon les deux offres se croisent) ; l’appelé répond comme au début */
+  async function relancer(pc, force) {
+    if (A.pc !== pc || (!force && pc.connectionState === "connected") || pc.signalingState !== "stable" || A.role !== "appelant") return;
+    try { pc.restartIce && pc.restartIce(); const o = sdpEco(await pc.createOffer({ iceRestart: true })); await pc.setLocalDescription(o); signal("offre", { sdp: pc.localDescription.toJSON ? pc.localDescription.toJSON() : pc.localDescription, relance: 1 }); } catch { }
+    clearTimeout(A.tRelance); A.tRelance = setTimeout(() => relancer(pc), 6000);   // pas de réponse : on réessaie
+  }
+  /* le téléphone change de réseau (Wi-Fi ↔ données mobiles) : relance tout de suite, sans attendre la coupure */
+  try { navigator.connection && navigator.connection.addEventListener("change", () => { if (A.pc && A.debut && A.role === "appelant") { const pc = A.pc; setTimeout(() => relancer(pc, true), 800); } }); } catch { }
+  addEventListener("online", () => { if (A.pc && A.debut && A.role === "appelant" && A.pc.connectionState !== "connected") relancer(A.pc); });
+  /* v1072, v1080, v1104 : l’image rapetisse par paliers au lieu de se couper (demande du Père Préfet : la vidéo se figeait en 3G).
+       0 normale (en économie : 240 lignes, 15 images/s, 120 kbit/s) ; 1 réduite (250 kbit/s ; en économie 160 lignes, 8 images/s,
+       60 kbit/s) ; 2 toute petite (120 lignes, 5 images/s, 30 kbit/s) ; 3 en pause, seulement si la VOIX elle-même est menacée,
+       puis nouvel essai tout seul après 12, 24, puis 48 et 60 secondes. L’image n’est pas envoyée si l’autre ne la regarde pas
+       (A.cache) ou si la personne a choisi la voix seule (A.budgetAtteint). */
+  const PALIERS = { eco: [[120000, 240, 15], [60000, 160, 8], [30000, 120, 5]], normal: [null, [250000, 0, 15], [30000, 120, 5]] };
   async function regler(n, force) {
-    if (!A.pc || ((A.niveau || 0) === n && !force)) return; A.niveau = n;
+    if (!A.pc || ((A.niveau || 0) === n && !force)) return;
+    if (n === 3 && A.niveau !== 3) A.pauseT = Date.now();
+    A.niveau = n;
     const eco = ecoAppel(), x = document.getElementById("msgAppelReseau");
-    if (x) x.textContent = A.budgetAtteint ? "📶 Budget vidéo atteint (" + BUDGET_MO + " Mo) : vidéo coupée, l’appel continue en voix"
-      : n === 1 ? "📶 Réseau faible : image réduite" : n === 2 ? "📶 Réseau très faible : vidéo coupée pour garder la voix" : eco && A.video ? "📶 Économie de données : petite image" : "";
+    if (x) x.textContent = A.budgetAtteint ? "📶 Vidéo en pause (données) : l’appel continue en voix"
+      : n === 1 ? "📶 Réseau faible : image réduite" : n === 2 ? "📶 Réseau très faible : toute petite image" : n === 3 ? "📶 Réseau trop faible : vidéo en pause pour garder la voix, elle reviendra seule" : eco && A.video ? "📶 Économie de données : petite image" : "";
+    direPause(); bandeauPause();
     const snd = A.pc.getSenders().find(y => y.track && y.track.kind === "video"); if (!snd) return;
     try {
       const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-      const e = p.encodings[0], h = (snd.track.getSettings && snd.track.getSettings().height) || 480;
-      e.active = n < 2 && !A.cache && !A.budgetAtteint;
-      if (n === 1) { if (eco) { e.maxBitrate = 60000; e.scaleResolutionDownBy = Math.max(1, h / 160); e.maxFramerate = 8; } else { e.maxBitrate = 250000; e.scaleResolutionDownBy = 2; e.maxFramerate = 15; } }
-      else if (eco) { e.maxBitrate = 120000; e.scaleResolutionDownBy = Math.max(1, h / 240); e.maxFramerate = 15; }
+      const e = p.encodings[0], h = (snd.track.getSettings && snd.track.getSettings().height) || 480, c = PALIERS[eco ? "eco" : "normal"][Math.min(n, 2)];
+      e.active = n < 3 && !A.cache && !A.budgetAtteint;
+      if (c) { e.maxBitrate = c[0]; e.scaleResolutionDownBy = c[1] ? Math.max(1, h / c[1]) : 2; e.maxFramerate = c[2]; }
       else { delete e.maxBitrate; e.scaleResolutionDownBy = 1; delete e.maxFramerate; }
       await snd.setParameters(p);
     } catch { }
   }
+  /* v1104 : dire à l’autre téléphone POURQUOI l’image s’arrête (avant : une image figée, sans explication) */
+  function maPause() {
+    if (!A.video || !A.debut) return null;
+    const t = A.flux && A.flux.getVideoTracks()[0];
+    return A.budgetAtteint ? "donnees" : t && !t.enabled ? "camera" : document.hidden ? "absent" : A.niveau === 3 ? "reseau" : null;
+  }
+  function direPause(encore) { const m = maPause(); if (m !== (A.ditPause || null) || (encore && m)) { A.ditPause = m; signal("pausevideo", { r: m }); } }
+  function bandeauPause() {
+    const E = document.getElementById("msgAppel"), z = document.getElementById("msgAppelPause"); if (!E || !z) return;
+    const qui = nomDe((A.salon && autreDe(A.salon)) || (A.entrant && A.entrant.de));
+    let t = "", b = [], figee = false;
+    if (A.debut && A.video) {
+      if (A.perdu) { t = "📶 Reconnexion… l’appel reprend tout seul."; figee = true; }
+      else if (A.demandeT) { t = "📶 " + mo(A.vid || 0) + " de vidéo utilisés. Continuer la vidéo ? Sans réponse, l’appel passe en voix seule."; b = [["Continuer", budgetContinuer], ["Voix seule", budgetCouper]]; }
+      else if (A.budgetAtteint) { t = "Voix seule, pour épargner vos données."; b = [["Reprendre la vidéo", budgetContinuer]]; figee = true; }
+      else if (A.autrePause) { figee = true; t = { reseau: "📶 Réseau faible chez " + qui + " : vidéo en pause. La voix continue, l’image reviendra seule.", donnees: qui + " est en voix seule, pour épargner ses données.", camera: qui + " a coupé sa caméra.", absent: qui + " regarde une autre application : la vidéo attend." }[A.autrePause] || "Vidéo en pause. La voix continue."; }
+      else if ((A.sansImage || 0) >= 2) { figee = true; t = "📶 L’image de " + qui + " n’arrive plus (réseau). La voix continue."; }
+      else if (A.niveau === 3) t = "📶 Réseau faible : votre image est en pause, elle reviendra seule.";
+    }
+    E.classList.toggle("figee", figee);
+    const cle = t + b.length; z.hidden = !t; if (z.dataset.cle === cle) return; z.dataset.cle = cle;
+    z.replaceChildren(t, ...(b.length ? [h("div", {}, b.map(([x, f]) => h("button", { type: "button", onclick: ev => { ev.stopPropagation(); f(); } }, x)))] : []));
+  }
+  /* v1104 : au bout de 5 Mo de vidéo (données mobiles), on DEMANDE au lieu de couper ; sans réponse en 20 s : voix seule */
+  function budgetDemander() { if (A.demandeT) return; A.demandeT = setTimeout(budgetCouper, 20000); bandeauPause(); }
+  function budgetCouper() { clearTimeout(A.demandeT); A.demandeT = 0; if (!A.pc) return; A.budgetAtteint = true; signal("voir", { on: false }); regler(A.niveau || 0, true); }
+  function budgetContinuer() {
+    clearTimeout(A.demandeT); A.demandeT = 0; if (!A.pc) return;
+    A.budget = (A.vid || 0) + BUDGET_MO * 1048576; const coupee = A.budgetAtteint; A.budgetAtteint = false;
+    if (coupee) { signal("voir", { on: true }); regler(2, true); } else bandeauPause();
+  }
   async function mesurer() {
     if (!A.pc) return;
-    let debit = 0, perte = 0, oct = 0, vid = 0;
+    let debit = 0, perte = 0, perteVoix = 0, images = -1, oct = 0, vid = 0, env = 0, rec = 0;
     try {
-      (await A.pc.getStats()).forEach(r => {
+      const st = await A.pc.getStats();
+      st.forEach(r => {
+        /* v1104 : la paire de connexion choisie passe-t-elle par le relais ? (mesure réelle, notée en fin d’appel) */
+        if (r.type === "candidate-pair" && r.nominated && r.state === "succeeded") { const l = st.get(r.localCandidateId), d = st.get(r.remoteCandidateId); if ((l && l.candidateType === "relay") || (d && d.candidateType === "relay")) A.parRelais = true; }
+        if (r.type === "transport") { env += r.bytesSent || 0; rec += r.bytesReceived || 0; }
         if (r.type === "candidate-pair" && r.nominated && r.state === "succeeded" && r.availableOutgoingBitrate) debit = r.availableOutgoingBitrate;
         if (r.type === "remote-inbound-rtp" && r.kind === "video" && typeof r.fractionLost === "number") perte = Math.max(perte, r.fractionLost);
+        if (r.type === "remote-inbound-rtp" && r.kind === "audio" && typeof r.fractionLost === "number") perteVoix = Math.max(perteVoix, r.fractionLost);
+        if (r.type === "inbound-rtp" && r.kind === "video") images = Math.max(images, r.framesDecoded || 0);
         if (r.type === "transport") oct += (r.bytesSent || 0) + (r.bytesReceived || 0);   /* v1080 : ce que ce téléphone paie (envoi + réception) */
         if (r.kind === "video" && (r.type === "outbound-rtp" || r.type === "inbound-rtp")) vid += (r.bytesSent || 0) + (r.bytesReceived || 0);
       });
     } catch { return; }
-    if (oct) { A.octets = oct; const z = document.getElementById("msgAppelMo"); if (z) z.textContent = "📶 " + mo(oct) + (A.video && ecoAppel() && !A.budgetAtteint ? " · vidéo " + mo(vid) + " sur " + BUDGET_MO + " Mo" : ""); }
-    if (A.video && ecoAppel() && !A.budgetAtteint && vid > BUDGET_MO * 1048576) { A.budgetAtteint = true; signal("voir", { on: false }); regler(2, true); }
-    if (!A.video || A.budgetAtteint) return;
-    const n = A.niveau || 0;
-    if ((debit && debit < 150000) || perte > 0.2) { A.bons = 0; regler(2); }
-    else if ((debit && debit < 400000) || perte > 0.08) { A.bons = 0; if (n < 1) regler(1); }
-    else if ((!debit || debit > 700000) && perte < 0.03) { A.bons = (A.bons || 0) + 1; if (A.bons >= 3 && n > 0) { A.bons = 0; regler(n - 1); } }
+    if (oct) { A.octets = oct; A.env = env; A.rec = rec; const z = document.getElementById("msgAppelMo"); if (z) z.textContent = "📶 " + mo(oct) + (A.video && ecoAppel() && !A.budgetAtteint ? " · vidéo " + mo(vid) + " sur " + Math.round((A.budget || BUDGET_MO * 1048576) / 1048576) + " Mo" : ""); }
+    A.vid = vid;
+    if (!A.video) return;
+    /* l’image de l’autre avance-t-elle ? (vrai aussi avec un téléphone resté sur une ancienne version) */
+    if (images >= 0) { if (images > (A.images || 0)) { A.sansImage = 0; if (A.autrePause && A.autrePause !== "camera" && Date.now() - (A.autrePauseT || 0) > 5000) A.autrePause = null; } else if (A.images) A.sansImage = (A.sansImage || 0) + 1; A.images = images; }
+    direPause(true); bandeauPause();
+    if (A.budgetAtteint) return;
+    if (ecoAppel() && vid > (A.budget || BUDGET_MO * 1048576)) budgetDemander();
+    /* v1104 : descendre d’un seul palier à la fois ; le débit estimé ne dépasse guère ce qu’on envoie, d’où des seuils par palier */
+    const n = A.niveau || 0, t = Date.now(), eco = ecoAppel();
+    if (n === 3) { if (t - (A.pauseT || 0) >= (A.attente || 12000)) { A.attente = Math.min((A.attente || 12000) * 2, 60000); A.essaiT = t; A.mauvais = A.bons = 0; regler(2); } return; }
+    if (A.essaiT && t - A.essaiT > 40000) { A.essaiT = 0; A.attente = 12000; }
+    const bas = n === 0 ? (eco ? 90000 : 400000) : n === 1 ? (eco ? 50000 : 150000) : 25000, haut = n === 1 ? (eco ? 85000 : 330000) : 60000;
+    const menace = n === 2 ? perteVoix > .15 || (debit && debit < bas) : perte > .1 || perteVoix > .15 || (debit && debit < bas);
+    if (menace) { A.bons = 0; A.mauvais = (A.mauvais || 0) + 1; const grave = perte > .25 || perteVoix > .15; if (A.mauvais >= (n === 2 ? (grave ? 2 : 3) : grave ? 1 : 2)) { A.mauvais = 0; regler(grave ? Math.max(n + 1, 2) : n + 1); } return; }
+    A.mauvais = 0;
+    if (n > 0 && perte < .04 && (!debit || debit > haut)) { A.bons = (A.bons || 0) + 1; if (A.bons >= 3) { A.bons = 0; regler(n - 1); } } else A.bons = 0;
   }
-  window.__APPEL_RESEAU = { regler, mesurer, eco: v => { if (!!v !== moiEco()) ecoBasculer(); return A.moiEco; }, sdpEco };
+  window.__APPEL_RESEAU = { regler, mesurer, relancer, eco: v => { if (!!v !== moiEco()) ecoBasculer(); return A.moiEco; }, sdpEco };
   const duree = () => { const s = Math.round((Date.now() - (A.debut || Date.now())) / 1000); return Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s"; };
   function signal(ev, p) { try { A.canal && A.canal.send({ type: "broadcast", event: ev, payload: Object.assign({ id: A.id, de: S.moi }, p || {}) }); } catch { } }
   function rejoindre(salonId) {
@@ -1134,6 +1252,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
         .on("broadcast", { event: "ice" }, ({ payload: p }) => { if (p.id !== A.id) return; if (A.pc && A.pc.remoteDescription) A.pc.addIceCandidate(p.c).catch(() => { }); else A.file.push(p.c); })
         .on("broadcast", { event: "eco" }, ({ payload: p }) => { if (p.id === A.id) { A.autreEco = !!p.on; appliquer(); } })
         .on("broadcast", { event: "voir" }, ({ payload: p }) => { if (p.id === A.id) { A.cache = !p.on; appliquer(); } })
+        .on("broadcast", { event: "pausevideo" }, ({ payload: p }) => { if (p.id === A.id) { A.autrePause = p.r || null; A.autrePauseT = Date.now(); bandeauPause(); } })
         .on("broadcast", { event: "raccroche" }, ({ payload: p }) => { if (p.id === A.id) { etat("Appel terminé"); raccrocher(false, "fini"); } })
         .subscribe(st => { if (st === "SUBSCRIBED") fin(true); else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") fin(false); });
       setTimeout(() => fin(false), 10000);
@@ -1260,18 +1379,27 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   }
   /* v1078 : arrête la vraie sonnerie de l’application Android 2.0 (décroché, refusé, annulé, sans réponse) */
   function appelFin(salon, id) { try { salon && id && sb.functions.invoke("inviter", { body: { action: "appel_fin", salon, id } }).catch(() => { }); } catch { } }
+  /* v1104 (SQL 355) : la vraie consommation, mesurée par le téléphone (nombres seulement, aucun contenu) ; sans la table, rien ne se passe */
+  function noterMesure(m) {
+    try {
+      if (!m || m.duree_s < 5 || !(m.envoye_o + m.recu_o)) return;
+      const c = navigator.connection || {}, reseau = c.type === "wifi" ? "wifi" : c.type === "cellular" ? "mobile" : "inconnu";
+      sb.from("appels_mesures").insert(Object.assign({}, m, { duree_s: Math.min(36000, m.duree_s), reseau, version: typeof VERSION_SITE === "number" ? VERSION_SITE : null })).then(() => { }, () => { });
+    } catch { }
+  }
   function raccrocher(prevenir, motif) {
     if (!A.id) { fermerEcran(); return; }
     if (A.role === "appelant" && !A.debut && !A.accepte && A.salon) appelFin(A.salon.id, A.id);
     if (prevenir) { signal("raccroche", {}); if (A.canalSonne && A.role === "appelant" && !A.debut) { try { A.canalSonne.send({ type: "broadcast", event: "annule", payload: { id: A.id, de: S.moi } }); } catch { } } }
     const fut = A.debut ? duree() : "", salon = A.salon, appelant = A.role === "appelant", video = A.video, octets = A.octets || 0;
+    clearTimeout(A.demandeT); noterMesure({ video: !!video, duree_s: A.debut ? Math.round((Date.now() - A.debut) / 1000) : 0, envoye_o: A.env || 0, recu_o: A.rec || 0, relais: !!A.parRelais });
     if (octets) { try { const m = new Date().toISOString().slice(0, 7), t = JSON.parse(localStorage.getItem(MOIS_CLE) || "{}"), o = (t.m === m ? t.o : 0) + octets; localStorage.setItem(MOIS_CLE, JSON.stringify({ m, o })); toast("📶 Appel : " + mo(octets), "Ce mois-ci : " + mo(o) + " d’appels sur ce téléphone."); } catch { } }
     finSonnerie(); clearInterval(A.minuterie); clearInterval(A.qualite);
     try { A.pc && A.pc.close(); } catch { }
     try { A.flux && A.flux.getTracks().forEach(t => t.stop()); } catch { }
     const c1 = A.canal, c2 = A.canalSonne;
     setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } }, 800);
-    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false });
+    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false, parRelais: false, env: 0, rec: 0, perdu: 0, vid: 0, budget: 0, demandeT: 0, ditPause: null, autrePause: null, autrePauseT: 0, images: 0, sansImage: 0, mauvais: 0, pauseT: 0, attente: 0, essaiT: 0 }); clearTimeout(A.tRelance); clearTimeout(A.tAbandon);
     setTimeout(fermerEcran, motif === "fini" || motif === "echec" ? 1200 : 0);
     /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */
     if (appelant && salon && motif !== "erreur") {
@@ -1596,6 +1724,6 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     c.hidden = !n; c.textContent = n > 99 ? "99+" : String(n);
     b.setAttribute("aria-label", n ? "Messagerie : " + n + " message(s) non lu(s)" : "Messagerie");
   }
-  window.MESSAGERIE = { ouvrir: rendre, veiller };
+  window.MESSAGERIE = { ouvrir: rendre, veiller, allerSalon };
   window.__M_messagerie = 1;
 })();

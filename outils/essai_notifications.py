@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""GSTF · v1104 : une notification touchée ouvre la bonne page, sans recharger le site ; chaque sorte a son image.
+Base simulée (fausse_base_essai.js), aucun réseau. Usage : python3 outils/essai_notifications.py [dossier du dépôt]"""
+import functools, http.server, os, re, sys, threading
+from playwright.sync_api import sync_playwright
+R = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+F = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fausse_base_essai.js"), encoding="utf-8").read()
+class S(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(S, directory=R)); P = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+pb = []
+def dire(ok, t):
+    print(("✅ " if ok else "❌ ") + t)
+    if not ok: pb.append(t)
+def route(r):
+    u = r.request.url
+    if "supabase" in u and u.endswith(".js"): return r.fulfill(status=404, body="")
+    return r.continue_() if u.startswith(f"http://127.0.0.1:{P}") else r.fulfill(status=204, body="")
+sw = open(os.path.join(R, "sw.js"), encoding="utf-8").read()
+fn = sw[sw.index("const SORTES"):sw.index("self.addEventListener('push'")]
+with sync_playwright() as p:
+    b = p.chromium.launch(); err = []
+    def page(h=""):
+        pg = b.new_context(viewport={"width": 390, "height": 850}, service_workers="block").new_page(); pg.on("pageerror", lambda e: err.append(str(e)[:160]))
+        pg.add_init_script(F); pg.route("**/*", route); pg.goto(f"http://127.0.0.1:{P}/{h}", wait_until="domcontentloaded"); pg.wait_for_timeout(3500); return pg
+    pg = page()
+    cas = [({"tag": "msg-3"}, "message"), ({"tag": "appel-3"}, "appel"), ({"tag": "annonce-1"}, "annonce"), ({"tag": "actu-1"}, "actu"), ({"tag": "article-1"}, "article"), ({"tag": "homelie-x"}, "homelie"),
+           ({"tag": "livres-1"}, "livre"), ({"url": "https://x/#bibliotheque"}, "livre"), ({"tag": "agenda-1"}, "agenda"), ({"tag": "accord-1"}, "accord"), ({"tag": "alerte"}, "alerte"), ({"genre": "appel", "tag": "msg-1"}, "appel"), ({}, ""), ({"genre": "../x"}, "")]
+    r = pg.evaluate("([f,c])=>{const g=new Function(f+';return sorteDe')();return c.map(x=>g(x[0]))}", [fn, cas])
+    dire(r == [c[1] for c in cas], f"chaque sorte reconnue {'' if r == [c[1] for c in cas] else r}")
+    noms = re.findall(r"(\w+): '", fn[:fn.index("};")])
+    liste = open(os.path.join(R, "outils/publication/racine.txt"), encoding="utf-8").read().split("\n")
+    dire(all(os.path.exists(os.path.join(R, f"notif-{n}.png")) and f"notif-{n}.png" in liste for n in noms) and len(noms) == 10, "les 10 images existent et sont publiées")
+    pg.evaluate("window.__temoin=1")
+    aller = "h=>new Promise(ok=>{const k=new MessageChannel();k.port1.onmessage=()=>ok(true);setTimeout(()=>ok(false),1000);navigator.serviceWorker.dispatchEvent(new MessageEvent('message',{data:{type:'gstf-aller',hash:h},ports:[k.port2]}))})"
+    for h, tab in [("#messagerie=s-prive", "messagerie"), ("#homelie=abc_123", "accueil"), ("#agenda", "agenda"), ("#annonce=4", "accueil"), ("#livre=3", "bibliotheque"), ("#evt=2026-12-24", "agenda"), ("#article=2", "articles")]:
+        ack = pg.evaluate(aller, h); pg.wait_for_timeout(900); t = pg.evaluate("[currentTab,window.__temoin]")
+        dire(ack and t == [tab, 1], f"{h} → {tab}, sans recharger {'' if t == [tab, 1] else t}")
+    dire(pg.evaluate(aller, "javascript:alert(1)") is False, "adresse étrangère refusée"); pg.close()
+    for h, tab in [("#messagerie=s-prive", "messagerie"), ("#homelie=abc", "accueil"), ("#article=2", "articles"), ("#agenda", "agenda"), ("", "accueil")]:
+        pg = page(h); t = pg.evaluate("currentTab"); dire(t == tab, f"site fermé, {h} → {tab} {'' if t == tab else t}")
+        if tab == "messagerie": dire(pg.evaluate("window.GSTF_SALON") == "s-prive", "la discussion demandée est retenue")
+        pg.close()
+    b.close()
+if err: pb.append("erreurs JavaScript : " + " | ".join(sorted(set(err))[:4]))
+print("\n".join(["", "❌ Notifications :"] + pb) if pb else "\n✅ Notifications : tout est bon"); sys.exit(1 if pb else 0)

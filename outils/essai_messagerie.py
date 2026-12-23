@@ -207,7 +207,25 @@ with sync_playwright() as p:
     verifier(pg.evaluate("localStorage.getItem('gstf-msg-attente')") is None, "retour du réseau : file d’attente non vidée")
     verifier(pg.inner_text("#msgFlux").count("Écrit sans réseau") == 1, "retour du réseau : message affiché deux fois")
     verifier(pg.is_hidden("#msgHl"), "retour du réseau : bandeau encore visible")
+    # v1104 : base lente (4 s par message, comme en 3G) : le message se voit tout de suite, l’ordre est gardé, rien en double
+    pg.evaluate("""() => { window.__deLent = window.sb.from; window.__posts = 0; window.sb.from = t => { const q = window.__deLent.call(window.sb, t);
+      if (t === 'msg_messages' && q.upsert) { const u = q.upsert; q.upsert = (...a) => { window.__posts++; const r = u.apply(q, a), s = r.select; r.select = (...b) => new Promise(z => setTimeout(z, 4000)).then(() => window.__refus ? { data: null, error: { message: window.__refus } } : s.apply(r, b)); return r; }; } return q; }; }""")
+    pg.fill("#msgTxt", "Rapide un"); pg.click("button[aria-label='Envoyer']"); pg.wait_for_timeout(150)
+    verifier("Rapide un" in pg.inner_text("#msgFlux") and "🕓" in pg.inner_text("#msgFlux") and pg.input_value("#msgTxt") == "", "v1104 : message non affiché tout de suite")
+    pg.fill("#msgTxt", "Rapide deux"); pg.click("button[aria-label='Envoyer']"); pg.wait_for_timeout(150)
+    verifier("Rapide deux" in pg.inner_text("#msgFlux"), "v1104 : deuxième message bloqué par le premier")
+    pg.wait_for_timeout(9000); f = pg.inner_text("#msgFlux")
+    verifier(f.count("Rapide un") == 1 and f.count("Rapide deux") == 1 and f.index("Rapide un") < f.index("Rapide deux") and "🕓" not in f, "v1104 : message perdu, en double ou dans le désordre")
+    verifier(pg.evaluate("window.__posts") == 2 and pg.evaluate("localStorage.getItem('gstf-msg-attente')") is None, "v1104 : envois en trop ou file non vidée")
+    pg.evaluate("window.__refus = 'refus de la base'"); pg.fill("#msgTxt", "Texte refusé"); pg.click("button[aria-label='Envoyer']"); pg.wait_for_timeout(4800)
+    verifier("Texte refusé" not in pg.inner_text("#msgFlux") and pg.input_value("#msgTxt") == "Texte refusé", "v1104 : message refusé, texte perdu")
+    pg.evaluate("window.__refus = ''; window.sb.from = window.__deLent"); pg.fill("#msgTxt", "")
 
+    # v1104 : une notification touchée ouvre la bonne discussion
+    verifier(pg.evaluate("MESSAGERIE.allerSalon('s-etu')") is True, "v1104 : discussion de la notification introuvable"); pg.wait_for_timeout(400)
+    verifier("Étudiants" in pg.inner_text("#msgChat .msg-head") and pg.evaluate("window.GSTF_SALON") is None, "v1104 : la notification n’ouvre pas la bonne discussion")
+    verifier(pg.evaluate("MESSAGERIE.allerSalon('inconnu')") is False, "v1104 : discussion inconnue acceptée"); pg.evaluate("window.GSTF_SALON=null")
+    pg.click(".msg-retour") if pg.is_visible(".msg-retour") else None; pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(300)
     n_env = None
     # 6. Direct : message dans une autre discussion
     pg.evaluate("""window.__direct({eventType:'INSERT',new:{id:900,salon_id:'s-etu',user_id:'u-etu2',texte:'Révision ce soir ?',fichier:null,supprime:false,cree_le:new Date().toISOString()}})""")

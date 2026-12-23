@@ -120,6 +120,16 @@ tokenizer.js
 favicon-48.png
 apple-touch-icon.png
 badge-96.png
+notif-accord.png
+notif-actu.png
+notif-agenda.png
+notif-alerte.png
+notif-annonce.png
+notif-appel.png
+notif-article.png
+notif-homelie.png
+notif-livre.png
+notif-message.png
 icon-192.png
 icon-512.png
 icon-maskable-192.png

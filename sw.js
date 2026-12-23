@@ -168,6 +168,15 @@ self.addEventListener('fetch', e => {
   if (STATIQUES.includes(u.pathname)) { e.respondWith(rapideEtFrais(e, u.pathname, u.pathname)); return; }
   if (HORS_LIGNE.includes(u.pathname)) e.respondWith(caches.match(r).then(x => x || fetch(r)));
 });
+/* v1104 : une image et un nom par sorte de notification (le serveur la dit dans « genre » ; sinon elle se lit dans « tag » ou le lien) */
+const SORTES = { message: 'Messagerie', appel: 'Appel', annonce: 'Annonce', actu: 'Actualité', article: 'Article', homelie: 'Homélie', livre: 'Bibliothèque', agenda: 'Agenda', accord: 'Administration', alerte: 'Administration' };
+function sorteDe(m) {
+  const g = String(m.genre || ''), t = String(m.tag || ''), u = String(m.url || '');
+  if (SORTES[g]) return g;
+  if (/^msg-/.test(t)) return 'message'; if (/^appel-/.test(t)) return 'appel'; if (/^livres?-/.test(t) || /#bibliotheque/.test(u)) return 'livre';
+  const x = /^(annonce|actu|article|homelie|agenda|accord|alerte)/.exec(t); if (x) return x[1];
+  return /#admin/.test(u) ? 'accord' : '';
+}
 self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (_) { m = { title: 'Grand Séminaire de Faliarivo', body: e.data ? e.data.text() : '' }; }
@@ -178,7 +187,7 @@ self.addEventListener('push', e => {
     const appel = !!m.appel || /^\s*(📞|🎥)/.test(String(m.title || '')) || /^appel/i.test(String(m.tag || ''));
     const vib = appel ? [800, 400, 800, 400, 800, 400, 800, 400, 800, 400, 800, 400, 800, 400] : [80, 40, 80];
     return self.registration.showNotification(m.title || 'Grand Séminaire de Faliarivo', Object.assign({
-      body: m.body || '', icon: '/icon-192.png', badge: '/badge-96.png', tag: m.tag || undefined, renotify: !!m.tag && !calme, image: m.image || undefined,
+      body: m.body || '', icon: sorteDe(m) ? '/notif-' + sorteDe(m) + '.png' : '/icon-192.png', badge: '/badge-96.png', tag: m.tag || undefined, renotify: !!m.tag && !calme, image: m.image || undefined,
       data: { url: m.url || '/?app=1' }, lang: 'fr' }, appel && !calme ? { requireInteraction: true } : {}, calme ? { silent: true } : { vibrate: vib }));
   }));
 });
@@ -197,7 +206,12 @@ self.addEventListener('notificationclick', e => {
   const url = new URL((e.notification.data && e.notification.data.url) || '/?app=1', self.location.origin).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
     const ouvert = l.find(c => new URL(c.url).origin === self.location.origin);
-    if (ouvert) return ouvert.focus().then(c => c.navigate ? c.navigate(url) : c);
+    /* v1104 : GSTF déjà ouvert : la page change sur place, sans tout recharger ; sans réponse en 1,2 s, l'adresse est ouverte */
+    if (ouvert) return ouvert.focus().catch(() => ouvert).then(async c => {
+      c = c || ouvert; const h = new URL(url).hash;
+      if (h && await new Promise(ok => { const k = new MessageChannel(); k.port1.onmessage = () => ok(true); setTimeout(() => ok(false), 1200); try { c.postMessage({ type: 'gstf-aller', hash: h }, [k.port2]); } catch (_) { ok(false); } })) return c;
+      return c.navigate ? c.navigate(url) : c;
+    });
     return self.clients.openWindow(url);
   }));
 });
