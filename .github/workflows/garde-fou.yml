@@ -473,6 +473,11 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_notifications.py .
 
+      - name: Copie d'abord (v1107, Agenda, Articles et Bibliothèque affichés tout de suite, liens sans attendre)
+        id: copiedabord
+        continue-on-error: true
+        run: python3 outils/essai_copie_dabord.py .
+
       - name: Base bloquée (v1106, quota dépassé, le site reste utile et personne n'est déconnecté)
         id: basebloquee
         continue-on-error: true
