@@ -184,6 +184,6 @@ m-membre.js	up));if(!confirm(`Retirer le quartier «	q.nom	v1068 : textContent, 
 m-membre.js	c()=>{if(!confirm(`Supprimer l’espace «	E.nom	v1068 : textContent, recherche, confirm() ou prompt() (jamais du HTML)
 m-messagerie.js	: "vie-bandeau", id: "vieBandeau" }, `⛪	o.nom	v1071 : texte inséré par createTextNode (fonction h), jamais du HTML
 m-messagerie.js	, h("p", {}, off.length ? off.map(o => `	o.nom	v1071 : texte inséré par createTextNode (fonction h), jamais du HTML
-espace.js	xième code.";return}if(!confirm(`Nommer 	e.nom	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
+espace.js	xième code.";return}if(!confirm(`Nommer	e.nom	texte d'une question de confirmation (confirm) : affiché comme texte brut, jamais comme HTML
 espace.js	dmin(),toast("Préfet des études nommé",`	e.nom	notification (toast) : toast() protège elle-même le titre et le texte avec esc()
-espace.js	s.":a==="drive_maintenant"?`✅ Envoyée : 	l.fichier	textContent : affiché comme texte brut, jamais comme HTML
+espace.js	s.":a==="drive_maintenant"?`✅ Envoyée :	l.fichier	textContent : affiché comme texte brut, jamais comme HTML
