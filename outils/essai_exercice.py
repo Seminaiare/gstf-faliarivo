@@ -42,6 +42,8 @@ def essai(largeur, nom):
             u = r.request.url
             if u.startswith(f"http://127.0.0.1:{PORT}"):
                 return r.continue_()
+            if "supabase.co" in u:   # v1107 : supabase-js est servi par le site ; après « Quitter », la base répond une liste vide, comme la vraie
+                return r.fulfill(status=200, body="[]", content_type="application/json", headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
             return r.fulfill(status=204, body="")   # rien ne sort ; la requête reste au journal
         pg.route("**/*", route)
         pg.add_init_script("try{if(!sessionStorage.getItem('exo-essai')){sessionStorage.setItem('exo-essai','1');sessionStorage.setItem('gstf-exercice','1')}}catch(e){}")
