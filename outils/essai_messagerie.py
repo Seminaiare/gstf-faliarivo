@@ -72,7 +72,7 @@ Q.prototype.run = function () {
   }
   if (this.t === "msg_reactions" || this.t === "msg_votes") {
     (window.__extras = window.__extras || []).push([this.t, this.op, this.ligne, this.opts]);
-    return { data: this.op === "select" ? [] : null, error: null };
+    return { data: this.op === "select" ? (this.t === "msg_reactions" && window.__reactions) || [] : null, error: null };
   }
   if (this.t === "msg_lus") { window.__lus.push(this.ligne); return { data: null, error: null }; }
   if (this.t === "msg_profils" && this.op !== "select") return { data: null, error: null };
@@ -259,6 +259,17 @@ with sync_playwright() as p:
     ex = pg.evaluate("window.__extras||[]")
     verifier(any(x[0] == "msg_reactions" and x[1] == "upsert" and x[2].get("emoji") == "👍" for x in ex), f"v1066 : réaction non envoyée ({ex})")
     verifier("👍 1" in pg.inner_text("#msgFlux"), "v1066 : réaction non affichée")
+    # v1108 : jamais « null » à la place d'un bouton absent ; toucher une réaction montre qui a réagi
+    verifier("null" not in barre, f"v1108 : « null » dans la barre ({barre!r})")
+    pg.evaluate("window.__reactions=[{message_id:1,user_id:'u-etu1',emoji:'👍'},{message_id:1,user_id:'u-prof',emoji:'🙏'},{message_id:1,user_id:'u-etu2',emoji:'🙏'}]")
+    pg.click("#msgListe button:has-text('Étudiants')") if pg.locator("#msgListe button:has-text('Étudiants')").count() else pg.click("text=Étudiants >> nth=0")
+    pg.wait_for_timeout(250); pg.click("text=Général >> nth=0"); pg.wait_for_timeout(400)
+    pg.click(".msg-reac button:has-text('🙏 2')"); pg.wait_for_timeout(150)
+    qui = pg.inner_text("#msgBar")
+    verifier("Réactions (3)" in qui and "👍 Vous" in qui and "🙏 Père Professeur" in qui and "🙏 Deux ÉTUDIANT" in qui and "null" not in qui, f"v1108 : qui a réagi ({qui!r})")
+    if os.environ.get("CAPTURE"): pg.screenshot(path=os.environ["CAPTURE"])
+    verifier("null" not in pg.inner_text("#msgWrap"), "v1108 : « null » affiché dans la messagerie")
+    pg.click("#msgBar button[aria-label='Fermer']"); pg.evaluate("window.__reactions=null")
     pg.click(".msg-b.moi:has-text('Bonjour à tous')"); pg.wait_for_timeout(150)
     pg.click("#msgBar button:has-text('Modifier')"); pg.wait_for_timeout(100)
     verifier(pg.input_value("#msgTxt") == "Bonjour à tous", "v1066 : texte à modifier absent du champ")

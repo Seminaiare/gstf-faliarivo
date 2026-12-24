@@ -113,8 +113,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-dem-b{display:flex;gap:.3rem;margin-top:.3rem}
 .msg-pin{display:flex;gap:.5rem;align-items:center;padding:.35rem 1rem;border-bottom:1px solid var(--line);font-size:.85rem;background:var(--accent-soft)}
 .msg-pin span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.msg-reac{display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.15rem}.msg-reac span{border:1px solid var(--line);border-radius:10px;padding:0 .35rem;font-size:.8rem;background:var(--surface,transparent)}
-.msg-reac span.moi{border-color:var(--accent)}
+.msg-reac{display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.15rem}.msg-reac button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:0 .35rem;font-size:.8rem;background:var(--surface,transparent)}
+.msg-reac button.moi{border-color:var(--accent)}
 .msg-sond{border:1px solid var(--line);border-radius:8px;padding:.4rem .5rem;margin:.2rem 0;min-width:220px}
 .msg-sond button{display:flex;justify-content:space-between;gap:.5rem;width:100%;text-align:left;border:1px solid var(--line);border-radius:6px;padding:.25rem .5rem;margin-top:.25rem;background:none;color:var(--ink);font:inherit;cursor:pointer}
 .msg-sond button.moi{border-color:var(--accent);font-weight:600}
@@ -162,7 +162,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     if (error) liste.append(h("p", { class: "msg-vide" }, "Les annonces ne sont pas disponibles pour le moment."));
     else if (!data || !data.length) liste.append(h("p", { class: "msg-vide" }, "Aucune annonce pour l’instant."));
     else data.forEach(a => liste.append(h("div", { class: "msg-b" }, h("div", { class: "tx" }, a.texte), h("div", { class: "h" }, fr(a.cree_le)))));
-    racine.replaceChildren(
+    remplir(racine,
       h("div", { class: "bg-surface border border-line rounded-lg p-4 mb-4" },
         h("p", { class: "font-semibold" }, "📢 Annonces du Séminaire"),
         h("p", { class: "text-sm text-muted mb-2" }, "Pour écrire et lire les autres discussions, connectez-vous avec votre compte (étudiant, professeur, éducateur ou administration)."),
@@ -260,6 +260,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   }
 
   /* ───── Liste ───── */
+  /* v1108 : replaceChildren écrit « null » pour un bouton absent ; remplir l’ignore */
+  const remplir = (el, ...k) => el.replaceChildren(...k.filter(x => x != null));
   const nomDe = id => (S.profils[id] && S.profils[id].nom) || "Membre";
   const initiale = t => (String(t || "?").trim()[0] || "?").toUpperCase();
   function autrePrive(s) { const m = S.membres.find(x => x.salon_id === s.id && x.user_id !== S.moi); return m ? m.user_id : null; }
@@ -291,7 +293,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const sec = (t, bouton) => h("div", { class: "msg-sec" }, h("span", {}, t), bouton || null);
     const notif = h("div", { class: "notif-zone px-4 pt-2 text-sm" });
     setTimeout(() => { try { if (typeof majBoutonsNotif === "function") majBoutonsNotif(); } catch { } }, 0);
-    L.replaceChildren(S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : notif, bandeauPartage(), bandeauVie(),
+    remplir(L, S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : notif, bandeauPartage(), bandeauVie(),
       h("div", { class: "vie-boutons" }, h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauOffices }, "⛪ Offices"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: () => panneauServices(0) }, "🧹 Services"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauResume }, "🌙 Résumé")),
       sec("Salons", h("span", {}, (S.ens || S.admin) ? h("button", { type: "button", class: "btn btn-sm", title: "Demandes de permission", "aria-label": "Demandes de permission", onclick: panneauPermissions }, "📋") : null,
         h("button", { type: "button", class: "btn btn-sm", title: "Chercher dans les messages", "aria-label": "Chercher dans les messages", onclick: panneauRecherche }, "🔎"),
@@ -355,7 +357,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     ouvrirVue();
     const C = document.getElementById("msgChat");
     const peutEcrire = !s.ecriture_admin || S.admin;
-    C.replaceChildren(
+    remplir(C,
       h("div", { class: "msg-head" }, h("button", { type: "button", class: "btn btn-sm msg-retour", onclick: retour, "aria-label": "Retour" }, "←"),
         h("div", { class: "msg-av" }, s.kind === "prive" ? initiale(titreDe(s)) : s.cle === "annonces" ? "📢" : s.kind === "groupe" ? "👥" : "#"),
         h("div", {}, h("b", {}, titreDe(s)), h("div", { class: "text-xs text-muted", id: "msgSous" }, s.kind === "groupe" ? S.membres.filter(x => x.salon_id === s.id).length + " membres" : "")),
@@ -402,7 +404,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const P = document.getElementById("msgPin"), s = S.cur; if (!P || !s) return;
     const m = s.epingle && S.msgs.find(x => x.id === s.epingle && !x.supprime);
     P.hidden = !m; if (!m) return P.replaceChildren();
-    P.replaceChildren(h("b", {}, "📌"), h("span", {}, nomDe(m.user_id) + " : " + resume(m)),
+    remplir(P, h("b", {}, "📌"), h("span", {}, nomDe(m.user_id) + " : " + resume(m)),
       peutEpingler(s) ? h("button", { type: "button", class: "btn btn-sm", onclick: () => epingler(null) }, "Retirer") : null);
   }
   async function epingler(m) {
@@ -487,7 +489,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       if (re && re.length) {
         const n = {}; re.forEach(x => n[x.emoji] = (n[x.emoji] || 0) + 1);
         const mien = (re.find(x => x.user_id === S.moi) || {}).emoji;
-        kids.push(h("div", { class: "msg-reac" }, Object.keys(n).map(e => h("span", { class: e === mien ? "moi" : "" }, e + " " + n[e]))));
+        kids.push(h("div", { class: "msg-reac" }, Object.keys(n).map(e => h("button", { type: "button", class: e === mien ? "moi" : "", title: "Voir qui a réagi", "aria-label": e + " " + n[e] + " : voir qui a réagi", onclick: ev => { ev.stopPropagation(); quiReagit(m); } }, e + " " + n[e]))));
       }
       const vu = moi && S.cur.kind === "prive" && !m.supprime ? (S.vu && new Date(S.vu) >= new Date(m.cree_le) ? " ✓✓ Vu" : " ✓") : "";
       kids.push(h("div", { class: "h" }, (m.modifie_le && !m.supprime ? "modifié · " : "") + hm(m.cree_le) + vu));
@@ -524,7 +526,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const peut = m.user_id === S.moi || S.admin;
     const ecrit = !S.cur.ecriture_admin || S.admin;
     B.hidden = false;
-    B.replaceChildren(h("span", {}, nomDe(m.user_id) + " : " + resume(m)),
+    remplir(B, h("span", {}, nomDe(m.user_id) + " : " + resume(m)),
       ecrit ? h("button", { type: "button", class: "btn btn-sm", onclick: () => { S.rep = m; B.replaceChildren(h("span", {}, "Réponse à " + nomDe(m.user_id) + " : " + resume(m)), h("button", { type: "button", class: "btn btn-sm", onclick: annuler }, "✕")); const t = document.getElementById("msgTxt"); if (t) t.focus(); } }, "Répondre") : null,
       modifiable(m) ? h("button", { type: "button", class: "btn btn-sm", onclick: () => modifier(m) }, "Modifier") : null,
       h("button", { type: "button", class: "btn btn-sm", onclick: () => transferer(m) }, "Transférer"),
@@ -535,6 +537,17 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       h("button", { type: "button", class: "btn btn-sm", onclick: annuler, "aria-label": "Fermer" }, "✕"));
     B.append(h("div", { style: "flex-basis:100%;display:flex;gap:.2rem" }, EMOJIS.map(e => h("button", { type: "button", class: "msg-emo", title: "Réagir " + e, onclick: () => reagir(m, e) }, e))));
     B.style.flexWrap = "wrap";
+  }
+  /* v1108 : qui a réagi, emoji par emoji (les noms viennent de l’annuaire déjà chargé) */
+  function quiReagit(m) {
+    const B = document.getElementById("msgBar"), re = S.reac[m.id] || []; if (!B || !re.length) return;
+    annuler(); B.hidden = false; B.style.flexWrap = "wrap";
+    const nom = x => x.user_id === S.moi ? "Vous" : nomDe(x.user_id), par = {};
+    re.forEach(x => (par[x.emoji] = par[x.emoji] || []).push(nom(x)));
+    remplir(B, h("b", { style: "flex:1" }, "Réactions (" + re.length + ")"),
+      h("button", { type: "button", class: "btn btn-sm", onclick: annuler, "aria-label": "Fermer" }, "✕"),
+      h("div", { class: "msg-lect", id: "msgQuiReagit" }, Object.keys(par).map(e =>
+        par[e].sort((a, b) => a.localeCompare(b, "fr")).map(n => h("div", { style: "padding:.15rem 0" }, e + " " + n))).flat()));
   }
   async function reagir(m, e) {
     annuler();
@@ -719,7 +732,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const membres = S.membres.filter(x => x.salon_id === s.id).map(x => x.user_id).sort((a, b) => nomDe(a).localeCompare(nomDe(b), "fr"));
     const nom = chef ? h("input", { type: "text", id: "msgGrpNom", class: "msg-cherche", maxlength: "60", value: s.nom, "aria-label": "Nom du groupe", style: "flex:1" }) : null;
     B.hidden = false; B.style.flexWrap = "wrap";
-    B.replaceChildren(h("b", { style: "flex-basis:100%" }, "⚙ " + s.nom + " · " + membres.length + " membres" + (s.cree_par ? " · créé par " + (s.cree_par === S.moi ? "vous" : nomDe(s.cree_par)) : "")),
+    remplir(B, h("b", { style: "flex-basis:100%" }, "⚙ " + s.nom + " · " + membres.length + " membres" + (s.cree_par ? " · créé par " + (s.cree_par === S.moi ? "vous" : nomDe(s.cree_par)) : "")),
       chef ? h("div", { style: "flex-basis:100%;display:flex;gap:.3rem" }, nom, h("button", { type: "button", class: "btn btn-sm", id: "msgGrpRenommer", onclick: () => renommerGroupe(s, nom.value) }, "Renommer")) : null,
       h("div", { class: "msg-lect", id: "msgGrpMembres" }, membres.map(u => h("div", { style: "display:flex;justify-content:space-between;gap:.4rem;padding:.15rem 0" },
         h("span", {}, nomDe(u) + (u === s.cree_par ? " · créateur" : "") + (u === S.moi ? " (vous)" : "")),
@@ -798,7 +811,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const l = data || [], pas = l.filter(x => !x.lu), lu = l.filter(x => x.lu);
     const tels = [...new Set(pas.map(x => telNet(x.telephone)).filter(Boolean))];
     const corps = ("GSTF" + (m.urgent ? " URGENT" : "") + " : " + (m.texte || "message important") + " (ouvrez la messagerie du site)").slice(0, 300);
-    B.replaceChildren(
+    remplir(B,
       h("div", { style: "flex-basis:100%" }, h("b", {}, "👁 Lu par " + lu.length + " sur " + l.length), pas.length ? " · pas encore lu : " + pas.length : " · tout le monde a lu"),
       pas.length ? h("div", { class: "msg-lect", id: "msgPasLu" }, pas.map(x => h("div", {}, "⏳ " + x.nom + " ",
         x.telephone ? h("a", { href: "tel:" + telNet(x.telephone), class: "underline" }, "📞 " + x.telephone) : h("span", { class: "text-muted" }, "(pas de téléphone enregistré)")))) : null,
@@ -1616,7 +1629,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     V.offices.forEach(ajouter);
     if (!V.offices.length) [["Laudes", "06:00", "06:30"], ["Messe", "06:30", "07:15"], ["Vêpres", "18:00", "18:30"], ["Complies", "20:30", "20:50"]].forEach(([nom, debut, fin]) => ajouter({ nom, debut, fin }));
     const etat = h("p", { class: "text-sm", role: "status" });
-    F.replaceChildren(aide, lignes,
+    remplir(F, aide, lignes,
       h("div", { class: "flex flex-wrap gap-2 mt-3" },
         h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: () => ajouter({}) }, "+ Un office"),
         h("button", { type: "button", class: "btn btn-sm", id: "vieOffOk", onclick: enregistrer }, "Enregistrer l’horaire")), etat,
@@ -1662,7 +1675,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
           S.gere ? h("button", { type: "button", "aria-label": "Retirer " + nomDe(t.user_id), onclick: () => retirer(t) }, "✕") : null)) : [h("small", { class: "text-muted" }, "Personne")]),
           S.gere ? choisirPersonne(s, lundi, qui.map(t => t.user_id)) : null));
     });
-    F.replaceChildren(tete, moi, ...(actifs.length ? liste : [h("p", { class: "msg-vide" }, S.gere ? "Aucun service pour l’instant : ajoutez-en ci-dessous (réfectoire, vaisselle, sacristie, lecteur…)." : "Les tours de service ne sont pas encore préparés.")]),
+    remplir(F, tete, moi, ...(actifs.length ? liste : [h("p", { class: "msg-vide" }, S.gere ? "Aucun service pour l’instant : ajoutez-en ci-dessous (réfectoire, vaisselle, sacristie, lecteur…)." : "Les tours de service ne sont pas encore préparés.")]),
       S.gere ? gestionServices(lundi, tours) : null);
     async function retirer(t) {
       const r = await sb.from("vie_tours").delete().eq("id", t.id); if (r.error) return bad("Non retiré", r.error);
