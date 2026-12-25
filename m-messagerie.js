@@ -122,6 +122,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-tr{font-size:.72rem;color:var(--muted);font-style:italic}
 .msg-appel{position:fixed;inset:0;z-index:9999;background:#0b1530;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem}
 .msg-appel video.loin{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+@media (orientation:landscape){.msg-appel video.loin{object-fit:contain}}
 .msg-appel video.moi{position:absolute;right:1rem;top:1rem;width:28vw;max-width:160px;border-radius:10px;border:2px solid #fff;background:#000;z-index:2}
 .msg-appel .qui{z-index:2;text-align:center;text-shadow:0 1px 3px #000}.msg-appel .qui b{display:block;font-size:1.4rem}
 .msg-appel .av{width:96px;height:96px;border-radius:50%;background:#2366e0;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:700;z-index:2}
@@ -1012,12 +1013,12 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const on = imageNette(); if (on || !A.moiNet) { clearTimeout(A.netAttente); A.netAttente = 0; }
     const b = document.getElementById("msgAppelNet"); if (b) { b.classList.toggle("off", !A.moiNet); b.setAttribute("aria-pressed", String(on)); }
     if (on !== avant && A.pc) {
-      A.netRates = 0; A.netT = Date.now(); A.mauvais = A.bons = 0;
+      A.netRates = 0; A.plus = false; A.plusRates = 0; A.netT = Date.now(); A.mauvais = A.bons = 0;
       if (on && (A.budgetAtteint || A.demandeT)) budgetContinuer(); else A.budget = (A.vid || 0) + pasBudget();
       const t = A.flux && A.flux.getVideoTracks()[0], pc = A.pc;
       if (t) {
         try { t.contentHint = on ? "" : "motion"; } catch { }
-        try { if (on) await t.applyConstraints({ width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 20 } }); else if (moiEco()) await t.applyConstraints({ width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 15 } }); } catch { }
+        try { if (on) await t.applyConstraints({ width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } }); else if (moiEco()) await t.applyConstraints({ width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 15 } }); } catch { }
       }
       if (A.pc !== pc) return;
       await regler(A.niveau || 0, true);
@@ -1199,7 +1200,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   /* v1091 : rues bruyantes (Antananarivo) : suppression du bruit, de l’écho, volume réglé tout seul, isolement de la voix
      quand le téléphone le sait faire ; une seule voie (mono) : la qualité vient de là, pas du débit. */
   async function media(video) {
-    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, voiceIsolation: true }, video: video ? Object.assign({ facingMode: "user" }, moiEco() ? { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 15 } } : { width: { ideal: 640 }, height: { ideal: 480 } }) : false }); }
+    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, voiceIsolation: true }, video: video ? Object.assign({ facingMode: "user" }, moiEco() ? { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 15 } } : { width: { ideal: 1280 }, height: { ideal: 720 } }) : false }); }
     catch (e) { if (video) { try { const f = await navigator.mediaDevices.getUserMedia({ audio: true }); A.video = false; toast("Caméra indisponible", "L’appel continue en voix seule."); return f; } catch { } } throw e; }
   }
   async function preparerPc() {
@@ -1244,10 +1245,19 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
        puis nouvel essai tout seul après 12, 24, puis 48 et 60 secondes. L’image n’est pas envoyée si l’autre ne la regarde pas
        (A.cache) ou si la personne a choisi la voix seule (A.budgetAtteint). */
   const PALIERS = { nette: [[300000, 360, 20], [120000, 240, 15], [30000, 120, 5]], eco: [[120000, 240, 15], [60000, 160, 8], [30000, 120, 5]], normal: [null, [250000, 0, 15], [30000, 120, 5]] };
+  /* v1110 : au-dessus des paliers. ✨ Image nette monte à 480 lignes quand le réseau le permet (A.plus, décidé par mesurer) ; en Wi-Fi des
+     deux côtés, jusqu’à 720 lignes, avec un plafond (avant : 480 lignes sans plafond). Par le relais, limité en Mo par mois : jamais plus haut que 480. */
+  const PLUS = [700000, 480, 24], WIFI = [1500000, 720, 30], WIFI_RELAIS = [800000, 480, 30];
+  function palier(eco, n) {
+    if (!eco) return n ? PALIERS.normal[n] : A.parRelais ? WIFI_RELAIS : WIFI;
+    return !imageNette() ? PALIERS.eco[n] : n === 0 && A.plus && !A.parRelais ? PLUS : PALIERS.nette[n];
+  }
   async function regler(n, force) {
     if (!A.pc || ((A.niveau || 0) === n && !force)) return;
     if (n === 3 && A.niveau !== 3) A.pauseT = Date.now();
     if (n === 0 && A.niveau) A.netT = Date.now();
+    if (n) A.plus = false;
+    if (A.modeEco !== ecoAppel()) { A.modeEco = ecoAppel(); A.netT = Date.now(); }   /* v1110 : le débit estimé part de bas : ne pas réduire l’image avant qu’il soit monté */
     A.niveau = n;
     const eco = ecoAppel(), x = document.getElementById("msgAppelReseau");
     if (x) x.textContent = A.budgetAtteint ? "📶 Vidéo en pause (données) : l’appel continue en voix"
@@ -1256,7 +1266,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const snd = A.pc.getSenders().find(y => y.track && y.track.kind === "video"); if (!snd) return;
     try {
       const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-      const e = p.encodings[0], h = (snd.track.getSettings && snd.track.getSettings().height) || 480, c = PALIERS[eco ? (imageNette() ? "nette" : "eco") : "normal"][Math.min(n, 2)];
+      const e = p.encodings[0], g = (snd.track.getSettings && snd.track.getSettings()) || {}, h = Math.min(g.width || 1e4, g.height || 480),   /* v1110 : le petit côté, sinon un téléphone tenu debout envoie une image plus petite que prévu */
+         c = palier(eco, Math.min(n, 2));
       e.active = n < 3 && !A.cache && !A.budgetAtteint;
       if (c) { e.maxBitrate = c[0]; e.scaleResolutionDownBy = c[1] ? Math.max(1, h / c[1]) : 2; e.maxFramerate = c[2]; }
       else { delete e.maxBitrate; e.scaleResolutionDownBy = 1; delete e.maxFramerate; }
@@ -1298,7 +1309,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   }
   async function mesurer() {
     if (!A.pc) return;
-    let debit = 0, perte = 0, perteVoix = 0, images = -1, oct = 0, vid = 0, env = 0, rec = 0;
+    const relaisAvant = A.parRelais; let debit = 0, perte = 0, perteVoix = 0, images = -1, oct = 0, vid = 0, env = 0, rec = 0;
     try {
       const st = await A.pc.getStats();
       st.forEach(r => {
@@ -1315,6 +1326,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     } catch { return; }
     if (oct) { A.octets = oct; A.env = env; A.rec = rec; const z = document.getElementById("msgAppelMo"); if (z) z.textContent = "📶 " + mo(oct) + (A.video && ecoAppel() && !A.budgetAtteint ? " · vidéo " + mo(vid) + " sur " + Math.round((A.budget || BUDGET_MO * 1048576) / 1048576) + " Mo" : ""); }
     A.vid = vid;
+    if (A.parRelais && !relaisAvant && A.video) { A.plus = false; regler(A.niveau || 0, true); }   /* v1110 : relais : image moins gourmande */
     if (!A.video) return;
     /* l’image de l’autre avance-t-elle ? (vrai aussi avec un téléphone resté sur une ancienne version) */
     if (images >= 0) { if (images > (A.images || 0)) { A.sansImage = 0; if (A.autrePause && A.autrePause !== "camera" && Date.now() - (A.autrePauseT || 0) > 5000) A.autrePause = null; } else if (A.images) A.sansImage = (A.sansImage || 0) + 1; A.images = images; }
@@ -1323,13 +1335,21 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     if (ecoAppel() && vid > (A.budget || BUDGET_MO * 1048576)) budgetDemander();
     /* v1104 : descendre d’un seul palier à la fois ; le débit estimé ne dépasse guère ce qu’on envoie, d’où des seuils par palier */
     const n = A.niveau || 0, t = Date.now(), eco = ecoAppel(), nette = eco && imageNette();
-    if (nette && n === 0 && t - (A.netT || 0) < 12000) debit = 0;   /* v1109 : le débit estimé met quelques secondes à monter ; les pertes, elles, comptent tout de suite */
+    if ((nette || !eco) && n === 0 && t - (A.netT || 0) < 12000) debit = 0;   /* v1109 : le débit estimé met quelques secondes à monter ; les pertes, elles, comptent tout de suite */
     if (n === 3) { if (t - (A.pauseT || 0) >= (A.attente || 12000)) { A.attente = Math.min((A.attente || 12000) * 2, 60000); A.essaiT = t; A.mauvais = A.bons = 0; regler(2); } return; }
     if (A.essaiT && t - A.essaiT > 40000) { A.essaiT = 0; A.attente = 12000; }
     const bas = nette && n < 2 ? (n ? 90000 : 220000) : n === 0 ? (eco ? 90000 : 400000) : n === 1 ? (eco ? 50000 : 150000) : 25000, haut = nette && n === 1 ? 160000 : n === 1 ? (eco ? 85000 : 330000) : 60000;
     const menace = n === 2 ? perteVoix > .15 || (debit && debit < bas) : perte > .1 || perteVoix > .15 || (debit && debit < bas);
+    if (nette && n === 0 && A.plus) {   /* v1110 : 480 lignes ; au premier signe de faiblesse, retour à 360 avant de descendre plus bas */
+      if (perte > .05 || perteVoix > .08 || (debit && debit < 450000)) { A.plus = false; A.plusRates = (A.plusRates || 0) + 1; A.mauvais = A.bons = 0; A.netT = t; regler(0, true); }
+      return;
+    }
     if (menace) { A.bons = 0; A.mauvais = (A.mauvais || 0) + 1; const grave = perte > .25 || perteVoix > .15; if (A.mauvais >= (n === 2 ? (grave ? 2 : 3) : grave ? 1 : 2)) { A.mauvais = 0; if (nette && n === 0) A.netRates = (A.netRates || 0) + 1; regler(grave ? Math.max(n + 1, 2) : n + 1); } return; }
     A.mauvais = 0;
+    if (nette && n === 0) {
+      if (!A.parRelais && debit > 330000 && perte < .02 && perteVoix < .02) { A.bons = (A.bons || 0) + 1; if (A.bons >= 3 + 6 * Math.min(A.plusRates || 0, 4)) { A.bons = 0; A.plus = true; A.netT = t; regler(0, true); } } else if (debit) A.bons = 0;
+      return;
+    }
     if (n > 0 && perte < .04 && (!debit || debit > haut)) { A.bons = (A.bons || 0) + 1; if (A.bons >= (nette && n === 1 ? 3 + 4 * Math.min(A.netRates || 0, 3) : 3)) { A.bons = 0; regler(n - 1); } } else A.bons = 0;
   }
   window.__APPEL_RESEAU = { regler, mesurer, relancer, eco: v => { if (!!v !== moiEco()) ecoBasculer(); return A.moiEco; }, sdpEco };
@@ -1494,7 +1514,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     try { A.flux && A.flux.getTracks().forEach(t => t.stop()); } catch { }
     const c1 = A.canal, c2 = A.canalSonne;
     setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } }, 800);
-    clearTimeout(A.netAttente); Object.assign(A, { moiNet: false, autreNet: false, netAttente: 0, netT: 0, netRates: 0 });
+    clearTimeout(A.netAttente); Object.assign(A, { moiNet: false, autreNet: false, netAttente: 0, netT: 0, netRates: 0, plus: false, plusRates: 0, modeEco: null });
     Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false, parRelais: false, env: 0, rec: 0, perdu: 0, vid: 0, budget: 0, demandeT: 0, ditPause: null, autrePause: null, autrePauseT: 0, images: 0, sansImage: 0, mauvais: 0, pauseT: 0, attente: 0, essaiT: 0 }); clearTimeout(A.tRelance); clearTimeout(A.tAbandon);
     setTimeout(fermerEcran, motif === "fini" || motif === "echec" ? 1200 : 0);
     /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */

@@ -155,7 +155,7 @@ with sync_playwright() as p:
         verifier(p2 is False and "vidéo en pause" in A.text_content("#msgAppel") and A.evaluate("window.__APPEL.pc.connectionState") == "connected", f"v1071 : réseau très faible, vidéo non coupée ou appel perdu ({p2})")
         A.evaluate("window.__APPEL_RESEAU.regler(0)"); A.wait_for_timeout(300)
         p0 = A.evaluate("(()=>{const s=window.__APPEL.pc.getSenders().find(x=>x.track&&x.track.kind==='video');const e=s.getParameters().encodings[0];return [e.active, e.maxBitrate||0]})()")
-        verifier(p0[0] is not False and p0[1] == 0, f"v1071 : la vidéo ne revient pas ({p0})")
+        verifier(p0[0] is not False and p0[1] == 1500000, f"v1071 : la vidéo ne revient pas ({p0})")
         # v1080 : appels économes
         verifier("usedtx=1" in A.evaluate("window.__APPEL.pc.localDescription.sdp") and "maxaveragebitrate=16000" in B.evaluate("window.__APPEL.pc.localDescription.sdp"), "v1080-v1091 : voix non allégée (Opus 16 kbit/s, silences)")
         verifier((A.evaluate("window.__APPEL_RESEAU.mesurer().then(()=>window.__APPEL.octets||0)") or 0) > 0, "v1080 : la consommation de l’appel n’est pas mesurée")
@@ -164,6 +164,14 @@ with sync_playwright() as p:
         ca, cb = cap(A), cap(B)
         verifier(ca[0] == 120000 and ca[1] == 15 and ca[2] is not False and "Économie de données" in A.text_content("#msgAppel"), f"v1080 : économie, petite image non appliquée chez celui qui paie ({ca})")
         verifier(cb[0] == 120000 and cb[1] == 15, f"v1080 : l’autre téléphone n’a pas réduit l’image qu’il envoie à celui qui paie ({cb})")
+        # v1110 : écran large = image entière ; téléphone debout = plein écran ; caméra debout : on réduit selon le petit côté
+        ajust = lambda: A.evaluate("getComputedStyle(document.getElementById('msgVidLoin')).objectFit")
+        grand = A.viewport_size; large = ajust(); A.set_viewport_size({"width": 390, "height": 800}); debout = ajust(); A.set_viewport_size(grand)
+        verifier(large == "contain" and debout == "cover", f"v1110 : image mal ajustée à l’écran (large {large}, debout {debout})")
+        ech = A.evaluate("""(async()=>{const s=window.__APPEL.pc.getSenders().find(x=>x.track&&x.track.kind==='video'),t=s.track,v=t.getSettings;
+          const e=async(w,h)=>{t.getSettings=()=>({width:w,height:h});await window.__APPEL_RESEAU.regler(0,true);return s.getParameters().encodings[0].scaleResolutionDownBy};
+          const r=[await e(240,320),await e(320,240),await e(480,640)];t.getSettings=v;await window.__APPEL_RESEAU.regler(0,true);return r})()""")
+        verifier(ech == [1, 1, 2], f"v1110 : réduction de l’image fausse pour un téléphone debout ({ech})")
         # v1109 : image nette, seulement avec l'accord des deux ; refus, accord, arrêt
         net = lambda P: P.evaluate("(()=>{const s=window.__APPEL.pc.getSenders().find(x=>x.track&&x.track.kind==='video');const e=s.getParameters().encodings[0];return [e.maxBitrate||0,e.maxFramerate||0]})()")
         A.evaluate("document.getElementById('msgAppelNet').click()"); B.wait_for_timeout(600)
@@ -177,12 +185,22 @@ with sync_playwright() as p:
         taille = A.viewport_size; A.set_viewport_size({"width": 320, "height": 640}); A.wait_for_timeout(200)
         verifier(A.evaluate("[...document.querySelectorAll('#msgAppel .bts button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})"), "v1109 : un bouton de l’appel sort de l’écran (320 px)")
         A.set_viewport_size(taille)
+        # v1110 : montée à 480 lignes si le réseau est bon, retour à 360 s'il faiblit, jamais par le relais (statistiques simulées)
+        faux = """async ([debit, perte, fois, relais]) => { const pc = window.__APPEL.pc, v = pc.getStats, d = Date.now; let k = 0; const saut = (window.__saut = (window.__saut || 0) + 60000); Date.now = () => d() + saut;
+          pc.getStats = async () => new Map([["p", {type:"candidate-pair", nominated:true, state:"succeeded", availableOutgoingBitrate:debit, localCandidateId:"l"}], ["l", {candidateType: relais ? "relay" : "host"}], ["r", {type:"remote-inbound-rtp", kind:"video", fractionLost:perte}]]);
+          for (; k < fois; k++) await window.__APPEL_RESEAU.mesurer(); await new Promise(o => setTimeout(o, 150)); pc.getStats = v; Date.now = d; }"""
+        A.evaluate("window.__APPEL.bons = 0")
+        A.evaluate(faux, [600000, 0, 3, False]); verifier(net(A) == [700000, 24], f"v1110 : bon réseau, pas de montée à 480 lignes ({net(A)})")
+        A.evaluate(faux, [600000, 0.08, 1, False]); verifier(net(A) == [300000, 20], f"v1110 : réseau qui faiblit, pas de retour à 360 lignes ({net(A)})")
+        A.evaluate(faux, [600000, 0, 9, False]); verifier(net(A) == [700000, 24], f"v1110 : pas de nouvelle montée ({net(A)})")
+        A.evaluate(faux, [600000, 0, 12, True]); verifier(net(A) == [300000, 20], f"v1110 : le relais ne doit pas porter la grande image ({net(A)})")
+        A.evaluate("window.__APPEL.parRelais = false")
         B.evaluate("document.getElementById('msgAppelNet').click()"); A.wait_for_timeout(900)
         verifier(net(A)[0] == 120000 and net(B)[0] == 120000, "v1109 : l’arrêt ne revient pas à la petite image")
         A.evaluate("window.__APPEL_RESEAU.regler(1)"); A.wait_for_timeout(300)
         verifier(cap(A)[0] == 60000 and cap(A)[1] == 8, f"v1080 : réseau faible en économie, image pas assez réduite ({cap(A)})")
         A.evaluate("window.__APPEL_RESEAU.eco(false)"); A.evaluate("window.__APPEL_RESEAU.regler(0)"); A.wait_for_timeout(800)
-        verifier(cap(A)[0] == 0 and cap(B)[0] == 0, f"v1080 : la vidéo normale ne revient pas en Wi-Fi ({cap(A)}, {cap(B)})")
+        verifier(cap(A)[0] == 1500000 and cap(B)[0] == 1500000, f"v1080 : la vidéo normale ne revient pas en Wi-Fi ({cap(A)}, {cap(B)})")
         B.evaluate("window.__APPEL.id && document.dispatchEvent(new Event('visibilitychange'))")
         # v1104 : reconnexion après changement de réseau (nouvelle négociation, « ICE restart ») sans couper l’appel
         u1 = A.evaluate("(window.__APPEL.pc.localDescription.sdp.match(/a=ice-ufrag:(\\S+)/)||[])[1]")
