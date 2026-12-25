@@ -58,7 +58,7 @@ window.sb = {
       on: (type, filtre, f) => { if (type === "broadcast") (h[filtre.event] = h[filtre.event] || []).push(f); return c; },
       subscribe: cb => { if (nom.startsWith("appel")) { bc = new BroadcastChannel(nom); bc.onmessage = ev => (h[ev.data.event] || []).forEach(f => f({ payload: ev.data.payload })); }
         canaux.push(c); setTimeout(() => cb && cb("SUBSCRIBED"), 20); return c; },
-      send: m => { window.__appels.push([nom, m.event]); bc && bc.postMessage({ event: m.event, payload: m.payload }); return Promise.resolve("ok"); },
+      send: m => { window.__appels.push([nom, m.event]); const perdre = window.__PERDRE || {}; if (perdre[m.event] > 0) { perdre[m.event]--; return Promise.resolve("ok"); } bc && bc.postMessage({ event: m.event, payload: m.payload }); return Promise.resolve("ok"); },
       _fermer: () => { try { bc && bc.close(); } catch {} }
     };
     return c;
@@ -126,9 +126,11 @@ with sync_playwright() as p:
     verifier(B.evaluate("window.__APPEL.sonJoue") == "cloches", "v1105 : la sonnerie choisie ne sonne pas chez l’appelé")
     verifier(any(x and x.get("action") == "appel_sonner" and x.get("salon") == "s-prive" for x in A.evaluate("window.__invocations")), "notification de sonnerie non demandée")
     if not fautes:
+        # v1111 : le premier « accepte », la première offre et la première réponse se perdent (3G) : l’appel doit aboutir quand même
+        A.evaluate("window.__PERDRE={offre:1}"); B.evaluate("window.__PERDRE={accepte:1,reponse:1}")
         B.click("#msgAppel button[aria-label='Décrocher en vidéo']")
         ok = False
-        for _ in range(40):
+        for _ in range(60):
             A.wait_for_timeout(500)
             ea = A.evaluate("window.__APPEL.pc && window.__APPEL.pc.connectionState"); eb = B.evaluate("window.__APPEL.pc && window.__APPEL.pc.connectionState")
             if ea == "connected" and eb == "connected": ok = True; break
@@ -171,7 +173,7 @@ with sync_playwright() as p:
         ech = A.evaluate("""(async()=>{const s=window.__APPEL.pc.getSenders().find(x=>x.track&&x.track.kind==='video'),t=s.track,v=t.getSettings;
           const e=async(w,h)=>{t.getSettings=()=>({width:w,height:h});await window.__APPEL_RESEAU.regler(0,true);return s.getParameters().encodings[0].scaleResolutionDownBy};
           const r=[await e(240,320),await e(320,240),await e(480,640)];t.getSettings=v;await window.__APPEL_RESEAU.regler(0,true);return r})()""")
-        verifier(ech == [1, 1, 2], f"v1110 : réduction de l’image fausse pour un téléphone debout ({ech})")
+        verifier([round(x, 2) for x in ech] == [1, 1, 1.33], f"v1110 : réduction de l’image fausse pour un téléphone debout ({ech})")
         # v1109 : image nette, seulement avec l'accord des deux ; refus, accord, arrêt
         net = lambda P: P.evaluate("(()=>{const s=window.__APPEL.pc.getSenders().find(x=>x.track&&x.track.kind==='video');const e=s.getParameters().encodings[0];return [e.maxBitrate||0,e.maxFramerate||0]})()")
         A.evaluate("document.getElementById('msgAppelNet').click()"); B.wait_for_timeout(600)
@@ -198,7 +200,7 @@ with sync_playwright() as p:
         B.evaluate("document.getElementById('msgAppelNet').click()"); A.wait_for_timeout(900)
         verifier(net(A)[0] == 120000 and net(B)[0] == 120000, "v1109 : l’arrêt ne revient pas à la petite image")
         A.evaluate("window.__APPEL_RESEAU.regler(1)"); A.wait_for_timeout(300)
-        verifier(cap(A)[0] == 60000 and cap(A)[1] == 8, f"v1080 : réseau faible en économie, image pas assez réduite ({cap(A)})")
+        verifier(cap(A)[0] == 60000 and cap(A)[1] == 10, f"v1080 : réseau faible en économie, image pas assez réduite ({cap(A)})")
         A.evaluate("window.__APPEL_RESEAU.eco(false)"); A.evaluate("window.__APPEL_RESEAU.regler(0)"); A.wait_for_timeout(800)
         verifier(cap(A)[0] == 1500000 and cap(B)[0] == 1500000, f"v1080 : la vidéo normale ne revient pas en Wi-Fi ({cap(A)}, {cap(B)})")
         B.evaluate("window.__APPEL.id && document.dispatchEvent(new Event('visibilitychange'))")
@@ -257,6 +259,8 @@ with sync_playwright() as p:
     A.click("#msgAppelVoix"); A.wait_for_timeout(1500)
     verifier(A.locator("#msgAppel").count() == 0 and B.locator("#msgAppel").count() == 0 and any("Appels suspendus" in t for t in A.evaluate("window.__toasts||[]")), "v1083 : appels suspendus, mais l’appel part quand même")
     A.evaluate("window.__INTER=[]; window.__APPEL_INTER()")
+    # v1111 : une demande de relais sans résultat n’est pas gardée 6 heures ; rien ne répond : l’appel s’arrête seul
+    verifier(A.evaluate("!!(window.__APPEL.relais && window.__APPEL.relais.vide)"), "v1111 : relais vide non signalé")
     # v1086 : au plus 5 appels par heure dans une même discussion
     A.evaluate("localStorage.setItem('gstf-appels-s-prive', JSON.stringify([1,2,3,4,5].map(i=>Date.now()-i*60000))); window.__toasts=[]")
     A.click("#msgAppelVoix"); A.wait_for_timeout(1200)

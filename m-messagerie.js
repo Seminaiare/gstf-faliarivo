@@ -1017,8 +1017,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       if (on && (A.budgetAtteint || A.demandeT)) budgetContinuer(); else A.budget = (A.vid || 0) + pasBudget();
       const t = A.flux && A.flux.getVideoTracks()[0], pc = A.pc;
       if (t) {
-        try { t.contentHint = on ? "" : "motion"; } catch { }
-        try { if (on) await t.applyConstraints({ width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } }); else if (moiEco()) await t.applyConstraints({ width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 15 } }); } catch { }
+        try { t.contentHint = ""; } catch { }
+        try { if (on) await t.applyConstraints({ width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } }); else if (moiEco()) await t.applyConstraints({ width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 15, max: 15 } }); } catch { }
       }
       if (A.pc !== pc) return;
       await regler(A.niveau || 0, true);
@@ -1063,10 +1063,11 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   document.addEventListener("visibilitychange", () => { if (A.id && A.debut && A.video) { signal("voir", { on: !document.hidden && !A.budgetAtteint }); direPause(); } });
   const AVERT_VIDEO = "🎥 Vous êtes sur les données mobiles.\n\nUn appel vidéo consomme beaucoup plus de données que la voix seule, même en petite image.\n\nOK : appel vidéo · Annuler : voix seule";
   async function serveursIce() {
-    if (A.relais && A.relais.t > Date.now() - 6 * 36e5) return A.relais.l;
+    if (A.relais && A.relais.t > Date.now() - (A.relais.vide ? 2e4 : 6 * 36e5)) return A.relais.l;
     let l = [];
     try { const r = await sb.functions.invoke("inviter", { body: { action: "appel_relais" } }); if (r && r.data && Array.isArray(r.data.iceServers)) l = r.data.iceServers; } catch { }
-    A.relais = { t: Date.now(), l: STUN.concat(l) }; return A.relais.l;
+    A.relais = { t: Date.now(), l: STUN.concat(l), vide: !l.length };   /* v1111 : une demande échouée n’est plus gardée 6 heures (appels sans relais, bloqués sur « Connexion… ») */
+    return A.relais.l;
   }
   function ecouterAppels() {
     if (A.ecoute || !S.moi) return;
@@ -1200,8 +1201,19 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   /* v1091 : rues bruyantes (Antananarivo) : suppression du bruit, de l’écho, volume réglé tout seul, isolement de la voix
      quand le téléphone le sait faire ; une seule voie (mono) : la qualité vient de là, pas du débit. */
   async function media(video) {
-    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, voiceIsolation: true }, video: video ? Object.assign({ facingMode: "user" }, moiEco() ? { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 15 } } : { width: { ideal: 1280 }, height: { ideal: 720 } }) : false }); }
+    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, voiceIsolation: true }, video: video ? Object.assign({ facingMode: "user" }, moiEco() ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 15, max: 15 } } : { width: { ideal: 1280 }, height: { ideal: 720 } }) : false }); }
     catch (e) { if (video) { try { const f = await navigator.mediaDevices.getUserMedia({ audio: true }); A.video = false; toast("Caméra indisponible", "L’appel continue en voix seule."); return f; } catch { } } throw e; }
+  }
+  /* v1111 : un message perdu (3G) laissait l’appel sur « Connexion… » sans fin : on le renvoie toutes les 5 s, et on arrête après 40 s */
+  function veillerConnexion() {
+    clearInterval(A.veille); const id = A.id, t0 = Date.now();
+    A.veille = setInterval(() => {
+      if (A.id !== id || A.debut) return clearInterval(A.veille);
+      if (Date.now() - t0 > 40000) { clearInterval(A.veille); etat("Connexion impossible", "Le réseau est trop faible ou bloque l’appel. Réessayez, si possible en Wi-Fi."); setTimeout(() => { if (A.id === id && !A.debut) raccrocher(true, "echec"); }, 4000); return; }
+      const pc = A.pc;
+      if (A.role === "appele" && !pc) signal("accepte", { video: A.video });
+      else if (A.role === "appelant" && pc && pc.signalingState === "have-local-offer" && pc.localDescription) signal("offre", { sdp: pc.localDescription.toJSON ? pc.localDescription.toJSON() : pc.localDescription });
+    }, 5000);
   }
   async function preparerPc() {
     const pc = new RTCPeerConnection({ iceServers: await serveursIce() });
@@ -1215,7 +1227,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       if (c === "connected") {
         if (A.perdu) { A.perdu = 0; clearTimeout(A.tRelance); clearTimeout(A.tAbandon); A.sansImage = 0; bandeauPause(); }
         if (!A.debut) { A.debut = Date.now(); A.minuterie = setInterval(() => { etat("En communication", duree()); const d = document.getElementById("msgAppelDuree"); if (d) d.textContent = duree(); }, 1000); pleinEcran(); }
-        if (!A.qualite) { A.qualite = setInterval(mesurer, 4000); A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); prioriteVoix(); if (A.video) { try { const t = A.flux && A.flux.getVideoTracks()[0]; if (t) t.contentHint = "motion"; } catch { } try { if (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || "")) regler(1); else appliquer(); } catch { } } }
+        if (!A.qualite) { A.qualite = setInterval(mesurer, 4000); A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); prioriteVoix(); if (A.video) { try { const t = A.flux && A.flux.getVideoTracks()[0]; if (t) t.contentHint = "";   /* v1111 : « motion » sacrifiait la netteté */ } catch { } try { const v = (navigator.connection && navigator.connection.effectiveType) || ""; if (/2g/.test(v) || (/3g/.test(v) && !ecoAppel())) regler(1); else appliquer();   /* v1111 : en 3G, l’économie de données plafonne déjà : commencer par la meilleure petite image */ } catch { } } }
         etat("En communication", duree());
       }
       else if (c === "failed" || c === "disconnected") {
@@ -1244,7 +1256,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
        60 kbit/s) ; 2 toute petite (120 lignes, 5 images/s, 30 kbit/s) ; 3 en pause, seulement si la VOIX elle-même est menacée,
        puis nouvel essai tout seul après 12, 24, puis 48 et 60 secondes. L’image n’est pas envoyée si l’autre ne la regarde pas
        (A.cache) ou si la personne a choisi la voix seule (A.budgetAtteint). */
-  const PALIERS = { nette: [[300000, 360, 20], [120000, 240, 15], [30000, 120, 5]], eco: [[120000, 240, 15], [60000, 160, 8], [30000, 120, 5]], normal: [null, [250000, 0, 15], [30000, 120, 5]] };
+  /* v1111 : mesuré le 25/12 sur deux visages filmés (VP9) : à débit égal, 360 lignes est plus net que 240 à 120 kbit/s, 240 que 160 à 60, 432 que 360 à 300 */
+  const PALIERS = { nette: [[300000, 480, 20], [120000, 360, 15], [30000, 120, 5]], eco: [[120000, 360, 15], [60000, 240, 10], [30000, 120, 5]], normal: [null, [250000, 0, 15], [30000, 120, 5]] };
   /* v1110 : au-dessus des paliers. ✨ Image nette monte à 480 lignes quand le réseau le permet (A.plus, décidé par mesurer) ; en Wi-Fi des
      deux côtés, jusqu’à 720 lignes, avec un plafond (avant : 480 lignes sans plafond). Par le relais, limité en Mo par mois : jamais plus haut que 480. */
   const PLUS = [700000, 480, 24], WIFI = [1500000, 720, 30], WIFI_RELAIS = [800000, 480, 30];
@@ -1263,12 +1276,17 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     if (x) x.textContent = A.budgetAtteint ? "📶 Vidéo en pause (données) : l’appel continue en voix"
       : n === 1 ? "📶 Réseau faible : image réduite" : n === 2 ? "📶 Réseau très faible : toute petite image" : n === 3 ? "📶 Réseau trop faible : vidéo en pause pour garder la voix, elle reviendra seule" : eco && A.video ? (imageNette() ? "✨ Image nette" : "📶 Économie de données : petite image") : "";
     direPause(); bandeauPause();
+    /* v1111 : un réglage à la fois, toujours avec le dernier état : deux réglages en même temps, le second était refusé et l’image restait petite */
+    A.reglage = (A.reglage || Promise.resolve()).then(poserReglage); await A.reglage;
+  }
+  async function poserReglage() {
+    if (!A.pc) return;
     const snd = A.pc.getSenders().find(y => y.track && y.track.kind === "video"); if (!snd) return;
     try {
       const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
       const e = p.encodings[0], g = (snd.track.getSettings && snd.track.getSettings()) || {}, h = Math.min(g.width || 1e4, g.height || 480),   /* v1110 : le petit côté, sinon un téléphone tenu debout envoie une image plus petite que prévu */
-         c = palier(eco, Math.min(n, 2));
-      e.active = n < 3 && !A.cache && !A.budgetAtteint;
+         c = palier(ecoAppel(), Math.min(A.niveau || 0, 2));
+      e.active = (A.niveau || 0) < 3 && !A.cache && !A.budgetAtteint;
       if (c) { e.maxBitrate = c[0]; e.scaleResolutionDownBy = c[1] ? Math.max(1, h / c[1]) : 2; e.maxFramerate = c[2]; }
       else { delete e.maxBitrate; e.scaleResolutionDownBy = 1; delete e.maxFramerate; }
       await snd.setParameters(p);
@@ -1335,7 +1353,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     if (ecoAppel() && vid > (A.budget || BUDGET_MO * 1048576)) budgetDemander();
     /* v1104 : descendre d’un seul palier à la fois ; le débit estimé ne dépasse guère ce qu’on envoie, d’où des seuils par palier */
     const n = A.niveau || 0, t = Date.now(), eco = ecoAppel(), nette = eco && imageNette();
-    if ((nette || !eco) && n === 0 && t - (A.netT || 0) < 12000) debit = 0;   /* v1109 : le débit estimé met quelques secondes à monter ; les pertes, elles, comptent tout de suite */
+    if (n === 0 && t - (A.netT || 0) < 12000) debit = 0;   /* v1109 : le débit estimé met quelques secondes à monter ; les pertes, elles, comptent tout de suite */
     if (n === 3) { if (t - (A.pauseT || 0) >= (A.attente || 12000)) { A.attente = Math.min((A.attente || 12000) * 2, 60000); A.essaiT = t; A.mauvais = A.bons = 0; regler(2); } return; }
     if (A.essaiT && t - A.essaiT > 40000) { A.essaiT = 0; A.attente = 12000; }
     const bas = nette && n < 2 ? (n ? 90000 : 220000) : n === 0 ? (eco ? 90000 : 400000) : n === 1 ? (eco ? 50000 : 150000) : 25000, haut = nette && n === 1 ? 160000 : n === 1 ? (eco ? 85000 : 330000) : 60000;
@@ -1447,14 +1465,14 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const ice = serveursIce().catch(() => STUN);   /* v1094 : en même temps que le micro (déjà prêt d’ordinaire : demandé pendant la sonnerie) */
     if (!A.flux) { try { A.flux = await media(false); } catch (e) { raccrocher(true, "erreur"); return bad("Micro refusé", "Autorisez le micro pour ce site, puis rappelez."); } }   /* v1089 */
     await ice;
-    etat("Connexion…"); ecran("Connexion…", "", boutonsEnCours(), A.video);
+    etat("Connexion…"); ecran("Connexion…", "", boutonsEnCours(), A.video); veillerConnexion();
     const pc = await preparerPc();
     const o = sdpEco(await pc.createOffer()); await pc.setLocalDescription(o);
     signal("offre", { sdp: pc.localDescription.toJSON ? pc.localDescription.toJSON() : pc.localDescription });
   }
   function appelEntrant(p) {
     if (!p || !p.id || p.de === S.moi) return;
-    if (A.id && A.id !== p.id) return;                         /* déjà en ligne : la sonnerie suivante sera ignorée */
+    if (A.id) return;                                          /* déjà en ligne, ou déjà décroché (v1111) : sinon l’écran « appel entrant » revenait par-dessus l’appel */
     if (A.entrant && A.entrant.id === p.id) return;           /* même appel : déjà affiché */
     A.entrant = p; A.entrantT = Date.now();
     serveursIce().catch(() => { });   /* v1094 : relais demandé pendant la sonnerie, prêt au décroché */
@@ -1484,7 +1502,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     try { A.flux = await media(A.video); } catch { fermerEcran(); A.id = null; return bad("Micro ou caméra refusés", "Autorisez le micro (et la caméra) pour ce site, puis réessayez."); }
     ecran("Connexion…", "", boutonsEnCours(), A.video);
     if (!(await canal)) { raccrocher(false); return bad("Appel impossible", "Le canal d’appel est fermé."); }
-    signal("accepte", { video: A.video });
+    signal("accepte", { video: A.video }); veillerConnexion();
   }
   async function offreRecue(p) {
     const pc = A.pc || await preparerPc();
@@ -1514,7 +1532,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     try { A.flux && A.flux.getTracks().forEach(t => t.stop()); } catch { }
     const c1 = A.canal, c2 = A.canalSonne;
     setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } }, 800);
-    clearTimeout(A.netAttente); Object.assign(A, { moiNet: false, autreNet: false, netAttente: 0, netT: 0, netRates: 0, plus: false, plusRates: 0, modeEco: null });
+    clearInterval(A.veille); clearTimeout(A.netAttente); Object.assign(A, { moiNet: false, autreNet: false, netAttente: 0, netT: 0, netRates: 0, plus: false, plusRates: 0, modeEco: null });
     Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false, parRelais: false, env: 0, rec: 0, perdu: 0, vid: 0, budget: 0, demandeT: 0, ditPause: null, autrePause: null, autrePauseT: 0, images: 0, sansImage: 0, mauvais: 0, pauseT: 0, attente: 0, essaiT: 0 }); clearTimeout(A.tRelance); clearTimeout(A.tAbandon);
     setTimeout(fermerEcran, motif === "fini" || motif === "echec" ? 1200 : 0);
     /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */
