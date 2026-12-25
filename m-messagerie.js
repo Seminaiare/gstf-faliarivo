@@ -120,6 +120,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-sond button.moi{border-color:var(--accent);font-weight:600}
 .msg-emo{font-size:1.15rem;background:none;border:0;cursor:pointer;padding:0 .15rem}
 .msg-tr{font-size:.72rem;color:var(--muted);font-style:italic}
+.msg-it small.msg-abs{color:#c5221f;font-weight:700}
 .msg-appel{position:fixed;inset:0;z-index:9999;background:#0b1530;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem}
 .msg-appel video.loin{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 @media (orientation:landscape){.msg-appel video.loin{object-fit:contain}}
@@ -268,8 +269,11 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   function autrePrive(s) { const m = S.membres.find(x => x.salon_id === s.id && x.user_id !== S.moi); return m ? m.user_id : null; }
   const titreDe = s => s.kind === "prive" ? nomDe(autrePrive(s)) : s.nom;
   const nonLus = s => (S.cur && S.cur.id === s.id) ? 0 : (S.nl[s.id] || 0);
+  const APPEL_MANQUE = /^(📞|🎥) Appel (vidéo|vocal) · sans réponse$/;
+  const enAbsence = s => { const m = S.dernier[s.id]; return !!(m && m.user_id !== S.moi && !m.supprime && nonLus(s) && APPEL_MANQUE.test(m.texte || "")); };   /* v1112 */
   function apercu(s) {
     const m = S.dernier[s.id];
+    if (enAbsence(s)) return "📵 Appel " + (/vidéo/.test(m.texte) ? "vidéo" : "vocal") + " en absence";
     if (!m) return s.kind === "salon" ? "" : "Aucun message";
     const t = m.supprime ? "🚫 Message supprimé" : m.sondage && !m.texte ? "📊 " + (m.sondage.question || "Sondage") : (m.texte || (m.fichier ? (/^audio/.test(m.fichier.type) ? "🎤 Message vocal" : /^image/.test(m.fichier.type) ? "📷 Photo" : "📎 " + m.fichier.nom) : ""));
     return (m.user_id === S.moi ? "Vous : " : (s.kind === "prive" ? "" : nomDe(m.user_id) + " : ")) + t;
@@ -278,7 +282,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const n = nonLus(s);
     return h("button", { type: "button", class: "msg-it" + (S.cur && S.cur.id === s.id ? " on" : ""), onclick: () => ouvrirSalon(s) },
       h("div", { class: "msg-av" }, s.kind === "salon" ? (s.cle === "annonces" ? "📢" : "#") : s.kind === "groupe" ? "👥" : initiale(titreDe(s))),
-      h("div", {}, h("b", {}, titreDe(s)), h("small", {}, apercu(s))),
+      h("div", {}, h("b", {}, titreDe(s)), h("small", enAbsence(s) ? { class: "msg-abs" } : {}, apercu(s))),
       n ? h("span", { class: "msg-n" }, n > 99 ? "99+" : n) : null);
   }
   /* v1101 : partage reçu d’une autre application (Facebook, WhatsApp, Chrome…) : on choisit la discussion, le texte y est déjà écrit */
@@ -980,8 +984,17 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     try { const A = new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), g = A.createGain(); o.connect(g); g.connect(A.destination); o.frequency.value = 880; g.gain.value = .06; o.start(); o.stop(A.currentTime + .12); } catch { }
     try { if (window.Notification && Notification.permission === "granted" && document.hidden) new Notification("GSTF · " + nomDe(m.user_id), { body: resume(m) }); } catch { }
   }
+  /* v1112 : discussion lue : sa notification (message, appel en absence) disparaît, et la pastille de l’icône avec elle */
+  function effacerSignal(id) {
+    try { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(r => r && r.getNotifications && r.getNotifications().then(l => l.forEach(n => { if (n.tag === "msg-" + id || n.tag === "manque-" + id) n.close(); }))).catch(() => { }); } catch { }
+  }
+  function pastille(n) {
+    if (S.pastille === n) return; S.pastille = n;
+    try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => { }); } catch { }
+  }
   async function marquerLu() {
     if (!S.cur) return;
+    effacerSignal(S.cur.id);
     const t = new Date().toISOString(); S.nl[S.cur.id] = 0;
     sb.from("msg_lus").upsert({ user_id: S.moi, salon_id: S.cur.id, lu_jusque: t }).then(() => { }, () => { });
   }
@@ -1855,7 +1868,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     b.hidden = dansMsg || !!document.getElementById("msgAppel");
     document.body.classList.toggle("avec-bulle", !b.hidden);   // v1102 : place en bas de page pour que la bulle ne cache rien
     const n = S.salons.reduce((t, s) => t + (S.sourdine.has(s.id) ? 0 : (S.nl[s.id] || 0)), 0), c = b.querySelector(".n");
-    c.hidden = !n; c.textContent = n > 99 ? "99+" : String(n);
+    c.hidden = !n; c.textContent = n > 99 ? "99+" : String(n); pastille(n);
     b.setAttribute("aria-label", n ? "Messagerie : " + n + " message(s) non lu(s)" : "Messagerie");
   }
   window.MESSAGERIE = { ouvrir: rendre, veiller, allerSalon };

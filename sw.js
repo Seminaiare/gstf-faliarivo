@@ -179,18 +179,37 @@ function sorteDe(m) {
   const x = /^(annonce|actu|article|homelie|agenda|accord|alerte)/.exec(t); if (x) return x[1];
   return /#admin/.test(u) ? 'accord' : '';
 }
+/* v1112 : messages et appels en absence : un signal à part pour chacun, avec le nombre. Android met lui-même la pastille sur l'icône GSTF tant que
+   la notification est là ; ailleurs (iPhone, ordinateur), le nombre s'écrit sur l'icône. « deja » = notifications encore affichées. */
+const MANQUE = /(📞|🎥) Appel (vidéo|vocal) · sans réponse/;
+function signalMessage(m, deja) {
+  const t = /^msg-(.+)$/.exec(String(m.tag || '')); if (!t) return null;
+  const x = MANQUE.exec(String(m.body || '')), tag = x ? 'manque-' + t[1] : m.tag, avant = deja.find(n => n.tag === tag);
+  const n = ((avant && avant.data && avant.data.n) || (avant ? 1 : 0)) + 1, nom = String(m.title || 'GSTF');
+  return x ? { n, tag, genre: 'appel', manque: true, title: '📵 ' + (n > 1 ? n + ' appels' : 'Appel') + ' en absence · ' + nom, body: (x[2] === 'vidéo' ? 'Appel vidéo' : 'Appel vocal') + ' sans réponse. Touchez pour ouvrir la discussion et rappeler.', fermer: 'appel-' + t[1] }
+    : { n, tag, title: n > 1 ? nom + ' (' + n + ' messages)' : nom };
+}
+async function pastille() {
+  try {
+    if (!self.navigator.setAppBadge) return;
+    const n = (await self.registration.getNotifications()).filter(x => /^(msg|manque)-/.test(x.tag || '')).reduce((t, x) => t + ((x.data && x.data.n) || 1), 0);
+    await (n ? self.navigator.setAppBadge(n) : self.navigator.clearAppBadge());
+  } catch (_) { }
+}
 self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (_) { m = { title: 'Grand Séminaire de Faliarivo', body: e.data ? e.data.text() : '' }; }
   /* v1071 : pendant un office (horaire gardé par la messagerie), la notification arrive sans son ni vibration, sauf 🚨 Urgent */
-  e.waitUntil(enOffice().then(off => {
+  e.waitUntil(enOffice().then(async off => {
+    let sig = null; try { const deja = await self.registration.getNotifications(); sig = signalMessage(m, deja); if (sig) { m = Object.assign({}, m, sig); if (sig.fermer) deja.filter(n => n.tag === sig.fermer).forEach(n => n.close()); } } catch (_) { }
     const calme = off && !(m.urgent || /🚨|urgent/i.test(String(m.title || '') + ' ' + String(m.tag || '')));
     /* v1076 : un appel (📞 / 🎥) reste affiché jusqu'à ce qu'on le touche, avec une longue vibration (environ 10 s) */
     const appel = !!m.appel || /^\s*(📞|🎥)/.test(String(m.title || '')) || /^appel/i.test(String(m.tag || ''));
-    const vib = appel ? [800, 400, 800, 400, 800, 400, 800, 400, 800, 400, 800, 400, 800, 400] : [80, 40, 80];
-    return self.registration.showNotification(m.title || 'Grand Séminaire de Faliarivo', Object.assign({
+    const vib = appel ? [800, 400, 800, 400, 800, 400, 800, 400, 800, 400, 800, 400, 800, 400] : sig && sig.manque ? [300, 150, 300, 150, 300] : [80, 40, 80];
+    await self.registration.showNotification(m.title || 'Grand Séminaire de Faliarivo', Object.assign({
       body: m.body || '', icon: sorteDe(m) ? '/notif-' + sorteDe(m) + '.png' : '/icon-192.png', badge: '/badge-96.png', tag: m.tag || undefined, renotify: !!m.tag && !calme, image: m.image || undefined,
-      data: { url: m.url || '/?app=1' }, lang: 'fr' }, appel && !calme ? { requireInteraction: true } : {}, calme ? { silent: true } : { vibrate: vib }));
+      data: { url: m.url || '/?app=1', n: sig ? sig.n : 0 }, lang: 'fr' }, appel && !calme ? { requireInteraction: true } : {}, calme ? { silent: true } : { vibrate: vib }));
+    await pastille();
   }));
 });
 async function enOffice() {
@@ -204,7 +223,7 @@ async function enOffice() {
   } catch (_) { return false; }
 }
 self.addEventListener('notificationclick', e => {
-  e.notification.close();
+  e.notification.close(); e.waitUntil(pastille());
   const url = new URL((e.notification.data && e.notification.data.url) || '/?app=1', self.location.origin).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
     const ouvert = l.find(c => new URL(c.url).origin === self.location.origin);

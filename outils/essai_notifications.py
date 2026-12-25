@@ -29,6 +29,21 @@ with sync_playwright() as p:
            ({"tag": "livres-1"}, "livre"), ({"url": "https://x/#bibliotheque"}, "livre"), ({"tag": "agenda-1"}, "agenda"), ({"tag": "accord-1"}, "accord"), ({"tag": "alerte"}, "alerte"), ({"genre": "appel", "tag": "msg-1"}, "appel"), ({}, ""), ({"genre": "../x"}, "")]
     r = pg.evaluate("([f,c])=>{const g=new Function(f+';return sorteDe')();return c.map(x=>g(x[0]))}", [fn, cas])
     dire(r == [c[1] for c in cas], f"chaque sorte reconnue {'' if r == [c[1] for c in cas] else r}")
+    # v1112 : le vrai sw.js reçoit des notifications (poste simulé) : message, appel en absence, nombre, sonnerie effacée, office
+    v = pg.evaluate("""async src=>{
+      const h={},vues=[],bad=[];const reg={getNotifications:async()=>vues.slice(),showNotification:async(t,o)=>{const i=vues.findIndex(n=>o.tag&&n.tag===o.tag);if(i>=0)vues.splice(i,1);const n=Object.assign({title:t,close(){const k=vues.indexOf(n);if(k>=0)vues.splice(k,1)}},o);vues.push(n)}};
+      const self={addEventListener:(k,f)=>{h[k]=h[k]||[];h[k].push(f)},registration:reg,navigator:{setAppBadge:async n=>bad.push(n),clearAppBadge:async()=>bad.push(0)},location:{origin:'https://x'},clients:{matchAll:async()=>[],openWindow:async()=>1}};
+      new Function('self','caches',src)(self,{open:async()=>({match:async()=>null})});
+      const go=async(k,ev)=>{const w=[];h[k].forEach(f=>f(Object.assign({waitUntil:p=>w.push(p)},ev)));await Promise.all(w)};
+      const push=m=>go('push',{data:{json:()=>m,text:()=>''}});
+      await push({title:'📞 Appel vidéo de Ninah',body:'Touchez',tag:'appel-s1',genre:'appel',url:'/#messagerie=s1'});
+      await push({title:'Ninah',body:'🎥 Appel vidéo · sans réponse',tag:'msg-s1',genre:'message',url:'/#messagerie=s1'});
+      const un=vues.map(n=>[n.tag,n.title,n.icon]);
+      await push({title:'Ninah',body:'📞 Appel vocal · sans réponse',tag:'msg-s1',genre:'message'});await push({title:'Ninah',body:'Bonjour',tag:'msg-s1',genre:'message'});await push({title:'Ninah',body:'Salut',tag:'msg-s1',genre:'message'});await push({title:'Actu',body:'x',tag:'actu-1'});
+      const tout=vues.map(n=>[n.tag,n.title]);const avant=bad.at(-1);await go('notificationclick',{notification:vues.find(n=>n.tag==='msg-s1')});return {un,tout,avant,apres:bad.at(-1)}}""", sw)
+    dire(v["un"] == [["manque-s1", "📵 Appel en absence · Ninah", "/notif-appel.png"]], f"appel en absence : signal à part, sonnerie effacée {v['un']}")
+    dire(v["tout"] == [["manque-s1", "📵 2 appels en absence · Ninah"], ["msg-s1", "Ninah (2 messages)"], ["actu-1", "Actu"]], f"nombre d’appels et de messages {v['tout']}")
+    dire(v["avant"] == 4 and v["apres"] == 2, f"nombre sur l’icône ({v['avant']} puis {v['apres']})")
     noms = re.findall(r"(\w+): '", fn[:fn.index("};")])
     liste = open(os.path.join(R, "outils/publication/racine.txt"), encoding="utf-8").read().split("\n")
     dire(all(os.path.exists(os.path.join(R, f"notif-{n}.png")) and f"notif-{n}.png" in liste for n in noms) and len(noms) == 10, "les 10 images existent et sont publiées")
