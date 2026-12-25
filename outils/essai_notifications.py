@@ -44,6 +44,16 @@ with sync_playwright() as p:
     dire(v["un"] == [["manque-s1", "📵 Appel en absence · Ninah", "/notif-appel.png"]], f"appel en absence : signal à part, sonnerie effacée {v['un']}")
     dire(v["tout"] == [["manque-s1", "📵 2 appels en absence · Ninah"], ["msg-s1", "Ninah (2 messages)"], ["actu-1", "Actu"]], f"nombre d’appels et de messages {v['tout']}")
     dire(v["avant"] == 4 and v["apres"] == 2, f"nombre sur l’icône ({v['avant']} puis {v['apres']})")
+    # v1113 : la nuit à Madagascar : message et appel en absence sans son ; urgent, annonce et sonnerie d’appel gardent le leur ; le jour, tout sonne
+    v = pg.evaluate("""async src=>{const out={},fab=new Function('self','caches','Date',src);
+      for(const [nom,quand] of [['nuit','2026-12-25T19:00:00Z'],['aube','2026-12-26T02:59:00Z'],['matin','2026-12-26T03:00:00Z'],['jour','2026-12-25T10:00:00Z']]){
+        const h={},vues=[];const D=class extends Date{constructor(...a){a.length?super(...a):super(quand)}};
+        const self={addEventListener:(k,f)=>{(h[k]=h[k]||[]).push(f)},registration:{getNotifications:async()=>[],showNotification:async(t,o)=>vues.push(!!o.silent)},navigator:{},location:{origin:'https://x'},clients:{}};
+        fab(self,{open:async()=>({match:async u=>u==='/__annonces.json'?new Response('["s-ann"]'):null})},D);
+        for(const m of [{title:'Ninah',body:'Salut',tag:'msg-s1'},{title:'Ninah',body:'📞 Appel vocal · sans réponse',tag:'msg-s1'},{title:'🚨 Ninah',body:'Vite',tag:'msg-s1'},{title:'Père Recteur',body:'Demain',tag:'msg-s-ann'},{title:'📞 Appel de Ninah',body:'',tag:'appel-s1'}]){const w=[];h.push.forEach(f=>f({waitUntil:p=>w.push(p),data:{json:()=>m}}));await Promise.all(w)}
+        out[nom]=vues}return out}""", sw)
+    n = [True, True, False, False, False]; j = [False] * 5
+    dire(v == {"nuit": n, "aube": n, "matin": j, "jour": j}, f"nuit sans son, sauf urgent, annonce et sonnerie d’appel {'' if v == {'nuit': n, 'aube': n, 'matin': j, 'jour': j} else v}")
     noms = re.findall(r"(\w+): '", fn[:fn.index("};")])
     liste = open(os.path.join(R, "outils/publication/racine.txt"), encoding="utf-8").read().split("\n")
     dire(all(os.path.exists(os.path.join(R, f"notif-{n}.png")) and f"notif-{n}.png" in liste for n in noms) and len(noms) == 10, "les 10 images existent et sont publiées")

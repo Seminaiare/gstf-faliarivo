@@ -255,6 +255,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   }
   function poserBase(x) {
     S.sourdine = new Set(x.sourdine || []);
+    try { const an = (x.salons || []).filter(s => s.cle === "annonces").map(s => String(s.id)); if (window.caches && an.length) caches.open("gstf-vie").then(c => c.put("/__annonces.json", new Response(JSON.stringify(an), { headers: { "content-type": "application/json" } }))).catch(() => { }); } catch { }   /* v1113 : sw.js : une annonce sonne aussi la nuit */
     S.salons = x.salons || []; S.membres = x.membres || [];
     S.profils = {}; (x.annuaire || []).forEach(y => S.profils[y.user_id] = { user_id: y.user_id, nom: y.nom || "Membre", role: ROLES[y.role] || ROLES[y.type] || "", annee: y.annee, type: y.type });
     S.statuts = {}; (x.statuts || []).forEach(y => { if (y.statut) S.statuts[y.user_id] = y.statut; });

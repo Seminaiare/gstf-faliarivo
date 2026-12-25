@@ -202,7 +202,7 @@ self.addEventListener('push', e => {
   /* v1071 : pendant un office (horaire gardé par la messagerie), la notification arrive sans son ni vibration, sauf 🚨 Urgent */
   e.waitUntil(enOffice().then(async off => {
     let sig = null; try { const deja = await self.registration.getNotifications(); sig = signalMessage(m, deja); if (sig) { m = Object.assign({}, m, sig); if (sig.fermer) deja.filter(n => n.tag === sig.fermer).forEach(n => n.close()); } } catch (_) { }
-    const calme = off && !(m.urgent || /🚨|urgent/i.test(String(m.title || '') + ' ' + String(m.tag || '')));
+    const calme = (off || await nuitCalme(m)) && !(m.urgent || /🚨|urgent/i.test(String(m.title || '') + ' ' + String(m.tag || '')));
     /* v1076 : un appel (📞 / 🎥) reste affiché jusqu'à ce qu'on le touche, avec une longue vibration (environ 10 s) */
     const appel = !!m.appel || /^\s*(📞|🎥)/.test(String(m.title || '')) || /^appel/i.test(String(m.tag || ''));
     const vib = appel ? [800, 400, 800, 400, 800, 400, 800, 400, 800, 400, 800, 400, 800, 400] : sig && sig.manque ? [300, 150, 300, 150, 300] : [80, 40, 80];
@@ -212,6 +212,16 @@ self.addEventListener('push', e => {
     await pastille();
   }));
 });
+/* v1113 : la nuit (21 h à 6 h, heure de Madagascar), un message ou un appel en absence s'affiche SANS son ni vibration ; les annonces et 🚨 sonnent.
+   Le serveur, lui, n'envoie rien la nuit tant que le réglage « messagerie_silence » n'est pas mis à actif:false (SQL 359). */
+async function nuitCalme(m) {
+  const t = /^(?:msg|manque)-(.+)$/.exec(String(m.tag || '')); if (!t) return false;
+  const h = Number(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Indian/Antananarivo', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).find(x => x.type === 'hour').value);
+  if (h >= 6 && h < 21) return false;
+  if (/annonce/i.test(String(m.title || ''))) return false;
+  try { const r = await (await caches.open('gstf-vie')).match('/__annonces.json'); if (r && (await r.json()).includes(t[1])) return false; } catch (_) { }
+  return true;
+}
 async function enOffice() {
   try {
     const r = await (await caches.open('gstf-vie')).match('/__vie_offices.json'); if (!r) return false;
