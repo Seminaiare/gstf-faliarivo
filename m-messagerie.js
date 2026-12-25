@@ -125,8 +125,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-appel video.moi{position:absolute;right:1rem;top:1rem;width:28vw;max-width:160px;border-radius:10px;border:2px solid #fff;background:#000;z-index:2}
 .msg-appel .qui{z-index:2;text-align:center;text-shadow:0 1px 3px #000}.msg-appel .qui b{display:block;font-size:1.4rem}
 .msg-appel .av{width:96px;height:96px;border-radius:50%;background:#2366e0;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:700;z-index:2}
-.msg-appel .bts{position:absolute;bottom:2rem;display:flex;gap:1rem;z-index:2}
-.msg-appel .bts button{width:60px;height:60px;border-radius:50%;border:0;font-size:1.5rem;cursor:pointer;background:#ffffff33;color:#fff}
+.msg-appel .bts{position:absolute;bottom:2rem;display:flex;gap:clamp(.4rem,3vw,1rem);max-width:100%;padding:0 .5rem;box-sizing:border-box;z-index:2}
+.msg-appel .bts button{width:min(60px,15vw);height:min(60px,15vw);flex:none;padding:0;border-radius:50%;border:0;font-size:1.5rem;cursor:pointer;background:#ffffff33;color:#fff}
 .msg-appel .bts button.rouge{background:#d93025}.msg-appel .bts button.vert{background:#1e8e3e}.msg-appel .bts button.off{background:#fff;color:#0b1530}
 .msg-appel.plein .qui,.msg-appel.plein .av{display:none}
 .msg-appel .bts,.msg-appel .infos{transition:opacity .3s}
@@ -1003,6 +1003,41 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   function surMobile() { try { const c = navigator.connection; if (!c) return false; return c.type === "cellular" || !!c.saveData || (!c.type && /(^|-)2g|3g/.test(c.effectiveType || "")); } catch { return false; } }
   function moiEco() { try { return localStorage.getItem(ECO_CLE) === "1" || surMobile(); } catch { return surMobile(); } }
   const ecoAppel = () => !!(A.moiEco || A.autreEco);
+  /* v1109 : ✨ Image nette. Sur les données mobiles, 360 lignes et 300 kbit/s au lieu de 240 et 120, seulement si LES DEUX personnes
+     l’acceptent (chacune paie ses données ; aucun chiffre affiché avant mesure réelle). Jamais gardée d’un appel à l’autre. Réseau faible : les
+     paliers habituels reprennent. Un téléphone resté sur une ancienne version ne répond pas : la demande s’annule après 30 s. */
+  const NET_MO = 25, imageNette = () => !!(A.moiNet && A.autreNet);
+  const pasBudget = () => (imageNette() ? NET_MO : BUDGET_MO) * 1048576;
+  async function netAppliquer(avant) {
+    const on = imageNette(); if (on || !A.moiNet) { clearTimeout(A.netAttente); A.netAttente = 0; }
+    const b = document.getElementById("msgAppelNet"); if (b) { b.classList.toggle("off", !A.moiNet); b.setAttribute("aria-pressed", String(on)); }
+    if (on !== avant && A.pc) {
+      A.netRates = 0; A.netT = Date.now(); A.mauvais = A.bons = 0;
+      if (on && (A.budgetAtteint || A.demandeT)) budgetContinuer(); else A.budget = (A.vid || 0) + pasBudget();
+      const t = A.flux && A.flux.getVideoTracks()[0], pc = A.pc;
+      if (t) {
+        try { t.contentHint = on ? "" : "motion"; } catch { }
+        try { if (on) await t.applyConstraints({ width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 20 } }); else if (moiEco()) await t.applyConstraints({ width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 15 } }); } catch { }
+      }
+      if (A.pc !== pc) return;
+      await regler(A.niveau || 0, true);
+    }
+    bandeauPause();
+  }
+  function netChoisir(on) {   /* mon choix : demander, accepter, refuser ou arrêter */
+    if (!A.debut || !A.video) return; const avant = imageNette();
+    A.moiNet = on; if (!on) A.autreNet = false;
+    signal("nette", { on });
+    clearTimeout(A.netAttente); A.netAttente = 0;
+    if (on && !A.autreNet) A.netAttente = setTimeout(() => { A.netAttente = 0; if (A.id && A.moiNet && !A.autreNet) { netChoisir(false); toast("✨ Image nette", "Pas de réponse : l’appel continue comme avant."); } }, 30000);
+    netAppliquer(avant);
+  }
+  function netRecu(on) {
+    const avant = imageNette(), demandee = A.moiNet;
+    A.autreNet = on; if (!on) A.moiNet = false;
+    if (!on && demandee) toast("✨ Image nette", avant ? "Arrêtée par l’autre personne." : "L’autre personne préfère garder la petite image.");
+    netAppliquer(avant);
+  }
   const mo = o => (o / 1048576).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " Mo";
   function sdpEco(d) {
     try {
@@ -1022,7 +1057,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     try { const snd = A.pc && A.pc.getSenders().find(y => y.track && y.track.kind === "audio"); if (!snd) return; const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].priority = "high"; p.encodings[0].networkPriority = "high"; p.encodings[0].maxBitrate = 16000;   /* v1091 */ await snd.setParameters(p); } catch { }
   }
   const appliquer = () => regler(A.niveau || 0, true);
-  function ecoBasculer() { try { localStorage.getItem(ECO_CLE) === "1" ? localStorage.removeItem(ECO_CLE) : localStorage.setItem(ECO_CLE, "1"); } catch { } A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); A.mauvais = 0; if (A.niveau === 3) regler(2); else appliquer(); return A.moiEco; }
+  function ecoBasculer() { try { localStorage.getItem(ECO_CLE) === "1" ? localStorage.removeItem(ECO_CLE) : localStorage.setItem(ECO_CLE, "1"); if (localStorage.getItem(ECO_CLE) === "1" && A.moiNet) netChoisir(false); } catch { } A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); A.mauvais = 0; if (A.niveau === 3) regler(2); else appliquer(); return A.moiEco; }
   try { navigator.connection && navigator.connection.addEventListener("change", () => { if (!A.id || !A.debut) return; const e = moiEco(); if (e !== A.moiEco) { A.moiEco = e; signal("eco", { on: e }); appliquer(); } }); } catch { }
   document.addEventListener("visibilitychange", () => { if (A.id && A.debut && A.video) { signal("voir", { on: !document.hidden && !A.budgetAtteint }); direPause(); } });
   const AVERT_VIDEO = "🎥 Vous êtes sur les données mobiles.\n\nUn appel vidéo consomme beaucoup plus de données que la voix seule, même en petite image.\n\nOK : appel vidéo · Annuler : voix seule";
@@ -1155,7 +1190,11 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const micro = h("button", { type: "button", title: "Couper le micro", "aria-label": "Micro", onclick: () => { const t = A.flux && A.flux.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; micro.classList.toggle("off", !t.enabled); micro.textContent = t.enabled ? "🎙️" : "🔇"; } }, "🎙️");
     const cam = A.video ? h("button", { type: "button", title: "Couper la caméra", "aria-label": "Caméra", onclick: () => { const t = A.flux && A.flux.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; cam.classList.toggle("off", !t.enabled); cam.textContent = t.enabled ? "📷" : "🚫"; direPause(); } }, "📷") : null;
     const eco = A.video ? h("button", { type: "button", title: "Économiser les données (petite image)", "aria-label": "Économie de données", class: moiEco() ? "" : "off", onclick: () => { eco.classList.toggle("off", !ecoBasculer()); } }, "📶") : null;
-    return [micro, cam, eco, h("button", { type: "button", class: "rouge", title: "Raccrocher", "aria-label": "Raccrocher", onclick: () => raccrocher(true) }, "✆")];
+    const net = A.video ? h("button", { type: "button", id: "msgAppelNet", title: "Image nette (consomme plus de données)", "aria-label": "Image nette", "aria-pressed": String(imageNette()), class: A.moiNet ? "" : "off", onclick: () => {
+      if (A.moiNet) return netChoisir(false);
+      if (!ecoAppel() && !A.autreNet) return toast("✨ Image nette", "L’image est déjà à sa meilleure qualité : elle suit votre réseau.");
+      netChoisir(true); } }, "✨") : null;   /* v1109 */
+    return [micro, cam, eco, net, h("button", { type: "button", class: "rouge", title: "Raccrocher", "aria-label": "Raccrocher", onclick: () => raccrocher(true) }, "✆")];
   }
   /* v1091 : rues bruyantes (Antananarivo) : suppression du bruit, de l’écho, volume réglé tout seul, isolement de la voix
      quand le téléphone le sait faire ; une seule voie (mono) : la qualité vient de là, pas du débit. */
@@ -1204,19 +1243,20 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
        60 kbit/s) ; 2 toute petite (120 lignes, 5 images/s, 30 kbit/s) ; 3 en pause, seulement si la VOIX elle-même est menacée,
        puis nouvel essai tout seul après 12, 24, puis 48 et 60 secondes. L’image n’est pas envoyée si l’autre ne la regarde pas
        (A.cache) ou si la personne a choisi la voix seule (A.budgetAtteint). */
-  const PALIERS = { eco: [[120000, 240, 15], [60000, 160, 8], [30000, 120, 5]], normal: [null, [250000, 0, 15], [30000, 120, 5]] };
+  const PALIERS = { nette: [[300000, 360, 20], [120000, 240, 15], [30000, 120, 5]], eco: [[120000, 240, 15], [60000, 160, 8], [30000, 120, 5]], normal: [null, [250000, 0, 15], [30000, 120, 5]] };
   async function regler(n, force) {
     if (!A.pc || ((A.niveau || 0) === n && !force)) return;
     if (n === 3 && A.niveau !== 3) A.pauseT = Date.now();
+    if (n === 0 && A.niveau) A.netT = Date.now();
     A.niveau = n;
     const eco = ecoAppel(), x = document.getElementById("msgAppelReseau");
     if (x) x.textContent = A.budgetAtteint ? "📶 Vidéo en pause (données) : l’appel continue en voix"
-      : n === 1 ? "📶 Réseau faible : image réduite" : n === 2 ? "📶 Réseau très faible : toute petite image" : n === 3 ? "📶 Réseau trop faible : vidéo en pause pour garder la voix, elle reviendra seule" : eco && A.video ? "📶 Économie de données : petite image" : "";
+      : n === 1 ? "📶 Réseau faible : image réduite" : n === 2 ? "📶 Réseau très faible : toute petite image" : n === 3 ? "📶 Réseau trop faible : vidéo en pause pour garder la voix, elle reviendra seule" : eco && A.video ? (imageNette() ? "✨ Image nette" : "📶 Économie de données : petite image") : "";
     direPause(); bandeauPause();
     const snd = A.pc.getSenders().find(y => y.track && y.track.kind === "video"); if (!snd) return;
     try {
       const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-      const e = p.encodings[0], h = (snd.track.getSettings && snd.track.getSettings().height) || 480, c = PALIERS[eco ? "eco" : "normal"][Math.min(n, 2)];
+      const e = p.encodings[0], h = (snd.track.getSettings && snd.track.getSettings().height) || 480, c = PALIERS[eco ? (imageNette() ? "nette" : "eco") : "normal"][Math.min(n, 2)];
       e.active = n < 3 && !A.cache && !A.budgetAtteint;
       if (c) { e.maxBitrate = c[0]; e.scaleResolutionDownBy = c[1] ? Math.max(1, h / c[1]) : 2; e.maxFramerate = c[2]; }
       else { delete e.maxBitrate; e.scaleResolutionDownBy = 1; delete e.maxFramerate; }
@@ -1238,8 +1278,10 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       if (A.perdu) { t = "📶 Reconnexion… l’appel reprend tout seul."; figee = true; }
       else if (A.demandeT) { t = "📶 " + mo(A.vid || 0) + " de vidéo utilisés. Continuer la vidéo ? Sans réponse, l’appel passe en voix seule."; b = [["Continuer", budgetContinuer], ["Voix seule", budgetCouper]]; }
       else if (A.budgetAtteint) { t = "Voix seule, pour épargner vos données."; b = [["Reprendre la vidéo", budgetContinuer]]; figee = true; }
+      else if (A.autreNet && !A.moiNet) { t = "✨ " + qui + " propose l’image nette. Elle consomme plus de données, pour chacun de vous."; b = [["Accepter", () => netChoisir(true)], ["Non merci", () => netChoisir(false)]]; }
       else if (A.autrePause) { figee = true; t = { reseau: "📶 Réseau faible chez " + qui + " : vidéo en pause. La voix continue, l’image reviendra seule.", donnees: qui + " est en voix seule, pour épargner ses données.", camera: qui + " a coupé sa caméra.", absent: qui + " regarde une autre application : la vidéo attend." }[A.autrePause] || "Vidéo en pause. La voix continue."; }
       else if ((A.sansImage || 0) >= 2) { figee = true; t = "📶 L’image de " + qui + " n’arrive plus (réseau). La voix continue."; }
+      else if (A.moiNet && !A.autreNet) t = "✨ Image nette demandée à " + qui + "…";
       else if (A.niveau === 3) t = "📶 Réseau faible : votre image est en pause, elle reviendra seule.";
     }
     E.classList.toggle("figee", figee);
@@ -1251,7 +1293,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   function budgetCouper() { clearTimeout(A.demandeT); A.demandeT = 0; if (!A.pc) return; A.budgetAtteint = true; signal("voir", { on: false }); regler(A.niveau || 0, true); }
   function budgetContinuer() {
     clearTimeout(A.demandeT); A.demandeT = 0; if (!A.pc) return;
-    A.budget = (A.vid || 0) + BUDGET_MO * 1048576; const coupee = A.budgetAtteint; A.budgetAtteint = false;
+    A.budget = (A.vid || 0) + pasBudget(); const coupee = A.budgetAtteint; A.budgetAtteint = false;
     if (coupee) { signal("voir", { on: true }); regler(2, true); } else bandeauPause();
   }
   async function mesurer() {
@@ -1280,14 +1322,15 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     if (A.budgetAtteint) return;
     if (ecoAppel() && vid > (A.budget || BUDGET_MO * 1048576)) budgetDemander();
     /* v1104 : descendre d’un seul palier à la fois ; le débit estimé ne dépasse guère ce qu’on envoie, d’où des seuils par palier */
-    const n = A.niveau || 0, t = Date.now(), eco = ecoAppel();
+    const n = A.niveau || 0, t = Date.now(), eco = ecoAppel(), nette = eco && imageNette();
+    if (nette && n === 0 && t - (A.netT || 0) < 12000) debit = 0;   /* v1109 : le débit estimé met quelques secondes à monter ; les pertes, elles, comptent tout de suite */
     if (n === 3) { if (t - (A.pauseT || 0) >= (A.attente || 12000)) { A.attente = Math.min((A.attente || 12000) * 2, 60000); A.essaiT = t; A.mauvais = A.bons = 0; regler(2); } return; }
     if (A.essaiT && t - A.essaiT > 40000) { A.essaiT = 0; A.attente = 12000; }
-    const bas = n === 0 ? (eco ? 90000 : 400000) : n === 1 ? (eco ? 50000 : 150000) : 25000, haut = n === 1 ? (eco ? 85000 : 330000) : 60000;
+    const bas = nette && n < 2 ? (n ? 90000 : 220000) : n === 0 ? (eco ? 90000 : 400000) : n === 1 ? (eco ? 50000 : 150000) : 25000, haut = nette && n === 1 ? 160000 : n === 1 ? (eco ? 85000 : 330000) : 60000;
     const menace = n === 2 ? perteVoix > .15 || (debit && debit < bas) : perte > .1 || perteVoix > .15 || (debit && debit < bas);
-    if (menace) { A.bons = 0; A.mauvais = (A.mauvais || 0) + 1; const grave = perte > .25 || perteVoix > .15; if (A.mauvais >= (n === 2 ? (grave ? 2 : 3) : grave ? 1 : 2)) { A.mauvais = 0; regler(grave ? Math.max(n + 1, 2) : n + 1); } return; }
+    if (menace) { A.bons = 0; A.mauvais = (A.mauvais || 0) + 1; const grave = perte > .25 || perteVoix > .15; if (A.mauvais >= (n === 2 ? (grave ? 2 : 3) : grave ? 1 : 2)) { A.mauvais = 0; if (nette && n === 0) A.netRates = (A.netRates || 0) + 1; regler(grave ? Math.max(n + 1, 2) : n + 1); } return; }
     A.mauvais = 0;
-    if (n > 0 && perte < .04 && (!debit || debit > haut)) { A.bons = (A.bons || 0) + 1; if (A.bons >= 3) { A.bons = 0; regler(n - 1); } } else A.bons = 0;
+    if (n > 0 && perte < .04 && (!debit || debit > haut)) { A.bons = (A.bons || 0) + 1; if (A.bons >= (nette && n === 1 ? 3 + 4 * Math.min(A.netRates || 0, 3) : 3)) { A.bons = 0; regler(n - 1); } } else A.bons = 0;
   }
   window.__APPEL_RESEAU = { regler, mesurer, relancer, eco: v => { if (!!v !== moiEco()) ecoBasculer(); return A.moiEco; }, sdpEco };
   const duree = () => { const s = Math.round((Date.now() - (A.debut || Date.now())) / 1000); return Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s"; };
@@ -1302,6 +1345,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
         .on("broadcast", { event: "reponse" }, ({ payload: p }) => p.id === A.id && A.pc && A.pc.setRemoteDescription(p.sdp).then(viderFile).catch(() => { }))
         .on("broadcast", { event: "ice" }, ({ payload: p }) => { if (p.id !== A.id) return; if (A.pc && A.pc.remoteDescription) A.pc.addIceCandidate(p.c).catch(() => { }); else A.file.push(p.c); })
         .on("broadcast", { event: "eco" }, ({ payload: p }) => { if (p.id === A.id) { A.autreEco = !!p.on; appliquer(); } })
+        .on("broadcast", { event: "nette" }, ({ payload: p }) => { if (p.id === A.id && A.video) netRecu(!!p.on); })
         .on("broadcast", { event: "voir" }, ({ payload: p }) => { if (p.id === A.id) { A.cache = !p.on; appliquer(); } })
         .on("broadcast", { event: "pausevideo" }, ({ payload: p }) => { if (p.id === A.id) { A.autrePause = p.r || null; A.autrePauseT = Date.now(); bandeauPause(); } })
         .on("broadcast", { event: "raccroche" }, ({ payload: p }) => { if (p.id === A.id) { etat("Appel terminé"); raccrocher(false, "fini"); } })
@@ -1450,6 +1494,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     try { A.flux && A.flux.getTracks().forEach(t => t.stop()); } catch { }
     const c1 = A.canal, c2 = A.canalSonne;
     setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } }, 800);
+    clearTimeout(A.netAttente); Object.assign(A, { moiNet: false, autreNet: false, netAttente: 0, netT: 0, netRates: 0 });
     Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false, parRelais: false, env: 0, rec: 0, perdu: 0, vid: 0, budget: 0, demandeT: 0, ditPause: null, autrePause: null, autrePauseT: 0, images: 0, sansImage: 0, mauvais: 0, pauseT: 0, attente: 0, essaiT: 0 }); clearTimeout(A.tRelance); clearTimeout(A.tAbandon);
     setTimeout(fermerEcran, motif === "fini" || motif === "echec" ? 1200 : 0);
     /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */
