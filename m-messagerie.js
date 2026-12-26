@@ -39,6 +39,8 @@
    repère « messages non lus » à l’ouverture ; fenêtre plus haute sur ordinateur ; signalements comptés avec les non lus (Père Préfet).
    v1121 : appel : « Ça sonne » seulement quand l’autre téléphone l’a dit (canal « ici: ») ; sinon « ne semble pas en ligne »,
    avec de quoi laisser un vocal ou un message.
+   v1122 : un menu ouvert se ferme en touchant ailleurs ; ⋮ d’une discussion : chercher dans la discussion, photos et documents, infos ;
+   ✓ « envoyé » aussi dans les groupes et les salons.
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
@@ -173,6 +175,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 @media (min-width:761px){.msg-wrap{height:calc(100vh - 130px);min-height:460px;max-height:900px;scroll-margin:110px 0 12px}}
 @media (max-width:760px){.msg-head:has(#msgMenuD summary) #msgCloche{display:none}}
 .msg-av{position:relative;overflow:hidden}.msg-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.msg-head{position:relative}.msg-at{color:var(--accent)}.msg-at.moi{background:var(--gold);color:#1a2440;border-radius:6px;padding:0 .25rem}
+.msg-form textarea{scrollbar-width:none}.msg-form textarea::-webkit-scrollbar{display:none}.msg-chercheici{display:flex;align-items:center;gap:.1rem;padding:.3rem .5rem;background:var(--surface,#fff);border-bottom:1px solid var(--line)}.msg-chercheici input{flex:1;min-width:0;min-height:42px;border:0;border-radius:21px;padding:.3rem 1rem;background:var(--accent-soft);color:var(--ink);font:inherit}.msg-chercheici span{font-size:.8rem;color:var(--muted);padding:0 .3rem}.msg-chercheici .msg-ic{width:38px}
+.msg-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:4px;padding:.5rem}.msg-grille button{padding:0;border:0;aspect-ratio:1;overflow:hidden;border-radius:8px;cursor:pointer;background:var(--accent-soft)}.msg-grille img{width:100%;height:100%;object-fit:cover}
 .msg-props{display:flex;gap:.4rem;overflow-x:auto;padding:.4rem .6rem;background:var(--surface,#fff);border-top:1px solid var(--line)}.msg-props[hidden]{display:none}.msg-props button{flex:none;min-height:40px;padding:.3rem .8rem;border:0;border-radius:20px;background:var(--accent-soft);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
 .msg-bar .msg-emo{font-size:1.6rem;min-width:44px;min-height:44px}
 .msg-photo{position:fixed;inset:0;z-index:9000;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:.6rem}.msg-photo img{max-width:100%;max-height:82vh;object-fit:contain}.msg-photo button{align-self:flex-end;width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:1.2rem}.msg-photo a{color:#fff;text-decoration:underline;padding:.5rem}
@@ -299,6 +303,46 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       h("button", { type: "button", class: "btn btn-sm", id: "msgSignalOk", onclick: async () => { const q = await sb.rpc("msg_signaler", { p_message: m.id, p_motif: i.value }); if (q.error) return bad("Signalement non envoyé", q.error); annuler(); try { toast("🚩 Message signalé", "Merci. Il est transmis."); } catch { } } }, "Envoyer le signalement"),
       h("button", { type: "button", class: "btn btn-sm", onclick: annuler }, "Annuler"));
   }
+  /* v1122 : toucher ailleurs ferme le menu ⋮ ou le panneau d’un message ; ce toucher-là ne fait rien d’autre */
+  let avaler = 0;
+  document.addEventListener("pointerdown", e => {
+    const B = document.getElementById("msgBar"), m = document.querySelector(".msg-menu[open]"), dehors = x => x && !x.contains(e.target);
+    const panneau = B && !B.hidden && B.querySelector(".msg-emo") ? B : null;
+    if (!dehors(m) && !dehors(panneau)) return;
+    if (dehors(m)) { m.open = false; S.menu = false; } if (dehors(panneau)) annuler();
+    avaler = Date.now();
+  }, true);
+  document.addEventListener("click", e => { if (avaler && Date.now() - avaler < 700) { e.stopPropagation(); e.preventDefault(); } avaler = 0; }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { const m = document.querySelector(".msg-menu[open]"); if (m) { m.open = false; S.menu = false; } } });
+
+  function chercherIci(s) {
+    const B = document.getElementById("msgPin"); if (!B) return; let l = [], i = 0, t = 0;
+    const n = h("span", { id: "msgIciN", role: "status" }), q = h("input", { type: "search", id: "msgIciQ", placeholder: "Chercher dans cette discussion", "aria-label": "Chercher dans cette discussion" });
+    const aller = async k => { if (!l.length) return; i = (k + l.length) % l.length; n.textContent = (i + 1) + "/" + l.length + (l.length === 50 ? "+" : ""); await allerAuMessage(l[i]); };
+    q.oninput = () => { clearTimeout(t); t = setTimeout(async () => {
+      const v = q.value.trim(); l = []; n.textContent = ""; if (v.length < 2) return;
+      const r = await sb.from("msg_messages").select("id,cree_le").eq("salon_id", s.id).eq("supprime", false).ilike("texte", "%" + v.replace(/[\\%_]/g, "\\$&") + "%").order("cree_le", { ascending: false }).limit(50);
+      if (S.cur !== s || q.value.trim() !== v) return;
+      if (r.error) { n.textContent = coupure(r.error) ? "Pas de réseau" : "Erreur"; return; }
+      l = r.data || []; if (l.length) aller(0); else n.textContent = "Aucun";
+    }, 400); };
+    const b = (x, titre, f) => h("button", { type: "button", class: "msg-ic", title: titre, "aria-label": titre, onclick: f }, x);
+    const F = h("div", { class: "msg-chercheici", id: "msgIci" }, q, n, b("↑", "Résultat plus ancien", () => aller(i + 1)), b("↓", "Résultat plus récent", () => aller(i - 1)), b("✕", "Fermer la recherche", () => F.remove()));
+    const vieux = document.getElementById("msgIci"); if (vieux) vieux.remove(); B.before(F); q.focus();
+  }
+  const panneauMedias = s => panneauPlus("🖼 " + titreDe(s), async c => {
+    const { data, error } = await sb.from("msg_messages").select("*").eq("salon_id", s.id).eq("supprime", false).not("fichier", "is", null).order("cree_le", { ascending: false }).limit(60); if (error) throw error;
+    const l = (data || []).filter(m => m.fichier && m.fichier.chemin), photo = m => /^image\//.test(m.fichier.type || ""); await urlsDe(l);
+    if (!l.length) return c.replaceChildren(h("p", { class: "msg-vide" }, "Aucun fichier dans cette discussion. Les fichiers sont effacés après 90 jours."));
+    c.replaceChildren(h("div", { class: "msg-grille" }, l.filter(photo).map(m => h("button", { type: "button", "aria-label": "Photo du " + fr(m.cree_le), onclick: () => voirPhoto(m.fichier) }, h("img", { src: S.urls[cheminVu(m.fichier)], alt: "", loading: "lazy" })))),
+      ...l.filter(m => !photo(m)).map(m => h("div", { class: "msg-it" }, h("div", { class: "msg-mi" }, h("b", {}, nomDe(m.user_id) + " · " + fr(m.cree_le)), /^audio\//.test(m.fichier.type || "") ? h("audio", { controls: true, preload: "none", src: S.urls[m.fichier.chemin], style: "max-width:100%" }) : h("a", { href: S.urls[m.fichier.chemin], target: "_blank", rel: "noopener", class: "underline" }, "📎 " + m.fichier.nom)))));
+  });
+  function infos(s) {
+    if (s.kind === "groupe") return gererGroupe(s);
+    const u = autrePrive(s), x = S.profils[u] || {}, B = document.getElementById("msgBar"); if (!B) return;
+    B.hidden = false; B.style.flexWrap = "wrap"; const p = S.photoUrl[S.photos[u]];
+    B.replaceChildren(...[p ? h("img", { src: p, alt: "Photo de " + x.nom, style: "width:84px;height:84px;border-radius:50%;object-fit:cover" }) : null, h("div", { style: "flex:1;min-width:0" }, h("b", {}, x.nom || "Membre"), h("p", {}, [x.role, x.annee && x.type === "etudiant" ? x.annee + "e année" : "", S.statuts[u]].filter(Boolean).join(" · "))), h("button", { type: "button", class: "btn btn-sm", onclick: annuler, "aria-label": "Fermer" }, "✕")].filter(Boolean));
+  }
   /* Panneaux ouverts depuis le menu ⋮ de la liste */
   function panneauPlus(titre, remplirCorps) {
     garderBrouillon(); finIci(); S.cur = null; ouvrirVue(); const corps = h("div", { class: "overflow-auto", style: "flex:1" }, h("p", { class: "msg-vide" }, "Chargement…"));
@@ -318,6 +362,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const v = document.getElementById("msgMenuD"), x = S.rang[s.id] || {}, u = s.kind === "prive" ? autrePrive(s) : null, t = u && S.profils[u] && S.profils[u].type;
     const e = (txt, f) => h("button", { type: "button", onclick: () => { const m = document.getElementById("msgMenuD"); if (m) m.open = false; f(); } }, txt);
     const n = S.plus ? h("details", { class: "msg-menu", id: "msgMenuD" }, h("summary", { "aria-label": "Options de la discussion", title: "Options de la discussion" }, "⋮"), h("div", {},
+      e("🔎 Chercher dans la discussion", () => chercherIci(s)), e("🖼 Photos et documents", () => panneauMedias(s)), s.kind === "salon" ? null : e(s.kind === "groupe" ? "👥 Infos du groupe" : "👤 Infos", () => infos(s)),
       s.cle === "annonces" ? null : e(x.epingle ? "📌 Ne plus épingler" : "📌 Épingler la discussion", () => ranger(s, "epingle")), s.cle === "annonces" ? null : e(x.archive ? "📦 Sortir des archives" : "📦 Archiver la discussion", () => ranger(s, "archive")),
       sonne(s) ? e(S.sourdine.has(s.id) ? "🔔 Rétablir les notifications" : "🔕 Mettre en sourdine", () => basculerSourdine(s).then(() => menuTete(s))) : null,
       e("⭐ Messages importants", panneauImportants), t === "etudiant" || t === "master" ? e(S.bloq.has(u) ? "Débloquer cette personne" : "🚫 Bloquer cette personne", () => bloquer(s)) : null)) : h("span", { id: "msgMenuD", hidden: true });
@@ -578,7 +623,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     if (S.cur !== s) return;
     const b = document.querySelector('#msgFlux [data-id="' + x.id + '"]');
     if (!b) { if (!la()) try { toast("Message trop ancien", "Il n’a pas pu être affiché. Remontez dans la discussion pour le retrouver."); } catch { } return; }
-    b.scrollIntoView({ block: "center" }); b.classList.add("msg-ici"); setTimeout(() => b.classList.remove("msg-ici"), 2500);
+    document.querySelectorAll(".msg-ici").forEach(x => x.classList.remove("msg-ici")); b.scrollIntoView({ block: "center" }); b.classList.add("msg-ici"); setTimeout(() => b.classList.remove("msg-ici"), 2500);
   }
   /* v1117 : le texte commencé reste dans sa discussion (en mémoire seulement : rien n’est écrit sur le téléphone) */
   function garderBrouillon() { const t = document.getElementById("msgTxt"); if (t && S.cur) S.brouillons[S.cur.id] = S.edit ? "" : t.value; }
@@ -592,7 +637,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     remplir(C,
       h("div", { class: "msg-head" }, h("button", { type: "button", class: "btn btn-sm msg-retour", onclick: retour, "aria-label": "Retour" }, "←"),
         rondDe(s),
-        h("div", {}, h("b", {}, titreDe(s)), h("div", { class: "text-xs text-muted", id: "msgSous" }, s.kind === "groupe" ? S.membres.filter(x => x.salon_id === s.id).length + " membres" : "")),
+        h("div", {}, h("b", {}, titreDe(s)), h("div", { class: "text-xs text-muted", id: "msgSous" }, s.kind === "groupe" ? (n => n + (n > 1 ? " membres" : " membre"))(S.membres.filter(x => x.salon_id === s.id).length) : "")),
         s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVoix", style: "margin-left:auto", title: "Appel vocal", "aria-label": "Appel vocal", onclick: () => appeler(s, false) }, "📞") : null,
         s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVideo", title: "Appel vidéo", "aria-label": "Appel vidéo", onclick: () => appeler(s, true) }, "🎥") : null,
         s.kind === "groupe" ? h("button", { type: "button", class: "btn btn-sm", id: "msgGerer", style: "margin-left:auto", title: "Gérer le groupe", "aria-label": "Gérer le groupe", onclick: () => gererGroupe(s) }, "⚙") : null,
@@ -761,7 +806,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
         const mien = (re.find(x => x.user_id === S.moi) || {}).emoji;
         kids.push(h("div", { class: "msg-reac" }, Object.keys(n).map(e => h("button", { type: "button", class: e === mien ? "moi" : "", title: "Voir qui a réagi", "aria-label": e + " " + n[e] + " : voir qui a réagi", onclick: ev => { ev.stopPropagation(); quiReagit(m); } }, e + " " + n[e]))));
       }
-      const vu = moi && S.cur.kind === "prive" && !m.supprime ? (S.vu && new Date(S.vu) >= new Date(m.cree_le) ? " ✓✓ Vu" : " ✓") : "";
+      const vu = moi && S.cur.kind === "prive" && !m.supprime ? (S.vu && new Date(S.vu) >= new Date(m.cree_le) ? " ✓✓ Vu" : " ✓") : moi && !m.supprime ? " ✓" : "";
       kids.push(h("div", { class: "h" }, (S.imp.has(m.id) ? "⭐ " : "") + (m.modifie_le && !m.supprime ? "modifié · " : "") + hm(m.cree_le) + vu));
       if (!m.supprime && m.id && ((moi && m.urgent) || (S.admin && (m.urgent || S.cur.cle === "annonces"))))
         kids.push(h("button", { type: "button", class: "msg-lus", onclick: ev => { ev.stopPropagation(); lecteurs(m); } }, "👁 Qui a lu ?"));
@@ -1017,12 +1062,13 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const membres = S.membres.filter(x => x.salon_id === s.id).map(x => x.user_id).sort((a, b) => nomDe(a).localeCompare(nomDe(b), "fr"));
     const nom = chef ? h("input", { type: "text", id: "msgGrpNom", class: "msg-cherche", maxlength: "60", value: s.nom, "aria-label": "Nom du groupe", style: "flex:1" }) : null;
     B.hidden = false; B.style.flexWrap = "wrap";
-    remplir(B, h("b", { style: "flex-basis:100%" }, "⚙ " + s.nom + " · " + membres.length + " membres" + (s.cree_par ? " · créé par " + (s.cree_par === S.moi ? "vous" : nomDe(s.cree_par)) : "")),
+    remplir(B, h("b", { style: "flex-basis:100%" }, "⚙ " + s.nom + " · " + membres.length + (membres.length > 1 ? " membres" : " membre") + (s.cree_par ? " · créé par " + (s.cree_par === S.moi ? "vous" : nomDe(s.cree_par)) : "")),
       chef ? h("div", { style: "flex-basis:100%;display:flex;gap:.3rem" }, nom, h("button", { type: "button", class: "btn btn-sm", id: "msgGrpRenommer", onclick: () => renommerGroupe(s, nom.value) }, "Renommer")) : null,
       h("div", { class: "msg-lect", id: "msgGrpMembres" }, membres.map(u => h("div", { style: "display:flex;justify-content:space-between;gap:.4rem;padding:.15rem 0" },
         h("span", {}, nomDe(u) + (u === s.cree_par ? " · créateur" : "") + (u === S.moi ? " (vous)" : "")),
         chef && u !== S.moi ? h("button", { type: "button", class: "btn btn-sm", onclick: () => retirerMembre(s, u) }, "Retirer") : null))),
       chef ? h("button", { type: "button", class: "btn btn-sm", onclick: () => formAjout(s) }, "👤+ Ajouter") : h("button", { type: "button", class: "btn btn-sm", id: "msgQuitter", onclick: () => quitterGroupe(s) }, "Quitter le groupe"),
+      chef ? h("button", { type: "button", class: "btn btn-sm", id: "msgGrpSuppr", style: "background:var(--bad,#b3261e)!important;color:#fff!important", onclick: () => supprimerGroupe(s, membres.length) }, "Supprimer le groupe") : null,
       h("button", { type: "button", class: "btn btn-sm", onclick: annuler, "aria-label": "Fermer" }, "✕"));
   }
   async function majGroupe(s) {
@@ -1045,6 +1091,17 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     s.nom = v; await majGroupe(s); s.nom = v;
     const t = document.querySelector("#msgChat .msg-head b"); if (t) t.textContent = v;
     dessinerListe(); gererGroupe(s);
+  }
+  /* v1122 : le créateur supprime son groupe : la base efface aussi ses messages, pour tout le monde (règle msg_salons_supprimer) */
+  async function supprimerGroupe(s, n) {
+    if (!confirm("Supprimer le groupe « " + s.nom + " » ? Tous ses messages seront effacés" + (n > 1 ? " pour ses " + n + " membres" : "") + ". On ne peut pas revenir en arrière.")) return;
+    if (n > 1 && !confirm("Dernière question : effacer définitivement « " + s.nom + " » et tous ses messages ?")) return;
+    let f = []; try { const q = await sb.from("msg_messages").select("fichier").eq("salon_id", s.id).eq("user_id", S.moi).not("fichier", "is", null).limit(500); f = (q.data || []).flatMap(m => m.fichier && m.fichier.chemin ? [m.fichier.chemin, m.fichier.vignette].filter(Boolean) : []); } catch { }
+    const r = await sb.from("msg_salons").delete().eq("id", s.id).select("id");
+    if (r.error || (Array.isArray(r.data) && !r.data.length)) return bad("Groupe non supprimé", r.error || "Seul le créateur du groupe peut le supprimer.");
+    if (f.length) try { await sb.storage.from("messagerie").remove(f); } catch { }
+    annuler(); delete S.brouillons[s.id]; await charger(); retour(); dessinerListe();
+    try { toast("Groupe supprimé", "« " + s.nom + " » et ses messages sont effacés."); } catch { }
   }
   async function quitterGroupe(s) {
     if (!confirm("Quitter le groupe « " + s.nom + " » ? Vous ne recevrez plus ses messages.")) return;

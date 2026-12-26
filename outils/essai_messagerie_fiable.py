@@ -17,6 +17,8 @@ son = io.BytesIO(); w = wave.open(son, "wb"); w.setnchannels(1); w.setsampwidth(
 w.writeframes(b"".join(struct.pack("<h", int(3000 * math.sin(i / 5))) for i in range(8000 * 20))); w.close()
 SUITE = r"""
 Q.prototype.lt = function (k, v) { this.avant = [k, v]; return this; };
+Q.prototype.not = function () { this.fich = true; return this; };
+Q.prototype.ilike = function (k, v) { this.mot = v.replace(/%/g, "").toLowerCase(); return this; };
 Q.prototype.limit = function (n) { this.n = n; return this; };
 const run0 = Q.prototype.run;
 Q.prototype.run = function () {
@@ -24,6 +26,7 @@ Q.prototype.run = function () {
   if (this.t === "msg_messages" && this.op === "select" && this.f.salon_id) {
     window.__lectures = (window.__lectures || 0) + 1;
     let l = D.messages.filter(m => m.salon_id === this.f.salon_id).sort((a, b) => a.cree_le < b.cree_le ? 1 : -1);
+    if (this.fich) l = l.filter(m => m.fichier); if (this.mot) l = l.filter(m => (m.texte || "").toLowerCase().includes(this.mot));
     if (this.avant) l = l.filter(m => m[this.avant[0]] < this.avant[1]);
     return { data: l.slice(0, this.n || 1000).map(m => Object.assign({}, m)), error: null };
   }
@@ -194,6 +197,30 @@ with sync_playwright() as p:
         verifier(pg.inner_text("#msgRepere") == "30 messages non lus" and pg.evaluate("msgRepere.nextElementSibling.textContent.includes('non lu 0')"), "7. repère des non lus mal placé")
         verifier(pg.evaluate("(()=>{const r=msgRepere.getBoundingClientRect(),F=msgFlux.getBoundingClientRect();return r.top>=F.top&&r.bottom<=F.bottom})()"), "7. on n'arrive pas au premier non lu")
     essai("7", repere)
+    # v1122 : fermer en touchant ailleurs, chercher dans la discussion, photos et documents, infos, ✓ dans un groupe
+    def outils(pg):
+        pg.evaluate("state.profil.type='etudiant'"); verifier("✓" in pg.inner_text("[data-id='348']") and "✓" not in pg.inner_text("[data-id='350']"), "9. ✓ absent sur mon message dans un salon, ou présent sur celui d'un autre")
+        pg.click("#msgMenuD summary"); pg.mouse.click(60, 400); pg.wait_for_timeout(150)
+        verifier(not pg.evaluate("msgMenuD.open") and not pg.is_visible("#msgBar"), "9. le menu ne se ferme pas en touchant ailleurs, ou le toucher ouvre autre chose")
+        pg.click("[data-id='350'] .tx"); pg.wait_for_timeout(100); pg.mouse.click(60, 100); pg.wait_for_timeout(150)
+        verifier(not pg.is_visible("#msgBar"), "9. le panneau du message ne se ferme pas en touchant ailleurs")
+        pg.click("[data-id='348'] .tx"); verifier(pg.is_visible("#msgBar"), "9. le toucher suivant ne marche plus"); pg.click("#msgBar [aria-label='Fermer']")
+        pg.click("#msgMenuD summary"); pg.wait_for_timeout(100)
+        if CAPTURES: pg.screenshot(path=CAPTURES + "/7-menu.png")
+        pg.click("#msgMenuD button:has-text('Chercher')"); pg.fill("#msgIciQ", "numéro 30"); pg.wait_for_timeout(1500)
+        verifier(pg.inner_text("#msgIciN") == "1/11", f"9. recherche dans la discussion : {pg.inner_text('#msgIciN')}")
+        pg.click("[aria-label='Résultat plus ancien']"); pg.wait_for_timeout(300); verifier(pg.inner_text("#msgIciN") == "2/11" and pg.evaluate("!!document.querySelector('[data-id=\"308\"].msg-ici')"), "9. résultat suivant")
+        if CAPTURES: pg.screenshot(path=CAPTURES + "/8-chercher.png")
+        pg.click("[aria-label='Fermer la recherche']"); pg.click("#msgMenuD summary"); pg.click("#msgMenuD button:has-text('Photos')"); pg.wait_for_timeout(400)
+        verifier(pg.locator("#msgChat audio").count() == 1, "9. photos et documents")
+        # le créateur supprime son groupe ; un « non » ne supprime rien
+        pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
+        pg.evaluate("__DONNEES.salons.push({id:'s-g',nom:'Doublon',kind:'groupe',cree_par:'moi',cree_le:'2026-12-01T08:00:02Z'}); __DONNEES.membres=[{salon_id:'s-g',user_id:'moi'}]; __appels.length=0; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(500)
+        dels = "__appels.filter(x=>x.t==='msg_salons'&&x.op==='delete').length"
+        pg.click(".msg-it:has-text('Doublon')"); pg.wait_for_timeout(300); pg.click("#msgGerer"); verifier("1 membre ·" in pg.inner_text("#msgBar"), "9. « 1 membres »")
+        pg.once("dialog", lambda x: x.dismiss()); pg.click("#msgGrpSuppr"); pg.wait_for_timeout(200); verifier(pg.evaluate(dels) == 0, "9. groupe supprimé malgré « Annuler »")
+        pg.once("dialog", lambda x: x.accept()); pg.click("#msgGrpSuppr"); pg.wait_for_timeout(400); verifier(pg.evaluate(dels) == 1, "9. groupe non supprimé")
+    essai("9", outils)
     # v1121 : appel vers quelqu'un qui n'est pas en ligne : le dire, et proposer un message
     def absent(pg):
         pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
