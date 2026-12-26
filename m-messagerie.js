@@ -32,6 +32,9 @@
    v1117 : présentation proche des messageries courantes : une seule liste (la plus récente en haut, Annonces d’abord), filtres,
    menu ⋮, « Nouvelle discussion » ; menu d’un message en panneau ; brouillons, vocal réécouté avant l’envoi, vitesse d’écoute,
    photo dans la page, glisser un message pour répondre. Aucun SQL.
+   v1118 à v1120 (SQL 360) : épingler ou archiver une discussion, messages importants ⭐, @mentions, « en ligne » et « écrit… »
+   (canal privé « ici:<discussion> », seulement discussion ouverte), photo de la carte, signaler (Père Préfet seul), bloquer un étudiant.
+   Tant que le SQL 360 n’est pas exécuté (S.plus = false), ces fonctions restent cachées et le reste marche.
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
@@ -43,7 +46,7 @@
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg"];
   const ROLES = { prefet: "Préfet des études", recteur: "Recteur", secretariat: "Secrétariat", etudiant: "Étudiant", enseignant: "Enseignant", educateur: "Éducateur", foyer: "Responsable de foyer", vicerecteur: "Vice-recteur", ceremoniaire: "Maître des cérémonies", master: "Étudiant Master II" };
   const ADMIN = ["prefet", "recteur", "secretariat"];
-  const S = { moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), reac: {}, votes: {}, vu: null, edit: null, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "", tri: "", nouveau: false, menu: false, brouillons: {}, vitesse: 1, urg: false, horsLigne: 0 };
+  const S = { moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), reac: {}, votes: {}, vu: null, edit: null, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "", tri: "", nouveau: false, menu: false, brouillons: {}, vitesse: 1, plus: false, rang: {}, imp: new Set(), bloq: new Set(), photos: {}, photoUrl: {}, signal: 0, urg: false, horsLigne: 0 };
   const fr = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const hm = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const err = e => (typeof errText === "function" ? errText(e) : String((e && e.message) || e));
@@ -161,6 +164,10 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-form .msg-rond{width:46px;height:46px;padding:0;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink,#fff);font-size:1.1rem}.msg-form:has(textarea:placeholder-shown) [type=submit]{display:none}.msg-form:has(textarea:not(:placeholder-shown)) #msgMic{display:none}
 .msg-bar:has(.msg-emo){position:absolute;left:1rem;right:1rem;bottom:4.6rem;z-index:6;max-width:340px;margin-left:auto;max-height:calc(100% - 6rem);overflow-y:auto;gap:0;padding:.5rem 0;border:0;border-radius:18px;background:var(--surface,#fff);box-shadow:0 0 0 200vmax #0006}
 .msg-bar:has(.msg-emo) .btn{flex:1 1 100%;justify-content:flex-start;min-height:44px;padding:.4rem 1.2rem;border:0;border-radius:0;background:none;color:var(--ink);font-size:1rem;font-weight:400}.msg-bar:has(.msg-emo) .rouge{color:var(--bad,#b3261e)}.msg-bar:has(.msg-emo)>span{flex:1 1 100%;padding:.2rem 1.2rem .4rem}.msg-bar:has(.msg-emo)>div{order:-1;justify-content:space-around;padding:.1rem .8rem .3rem}.msg-bar:has(.msg-emo) .btn,.msg-head .msg-retour,.msg-form .btn:not(.msg-rond):not(.msg-on){background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-shadow:none}.msg-bar:has(.msg-emo) .btn.rouge{color:var(--bad,#b3261e)!important}.msg-head .msg-retour{min-width:44px;min-height:44px;font-size:1.25rem}.msg-form .btn:not(.msg-rond){font-size:1.2rem;padding:0}
+.msg-wrap .msg-head{gap:.3rem;padding:.4rem .4rem}.msg-head .msg-av{width:42px;height:42px}.msg-head>div:nth-child(3){padding-left:.35rem}.msg-head>div:nth-child(3) b{display:block;white-space:nowrap;text-overflow:ellipsis}.msg-head>.btn:not(.msg-retour){background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;min-width:42px;min-height:44px;padding:0;justify-content:center;font-size:1.15rem}
+@media (max-width:760px){.msg-head:has(#msgMenuD summary) #msgCloche{display:none}}
+.msg-av{position:relative;overflow:hidden}.msg-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.msg-head{position:relative}.msg-at{color:var(--accent)}.msg-at.moi{background:var(--gold);color:#1a2440;border-radius:6px;padding:0 .25rem}
+.msg-props{display:flex;gap:.4rem;overflow-x:auto;padding:.4rem .6rem;background:var(--surface,#fff);border-top:1px solid var(--line)}.msg-props[hidden]{display:none}.msg-props button{flex:none;min-height:40px;padding:.3rem .8rem;border:0;border-radius:20px;background:var(--accent-soft);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
 .msg-bar .msg-emo{font-size:1.6rem;min-width:44px;min-height:44px}
 .msg-photo{position:fixed;inset:0;z-index:9000;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:.6rem}.msg-photo img{max-width:100%;max-height:82vh;object-fit:contain}.msg-photo button{align-self:flex-end;width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:1.2rem}.msg-photo a{color:#fff;text-decoration:underline;padding:.5rem}
 @media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}.msg-wrap.ouvert{grid-template-rows:minmax(0,1fr);position:fixed;inset:0;z-index:70;height:100vh;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;background:var(--surface,#fff);padding-bottom:env(safe-area-inset-bottom)}}`));
@@ -215,10 +222,117 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     if (!vite) racine.replaceChildren(h("div", { class: "msg-wrap", id: "msgWrap" }, h("div", { class: "msg-list", id: "msgList" }), h("div", { class: "msg-chat", id: "msgChat" })));
     await charger();
     dessinerListe(); if (!S.cur) chatVide(); allerSalon(); abonner(); viderAttente(); ecouterAppels(); ecoutes(); bulle();
-    chargerVie().then(majBandeau, () => { }); if (!S.vieMinute) S.vieMinute = setInterval(majBandeau, 60000);   /* v1071 */
+    chargerPlus().catch(() => { }); chargerVie().then(majBandeau, () => { }); if (!S.vieMinute) S.vieMinute = setInterval(majBandeau, 60000);   /* v1071 */
     majReseau();
   }
+  /* v1118 : ce qui vient du SQL 360 ; une base sans lui ne change rien au reste */
+  async function chargerPlus() {
+    const vide = () => ({ error: 1 }), q = x => x.then(y => y, vide);
+    const [a, b, c, d] = await Promise.all([q(sb.from("msg_rangement").select("salon_id,epingle,archive")), q(sb.from("msg_importants").select("message_id")), q(sb.from("msg_bloques").select("bloque")), q(sb.rpc("msg_photos"))]);
+    if (a.error || !Array.isArray(a.data)) return;
+    S.plus = true; S.rang = {}; a.data.forEach(x => { S.rang[x.salon_id] = x; });
+    S.imp = new Set((b.data || []).map(x => x.message_id)); S.bloq = new Set((c.data || []).map(x => x.bloque));
+    S.photos = {}; (Array.isArray(d.data) ? d.data : []).forEach(x => { S.photos[x.user_id] = x.photo; });
+    dessinerListe(); if (S.cur && S.cur.kind === "prive") { sIci(S.cur); photoTete(S.cur); }
+    chargerPhotos();
+    if (S.juge) sb.rpc("msg_signalements_liste").then(x => { S.signal = (x.data || []).filter(y => !y.traite_le).length; if (S.signal) dessinerListe(); }, () => { });
+  }
+  /* Photos : seulement celles des discussions privées. L’adresse signée sert 6 jours, pour que le téléphone garde l’image au lieu de la redemander. */
+  async function chargerPhotos() {
+    let garde = {}; if (!prete()) try { garde = JSON.parse(localStorage.getItem("gstf-msg-photos") || "{}") || {}; } catch { }
+    const l = [...new Set(S.salons.filter(s => s.kind === "prive").map(s => S.photos[autrePrive(s)]).filter(Boolean))], manque = [];
+    l.forEach(c => { const g = garde[c]; if (g && g.x > Date.now()) S.photoUrl[c] = g.u; else if (!S.photoUrl[c]) manque.push(c); });
+    if (manque.length) try {
+      const { data } = await sb.storage.from("photos").createSignedUrls(manque, 604800);
+      (data || []).forEach(x => { if (x.signedUrl) { S.photoUrl[x.path] = x.signedUrl; garde[x.path] = { u: x.signedUrl, x: Date.now() + 5184e5 }; } });
+      if (!prete()) localStorage.setItem("gstf-msg-photos", JSON.stringify(garde));
+    } catch { }
+    if (l.length) { dessinerListe(); if (S.cur) photoTete(S.cur); }
+  }
+  function photoTete(s) { const a = document.querySelector(".msg-head .msg-av"); if (a) a.replaceWith(rondDe(s)); }
+  /* « En ligne » : l’autre a cette discussion ouverte sous les yeux. Rien n’est enregistré ; qui se cache ne voit pas non plus les autres. */
+  const discret = () => { try { return localStorage.getItem("gstf-msg-discret") === "1"; } catch { return false; } };
+  function sIci(s) {
+    finIci(); if (!S.plus || s.kind !== "prive" || discret() || S.bloq.has(autrePrive(s))) return;
+    const c = sb.channel("ici:" + s.id, { config: { private: true, broadcast: { self: false } } }); if (!c || !c.send) return;
+    const I = S.ici = { c, vu: 0, ecrit: 0, dit: 0 }, dire = (t, rep) => { try { c.send({ type: "broadcast", event: "ici", payload: { t, rep: !!rep } }); } catch { } };
+    I.dire = dire;
+    c.on("broadcast", { event: "ici" }, ({ payload: x }) => {
+      if (!x) return; if (x.t === "parti") I.vu = I.ecrit = 0; else { I.vu = Date.now(); I.ecrit = x.t === "ecrit" ? Date.now() : 0; }
+      if (x.rep && sousLesYeux()) dire("ici"); montrerIci();
+    }).subscribe(st => { if (st === "SUBSCRIBED" && sousLesYeux()) dire("ici", true); });
+    let n = 0; I.h = setInterval(() => { if (++n % 6 === 0 && sousLesYeux()) dire("ici"); montrerIci(); }, 5000);
+  }
+  function finIci() { const I = S.ici; if (!I) return; S.ici = null; clearInterval(I.h); I.dire("parti"); setTimeout(() => { try { sb.removeChannel(I.c); } catch { } }, 400); }
+  function montrerIci() { const x = document.getElementById("msgSous"), I = S.ici; if (x && I) x.textContent = Date.now() - I.ecrit < 6000 ? "écrit…" : Date.now() - I.vu < 45000 ? "en ligne" : ""; }
+  document.addEventListener("visibilitychange", () => { if (S.ici) S.ici.dire(document.hidden ? "parti" : "ici", !document.hidden); });
+
+  async function ranger(s, quoi) {
+    const x = Object.assign({ epingle: false, archive: false }, S.rang[s.id]), n = { user_id: S.moi, salon_id: s.id, epingle: quoi === "epingle" ? !x.epingle : false, archive: quoi === "archive" ? !x.archive : false };
+    const q = await sb.from("msg_rangement").upsert(n); if (q.error) return bad("Réglage non enregistré", q.error);
+    S.rang[s.id] = n; dessinerListe(); menuTete(s);
+    try { toast(quoi === "epingle" ? (n.epingle ? "📌 Discussion épinglée" : "Discussion détachée") : (n.archive ? "📦 Discussion archivée" : "Discussion remise dans la liste"), n.archive ? "Elle reste dans « Archivées »." : ""); } catch { }
+  }
+  async function important(m) {
+    annuler(); const oui = !S.imp.has(m.id), t = sb.from("msg_importants");
+    const q = oui ? await t.insert({ user_id: S.moi, message_id: m.id }) : await t.delete().eq("user_id", S.moi).eq("message_id", m.id);
+    if (q.error) return bad("Réglage non enregistré", q.error);
+    oui ? S.imp.add(m.id) : S.imp.delete(m.id); dessinerFlux(false);
+  }
+  async function bloquer(s) {
+    const u = autrePrive(s), oui = !S.bloq.has(u);
+    if (oui && !confirm("Bloquer " + nomDe(u) + " ? Plus de message ni d’appel entre vous, jusqu’à ce que vous débloquiez.")) return;
+    const q = await sb.rpc("msg_bloquer", { p_autre: u, p_oui: oui }); if (q.error) return bad(oui ? "Non bloqué" : "Non débloqué", q.error);
+    oui ? S.bloq.add(u) : S.bloq.delete(u); ouvrirSalon(s);
+  }
+  function signaler(m) {
+    const B = document.getElementById("msgBar"), i = h("input", { id: "msgMotif", maxlength: "500", placeholder: "Pourquoi ? (facultatif)", "aria-label": "Motif du signalement", style: "flex:1 1 100%;min-height:44px;padding:.4rem .8rem;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);color:var(--ink);font:inherit" });
+    B.hidden = false; B.style.flexWrap = "wrap";
+    B.replaceChildren(h("b", { style: "flex:1 1 100%" }, "🚩 Signaler ce message"), h("span", { style: "flex:1 1 100%;white-space:normal" }, "Seul ce message est transmis au Père Préfet, avec votre nom. La personne signalée n’en est pas prévenue."), i,
+      h("button", { type: "button", class: "btn btn-sm", id: "msgSignalOk", onclick: async () => { const q = await sb.rpc("msg_signaler", { p_message: m.id, p_motif: i.value }); if (q.error) return bad("Signalement non envoyé", q.error); annuler(); try { toast("🚩 Message signalé", "Merci. Il est transmis."); } catch { } } }, "Envoyer le signalement"),
+      h("button", { type: "button", class: "btn btn-sm", onclick: annuler }, "Annuler"));
+  }
+  /* Panneaux ouverts depuis le menu ⋮ de la liste */
+  function panneauPlus(titre, remplirCorps) {
+    garderBrouillon(); finIci(); S.cur = null; ouvrirVue(); const corps = h("div", { class: "overflow-auto", style: "flex:1" }, h("p", { class: "msg-vide" }, "Chargement…"));
+    document.getElementById("msgChat").replaceChildren(h("div", { class: "msg-head" }, h("button", { type: "button", class: "btn btn-sm msg-retour", onclick: retour, "aria-label": "Retour" }, "←"), h("b", {}, titre)), corps);
+    remplirCorps(corps).catch(e => corps.replaceChildren(h("p", { class: "msg-vide" }, "Chargement impossible : " + err(e))));
+  }
+  const panneauImportants = () => panneauPlus("⭐ Messages importants", async c => {
+    const { data, error } = await sb.rpc("msg_importants_liste"); if (error) throw error;
+    c.replaceChildren(...((data || []).length ? data.map(x => { const s = S.salons.find(y => y.id === x.salon_id); return h("button", { type: "button", class: "msg-it", onclick: () => { if (s) ouvrirSalon(s, x); } }, h("div", {}, h("b", {}, (s ? titreDe(s) : "Discussion") + " · " + fr(x.cree_le)), h("small", { style: "max-width:none;white-space:normal" }, nomDe(x.user_id) + " : " + (x.texte || "Fichier")))); }) : [h("p", { class: "msg-vide" }, "Touchez un message, puis « ⭐ Important » : il se retrouve ici. Vous seul le voyez.")]));
+  });
+  const panneauSignalements = () => panneauPlus("🚩 Signalements", async c => {
+    const { data, error } = await sb.rpc("msg_signalements_liste"); if (error) throw error;
+    c.replaceChildren(...((data || []).length ? data.map(x => h("div", { class: "vie-serv", style: "margin:.6rem 1rem" }, h("b", {}, x.auteur_nom), h("p", { style: "white-space:pre-wrap;overflow-wrap:anywhere" }, "« " + x.texte + " »"), h("small", {}, "Signalé par " + x.signale_par_nom + ", " + fr(x.cree_le) + (x.motif ? " : " + x.motif : "")),
+      x.traite_le ? h("p", {}, "✔ Traité le " + fr(x.traite_le)) : h("p", {}, h("button", { type: "button", class: "btn btn-sm", onclick: async () => { const q = await sb.rpc("msg_signalement_traite", { p_id: x.id }); if (q.error) return bad("Non enregistré", q.error); S.signal = Math.max(0, S.signal - 1); dessinerListe(); panneauSignalements(); } }, "Marquer comme traité")))) : [h("p", { class: "msg-vide" }, "Aucun signalement.")]));
+  });
+  function menuTete(s) {
+    const v = document.getElementById("msgMenuD"), x = S.rang[s.id] || {}, u = s.kind === "prive" ? autrePrive(s) : null, t = u && S.profils[u] && S.profils[u].type;
+    const e = (txt, f) => h("button", { type: "button", onclick: () => { const m = document.getElementById("msgMenuD"); if (m) m.open = false; f(); } }, txt);
+    const n = S.plus ? h("details", { class: "msg-menu", id: "msgMenuD" }, h("summary", { "aria-label": "Options de la discussion", title: "Options de la discussion" }, "⋮"), h("div", {},
+      s.cle === "annonces" ? null : e(x.epingle ? "📌 Ne plus épingler" : "📌 Épingler la discussion", () => ranger(s, "epingle")), s.cle === "annonces" ? null : e(x.archive ? "📦 Sortir des archives" : "📦 Archiver la discussion", () => ranger(s, "archive")),
+      sonne(s) ? e(S.sourdine.has(s.id) ? "🔔 Rétablir les notifications" : "🔕 Mettre en sourdine", () => basculerSourdine(s).then(() => menuTete(s))) : null,
+      e("⭐ Messages importants", panneauImportants), t === "etudiant" || t === "master" ? e(S.bloq.has(u) ? "Débloquer cette personne" : "🚫 Bloquer cette personne", () => bloquer(s)) : null)) : h("span", { id: "msgMenuD", hidden: true });
+    if (v) v.replaceWith(n); return n;
+  }
+  /* @mentions : proposer les noms dans les groupes et les salons */
+  function mentions(ta) {
+    const B = document.getElementById("msgAt"), s = S.cur; if (!B || !s || s.kind === "prive") return;
+    const m = /(?:^|\s)@([^\s@]{0,20})$/.exec(ta.value.slice(0, ta.selectionStart)), v = m && sansAccent(m[1]);
+    const dans = s.kind === "groupe" ? new Set(S.membres.filter(x => x.salon_id === s.id).map(x => x.user_id)) : null;
+    const l = m ? Object.values(S.profils).filter(x => x.user_id !== S.moi && (!dans || dans.has(x.user_id)) && sansAccent(x.nom).split(/\s+/).some(y => y.startsWith(v))).slice(0, 5) : [];
+    B.hidden = !l.length;
+    B.replaceChildren(...l.map(x => h("button", { type: "button", onclick: () => { const i = ta.selectionStart - m[1].length - 1; ta.setRangeText("@" + x.nom + " ", i, ta.selectionStart, "end"); B.hidden = true; ta.focus(); } }, x.nom)));
+  }
+  function avecMentions(t) {
+    if (!t.includes("@") || !S.cur || S.cur.kind === "prive") return [t];
+    const noms = Object.values(S.profils).filter(x => t.includes("@" + x.nom)).sort((a, b) => b.nom.length - a.nom.length); if (!noms.length) return [t];
+    const re = new RegExp("(@(?:" + noms.map(x => x.nom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + "))"), moi = "@" + nomDe(S.moi);
+    return t.split(new RegExp(re.source, "g")).map(x => x[0] === "@" && noms.some(y => "@" + y.nom === x) ? h("b", { class: "msg-at" + (x === moi ? " moi" : "") }, x) : x);
+  }
   function reglerRoles(p) {
+    S.juge = ["prefet", "recteur"].some(r => r === p.role || (Array.isArray(p.roles) && p.roles.includes(r)));
     S.admin = ADMIN.some(r => r === p.role || (Array.isArray(p.roles) && p.roles.includes(r)));
     S.ens = p.type === "enseignant"; S.etu = p.type === "etudiant" || p.type === "master";
     S.peutUrgent = S.admin || S.ens;
@@ -265,7 +379,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     dessinerListe(); chatVide(); if (!vite) { ecoutes(); majReseau(); }
     return true;
   }
-  try { if (typeof sb !== "undefined" && sb) sb.auth.onAuthStateChange(e => { if (e === "SIGNED_OUT") try { localStorage.removeItem(CACHE); } catch { } }); } catch { }
+  try { if (typeof sb !== "undefined" && sb) sb.auth.onAuthStateChange(e => { if (e === "SIGNED_OUT") try { localStorage.removeItem(CACHE); localStorage.removeItem("gstf-msg-photos"); } catch { } }); } catch { }
 
   /* Annuaire (msg_annuaire : tous les comptes reconnus), statuts (msg_profils), non lus et dernier message (msg_non_lus). */
   async function charger() {
@@ -312,10 +426,10 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     return (m.user_id === S.moi ? "Vous : " : (s.kind === "prive" ? "" : nomDe(m.user_id) + " : ")) + t;
   }
   const COULEURS = [["#e4ecf9", "#1d4e9e"], ["#f7ebcc", "#6d5006"], ["#dff0e6", "#1c613c"], ["#f6e1e4", "#8a2c46"], ["#e9e4f7", "#51408f"]];
-  const rond = (cle, texte) => { let n = 0; for (const c of String(cle)) n = (n * 31 + c.charCodeAt(0)) >>> 0; const k = COULEURS[n % COULEURS.length];
-    return h("div", { class: "msg-av", style: "background:" + k[0] + ";color:" + k[1] }, texte); };
+  const rond = (cle, texte, photo) => { let n = 0; for (const c of String(cle)) n = (n * 31 + c.charCodeAt(0)) >>> 0; const k = COULEURS[n % COULEURS.length];
+    return h("div", { class: "msg-av", style: "background:" + k[0] + ";color:" + k[1] }, texte, photo ? h("img", { src: photo, alt: "", loading: "lazy", onerror: e => e.target.remove() }) : null); };
   const initiales = t => { const m = String(t || "?").trim().split(/\s+/); return (initiale(m[0]) + (m.length > 1 ? initiale(m[m.length - 1]) : "")); };
-  const rondDe = s => rond(s.id, s.kind === "salon" ? (s.cle === "annonces" ? "📢" : "#") : s.kind === "groupe" ? "👥" : initiales(titreDe(s)));
+  const rondDe = s => rond(s.id, s.kind === "salon" ? (s.cle === "annonces" ? "📢" : "#") : s.kind === "groupe" ? "👥" : initiales(titreDe(s)), s.kind === "prive" ? S.photoUrl[S.photos[autrePrive(s)]] : null);
   function heureListe(t) {
     const d = new Date(t), j = x => new Date(x).toDateString(), hier = new Date(); hier.setDate(hier.getDate() - 1);
     return j(d) === j(Date.now()) ? hm(t) : j(d) === j(hier) ? "Hier" : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" });
@@ -325,7 +439,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     return h("button", { type: "button", class: "msg-it" + (S.cur && S.cur.id === s.id ? " on" : ""), onclick: () => ouvrirSalon(s) }, rondDe(s),
       h("div", { class: "msg-mi" }, h("b", {}, titreDe(s)), h("small", enAbsence(s) ? { class: "msg-abs" } : {}, br ? "✏️ Brouillon : " + br : apercu(s))),
       h("div", { class: "msg-dr" + (n ? " neuf" : "") }, m && m.cree_le ? h("time", {}, heureListe(m.cree_le)) : null,
-        h("span", {}, S.sourdine.has(s.id) ? "🔕" : s.cle === "annonces" ? "📌" : "", n ? h("span", { class: "msg-n" }, n > 99 ? "99+" : n) : null)));
+        h("span", {}, S.sourdine.has(s.id) ? "🔕" : s.cle === "annonces" || (S.rang[s.id] || {}).epingle ? "📌" : "", n ? h("span", { class: "msg-n" }, n > 99 ? "99+" : n) : null)));
   }
   /* v1101 : partage reçu d’une autre application (Facebook, WhatsApp, Chrome…) : on choisit la discussion, le texte y est déjà écrit */
   function partage() { try { const p = JSON.parse(localStorage.getItem("gstf-partage") || "null"); if (p && p.t && Date.now() - p.le < 18e5) return p.t; localStorage.removeItem("gstf-partage"); } catch { } return ""; }
@@ -342,6 +456,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     return h("details", { class: "msg-menu", id: "msgMenu", open: !!S.menu, ontoggle: ev => { S.menu = ev.target.open; } }, h("summary", { "aria-label": "Autres fonctions", title: "Autres fonctions" }, "⋮"),
       h("div", {}, e("⛪ Offices", panneauOffices), e("🧹 Services", () => panneauServices(0)), e("🌙 Résumé", panneauResume),
         (S.ens || S.admin) ? e("📋 Demandes de permission", panneauPermissions, { "aria-label": "Demandes de permission" }) : null,
+        S.plus ? e("⭐ Messages importants", panneauImportants) : null, S.plus && S.juge ? e("🚩 Signalements" + (S.signal ? " (" + S.signal + ")" : ""), panneauSignalements, { id: "msgSignaux" }) : null,
+        S.plus ? e(discret() ? "👁 Montrer que je suis en ligne" : "👁 Ne plus montrer que je suis en ligne", () => { try { discret() ? localStorage.removeItem("gstf-msg-discret") : localStorage.setItem("gstf-msg-discret", "1"); } catch { } dessinerListe(); if (S.cur) { sIci(S.cur); if (discret()) { const x = document.getElementById("msgSous"); if (x && S.cur.kind === "prive") x.textContent = ""; } } }, { title: "Si vous vous cachez, vous ne voyez pas non plus les autres" }) : null,
         e("🎵 Sonnerie des appels", panneauSonnerie, { id: "msgSon" }), e("🔧 Vérifier ce téléphone", panneauDiagnostic, { id: "msgDiag" }),
         S.admin ? e("🚦 Suspendre ou remettre les appels", basculerAppels, { id: "msgInter", title: "Interrupteur d’urgence : pour tout le monde (administration)" }) : null));
   }
@@ -358,11 +474,11 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       return;
     }
     const v = sansAccent(S.filtre.trim()), date = s => { const m = S.dernier[s.id]; return +new Date((m && m.cree_le) || s.cree_le || 0); };
-    const vues = S.salons.filter(s => (!v || sansAccent(titreDe(s)).includes(v)) && (v || !S.tri || (S.tri === "nl" ? nonLus(s) > 0 : s.kind === S.tri)))
-      .sort((a, b) => (b.cle === "annonces") - (a.cle === "annonces") || date(b) - date(a));
+    const vues = S.salons.filter(s => (!v || sansAccent(titreDe(s)).includes(v)) && (v || (S.tri === "archive") === !!(S.rang[s.id] || {}).archive) && (v || !S.tri || S.tri === "archive" || (S.tri === "nl" ? nonLus(s) > 0 : s.kind === S.tri)))
+      .sort((a, b) => (b.cle === "annonces") - (a.cle === "annonces") || !!(S.rang[b.id] || {}).epingle - !!(S.rang[a.id] || {}).epingle || date(b) - date(a));
     const gens = v ? personnes() : [];
     remplir(L, h("div", { class: "msg-tete" }, h("b", {}, "GSTF"), btn("🔎", "Chercher dans les messages", panneauRecherche), menuListe()), cherche,
-      h("div", { class: "msg-filtres" }, FILTRES.map(([k, t]) => h("button", { type: "button", "aria-pressed": String((S.tri || "") === k), onclick: () => { S.tri = k; dessinerListe(); } }, t))),
+      h("div", { class: "msg-filtres" }, FILTRES.concat(S.tri === "archive" || Object.values(S.rang).some(x => x.archive) ? [["archive", "Archivées"]] : []).map(([k, t]) => h("button", { type: "button", "aria-pressed": String((S.tri || "") === k), onclick: () => { S.tri = k; dessinerListe(); } }, t))),
       S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : notif, bandeauPartage(), bandeauVie(),
       ...vues.map(ligne), vues.length || gens.length ? null : h("p", { class: "msg-vide" }, v ? "Personne et aucune discussion à ce nom." : S.tri === "nl" ? "Tout est lu." : "Aucune discussion ici."),
       gens.length ? h("div", { class: "msg-sec" }, h("span", {}, "Personnes")) : null, ...gens.map(lignePersonne),
@@ -411,7 +527,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     W.classList.add("ouvert");
     try { if (!(history.state && history.state.msgOuvert)) { if (typeof pousser === "function") pousser({ msgOuvert: 1 }); else history.pushState({ msgOuvert: 1 }, "", location.hash); } } catch { }
   }
-  function fermerVue() { const W = document.getElementById("msgWrap"); if (W) W.classList.remove("ouvert"); garderBrouillon(); S.cur = null; dessinerListe(); chatVide(); }
+  function fermerVue() { const W = document.getElementById("msgWrap"); if (W) W.classList.remove("ouvert"); garderBrouillon(); finIci(); S.cur = null; dessinerListe(); chatVide(); }
   function retour() { if (history.state && history.state.msgOuvert) history.back(); else fermerVue(); }
   addEventListener("popstate", () => { const W = document.getElementById("msgWrap"); if (W && W.classList.contains("ouvert") && !(history.state && history.state.msgOuvert)) fermerVue(); });
 
@@ -459,7 +575,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   /* v1117 : le texte commencé reste dans sa discussion (en mémoire seulement : rien n’est écrit sur le téléphone) */
   function garderBrouillon() { const t = document.getElementById("msgTxt"); if (t && S.cur) S.brouillons[S.cur.id] = S.edit ? "" : t.value; }
   async function ouvrirSalon(s, vers) {
-    garderBrouillon(); S.edit = null; S.nouveau = false;
+    garderBrouillon(); finIci(); S.edit = null; S.nouveau = false;
     S.cur = s; S.rep = null; S.msgs = []; S.anciens = false; S.chercheAnciens = 0;
     ouvrirVue();
     const C = document.getElementById("msgChat");
@@ -473,12 +589,13 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
         s.kind === "groupe" ? h("button", { type: "button", class: "btn btn-sm", id: "msgGerer", style: "margin-left:auto", title: "Gérer le groupe", "aria-label": "Gérer le groupe", onclick: () => gererGroupe(s) }, "⚙") : null,
         s.kind === "groupe" && s.cree_par === S.moi ? h("button", { type: "button", class: "btn btn-sm", id: "msgAjout", title: "Ajouter des membres", "aria-label": "Ajouter des membres", onclick: () => formAjout(s) }, "👤+") : null,
         sonne(s) ? h("button", { type: "button", class: "btn btn-sm", id: "msgCloche", style: s.kind === "prive" || s.kind === "groupe" ? "" : "margin-left:auto", onclick: () => basculerSourdine(s),
-          title: S.sourdine.has(s.id) ? "Discussion en sourdine : pas de notification" : "Notifications de cette discussion : activées", "aria-label": "Sourdine" }, S.sourdine.has(s.id) ? "🔕" : "🔔") : null),
+          title: S.sourdine.has(s.id) ? "Discussion en sourdine : pas de notification" : "Notifications de cette discussion : activées", "aria-label": "Sourdine" }, S.sourdine.has(s.id) ? "🔕" : "🔔") : null, menuTete(s)),
       h("div", { class: "msg-hl", id: "msgHl", hidden: navigator.onLine !== false }, "Pas de réseau : vos messages écrits partiront dès le retour de la connexion (les fichiers, non)."),
       h("div", { class: "msg-pin", id: "msgPin", hidden: true }),
       h("div", { class: "msg-flux", id: "msgFlux", onscroll: e => { if (e.target.scrollTop < 60) plusAnciens(); } }, h("p", { class: "msg-vide" }, "Chargement…")),
-      h("div", { class: "msg-bar", id: "msgBar", hidden: true }),
-      peutEcrire ? formulaire() : h("p", { class: "msg-vide" }, "Salon réservé à l’administration."));
+      h("div", { class: "msg-bar", id: "msgBar", hidden: true }), h("div", { class: "msg-props", id: "msgAt", hidden: true }),
+      s.kind === "prive" && S.bloq.has(autrePrive(s)) ? h("p", { class: "msg-vide" }, "Vous avez bloqué cette personne. ", h("button", { type: "button", class: "btn btn-sm", onclick: () => bloquer(s) }, "Débloquer")) : peutEcrire ? formulaire() : h("p", { class: "msg-vide" }, "Salon réservé à l’administration."));
+    sIci(s);
     { const F = document.getElementById("msgFlux"); if (F) glisser(F); }
     { const ta = document.getElementById("msgTxt"); if (ta && S.brouillons[s.id]) ta.value = S.brouillons[s.id]; }
     { const t = peutEcrire && partage(), ta = document.getElementById("msgTxt");   // v1101 : texte partagé, prêt à envoyer (on peut le modifier)
@@ -528,6 +645,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 
   function formulaire() {
     const ta = h("textarea", { id: "msgTxt", rows: "1", placeholder: "Message", maxlength: "2000", "aria-label": "Message" });
+    ta.oninput = () => { mentions(ta); const I = S.ici; if (I && ta.value && Date.now() - I.dit > 3000) { I.dit = Date.now(); I.dire("ecrit"); } };
     ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); envoyer(); } };
     const fi = h("input", { type: "file", hidden: true, accept: TYPES.join(","), onchange: e => { const f = e.target.files[0]; e.target.value = ""; if (f) envoyerFichier(f); } });
     const mic = h("button", { type: "button", class: "btn btn-sm msg-rond", id: "msgMic", title: "Message vocal", "aria-label": "Message vocal", onclick: voix }, "🎤");
@@ -622,7 +740,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       if (m.urgent && !m.supprime) kids.unshift(h("div", { class: "msg-urg" }, "🚨 URGENT"));
       if (m.supprime) kids.push(h("div", { class: "tx s" }, "🚫 Message supprimé"));
       else if (m.demande) kids.push(blocDemande(m));
-      else if (m.texte) kids.push(h("div", { class: "tx" }, m.texte));
+      else if (m.texte) kids.push(h("div", { class: "tx" }, avecMentions(m.texte)));
       if (m.sondage && !m.supprime) kids.push(blocSondage(m));
       const re = !m.supprime && S.reac[m.id];
       if (re && re.length) {
@@ -631,7 +749,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
         kids.push(h("div", { class: "msg-reac" }, Object.keys(n).map(e => h("button", { type: "button", class: e === mien ? "moi" : "", title: "Voir qui a réagi", "aria-label": e + " " + n[e] + " : voir qui a réagi", onclick: ev => { ev.stopPropagation(); quiReagit(m); } }, e + " " + n[e]))));
       }
       const vu = moi && S.cur.kind === "prive" && !m.supprime ? (S.vu && new Date(S.vu) >= new Date(m.cree_le) ? " ✓✓ Vu" : " ✓") : "";
-      kids.push(h("div", { class: "h" }, (m.modifie_le && !m.supprime ? "modifié · " : "") + hm(m.cree_le) + vu));
+      kids.push(h("div", { class: "h" }, (S.imp.has(m.id) ? "⭐ " : "") + (m.modifie_le && !m.supprime ? "modifié · " : "") + hm(m.cree_le) + vu));
       if (!m.supprime && m.id && ((moi && m.urgent) || (S.admin && (m.urgent || S.cur.cle === "annonces"))))
         kids.push(h("button", { type: "button", class: "msg-lus", onclick: ev => { ev.stopPropagation(); lecteurs(m); } }, "👁 Qui a lu ?"));
       poser("m" + m.id, h("div", { "data-id": m.id, class: "msg-b" + (moi ? " moi" : "") + (m.urgent && !m.supprime ? " urg" : ""), onclick: () => choisir(m), oncontextmenu: ev => { ev.preventDefault(); choisir(m); } }, kids));   /* v1090 : appui long = menu de GSTF */
@@ -684,6 +802,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       h("button", { type: "button", class: "btn btn-sm", onclick: () => transferer(m) }, "Transférer"),
       peutEpingler(S.cur) ? h("button", { type: "button", class: "btn btn-sm", onclick: () => epingler(m) }, "Épingler") : null,
       m.texte ? h("button", { type: "button", class: "btn btn-sm", onclick: () => { try { navigator.clipboard.writeText(m.texte); toast("Message copié", ""); } catch { } annuler(); } }, "Copier") : null,
+      S.plus && m.id ? h("button", { type: "button", class: "btn btn-sm", onclick: () => important(m) }, S.imp.has(m.id) ? "Retirer des importants" : "⭐ Important") : null,
+      S.plus && m.id && m.user_id !== S.moi ? h("button", { type: "button", class: "btn btn-sm", onclick: () => signaler(m) }, "🚩 Signaler") : null,
       h("button", { type: "button", class: "btn btn-sm rouge", onclick: () => cacherPourMoi(m) }, "Supprimer pour moi"),
       peut ? h("button", { type: "button", class: "btn btn-sm rouge", onclick: () => supprimer(m) }, "Supprimer pour tout le monde") : null,
       h("button", { type: "button", class: "btn btn-sm", onclick: annuler, "aria-label": "Fermer" }, "✕"));

@@ -145,7 +145,47 @@ with sync_playwright() as p:
         verifier(len(pg.evaluate("window.__up") or []) == 1, "5. vocal réécouté non envoyé")
         verifier(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "5. la page déborde en largeur")
     essai("5", confort)
+    # v1118 à v1120 (SQL 360) : ranger, importants, mentions, présence, photo, signaler, bloquer
+    def plus(pg):
+        pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
+        pg.evaluate("""() => { const D = __DONNEES; window.__rpc = []; window.__dit = []; window.__ici = {};
+          D.annuaire.push({ user_id: "u-e2", nom: "Deux ÉTUDIANT", type: "etudiant" }); state.profil = { type: "enseignant", role: "prefet", roles: ["prefet"], nom: "P" };
+          D.salons.push({ id: "s-pr", nom: "Privé", kind: "prive", cree_le: "2026-12-01T09:00:00Z" }); D.membres = [{ salon_id: "s-pr", user_id: "moi" }, { salon_id: "s-pr", user_id: "u-e2" }];
+          D.messages.push({ id: 960, salon_id: "s-pr", user_id: "u-e2", texte: "mot blessant", supprime: false, cree_le: "2026-12-26T10:00:00Z", cle: "p1" });
+          const r0 = sb.rpc; sb.rpc = async (n, a) => { __rpc.push([n, a]); if (n === "msg_photos") return { data: [{ user_id: "u-e2", photo: "etudiants/2/a.jpg" }] }; if (n === "msg_signalements_liste") return { data: [{ id: 1, auteur_nom: "Deux ÉTUDIANT", signale_par_nom: "Un", texte: "mot blessant", motif: "", cree_le: "2026-12-26T10:00:00Z", traite_le: null }] };
+            if (/^msg_(signaler|bloquer|signalement_traite)$/.test(n)) return { data: null, error: null }; return r0(n, a); };
+          const st = sb.storage.from; sb.storage = { from: b => b === "photos" ? { createSignedUrls: async l => ({ data: l.map(p => ({ path: p, signedUrl: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" })) }) } : st(b) };
+          const c0 = sb.channel; sb.removeChannel = () => {}; sb.channel = (n, o) => { if (!/^ici:/.test(n)) return c0(n, o); const c = { on: (a, b, f) => { __ici.f = f; return c; }, subscribe: f => { f("SUBSCRIBED"); return c; }, send: x => { __dit.push(x.payload.t); } }; return c; }; }""")
+        pg.evaluate("MESSAGERIE.ouvrir()"); pg.wait_for_timeout(700)
+        etat = "[...document.querySelectorAll('.msg-list .msg-it b')].map(x=>x.textContent)"
+        verifier(pg.locator(".msg-list .msg-av img").count() == 1, "6. photo de profil absente de la liste")
+        pg.click(".msg-it:has-text('Étudiants')"); pg.wait_for_timeout(200); pg.click("#msgMenuD summary"); pg.click("#msgMenuD button:has-text('Épingler')"); pg.wait_for_timeout(200)
+        verifier(pg.evaluate(etat)[0] == "Étudiants", f"6. discussion épinglée pas en haut ({pg.evaluate(etat)})")
+        pg.click("#msgMenuD summary"); pg.click("#msgMenuD button:has-text('Archiver')"); pg.wait_for_timeout(200)
+        verifier("Étudiants" not in pg.evaluate(etat), "6. discussion archivée encore dans la liste")
+        pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200); pg.click(".msg-filtres button:has-text('Archivées')"); verifier(pg.evaluate(etat) == ["Étudiants"], "6. filtre Archivées"); pg.click(".msg-filtres button:has-text('Toutes')")
+        pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(300); pg.locator("#msgTxt").press_sequentially("Bonjour @deu"); pg.wait_for_timeout(100)
+        pg.click("#msgAt button"); verifier(pg.input_value("#msgTxt") == "Bonjour @Deux ÉTUDIANT ", "6. mention non proposée")
+        pg.evaluate("arrive(961,'Voir <b>ici</b> @Moi merci',true)"); pg.wait_for_timeout(200)
+        verifier(pg.locator(".msg-at.moi").count() == 1 and "<b>ici</b>" in texte(pg), "6. mention non mise en valeur, ou texte interprété comme du HTML")
+        pg.fill("#msgTxt", ""); pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200); pg.click(".msg-it:has-text('Deux')"); pg.wait_for_timeout(400)
+        pg.evaluate("__ici.f({payload:{t:'ici'}})"); verifier(pg.inner_text("#msgSous") == "en ligne", "6. « en ligne » absent")
+        pg.evaluate("__ici.f({payload:{t:'ecrit'}})"); verifier(pg.inner_text("#msgSous") == "écrit…", "6. « écrit… » absent")
+        if CAPTURES: pg.screenshot(path=CAPTURES + "/4-privee.png")
+        pg.evaluate("__ici.f({payload:{t:'parti'}})"); verifier(pg.inner_text("#msgSous") == "", "6. « en ligne » reste après le départ")
+        pg.locator("#msgTxt").press_sequentially("ab"); verifier(pg.evaluate("__dit.includes('ici') && __dit.filter(x=>x==='ecrit').length === 1"), "6. présence non envoyée, ou « écrit… » envoyé à chaque lettre")
+        pg.fill("#msgTxt", ""); pg.evaluate("ecran(false)"); verifier(pg.evaluate("__dit.at(-1)") == "parti", "6. encore « en ligne » écran éteint"); pg.evaluate("ecran(true)")
+        pg.click("[data-id='960'] .tx"); pg.click("#msgBar button:has-text('Important')"); pg.wait_for_timeout(200); verifier("⭐" in pg.inner_text("[data-id='960']"), "6. étoile absente")
+        pg.click("[data-id='960'] .tx"); pg.click("#msgBar button:has-text('Signaler')"); pg.fill("#msgMotif", "insulte"); pg.click("#msgSignalOk"); pg.wait_for_timeout(200)
+        verifier(["msg_signaler", {"p_message": 960, "p_motif": "insulte"}] in pg.evaluate("__rpc"), "6. signalement non envoyé")
+        pg.once("dialog", lambda x: x.accept()); pg.click("#msgMenuD summary"); pg.click("#msgMenuD button:has-text('Bloquer')"); pg.wait_for_timeout(300)
+        verifier(pg.locator("#msgTxt").count() == 0 and "bloqué" in pg.inner_text("#msgChat"), "6. on peut encore écrire à une personne bloquée")
+        pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200); pg.click("#msgMenu summary"); pg.wait_for_timeout(100)
+        if CAPTURES: pg.screenshot(path=CAPTURES + "/5-menu-liste.png")
+        verifier("(1)" in pg.inner_text("#msgSignaux"), "6. nombre de signalements absent"); pg.click("#msgSignaux"); pg.wait_for_timeout(200)
+        verifier("mot blessant" in pg.inner_text("#msgChat") and pg.is_visible("button:has-text('Marquer comme traité')"), "6. signalements illisibles pour le Père Préfet")
+    essai("6", plus)
     verifier(not erreurs, f"erreurs JavaScript : {erreurs}"); b.close()
 shutil.rmtree(d, ignore_errors=True)
 if fautes: print("ÉCHEC essai_messagerie_fiable :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_messagerie_fiable : tout est en ordre (vu, coupure, anciens messages, recherche, vocal, présentation et confort)")
+print("essai_messagerie_fiable : tout est en ordre (vu, coupure, anciens messages, recherche, vocal, présentation et confort, SQL 360)")
