@@ -10,6 +10,7 @@ Usage : python3 outils/essai_messagerie_fiable.py [dossier du dépôt]
 import base64, io, math, os, re, shutil, struct, sys, tempfile, wave
 from playwright.sync_api import sync_playwright
 R = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+CAPTURES = os.environ.get("GSTF_CAPTURES")   # dossier où garder trois images, si on le demande
 ICI = os.path.dirname(os.path.abspath(__file__))
 FAUX = re.search(r'FAUX = r"""(.*?)"""', open(os.path.join(ICI, "essai_messagerie.py"), encoding="utf-8").read(), re.S).group(1)
 son = io.BytesIO(); w = wave.open(son, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000)
@@ -52,9 +53,9 @@ fautes = []
 def verifier(c, t):
     if not c: fautes.append(t)
 with sync_playwright() as p:
-    b = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"]); erreurs = []
+    b = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]); erreurs = []
     def neuf():
-        pg = b.new_context(viewport={"width": 390, "height": 780}).new_page(); pg.set_default_timeout(4000)
+        pg = b.new_context(viewport={"width": 390, "height": 780}, permissions=["microphone"]).new_page(); pg.set_default_timeout(4000)
         pg.on("pageerror", lambda e: erreurs.append(str(e))); pg.goto("file://" + d + "/p.html")
         pg.evaluate("MESSAGERIE.ouvrir()"); pg.wait_for_timeout(300); pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(500); return pg
     def essai(nom, f):
@@ -112,7 +113,39 @@ with sync_playwright() as p:
         verifier("🙏" in texte(pg), "4. réaction absente"); verifier(pg.evaluate(joue), "4. vocal interrompu par une réaction")
         pg.evaluate("document.getElementById('msgFlux').scrollTop=0"); pg.wait_for_timeout(600); verifier(pg.evaluate(joue), "4. vocal interrompu par les anciens messages")
     essai("4", vocal)
+    # v1117 : présentation et confort
+    def confort(pg):
+        etat = "[...document.querySelectorAll('.msg-list .msg-it b')].map(x=>x.textContent)"
+        pg.fill("#msgTxt", "à finir"); pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(300)
+        verifier("Brouillon : à finir" in pg.inner_text("#msgList"), "5. brouillon absent de la liste")
+        pg.evaluate("arrive(950,'plus récent',true,'s-etu')"); pg.wait_for_timeout(200)
+        verifier(pg.evaluate(etat)[:2] == ["Étudiants", "Général"], "5. la discussion la plus récente n'est pas en haut")
+        pg.click(".msg-filtres button:has-text('Non lues')"); verifier(pg.evaluate(etat) == ["Étudiants"], "5. filtre Non lues")
+        pg.click(".msg-filtres button:has-text('Toutes')")
+        if CAPTURES: pg.screenshot(path=CAPTURES + "/1-liste.png")
+        pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(400)
+        verifier(pg.input_value("#msgTxt") == "à finir", "5. brouillon non repris dans la discussion")
+        verifier(pg.is_visible("[aria-label='Envoyer']") and not pg.is_visible("#msgMic"), "5. ➤ ne remplace pas le micro quand on écrit")
+        pg.fill("#msgTxt", ""); verifier(pg.is_visible("#msgMic") and not pg.is_visible("[aria-label='Envoyer']"), "5. le micro ne revient pas")
+        if CAPTURES: pg.screenshot(path=CAPTURES + "/2-discussion.png")
+        pg.click(".msg-vit"); verifier(pg.inner_text(".msg-vit") == "×1,5" and pg.evaluate("document.querySelector('#msgFlux audio').playbackRate") == 1.5, "5. vitesse du vocal")
+        pg.click("[data-id='350'] .tx"); pg.wait_for_timeout(150)
+        verifier(pg.is_visible("#msgBar button:has-text('Transférer')"), "5. menu du message")
+        if CAPTURES: pg.screenshot(path=CAPTURES + "/3-menu.png")
+        pg.click("#msgBar [aria-label='Fermer']")
+        pg.evaluate("""() => { const b = document.querySelector("[data-id='350']"), t = (n, x) => b.dispatchEvent(new TouchEvent(n, { bubbles: true, touches: n === 'touchend' ? [] : [new Touch({ identifier: 1, target: b, clientX: x, clientY: 300 })] }));
+          t('touchstart', 100); t('touchmove', 150); t('touchmove', 190); t('touchend', 190); }""")
+        verifier("Réponse à" in pg.inner_text("#msgBar"), "5. glisser pour répondre")
+        pg.evaluate("document.getElementById('msgBar').querySelector('button').click()")
+        pg.evaluate("""() => { sb.storage = { from: () => ({ upload: async c => { (window.__up = window.__up || []).push(c); return { error: null }; }, createSignedUrls: async l => ({ data: [] }) }) }; }""")
+        pg.click("#msgMic"); pg.wait_for_timeout(900); pg.click("#msgMic"); pg.wait_for_timeout(500)
+        verifier(pg.is_visible("#msgVoixOui") and not pg.evaluate("window.__up"), "5. vocal envoyé sans pouvoir le réécouter")
+        pg.click("#msgVoixNon"); pg.wait_for_timeout(200); verifier(not pg.evaluate("window.__up") and not pg.is_visible("#msgBar"), "5. vocal effacé quand même envoyé")
+        pg.click("#msgMic"); pg.wait_for_timeout(900); pg.click("#msgMic"); pg.wait_for_timeout(500); pg.click("#msgVoixOui"); pg.wait_for_timeout(500)
+        verifier(len(pg.evaluate("window.__up") or []) == 1, "5. vocal réécouté non envoyé")
+        verifier(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "5. la page déborde en largeur")
+    essai("5", confort)
     verifier(not erreurs, f"erreurs JavaScript : {erreurs}"); b.close()
 shutil.rmtree(d, ignore_errors=True)
 if fautes: print("ÉCHEC essai_messagerie_fiable :"); [print("  -", x) for x in fautes]; sys.exit(1)
-print("essai_messagerie_fiable : tout est en ordre (vu, coupure, anciens messages, recherche, vocal)")
+print("essai_messagerie_fiable : tout est en ordre (vu, coupure, anciens messages, recherche, vocal, présentation et confort)")

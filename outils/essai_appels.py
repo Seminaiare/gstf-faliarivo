@@ -105,7 +105,7 @@ with sync_playwright() as p:
     verifier(A.locator("#msgAppelVoix").count() == 0, "salon Général : bouton d’appel affiché")
 
     # v1105 : sonnerie au choix
-    A.click("#msgSon"); A.wait_for_timeout(200)
+    A.evaluate("document.getElementById('msgMenu').open=true"); A.click("#msgSon"); A.wait_for_timeout(200)
     verifier(A.locator("[data-son]").count() == 6 and A.get_attribute("[data-son=classique]", "aria-pressed") == "true", "v1105 : panneau des sonneries incomplet")
     for k in ("telephone", "cloches", "douce", "montante", "vibreur"): A.click(f"[data-son={k}]")
     verifier(A.evaluate("localStorage.getItem('gstf-sonnerie')") == "vibreur" and A.locator("[data-son][aria-pressed=true]").count() == 1, "v1105 : choix de la sonnerie non gardé")
@@ -286,7 +286,7 @@ with sync_playwright() as p:
     B.set_viewport_size({"width": 360, "height": 740}); B.evaluate("localStorage.setItem('gstf_fcm','jeton-essai-1234567890abcdef')")
     # v1082 : profil d’enseignant SANS email (comme dans la base) : le compte est reconnu par la connexion
     try:
-        B.evaluate("MESSAGERIE.ouvrir()"); B.wait_for_timeout(400); B.click("#msgDiag"); B.wait_for_function("window.__GSTF_DIAG && window.__GSTF_DIAG.length >= 8", timeout=15000)
+        B.evaluate("MESSAGERIE.ouvrir()"); B.wait_for_timeout(400); B.evaluate("document.getElementById('msgMenu').open=true"); B.click("#msgDiag"); B.wait_for_function("window.__GSTF_DIAG && window.__GSTF_DIAG.length >= 8", timeout=15000)
         dg = B.evaluate("window.__GSTF_DIAG")
         verifier(any("Téléphone inscrit pour la vraie sonnerie" in x and x.startswith("✅") for x in dg) and any("Compte connecté" in x and x.startswith("✅") for x in dg) and any("Réseau" in x for x in dg) and any("Micro" in x for x in dg), f"v1081 : diagnostic incomplet ({dg})")
         verifier(any(x.get("action") == "etat" for x in B.evaluate("window.__invocations") if x), "v1081 : le diagnostic n’interroge pas « inviter »")

@@ -29,6 +29,9 @@
    ou notifications non activées chez elle).
    v1114 : « vu » seulement si la discussion est affichée ; messages manqués pendant une coupure ; anciens messages et recherche
    qui mène au message ; vocal non interrompu par un redessin (essai_messagerie_fiable.py).
+   v1117 : présentation proche des messageries courantes : une seule liste (la plus récente en haut, Annonces d’abord), filtres,
+   menu ⋮, « Nouvelle discussion » ; menu d’un message en panneau ; brouillons, vocal réécouté avant l’envoi, vitesse d’écoute,
+   photo dans la page, glisser un message pour répondre. Aucun SQL.
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
@@ -40,7 +43,7 @@
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg"];
   const ROLES = { prefet: "Préfet des études", recteur: "Recteur", secretariat: "Secrétariat", etudiant: "Étudiant", enseignant: "Enseignant", educateur: "Éducateur", foyer: "Responsable de foyer", vicerecteur: "Vice-recteur", ceremoniaire: "Maître des cérémonies", master: "Étudiant Master II" };
   const ADMIN = ["prefet", "recteur", "secretariat"];
-  const S = { moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), reac: {}, votes: {}, vu: null, edit: null, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "", urg: false, horsLigne: 0 };
+  const S = { moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), reac: {}, votes: {}, vu: null, edit: null, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "", tri: "", nouveau: false, menu: false, brouillons: {}, vitesse: 1, urg: false, horsLigne: 0 };
   const fr = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const hm = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const err = e => (typeof errText === "function" ? errText(e) : String((e && e.message) || e));
@@ -143,6 +146,23 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-appel.figee video.loin{filter:blur(12px) brightness(.5)}
 .msg-appel .infos{position:absolute;top:1rem;left:1rem;right:calc(28vw + 2rem);z-index:2;text-shadow:0 1px 3px #000;display:none}
 .msg-appel.plein:not(.calme) .infos{display:block}
+.msg-bar[hidden],.msg-hl[hidden],.msg-pin[hidden]{display:none!important}.msg-list{position:relative;background:var(--surface,#fff);display:flex;flex-direction:column}.msg-list>*{flex:none}.msg-tete{display:flex;align-items:center;gap:.3rem;padding:.5rem .6rem .2rem 1rem;position:relative}.msg-tete>b{flex:1;font-size:1.35rem;color:var(--accent)}
+.msg-ic,.msg-menu summary{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--ink);font-size:1.2rem;cursor:pointer;border-radius:50%;list-style:none}.msg-menu summary{font-size:1.5rem;font-weight:700}.msg-menu summary::-webkit-details-marker{display:none}
+.msg-menu>div{position:absolute;right:.6rem;top:3.2rem;z-index:5;min-width:240px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px #0003;padding:.4rem 0}.msg-menu>div button{display:block;width:100%;min-height:44px;padding:.5rem 1rem;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.msg-list .msg-cherche{border:0;background:var(--accent-soft);border-radius:24px;padding:.65rem 1.1rem;min-height:44px}
+.msg-filtres{display:flex;gap:.4rem;padding:.2rem 1rem .5rem;overflow-x:auto}.msg-filtres button{flex:none;min-height:36px;padding:.2rem .8rem;border:1px solid var(--line);border-radius:18px;background:none;color:var(--muted);font:inherit;font-size:.88rem;cursor:pointer}.msg-filtres [aria-pressed=true]{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:700}
+.msg-list .msg-it{border-bottom:0;min-height:68px}.msg-list .msg-av{width:46px;height:46px}.msg-mi{flex:1;min-width:0}.msg-mi b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg-it .msg-mi small{max-width:none;font-size:.88rem}
+.msg-dr{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem;flex:none;font-size:.75rem;color:var(--muted);min-height:2.4rem}.msg-dr.neuf time{color:var(--accent);font-weight:700}.msg-dr .msg-n{display:inline-block;margin-left:.3rem;background:var(--accent);color:var(--accent-ink,#fff)}
+.msg-fab{order:2;margin-top:auto;position:sticky;bottom:1rem;height:0;display:flex;justify-content:flex-end;align-items:flex-end;padding-right:1rem;z-index:4}.msg-fab button{width:56px;height:56px;border:0;border-radius:17px;background:var(--accent);color:var(--accent-ink,#fff);font-size:1.5rem;box-shadow:0 4px 12px #0004;cursor:pointer;flex:none}.msg-list::after{content:"";order:1;flex:none;height:5rem}
+.msg-chat{position:relative}.msg-flux,.msg-form{background:color-mix(in srgb,var(--gold) 11%,var(--surface,#fff))}.msg-head{background:var(--surface,#fff)}
+.msg-b{border:0;border-radius:4px 16px 16px 16px;background:var(--surface,#fff);box-shadow:0 1px 1px #0002;padding:.42rem .7rem;transition:transform .12s}.msg-b.moi{border-radius:16px 4px 16px 16px;background:color-mix(in srgb,var(--accent) 16%,var(--surface,#fff))}.msg-b .tx{display:inline}.msg-b .h{float:right;margin:.4rem 0 0 .7rem}.msg-b .msg-lus{clear:both}.msg-b.urg{border:2px solid #dc2626;background:#fef2f2}
+.msg-flux>.msg-jour:not(.msg-anciens){align-self:center;background:var(--surface,#fff);border-radius:8px;padding:.25rem .8rem;margin:.3rem 0}.msg-vit{min-width:44px;min-height:32px;border:0;border-radius:16px;background:var(--accent-soft);color:var(--accent);font:700 .8rem system-ui,sans-serif;cursor:pointer}
+.msg-form{border-top:0;flex-wrap:wrap;align-items:center}.msg-form textarea{border:0;border-radius:24px;padding:.7rem 1rem;min-height:46px;height:46px;field-sizing:content;line-height:1.5;min-width:0;background:var(--surface,#fff)}.msg-form .btn{min-width:42px;min-height:44px;justify-content:center;border-radius:22px}.msg-form .opt{display:none;order:9}.msg-form.plus .opt{display:inline-flex}
+.msg-form .msg-rond{width:46px;height:46px;padding:0;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink,#fff);font-size:1.1rem}.msg-form:has(textarea:placeholder-shown) [type=submit]{display:none}.msg-form:has(textarea:not(:placeholder-shown)) #msgMic{display:none}
+.msg-bar:has(.msg-emo){position:absolute;left:1rem;right:1rem;bottom:4.6rem;z-index:6;max-width:340px;margin-left:auto;max-height:calc(100% - 6rem);overflow-y:auto;gap:0;padding:.5rem 0;border:0;border-radius:18px;background:var(--surface,#fff);box-shadow:0 0 0 200vmax #0006}
+.msg-bar:has(.msg-emo) .btn{flex:1 1 100%;justify-content:flex-start;min-height:44px;padding:.4rem 1.2rem;border:0;border-radius:0;background:none;color:var(--ink);font-size:1rem;font-weight:400}.msg-bar:has(.msg-emo) .rouge{color:var(--bad,#b3261e)}.msg-bar:has(.msg-emo)>span{flex:1 1 100%;padding:.2rem 1.2rem .4rem}.msg-bar:has(.msg-emo)>div{order:-1;justify-content:space-around;padding:.1rem .8rem .3rem}.msg-bar:has(.msg-emo) .btn,.msg-head .msg-retour,.msg-form .btn:not(.msg-rond):not(.msg-on){background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-shadow:none}.msg-bar:has(.msg-emo) .btn.rouge{color:var(--bad,#b3261e)!important}.msg-head .msg-retour{min-width:44px;min-height:44px;font-size:1.25rem}.msg-form .btn:not(.msg-rond){font-size:1.2rem;padding:0}
+.msg-bar .msg-emo{font-size:1.6rem;min-width:44px;min-height:44px}
+.msg-photo{position:fixed;inset:0;z-index:9000;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:.6rem}.msg-photo img{max-width:100%;max-height:82vh;object-fit:contain}.msg-photo button{align-self:flex-end;width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:1.2rem}.msg-photo a{color:#fff;text-decoration:underline;padding:.5rem}
 @media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}.msg-wrap.ouvert{grid-template-rows:minmax(0,1fr);position:fixed;inset:0;z-index:70;height:100vh;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;background:var(--surface,#fff);padding-bottom:env(safe-area-inset-bottom)}}`));
   }
 
@@ -291,12 +311,21 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const t = m.supprime ? "🚫 Message supprimé" : m.sondage && !m.texte ? "📊 " + (m.sondage.question || "Sondage") : (m.texte || (m.fichier ? (/^audio/.test(m.fichier.type) ? "🎤 Message vocal" : /^image/.test(m.fichier.type) ? "📷 Photo" : "📎 " + m.fichier.nom) : ""));
     return (m.user_id === S.moi ? "Vous : " : (s.kind === "prive" ? "" : nomDe(m.user_id) + " : ")) + t;
   }
+  const COULEURS = [["#e4ecf9", "#1d4e9e"], ["#f7ebcc", "#6d5006"], ["#dff0e6", "#1c613c"], ["#f6e1e4", "#8a2c46"], ["#e9e4f7", "#51408f"]];
+  const rond = (cle, texte) => { let n = 0; for (const c of String(cle)) n = (n * 31 + c.charCodeAt(0)) >>> 0; const k = COULEURS[n % COULEURS.length];
+    return h("div", { class: "msg-av", style: "background:" + k[0] + ";color:" + k[1] }, texte); };
+  const initiales = t => { const m = String(t || "?").trim().split(/\s+/); return (initiale(m[0]) + (m.length > 1 ? initiale(m[m.length - 1]) : "")); };
+  const rondDe = s => rond(s.id, s.kind === "salon" ? (s.cle === "annonces" ? "📢" : "#") : s.kind === "groupe" ? "👥" : initiales(titreDe(s)));
+  function heureListe(t) {
+    const d = new Date(t), j = x => new Date(x).toDateString(), hier = new Date(); hier.setDate(hier.getDate() - 1);
+    return j(d) === j(Date.now()) ? hm(t) : j(d) === j(hier) ? "Hier" : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" });
+  }
   function ligne(s) {
-    const n = nonLus(s);
-    return h("button", { type: "button", class: "msg-it" + (S.cur && S.cur.id === s.id ? " on" : ""), onclick: () => ouvrirSalon(s) },
-      h("div", { class: "msg-av" }, s.kind === "salon" ? (s.cle === "annonces" ? "📢" : "#") : s.kind === "groupe" ? "👥" : initiale(titreDe(s))),
-      h("div", {}, h("b", {}, titreDe(s)), h("small", enAbsence(s) ? { class: "msg-abs" } : {}, apercu(s))),
-      n ? h("span", { class: "msg-n" }, n > 99 ? "99+" : n) : null);
+    const n = nonLus(s), m = S.dernier[s.id], br = !(S.cur && S.cur.id === s.id) && (S.brouillons[s.id] || "").trim();
+    return h("button", { type: "button", class: "msg-it" + (S.cur && S.cur.id === s.id ? " on" : ""), onclick: () => ouvrirSalon(s) }, rondDe(s),
+      h("div", { class: "msg-mi" }, h("b", {}, titreDe(s)), h("small", enAbsence(s) ? { class: "msg-abs" } : {}, br ? "✏️ Brouillon : " + br : apercu(s))),
+      h("div", { class: "msg-dr" + (n ? " neuf" : "") }, m && m.cree_le ? h("time", {}, heureListe(m.cree_le)) : null,
+        h("span", {}, S.sourdine.has(s.id) ? "🔕" : s.cle === "annonces" ? "📌" : "", n ? h("span", { class: "msg-n" }, n > 99 ? "99+" : n) : null)));
   }
   /* v1101 : partage reçu d’une autre application (Facebook, WhatsApp, Chrome…) : on choisit la discussion, le texte y est déjà écrit */
   function partage() { try { const p = JSON.parse(localStorage.getItem("gstf-partage") || "null"); if (p && p.t && Date.now() - p.le < 18e5) return p.t; localStorage.removeItem("gstf-partage"); } catch { } return ""; }
@@ -305,28 +334,45 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     return h("div", { class: "msg-partage", id: "msgPartage" }, h("b", {}, "📤 Choisissez la discussion où envoyer :"), h("small", {}, t.length > 140 ? t.slice(0, 140) + "…" : t),
       h("button", { type: "button", class: "btn btn-sm", onclick: () => { try { localStorage.removeItem("gstf-partage"); } catch { } dessinerListe(); } }, "✕ Annuler"));
   }
+  const FILTRES = [["", "Toutes"], ["nl", "Non lues"], ["groupe", "Groupes"], ["salon", "Salons"]];
+  const lignePersonne = x => h("button", { type: "button", class: "msg-it msg-pers", onclick: () => { S.nouveau = false; S.filtre = ""; ecrireA(x.user_id); } },
+    rond(x.user_id, initiales(x.nom)), h("div", { class: "msg-mi" }, h("b", {}, x.nom), h("small", {}, [x.role, x.annee && x.role === ROLES.etudiant ? x.annee + "e année" : "", S.statuts[x.user_id]].filter(Boolean).join(" · "))));
+  function menuListe() {
+    const e = (t, f, p) => h("button", Object.assign({ type: "button", onclick: () => { S.menu = false; const m = document.getElementById("msgMenu"); if (m) m.open = false; f(); } }, p || {}), t);
+    return h("details", { class: "msg-menu", id: "msgMenu", open: !!S.menu, ontoggle: ev => { S.menu = ev.target.open; } }, h("summary", { "aria-label": "Autres fonctions", title: "Autres fonctions" }, "⋮"),
+      h("div", {}, e("⛪ Offices", panneauOffices), e("🧹 Services", () => panneauServices(0)), e("🌙 Résumé", panneauResume),
+        (S.ens || S.admin) ? e("📋 Demandes de permission", panneauPermissions, { "aria-label": "Demandes de permission" }) : null,
+        e("🎵 Sonnerie des appels", panneauSonnerie, { id: "msgSon" }), e("🔧 Vérifier ce téléphone", panneauDiagnostic, { id: "msgDiag" }),
+        S.admin ? e("🚦 Suspendre ou remettre les appels", basculerAppels, { id: "msgInter", title: "Interrupteur d’urgence : pour tout le monde (administration)" }) : null));
+  }
   function dessinerListe() {
     const L = document.getElementById("msgList"); if (!L) return;
-    const cherche = champCherche(dessinerListe);
-    const sec = (t, bouton) => h("div", { class: "msg-sec" }, h("span", {}, t), bouton || null);
+    const haut = L.scrollTop, cherche = champCherche(dessinerListe);
     const notif = h("div", { class: "notif-zone px-4 pt-2 text-sm" });
     setTimeout(() => { try { if (typeof majBoutonsNotif === "function") majBoutonsNotif(); } catch { } }, 0);
-    remplir(L, S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : notif, bandeauPartage(), bandeauVie(),
-      h("div", { class: "vie-boutons" }, h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauOffices }, "⛪ Offices"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: () => panneauServices(0) }, "🧹 Services"), h("button", { type: "button", class: "btn btn-sm btn-ghost", onclick: panneauResume }, "🌙 Résumé")),
-      sec("Salons", h("span", {}, (S.ens || S.admin) ? h("button", { type: "button", class: "btn btn-sm", title: "Demandes de permission", "aria-label": "Demandes de permission", onclick: panneauPermissions }, "📋") : null,
-        h("button", { type: "button", class: "btn btn-sm", title: "Chercher dans les messages", "aria-label": "Chercher dans les messages", onclick: panneauRecherche }, "🔎"),
-        h("button", { type: "button", class: "btn btn-sm", id: "msgDiag", title: "Vérifier ce téléphone : appels et notifications", "aria-label": "Vérifier ce téléphone", onclick: panneauDiagnostic }, "🔧"), h("button", { type: "button", class: "btn btn-sm", id: "msgSon", title: "Choisir la sonnerie des appels", "aria-label": "Sonnerie des appels", onclick: panneauSonnerie }, "🎵"), S.admin ? h("button", { type: "button", class: "btn btn-sm", id: "msgInter", title: "Interrupteur d’urgence : suspendre ou remettre les appels pour tout le monde (administration)", "aria-label": "Interrupteur d’urgence des appels", onclick: basculerAppels }, "🚦") : null)), ...S.salons.filter(s => s.kind === "salon").map(ligne),
-      sec("Groupes", h("button", { type: "button", class: "btn btn-sm", onclick: formGroupe }, "+ Nouveau")),
-      ...(S.salons.some(s => s.kind === "groupe") ? S.salons.filter(s => s.kind === "groupe").map(ligne) : [h("p", { class: "msg-vide" }, "Aucun groupe.")]),
-      sec("Discussions privées"), ...S.salons.filter(s => s.kind === "prive").map(ligne),
-      sec("Personnes"), cherche, ...personnes().map(x =>
-        h("button", { type: "button", class: "msg-it msg-pers", onclick: () => ecrireA(x.user_id) },
-          h("div", { class: "msg-av" }, initiale(x.nom)), h("div", {}, h("b", {}, x.nom), h("small", {}, [x.role, x.annee && x.role === ROLES.etudiant ? x.annee + "e année" : "", S.statuts[x.user_id]].filter(Boolean).join(" · "))))));
+    const btn = (t, titre, f, id) => h("button", { type: "button", class: "msg-ic", title: titre, "aria-label": titre, onclick: f, id }, t);
+    if (S.nouveau) {   /* « Nouvelle discussion » : créer un groupe ou choisir une personne */
+      remplir(L, h("div", { class: "msg-tete" }, btn("←", "Revenir aux discussions", () => { S.nouveau = false; S.filtre = ""; dessinerListe(); }), h("b", {}, "Nouvelle discussion")), cherche,
+        h("button", { type: "button", class: "msg-it", onclick: () => { S.nouveau = false; formGroupe(); } }, h("div", { class: "msg-av" }, "👥"), h("div", { class: "msg-mi" }, h("b", {}, "+ Nouveau groupe"))),
+        h("div", { class: "msg-sec" }, h("span", {}, "Personnes")), ...personnes().map(lignePersonne));
+      return;
+    }
+    const v = sansAccent(S.filtre.trim()), date = s => { const m = S.dernier[s.id]; return +new Date((m && m.cree_le) || s.cree_le || 0); };
+    const vues = S.salons.filter(s => (!v || sansAccent(titreDe(s)).includes(v)) && (v || !S.tri || (S.tri === "nl" ? nonLus(s) > 0 : s.kind === S.tri)))
+      .sort((a, b) => (b.cle === "annonces") - (a.cle === "annonces") || date(b) - date(a));
+    const gens = v ? personnes() : [];
+    remplir(L, h("div", { class: "msg-tete" }, h("b", {}, "GSTF"), btn("🔎", "Chercher dans les messages", panneauRecherche), menuListe()), cherche,
+      h("div", { class: "msg-filtres" }, FILTRES.map(([k, t]) => h("button", { type: "button", "aria-pressed": String((S.tri || "") === k), onclick: () => { S.tri = k; dessinerListe(); } }, t))),
+      S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : notif, bandeauPartage(), bandeauVie(),
+      ...vues.map(ligne), vues.length || gens.length ? null : h("p", { class: "msg-vide" }, v ? "Personne et aucune discussion à ce nom." : S.tri === "nl" ? "Tout est lu." : "Aucune discussion ici."),
+      gens.length ? h("div", { class: "msg-sec" }, h("span", {}, "Personnes")) : null, ...gens.map(lignePersonne),
+      h("div", { class: "msg-fab" }, h("button", { type: "button", id: "msgNouveau", title: "Nouvelle discussion", "aria-label": "Nouvelle discussion", onclick: () => { S.nouveau = true; S.filtre = ""; dessinerListe(); L.scrollTop = 0; } }, "✎")));
+    L.scrollTop = haut;
   }
   const sansAccent = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const personnes = () => Object.values(S.profils).filter(x => x.user_id !== S.moi && (!S.filtre || sansAccent(x.nom + " " + x.role).includes(sansAccent(S.filtre)))).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   function champCherche(apres) {
-    const c = h("input", { type: "search", class: "msg-cherche", placeholder: "Chercher une personne", "aria-label": "Chercher une personne", value: S.filtre });
+    const c = h("input", { type: "search", class: "msg-cherche", placeholder: "Rechercher", "aria-label": "Rechercher une discussion ou une personne", value: S.filtre });
     c.oninput = () => { S.filtre = c.value; apres(); const n = document.querySelector(".msg-cherche"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
     return c;
   }
@@ -365,7 +411,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     W.classList.add("ouvert");
     try { if (!(history.state && history.state.msgOuvert)) { if (typeof pousser === "function") pousser({ msgOuvert: 1 }); else history.pushState({ msgOuvert: 1 }, "", location.hash); } } catch { }
   }
-  function fermerVue() { const W = document.getElementById("msgWrap"); if (W) W.classList.remove("ouvert"); S.cur = null; dessinerListe(); }
+  function fermerVue() { const W = document.getElementById("msgWrap"); if (W) W.classList.remove("ouvert"); garderBrouillon(); S.cur = null; dessinerListe(); chatVide(); }
   function retour() { if (history.state && history.state.msgOuvert) history.back(); else fermerVue(); }
   addEventListener("popstate", () => { const W = document.getElementById("msgWrap"); if (W && W.classList.contains("ouvert") && !(history.state && history.state.msgOuvert)) fermerVue(); });
 
@@ -410,14 +456,17 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     if (!b) { if (!la()) try { toast("Message trop ancien", "Il n’a pas pu être affiché. Remontez dans la discussion pour le retrouver."); } catch { } return; }
     b.scrollIntoView({ block: "center" }); b.classList.add("msg-ici"); setTimeout(() => b.classList.remove("msg-ici"), 2500);
   }
+  /* v1117 : le texte commencé reste dans sa discussion (en mémoire seulement : rien n’est écrit sur le téléphone) */
+  function garderBrouillon() { const t = document.getElementById("msgTxt"); if (t && S.cur) S.brouillons[S.cur.id] = S.edit ? "" : t.value; }
   async function ouvrirSalon(s, vers) {
+    garderBrouillon(); S.edit = null; S.nouveau = false;
     S.cur = s; S.rep = null; S.msgs = []; S.anciens = false; S.chercheAnciens = 0;
     ouvrirVue();
     const C = document.getElementById("msgChat");
     const peutEcrire = !s.ecriture_admin || S.admin;
     remplir(C,
       h("div", { class: "msg-head" }, h("button", { type: "button", class: "btn btn-sm msg-retour", onclick: retour, "aria-label": "Retour" }, "←"),
-        h("div", { class: "msg-av" }, s.kind === "prive" ? initiale(titreDe(s)) : s.cle === "annonces" ? "📢" : s.kind === "groupe" ? "👥" : "#"),
+        rondDe(s),
         h("div", {}, h("b", {}, titreDe(s)), h("div", { class: "text-xs text-muted", id: "msgSous" }, s.kind === "groupe" ? S.membres.filter(x => x.salon_id === s.id).length + " membres" : "")),
         s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVoix", style: "margin-left:auto", title: "Appel vocal", "aria-label": "Appel vocal", onclick: () => appeler(s, false) }, "📞") : null,
         s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVideo", title: "Appel vidéo", "aria-label": "Appel vidéo", onclick: () => appeler(s, true) }, "🎥") : null,
@@ -430,6 +479,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       h("div", { class: "msg-flux", id: "msgFlux", onscroll: e => { if (e.target.scrollTop < 60) plusAnciens(); } }, h("p", { class: "msg-vide" }, "Chargement…")),
       h("div", { class: "msg-bar", id: "msgBar", hidden: true }),
       peutEcrire ? formulaire() : h("p", { class: "msg-vide" }, "Salon réservé à l’administration."));
+    { const F = document.getElementById("msgFlux"); if (F) glisser(F); }
+    { const ta = document.getElementById("msgTxt"); if (ta && S.brouillons[s.id]) ta.value = S.brouillons[s.id]; }
     { const t = peutEcrire && partage(), ta = document.getElementById("msgTxt");   // v1101 : texte partagé, prêt à envoyer (on peut le modifier)
       if (t && ta) { ta.value = t; try { localStorage.removeItem("gstf-partage"); } catch { } ta.dispatchEvent(new Event("input")); setTimeout(() => ta.focus(), 50); } }
     { const g = ((lireCache() || {}).msgs || {})[s.id]; if (g && g.length) { S.msgs = g.slice(); S.reac = {}; S.votes = {}; S.vu = null; dessinerFlux(true); } }   /* v1104 : messages déjà connus, tout de suite */
@@ -476,18 +527,19 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   }
 
   function formulaire() {
-    const ta = h("textarea", { id: "msgTxt", rows: "1", placeholder: "Écrire un message", maxlength: "2000", "aria-label": "Message" });
+    const ta = h("textarea", { id: "msgTxt", rows: "1", placeholder: "Message", maxlength: "2000", "aria-label": "Message" });
     ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); envoyer(); } };
     const fi = h("input", { type: "file", hidden: true, accept: TYPES.join(","), onchange: e => { const f = e.target.files[0]; e.target.value = ""; if (f) envoyerFichier(f); } });
-    const mic = h("button", { type: "button", class: "btn btn-sm", id: "msgMic", title: "Message vocal", "aria-label": "Message vocal", onclick: voix }, "🎤");
+    const mic = h("button", { type: "button", class: "btn btn-sm msg-rond", id: "msgMic", title: "Message vocal", "aria-label": "Message vocal", onclick: voix }, "🎤");
     if (!(navigator.mediaDevices && window.MediaRecorder)) mic.hidden = true;
     return h("form", { class: "msg-form", onsubmit: e => { e.preventDefault(); envoyer(); } },
+      h("button", { type: "button", class: "btn btn-sm msg-plus", title: "Autres envois", "aria-label": "Autres envois", "aria-expanded": "false", onclick: e => { const o = e.currentTarget.closest("form").classList.toggle("plus"); e.currentTarget.setAttribute("aria-expanded", String(o)); } }, "＋"),
       h("button", { type: "button", class: "btn btn-sm", title: "Joindre une photo ou un document", "aria-label": "Joindre", onclick: () => fi.click() }, "📎"), fi,
-      h("button", { type: "button", class: "btn btn-sm", title: "Sondage", "aria-label": "Sondage", onclick: formSondage }, "📊"),
-      S.peutUrgent ? h("button", { type: "button", class: "btn btn-sm", id: "msgUrg", title: "Message urgent : prévient tout le monde, même en sourdine et la nuit", "aria-label": "Message urgent", "aria-pressed": "false", onclick: basculerUrgent }, "🚨") : null,
-      S.etu && S.cur && S.cur.kind === "prive" && autreEstEns(S.cur) ? h("button", { type: "button", class: "btn btn-sm", title: "Demande de permission", "aria-label": "Demande de permission", onclick: formDemande }, "📝") : null,
+      h("button", { type: "button", class: "btn btn-sm opt", title: "Sondage", "aria-label": "Sondage", onclick: formSondage }, "📊"),
+      S.peutUrgent ? h("button", { type: "button", class: "btn btn-sm opt", id: "msgUrg", title: "Message urgent : prévient tout le monde, même en sourdine et la nuit", "aria-label": "Message urgent", "aria-pressed": "false", onclick: basculerUrgent }, "🚨") : null,
+      S.etu && S.cur && S.cur.kind === "prive" && autreEstEns(S.cur) ? h("button", { type: "button", class: "btn btn-sm opt", title: "Demande de permission", "aria-label": "Demande de permission", onclick: formDemande }, "📝") : null,
       ta, mic,
-      h("button", { type: "submit", class: "btn btn-sm", "aria-label": "Envoyer" }, "➤"));
+      h("button", { type: "submit", class: "btn btn-sm msg-rond", "aria-label": "Envoyer" }, "➤"));
   }
 
   const resume = m => m.supprime ? "🚫 Message supprimé" : m.sondage && !m.texte ? ("📊 " + (m.sondage.question || "Sondage")).slice(0, 80) : (m.texte || (m.fichier ? (/^audio/.test(m.fichier.type) ? "🎤 Message vocal" : /^image/.test(m.fichier.type) ? "📷 Photo" : "📎 " + m.fichier.nom) : "")).slice(0, 80);
@@ -560,7 +612,9 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       else if (m.fichier && !m.supprime && S.urls[cheminVu(m.fichier)]) {
         const u = S.urls[cheminVu(m.fichier)], t = m.fichier.type || "";
         if (/^image\//.test(t)) kids.push(h("img", { src: u, alt: m.fichier.nom, class: "vign", loading: "lazy", onclick: ev => { ev.stopPropagation(); voirPhoto(m.fichier); } }));
-        else if (/^audio\//.test(t)) kids.push(h("audio", { controls: true, src: u, preload: "none" }));
+        else if (/^audio\//.test(t)) kids.push(h("audio", { controls: true, src: u, preload: "none", onplay: ev => { ev.target.playbackRate = S.vitesse; } }), h("button", { type: "button", class: "msg-vit", title: "Vitesse d’écoute", "aria-label": "Vitesse d’écoute", onclick: ev => {
+          ev.stopPropagation(); S.vitesse = S.vitesse === 1 ? 1.5 : S.vitesse === 1.5 ? 2 : 1;
+          document.querySelectorAll("#msgFlux audio").forEach(x => { x.playbackRate = S.vitesse; }); document.querySelectorAll("#msgFlux .msg-vit").forEach(x => { x.textContent = "×" + String(S.vitesse).replace(".", ","); }); } }, "×" + String(S.vitesse).replace(".", ",")));
         else kids.push(h("a", { href: u, target: "_blank", rel: "noopener", class: "underline" }, "📎 " + m.fichier.nom + " (" + Math.max(1, Math.round((m.fichier.taille || 0) / 1024)) + " Ko)"));
       }
       else if (m.fichier && !m.supprime) kids.push(h("div", { class: "tx s" }, resume({ fichier: m.fichier }) + "…"));
@@ -606,6 +660,18 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     dessinerFlux(false);
   }
 
+  function repondre(m) {
+    const B = document.getElementById("msgBar"), t = document.getElementById("msgTxt"); if (!B || !t || m.supprime) return;
+    S.rep = m; B.hidden = false; B.style.flexWrap = "";
+    B.replaceChildren(h("span", {}, "Réponse à " + nomDe(m.user_id) + " : " + resume(m)), h("button", { type: "button", class: "btn btn-sm", onclick: annuler }, "✕")); t.focus();
+  }
+  /* v1117 : glisser un message vers la droite pour y répondre (pas depuis le bord : c’est le geste « retour » du téléphone) */
+  function glisser(F) {
+    let g = null; const fin = ok => { if (!g) return; const x = g; g = null; x.b.style.transform = ""; if (ok && x.dx > 60) { const m = S.msgs.find(y => String(y.id) === x.b.dataset.id); if (m) repondre(m); } };
+    F.addEventListener("touchstart", e => { const b = e.target.closest("[data-id]"), t = e.touches[0]; g = b && e.touches.length === 1 && t.clientX > 30 && e.target.tagName !== "AUDIO" ? { b, x: t.clientX, y: t.clientY, dx: 0 } : null; }, { passive: true });
+    F.addEventListener("touchmove", e => { if (!g) return; const t = e.touches[0], dx = t.clientX - g.x; if (Math.abs(t.clientY - g.y) > 30 && g.dx < 30) return fin(false); g.dx = dx; g.b.style.transform = dx > 10 ? "translateX(" + Math.min(dx, 80) + "px)" : ""; }, { passive: true });
+    F.addEventListener("touchend", () => fin(true)); F.addEventListener("touchcancel", () => fin(false));
+  }
   function choisir(m) {
     if (m.supprime) return;
     const B = document.getElementById("msgBar"); if (!B) return;
@@ -613,13 +679,13 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const ecrit = !S.cur.ecriture_admin || S.admin;
     B.hidden = false;
     remplir(B, h("span", {}, nomDe(m.user_id) + " : " + resume(m)),
-      ecrit ? h("button", { type: "button", class: "btn btn-sm", onclick: () => { S.rep = m; B.replaceChildren(h("span", {}, "Réponse à " + nomDe(m.user_id) + " : " + resume(m)), h("button", { type: "button", class: "btn btn-sm", onclick: annuler }, "✕")); const t = document.getElementById("msgTxt"); if (t) t.focus(); } }, "Répondre") : null,
+      ecrit ? h("button", { type: "button", class: "btn btn-sm", onclick: () => repondre(m) }, "Répondre") : null,
       modifiable(m) ? h("button", { type: "button", class: "btn btn-sm", onclick: () => modifier(m) }, "Modifier") : null,
       h("button", { type: "button", class: "btn btn-sm", onclick: () => transferer(m) }, "Transférer"),
       peutEpingler(S.cur) ? h("button", { type: "button", class: "btn btn-sm", onclick: () => epingler(m) }, "Épingler") : null,
       m.texte ? h("button", { type: "button", class: "btn btn-sm", onclick: () => { try { navigator.clipboard.writeText(m.texte); toast("Message copié", ""); } catch { } annuler(); } }, "Copier") : null,
-      h("button", { type: "button", class: "btn btn-sm", onclick: () => cacherPourMoi(m) }, "Supprimer pour moi"),
-      peut ? h("button", { type: "button", class: "btn btn-sm", onclick: () => supprimer(m) }, "Supprimer pour tout le monde") : null,
+      h("button", { type: "button", class: "btn btn-sm rouge", onclick: () => cacherPourMoi(m) }, "Supprimer pour moi"),
+      peut ? h("button", { type: "button", class: "btn btn-sm rouge", onclick: () => supprimer(m) }, "Supprimer pour tout le monde") : null,
       h("button", { type: "button", class: "btn btn-sm", onclick: annuler, "aria-label": "Fermer" }, "✕"));
     B.append(h("div", { style: "flex-basis:100%;display:flex;gap:.2rem" }, EMOJIS.map(e => h("button", { type: "button", class: "msg-emo", title: "Réagir " + e, onclick: () => reagir(m, e) }, e))));
     B.style.flexWrap = "wrap";
@@ -1012,12 +1078,15 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   async function voirPhoto(fi) {
     const { data, error } = await sb.storage.from("messagerie").createSignedUrl(fi.chemin, 600);
     if (error || !data) return bad("Photo indisponible", error || "");
-    window.open(data.signedUrl, "_blank", "noopener");
+    const v = h("div", { class: "msg-photo", role: "dialog", "aria-label": "Photo", tabindex: "-1", onclick: () => v.remove(), onkeydown: e => { if (e.key === "Escape") v.remove(); } },
+      h("button", { type: "button", "aria-label": "Fermer la photo" }, "✕"), h("img", { src: data.signedUrl, alt: fi.nom || "Photo" }), h("a", { href: data.signedUrl, target: "_blank", rel: "noopener", onclick: e => e.stopPropagation() }, "Ouvrir à part"));
+    document.body.append(v); v.focus(); addEventListener("popstate", () => v.remove(), { once: true });
   }
 
   async function voix() {
     const B = document.getElementById("msgMic");
     if (S.rec) { S.rec.stop(); return; }
+    const ou0 = S.cur;
     try {
       const flux = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mt = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t));
@@ -1027,7 +1096,12 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       const fin = setTimeout(() => { if (r.state !== "inactive") r.stop(); }, VOIX_S * 1000);
       r.onstop = async () => {
         clearTimeout(fin); flux.getTracks().forEach(t => t.stop()); S.rec = null; B.textContent = "🎤";
-        await envoyerFichier(new Blob(morceaux, { type: r.mimeType || "audio/webm" }), true);
+        const son = new Blob(morceaux, { type: r.mimeType || "audio/webm" }), A0 = document.getElementById("msgBar");
+        if (S.cur !== ou0 || !A0 || !son.size) return;   /* discussion quittée pendant l’enregistrement : rien ne part */
+        const url = URL.createObjectURL(son), finir = () => { annuler(); URL.revokeObjectURL(url); };
+        A0.hidden = false; A0.style.flexWrap = "wrap";
+        A0.replaceChildren(h("audio", { controls: true, src: url, style: "flex:1 1 100%" }), h("span", {}, "Écoutez, puis envoyez"),
+          h("button", { type: "button", class: "btn btn-sm", id: "msgVoixNon", onclick: finir }, "Effacer"), h("button", { type: "button", class: "btn btn-sm", id: "msgVoixOui", onclick: () => { finir(); envoyerFichier(son, true); } }, "Envoyer le vocal"));
       };
       r.start();
     } catch (e) { S.rec = null; bad("Micro indisponible", "Autorisez le micro dans le navigateur."); }
