@@ -56,7 +56,7 @@ window.sb = {
     const c = {
       nom, prive: !!(opts && opts.config && opts.config.private),
       on: (type, filtre, f) => { if (type === "broadcast") (h[filtre.event] = h[filtre.event] || []).push(f); return c; },
-      subscribe: cb => { if (nom.startsWith("appel")) { bc = new BroadcastChannel(nom); bc.onmessage = ev => (h[ev.data.event] || []).forEach(f => f({ payload: ev.data.payload })); }
+      subscribe: cb => { if (/^(appel|ici:)/.test(nom)) { bc = new BroadcastChannel(nom); bc.onmessage = ev => (h[ev.data.event] || []).forEach(f => f({ payload: ev.data.payload })); }
         canaux.push(c); setTimeout(() => cb && cb("SUBSCRIBED"), 20); return c; },
       send: m => { window.__appels.push([nom, m.event]); const perdre = window.__PERDRE || {}; if (perdre[m.event] > 0) { perdre[m.event]--; return Promise.resolve("ok"); } bc && bc.postMessage({ event: m.event, payload: m.payload }); return Promise.resolve("ok"); },
       _fermer: () => { try { bc && bc.close(); } catch {} }
@@ -123,6 +123,8 @@ with sync_playwright() as p:
     verifier(A.evaluate("!!(window.__APPEL.tonA && !window.__APPEL.tonA.paused && !window.__APPEL.tonA.muted)"), "v1089 : la tonalité d’attente ne joue pas chez l’appelant")
     try: B.wait_for_selector("#msgAppel button[aria-label='Décrocher en vidéo']", timeout=8000)
     except Exception: fautes.append("la sonnerie n’arrive pas chez l’appelé")
+    try: A.wait_for_function("document.getElementById('msgAppelEtat').textContent.includes('Ça sonne')", timeout=6000)
+    except Exception: fautes.append("v1121 : l’appelant ne sait pas que ça sonne chez l’autre")
     verifier(B.evaluate("window.__APPEL.sonJoue") == "cloches", "v1105 : la sonnerie choisie ne sonne pas chez l’appelé")
     verifier(any(x and x.get("action") == "appel_sonner" and x.get("salon") == "s-prive" for x in A.evaluate("window.__invocations")), "notification de sonnerie non demandée")
     if not fautes:

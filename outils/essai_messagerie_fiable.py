@@ -185,6 +185,28 @@ with sync_playwright() as p:
         verifier("(1)" in pg.inner_text("#msgSignaux"), "6. nombre de signalements absent"); pg.click("#msgSignaux"); pg.wait_for_timeout(200)
         verifier("mot blessant" in pg.inner_text("#msgChat") and pg.is_visible("button:has-text('Marquer comme traité')"), "6. signalements illisibles pour le Père Préfet")
     essai("6", plus)
+    # v1121 : repère des non lus, nombre sur la barre du bas, bulle cachée quand la barre est là
+    def repere(pg):
+        pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
+        pg.evaluate("document.body.insertAdjacentHTML('beforeend','<nav id=barreBas><button data-bb=messagerie>Messagerie</button></nav>'); for(let i=0;i<30;i++)arrive(970+i,'non lu '+i,true)"); pg.wait_for_timeout(1700)
+        verifier(pg.inner_text("#barreBas .bb-n") == "30" and not pg.is_visible("#msgBulle"), "7. nombre absent de la barre, ou bulle encore là")
+        pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(500)
+        verifier(pg.inner_text("#msgRepere") == "30 messages non lus" and pg.evaluate("msgRepere.nextElementSibling.textContent.includes('non lu 0')"), "7. repère des non lus mal placé")
+        verifier(pg.evaluate("(()=>{const r=msgRepere.getBoundingClientRect(),F=msgFlux.getBoundingClientRect();return r.top>=F.top&&r.bottom<=F.bottom})()"), "7. on n'arrive pas au premier non lu")
+    essai("7", repere)
+    # v1121 : appel vers quelqu'un qui n'est pas en ligne : le dire, et proposer un message
+    def absent(pg):
+        pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
+        pg.evaluate("""() => { const D = __DONNEES; D.salons.push({ id: "s-pr", nom: "Privé", kind: "prive", cree_le: "2026-12-01T09:00:00Z" }); D.membres = [{ salon_id: "s-pr", user_id: "moi" }, { salon_id: "s-pr", user_id: "u-prof" }];
+          sb.removeChannel = () => {}; sb.channel = n => { const c = { on: () => c, subscribe: f => { f && setTimeout(() => f("SUBSCRIBED"), 10); return c; }, send: () => {} }; return c; };
+          sb.functions = { invoke: async () => ({ data: { ok: true, envoyes: 0 } }) }; }""")
+        pg.evaluate("MESSAGERIE.ouvrir()"); pg.wait_for_timeout(500); pg.click(".msg-it:has-text('Père Professeur')"); pg.wait_for_timeout(400); pg.click("#msgAppelVoix"); pg.wait_for_timeout(3000)
+        verifier("Ça sonne" not in pg.inner_text("#msgAppel"), "8. « Ça sonne » alors que personne n'est là"); pg.wait_for_timeout(6500)
+        verifier("ne semble pas en ligne" in pg.inner_text("#msgAppel"), "8. l'appelant n'apprend pas que l'autre n'est pas en ligne")
+        if CAPTURES: pg.screenshot(path=CAPTURES + "/6-absent.png")
+        pg.click("#msgAppelAbs button:has-text('Écrire')"); pg.wait_for_timeout(700)
+        verifier(pg.locator("#msgAppel").count() == 0 and pg.evaluate("document.activeElement.id") == "msgTxt", "8. « Écrire » ne ramène pas à la discussion")
+    essai("8", absent)
     verifier(not erreurs, f"erreurs JavaScript : {erreurs}"); b.close()
 shutil.rmtree(d, ignore_errors=True)
 if fautes: print("ÉCHEC essai_messagerie_fiable :"); [print("  -", x) for x in fautes]; sys.exit(1)
