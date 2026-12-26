@@ -31,7 +31,7 @@ async function garderRestauration() {
 }
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(HORS_LIGNE)).then(() => garderPage().catch(() => {})).then(() => garderRestauration().catch(() => {})).then(() => self.skipWaiting())); });
 // « gstf-donnees » : la dernière copie des contenus (prières, agenda, livres, articles…) gardée par la page, à ne pas effacer
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE && n !== 'gstf-donnees' && n !== 'gstf-vie' && n !== LUS).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE && n !== 'gstf-donnees' && n !== 'gstf-vie' && n !== LUS && n !== IMAGES).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 // Le code du site (app.js?v=…, espace.js?v=… pour le personnel, aide.js?v=… pour « Aide ») : une version = un contenu ; gardée sur le téléphone, les anciennes versions effacées
 /* v530 : avant de garder un fichier, le téléphone recalcule son empreinte (sha-256, 10 premiers caractères) et la compare
    à celle de son adresse (?v=…). Si elles diffèrent (fichier pas encore à jour chez GitHub), il s'en sert cette fois mais
@@ -148,8 +148,30 @@ async function pageLue(r, u) {
     return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
   }
 }
+/* Images PUBLIQUES du site (couvertures des livres, photos des articles et des actualités) : gardées 30 jours sur le téléphone,
+   300 au plus, pour ne pas les redemander à Supabase (offre gratuite : 5 Go de sortie par mois). Chaque image a un nom unique et
+   n'est jamais remplacée. Seulement /object/public/ des espaces « actualites » et « documents » : les photos des personnes, les TP,
+   la messagerie et tout ce qui a une adresse signée ne passent JAMAIS ici. */
+const IMAGES = 'gstf-images', IMAGES_MAX = 300, IMAGES_JOURS = 30, BASE_IMAGES = 'https://lznusbdqkzcxhskgdyip.supabase.co';
+const imagePublique = (r, u) => r.method === 'GET' && r.destination === 'image' && u.origin === BASE_IMAGES && !u.search && /^\/storage\/v1\/object\/public\/(actualites|documents)\//.test(u.pathname);
+async function imageGardee(e, r, u) {
+  const c = await caches.open(IMAGES).catch(() => null); if (!c) return fetch(r);
+  const en = await c.match(u.href).catch(() => null);
+  if (en && Date.now() - Number(en.headers.get('x-gstf-le') || 0) < IMAGES_JOURS * 864e5) return en;
+  let x; try { x = await fetch(u.href, { mode: 'cors', credentials: 'omit' }); } catch (_) { return en || fetch(r); }
+  if (!x.ok) { if (x.status === 400 || x.status === 404) { if (en) e.waitUntil(c.delete(u.href)); return x; } return en || x; }   // retirée du site : effacée aussi d'ici
+  if (!/^image\//.test(x.headers.get('content-type') || '')) return x;
+  const copie = x.clone();
+  e.waitUntil((async () => {
+    const b = await copie.blob(); if (b.size > 3e6) return;
+    await c.put(u.href, new Response(b, { status: 200, headers: { 'content-type': copie.headers.get('content-type'), 'access-control-allow-origin': '*', 'x-gstf-le': String(Date.now()) } }));
+    const k = await c.keys(); for (const q of k.slice(0, Math.max(0, k.length - IMAGES_MAX))) await c.delete(q);   // les plus anciennes d'abord
+  })().catch(() => {}));
+  return x;
+}
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
+  if (imagePublique(r, u)) { e.respondWith(imageGardee(e, r, u)); return; }
   if (r.method === 'GET' && u.origin === 'https://cdn.jsdelivr.net' && /@\d+\.\d+\.\d+\//.test(u.pathname)) { e.respondWith(cdnVersionne(r).catch(() => fetch(r))); return; }
   if (u.origin !== location.origin || r.method !== 'GET') return;
   if (/^\/supabase-\d+\.\d+\.\d+\.js$/.test(u.pathname)) { e.respondWith(cdnVersionne(r).catch(() => fetch(r))); return; }   // v1106 : numéro exact dans le nom, ne change jamais
