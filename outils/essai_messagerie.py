@@ -396,3 +396,6 @@ with sync_playwright() as p:
 if fautes:
     print("ÉCHEC essai_messagerie :"); [print("  -", x) for x in fautes]; sys.exit(1)
 print("essai_messagerie : tout est en ordre (visiteur, liste, annuaire, non lus, envoi, sans réseau, direct, photo, annonces, notifications, sourdine, réactions, modification, sondage, transfert, recherche, urgent, qui a lu, permissions, lecture sans connexion, gérer un groupe, appui long, supprimer pour moi)")
+# v1114 : vu, coupure, anciens messages, vocal (lancé ici pour que le garde-fou le lance aussi)
+import subprocess
+sys.exit(subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai_messagerie_fiable.py"), R]).returncode)

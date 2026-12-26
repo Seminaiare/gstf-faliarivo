@@ -27,6 +27,8 @@
    quitter un groupe (règles du SQL 345, sans nouveau SQL).
    v1074 : l’écran d’appel dit à l’appelant si la personne a été prévenue sur son téléphone (notification envoyée,
    ou notifications non activées chez elle).
+   v1114 : « vu » seulement si la discussion est affichée ; messages manqués pendant une coupure ; anciens messages et recherche
+   qui mène au message ; vocal non interrompu par un redessin (essai_messagerie_fiable.py).
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
@@ -82,6 +84,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-b img{max-width:100%;max-height:260px;border-radius:8px;display:block;margin:.2rem 0}
 .msg-b audio{max-width:100%}
 .msg-q{border-left:3px solid var(--gold);padding:.1rem .5rem;margin-bottom:.2rem;font-size:.85rem;color:var(--muted)}
+.msg-flux{overflow-anchor:none}.msg-jour.msg-anciens{border:0;background:none;font:inherit;font-size:.85rem;color:var(--accent);cursor:pointer;min-height:44px;flex:none}
+.msg-ici{outline:3px solid var(--gold);outline-offset:2px}
 .msg-jour{text-align:center;font-size:.75rem;color:var(--muted);padding:.4rem}
 .msg-bar{display:flex;gap:.4rem;align-items:center;padding:.4rem .8rem;border-top:1px solid var(--line);font-size:.85rem}
 .msg-bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
@@ -202,7 +206,13 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   }
   function ecoutes() {
     if (S.ecoute) return; S.ecoute = 1;
-    addEventListener("online", () => { if (S.horsLigne) { S.horsLigne = 0; rendre(); return; } viderAttente(); majReseau(); });
+    addEventListener("online", () => { if (S.horsLigne) { S.horsLigne = 0; rendre(); return; } viderAttente(); majReseau(); rattraper(); });
+    let cacheLe = 0;
+    document.addEventListener("visibilitychange", () => {   /* v1114 : écran rallumé : on marque lu ce qui est affiché, et on rattrape après une vraie absence */
+      if (document.hidden) { cacheLe = Date.now(); return; }
+      if (sousLesYeux()) { marquerLu(); dessinerListe(); }
+      if (cacheLe && Date.now() - cacheLe > 20000) rattraper();
+    });
     addEventListener("offline", majReseau);
   }
 
@@ -269,7 +279,9 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   const initiale = t => (String(t || "?").trim()[0] || "?").toUpperCase();
   function autrePrive(s) { const m = S.membres.find(x => x.salon_id === s.id && x.user_id !== S.moi); return m ? m.user_id : null; }
   const titreDe = s => s.kind === "prive" ? nomDe(autrePrive(s)) : s.nom;
-  const nonLus = s => (S.cur && S.cur.id === s.id) ? 0 : (S.nl[s.id] || 0);
+  /* v1114 : une discussion n’est « lue » que si elle est vraiment sous les yeux (écran allumé, GSTF au premier plan, onglet Messagerie affiché) */
+  const sousLesYeux = () => { const F = document.getElementById("msgFlux"); return !!S.cur && !document.hidden && !!F && F.getClientRects().length > 0; };
+  const nonLus = s => (S.cur && S.cur.id === s.id && sousLesYeux()) ? 0 : (S.nl[s.id] || 0);
   const APPEL_MANQUE = /^(📞|🎥) Appel (vidéo|vocal) · sans réponse$/;
   const enAbsence = s => { const m = S.dernier[s.id]; return !!(m && m.user_id !== S.moi && !m.supprime && nonLus(s) && APPEL_MANQUE.test(m.texte || "")); };   /* v1112 */
   function apercu(s) {
@@ -358,8 +370,48 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   addEventListener("popstate", () => { const W = document.getElementById("msgWrap"); if (W && W.classList.contains("ouvert") && !(history.state && history.state.msgOuvert)) fermerVue(); });
 
   /* ───── Discussion ───── */
-  async function ouvrirSalon(s) {
-    S.cur = s; S.rep = null; S.msgs = [];
+  const PAGE = 100;
+  const derniers = s => sb.from("msg_messages").select("*").eq("salon_id", s.id).order("cree_le", { ascending: false }).limit(PAGE);
+  /* v1114 : « recents » (du plus récent au plus ancien) rejoint les messages déjà affichés, sans perdre les anciens ni ceux arrivés entre-temps.
+     Un message déjà connu garde son objet (ses boutons restent justes). S’il manque des messages entre les deux, on repart des récents. */
+  function fusionner(recents) {
+    const connus = new Map(S.msgs.map(m => [m.id, m])), neufs = recents.slice().reverse().map(m => connus.has(m.id) ? Object.assign(connus.get(m.id), m) : m);
+    if (!neufs.length) return;
+    const ids = new Set(neufs.map(m => m.id)), debut = new Date(neufs[0].cree_le), fin = new Date(neufs[neufs.length - 1].cree_le);
+    const touche = recents.length < PAGE || connus.has(neufs[0].id);
+    const avant = touche ? S.msgs.filter(m => !ids.has(m.id) && new Date(m.cree_le) <= debut) : [];
+    const apres = S.msgs.filter(m => !ids.has(m.id) && new Date(m.cree_le) > fin);
+    if (!avant.length) S.anciens = recents.length >= PAGE;
+    S.msgs = avant.concat(neufs, apres);
+  }
+  /* v1114 : remonter dans la discussion : 50 messages de plus à chaque fois, sans que la lecture ne saute */
+  async function plusAnciens(n) {
+    const s = S.cur, F = document.getElementById("msgFlux"); if (!s || !F || !S.anciens || S.chercheAnciens || !S.msgs.length) return false;
+    S.chercheAnciens = 1; dessinerFlux(false);
+    const nb = n || 50;
+    let q; try { q = await sb.from("msg_messages").select("*").eq("salon_id", s.id).lt("cree_le", S.msgs[0].cree_le).order("cree_le", { ascending: false }).limit(nb); } catch (e) { q = { error: e }; }
+    S.chercheAnciens = 0;
+    if (S.cur !== s) return false;
+    if (q.error) { dessinerFlux(false); bad("Anciens messages non chargés", coupure(q.error) ? "Pas de réseau : réessayez plus tard." : q.error); return false; }
+    const l = q.data || [], ids = new Set(S.msgs.map(m => m.id));
+    S.anciens = l.length >= nb;
+    S.msgs = l.filter(m => !ids.has(m.id)).reverse().concat(S.msgs);
+    await chargerExtras(); if (S.cur !== s) return false;
+    const h0 = F.scrollHeight, y0 = F.scrollTop;
+    await dessinerFlux(false); F.scrollTop = y0 + F.scrollHeight - h0;
+    return true;
+  }
+  /* v1114 : la recherche mène au message lui-même (jusqu’à 1 500 messages en arrière) */
+  async function allerAuMessage(x) {
+    const s = S.cur, la = () => S.msgs.some(m => m.id === x.id);
+    for (let i = 0; i < 5 && !la() && S.anciens && S.cur === s; i++) if (!await plusAnciens(300)) break;
+    if (S.cur !== s) return;
+    const b = document.querySelector('#msgFlux [data-id="' + x.id + '"]');
+    if (!b) { if (!la()) try { toast("Message trop ancien", "Il n’a pas pu être affiché. Remontez dans la discussion pour le retrouver."); } catch { } return; }
+    b.scrollIntoView({ block: "center" }); b.classList.add("msg-ici"); setTimeout(() => b.classList.remove("msg-ici"), 2500);
+  }
+  async function ouvrirSalon(s, vers) {
+    S.cur = s; S.rep = null; S.msgs = []; S.anciens = false; S.chercheAnciens = 0;
     ouvrirVue();
     const C = document.getElementById("msgChat");
     const peutEcrire = !s.ecriture_admin || S.admin;
@@ -375,26 +427,29 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
           title: S.sourdine.has(s.id) ? "Discussion en sourdine : pas de notification" : "Notifications de cette discussion : activées", "aria-label": "Sourdine" }, S.sourdine.has(s.id) ? "🔕" : "🔔") : null),
       h("div", { class: "msg-hl", id: "msgHl", hidden: navigator.onLine !== false }, "Pas de réseau : vos messages écrits partiront dès le retour de la connexion (les fichiers, non)."),
       h("div", { class: "msg-pin", id: "msgPin", hidden: true }),
-      h("div", { class: "msg-flux", id: "msgFlux" }, h("p", { class: "msg-vide" }, "Chargement…")),
+      h("div", { class: "msg-flux", id: "msgFlux", onscroll: e => { if (e.target.scrollTop < 60) plusAnciens(); } }, h("p", { class: "msg-vide" }, "Chargement…")),
       h("div", { class: "msg-bar", id: "msgBar", hidden: true }),
       peutEcrire ? formulaire() : h("p", { class: "msg-vide" }, "Salon réservé à l’administration."));
     { const t = peutEcrire && partage(), ta = document.getElementById("msgTxt");   // v1101 : texte partagé, prêt à envoyer (on peut le modifier)
       if (t && ta) { ta.value = t; try { localStorage.removeItem("gstf-partage"); } catch { } ta.dispatchEvent(new Event("input")); setTimeout(() => ta.focus(), 50); } }
     { const g = ((lireCache() || {}).msgs || {})[s.id]; if (g && g.length) { S.msgs = g.slice(); S.reac = {}; S.votes = {}; S.vu = null; dessinerFlux(true); } }   /* v1104 : messages déjà connus, tout de suite */
-    const { data, error } = await sb.from("msg_messages").select("*").eq("salon_id", s.id).order("cree_le", { ascending: false }).limit(100);
+    const { data, error } = await derniers(s);
     if (S.cur !== s) return;   /* une autre discussion a été ouverte entre-temps */
     if (error && !coupure(error)) return bad("Messages non chargés", error);
-    S.msgs = error ? (((lireCache() || {}).msgs || {})[s.id] || []).slice() : (data || []).reverse(); S.nl[s.id] = 0;
+    if (!error) fusionner(data || []);   /* sans réseau : la copie gardée reste affichée */
     if (!error) garderMsgs(s.id, S.msgs);
     await chargerExtras();
+    if (S.cur !== s) return;
     await dessinerFlux(true); marquerLu(); dessinerListe();
+    if (vers) await allerAuMessage(vers);
   }
   /* v1066 : réactions et votes des messages affichés ; « vu » de l’autre personne (discussions privées) */
   async function chargerExtras() {
     const ids = S.msgs.map(m => m.id), sond = S.msgs.filter(m => m.sondage).map(m => m.id), s = S.cur;
     if (!ids.length || !s) { S.reac = {}; S.votes = {}; S.vu = null; return; }
     const [r, v, u] = await Promise.all([
-      sb.from("msg_reactions").select("message_id,user_id,emoji").in("message_id", ids).then(x => x, () => ({ data: [] })),
+      /* v1114 : par paquets de 200, pour que l’adresse de la demande reste courte */
+      Promise.all(Array.from({ length: Math.ceil(ids.length / 200) }, (_, i) => sb.from("msg_reactions").select("message_id,user_id,emoji").in("message_id", ids.slice(i * 200, i * 200 + 200)).then(x => x, () => ({ data: [] })))).then(l => ({ data: l.flatMap(x => (x && x.data) || []) })),
       sond.length ? sb.from("msg_votes").select("message_id,user_id,choix").in("message_id", sond).then(x => x, () => ({ data: [] })) : Promise.resolve({ data: [] }),
       s.kind === "prive" ? sb.rpc("msg_vu", { p_salon: s.id }).then(x => x, () => ({ data: null })) : Promise.resolve({ data: null })]);
     if (S.cur !== s) return;
@@ -446,13 +501,37 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     let n = 0; (data || []).forEach(x => { if (x.signedUrl) { S.urls[x.path] = x.signedUrl; n++; } }); return n > 0;
   }
 
+  /* v1114 : seules les bulles qui ont changé sont remplacées. Avant, tout était effacé puis redessiné à chaque message
+     ou réaction : un message vocal en cours d’écoute s’arrêtait. */
+  function accorder(F, suite) {
+    const avant = F.__bulles || new Map(), apres = new Map();
+    suite.forEach(([cle, n]) => {
+      const html = n.outerHTML, v = avant.get(cle);
+      if (!v || v.n.parentNode !== F) { apres.set(cle, { n, html }); return; }
+      if (v.html !== html) {
+        const son = [...v.n.children].find(x => x.tagName === "AUDIO"), neuf = [...n.children].find(x => x.tagName === "AUDIO");
+        if (son && neuf && son.getAttribute("src") === neuf.getAttribute("src")) {   /* le lecteur reste en place, le reste de la bulle change autour */
+          [...v.n.childNodes].forEach(x => { if (x !== son) x.remove(); });
+          let passe = false; [...n.childNodes].forEach(x => { if (x === neuf) passe = true; else if (passe) v.n.append(x); else son.before(x); });
+          v.n.className = n.className;
+        } else { v.n.replaceWith(n); v.n = n; }
+      }
+      apres.set(cle, { n: v.n, html });
+    });
+    const garder = new Set([...apres.values()].map(x => x.n));
+    [...F.childNodes].forEach(x => { if (!garder.has(x)) x.remove(); });
+    let ici = F.firstChild;
+    apres.forEach(({ n }) => { if (n === ici) ici = ici.nextSibling; else F.insertBefore(n, ici); });
+    F.__bulles = apres;
+  }
   async function dessinerFlux(bas) {
     const F = document.getElementById("msgFlux"); if (!F) return;
     /* v1104 : le texte s’affiche tout de suite ; les adresses des photos arrivent ensuite */
     if (!S.urlsEn) { S.urlsEn = 1; urlsDe(S.msgs).catch(() => false).then(ok => { S.urlsEn = 0; if (ok) dessinerFlux(bas); }); }
     const proche = F.scrollHeight - F.scrollTop - F.clientHeight < 140;
-    F.replaceChildren();
-    if (!S.msgs.length) F.append(h("p", { class: "msg-vide" }, "Aucun message. Écrivez le premier !"));
+    const suite = [], poser = (cle, n) => suite.push([cle, n]);   /* v1114 : voir accorder() */
+    if (S.anciens) poser("anciens", h("button", { type: "button", class: "msg-jour msg-anciens", disabled: !!S.chercheAnciens, onclick: () => plusAnciens() }, S.chercheAnciens ? "Chargement…" : "⬆ Messages plus anciens"));
+    if (!S.msgs.length) poser("vide", h("p", { class: "msg-vide" }, "Aucun message. Écrivez le premier !"));
     let jour = "";
     /* v1088 : les traces d’appel qui se suivent (même personne, même jour) tiennent sur une seule ligne, à déplier */
     const jourDe = m => new Date(m.cree_le).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
@@ -461,13 +540,13 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     S.msgs.forEach((m, i) => {
       if (sauter.has(i) || caches.has(m.id) || caches.has(m.cle)) return;   /* v1090 */
       const j = jourDe(m);
-      if (j !== jour) { jour = j; F.append(h("div", { class: "msg-jour" }, j)); }
+      if (j !== jour) { jour = j; poser("j" + j, h("div", { class: "msg-jour" }, j)); }
       if (estAppel(m)) {
         const g = [m];
         for (let k = i + 1; k < S.msgs.length && estAppel(S.msgs[k]) && S.msgs[k].user_id === m.user_id && jourDe(S.msgs[k]) === j; k++) { g.push(S.msgs[k]); sauter.add(k); }
         if (g.length > 1) {
           const sans = g.every(x => / · sans réponse$/.test(x.texte)), moiG = m.user_id === S.moi;
-          F.append(h("div", { class: "msg-b" + (moiG ? " moi" : "") + " msg-appels" },
+          poser("g" + m.id, h("div", { class: "msg-b" + (moiG ? " moi" : "") + " msg-appels" },
             h("details", {}, h("summary", { class: "tx" }, "📞 " + g.length + " appels" + (sans ? " sans réponse" : "") + " · " + hm(g[0].cree_le) + " – " + hm(g[g.length - 1].cree_le)),
               h("div", { class: "text-sm" }, g.map(x => h("div", {}, x.texte + " · " + hm(x.cree_le)))))));
           return;
@@ -501,12 +580,13 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       kids.push(h("div", { class: "h" }, (m.modifie_le && !m.supprime ? "modifié · " : "") + hm(m.cree_le) + vu));
       if (!m.supprime && m.id && ((moi && m.urgent) || (S.admin && (m.urgent || S.cur.cle === "annonces"))))
         kids.push(h("button", { type: "button", class: "msg-lus", onclick: ev => { ev.stopPropagation(); lecteurs(m); } }, "👁 Qui a lu ?"));
-      F.append(h("div", { class: "msg-b" + (moi ? " moi" : "") + (m.urgent && !m.supprime ? " urg" : ""), onclick: () => choisir(m), oncontextmenu: ev => { ev.preventDefault(); choisir(m); } }, kids));   /* v1090 : appui long = menu de GSTF */
+      poser("m" + m.id, h("div", { "data-id": m.id, class: "msg-b" + (moi ? " moi" : "") + (m.urgent && !m.supprime ? " urg" : ""), onclick: () => choisir(m), oncontextmenu: ev => { ev.preventDefault(); choisir(m); } }, kids));   /* v1090 : appui long = menu de GSTF */
     });
-    (S.envois || []).filter(x => S.cur && x.salon === S.cur.id).forEach(x =>
-      F.append(h("div", { class: "msg-b moi attente" }, /^image/.test(x.type) ? h("img", { src: x.url, alt: "", class: "vign" }) : h("div", { class: "tx" }, x.voix ? "🎤 Message vocal" : "📎 " + x.nom), h("div", { class: "h" }, "🕓 envoi…"))));
+    (S.envois || []).filter(x => S.cur && x.salon === S.cur.id).forEach((x, i) =>
+      poser("e" + i, h("div", { class: "msg-b moi attente" }, /^image/.test(x.type) ? h("img", { src: x.url, alt: "", class: "vign" }) : h("div", { class: "tx" }, x.voix ? "🎤 Message vocal" : "📎 " + x.nom), h("div", { class: "h" }, "🕓 envoi…"))));
     attente().filter(x => S.cur && x.salon_id === S.cur.id && !S.msgs.some(m => m.cle && m.cle === x.cle)).forEach(x =>
-      F.append(h("div", { class: "msg-b moi attente" + (x.urgent ? " urg" : "") }, h("div", { class: "tx" }, x.texte), h("div", { class: "h" }, navigator.onLine === false || S.essaisEnvoi ? "⏳ en attente du réseau" : hm(new Date(x.t || Date.now()).toISOString()) + " 🕓"))));
+      poser("a" + x.cle, h("div", { class: "msg-b moi attente" + (x.urgent ? " urg" : "") }, h("div", { class: "tx" }, x.texte), h("div", { class: "h" }, navigator.onLine === false || S.essaisEnvoi ? "⏳ en attente du réseau" : hm(new Date(x.t || Date.now()).toISOString()) + " 🕓"))));
+    accorder(F, suite);
     if (bas || proche) F.scrollTop = F.scrollHeight;
     dessinerEpingle();
   }
@@ -615,7 +695,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       if (error) return res.replaceChildren(h("p", { class: "msg-vide" }, "Recherche impossible : " + err(error)));
       if (!data || !data.length) return res.replaceChildren(h("p", { class: "msg-vide" }, "Aucun message trouvé."));
       res.replaceChildren(...data.map(x => { const s = S.salons.find(y => y.id === x.salon_id);
-        return h("button", { type: "button", class: "msg-it", onclick: () => { if (s) ouvrirSalon(s); } },
+        return h("button", { type: "button", class: "msg-it", onclick: () => { if (s) ouvrirSalon(s, x); } },
           h("div", {}, h("b", {}, (s ? titreDe(s) : "Discussion") + " · " + fr(x.cree_le)), h("small", { style: "max-width:none;white-space:normal" }, nomDe(x.user_id) + " : " + x.texte))); }));
     }, 300); };
     C.replaceChildren(h("div", { class: "msg-head" }, h("button", { type: "button", class: "btn btn-sm msg-retour", onclick: retour, "aria-label": "Retour" }, "←"), h("b", {}, "🔎 Chercher dans les messages")),
@@ -957,7 +1037,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   function ajouter(m) {
     const d = S.dernier[m.salon_id];
     if (!d || new Date(m.cree_le) >= new Date(d.cree_le)) S.dernier[m.salon_id] = m;
-    if (S.cur && m.salon_id === S.cur.id) { if (!S.msgs.some(x => x.id === m.id)) { S.msgs.push(m); dessinerFlux(false); } marquerLu(); if (S.cur.kind === "prive" && m.user_id !== S.moi) rafraichirExtras(); }
+    if (S.cur && m.salon_id === S.cur.id) { if (!S.msgs.some(x => x.id === m.id)) { S.msgs.push(m); dessinerFlux(false); if (m.user_id !== S.moi && !m.supprime && !sousLesYeux()) S.nl[m.salon_id] = (S.nl[m.salon_id] || 0) + 1; } marquerLu(); if (S.cur.kind === "prive" && m.user_id !== S.moi) rafraichirExtras(); }
     else if (m.user_id !== S.moi && !m.supprime) S.nl[m.salon_id] = (S.nl[m.salon_id] || 0) + 1;
     dessinerListe();
   }
@@ -970,7 +1050,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
         if (!deja) {
           if (!S.salons.some(s => s.id === m.salon_id)) { charger().then(() => { ajouter(m); }); }   /* nouvelle discussion privée ou nouveau groupe */
           else ajouter(m);
-          if (m.user_id !== S.moi && (!S.cur || S.cur.id !== m.salon_id || document.hidden)) alerte(m);
+          if (m.user_id !== S.moi && (!S.cur || S.cur.id !== m.salon_id || !sousLesYeux())) alerte(m);
         }
       } else if (p.eventType === "UPDATE") {
         { const i = S.msgs.findIndex(x => x.id === m.id); if (i >= 0) S.msgs[i] = Object.assign(S.msgs[i], m); }
@@ -978,7 +1058,29 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
         dessinerFlux(false); dessinerListe();
       }
     }).on("postgres_changes", { event: "*", schema: "public", table: "msg_reactions" }, () => rafraichirExtras())
-      .on("postgres_changes", { event: "*", schema: "public", table: "msg_votes" }, () => rafraichirExtras()).subscribe();
+      .on("postgres_changes", { event: "*", schema: "public", table: "msg_votes" }, () => rafraichirExtras()).subscribe(st => {
+        if (st !== "SUBSCRIBED") return;
+        if (S.directPret) rattraper(); S.directPret = 1;   /* v1114 : le direct est revenu après une coupure */
+      });
+  }
+  /* v1114 : messages arrivés pendant une coupure : le direct ne les renvoie pas, on les demande à la base.
+     Plusieurs signaux à la fois (réseau, écran, direct) ne font qu’une demande. */
+  function rattraper() { clearTimeout(S.tRattrape); S.tRattrape = setTimeout(rattraperVite, 800); }
+  async function rattraperVite() {
+    if (!S.moi || navigator.onLine === false) return;
+    if (S.rattrape) return rattraper();
+    S.rattrape = 1;
+    try {
+      const { data, error } = await sb.rpc("msg_non_lus"); if (error || !Array.isArray(data)) return;
+      if (data.some(y => !S.salons.some(s => s.id === y.salon_id))) await charger();   /* nouvelle discussion */
+      else data.forEach(y => { S.nl[y.salon_id] = y.non_lus || 0; if (y.dernier) S.dernier[y.salon_id] = y.dernier; });
+      const s = S.cur;
+      if (s) {
+        const q = await derniers(s);
+        if (S.cur === s && !q.error) { fusionner(q.data || []); garderMsgs(s.id, S.msgs); await chargerExtras(); if (S.cur === s) { await dessinerFlux(false); marquerLu(); } }
+      }
+      dessinerListe();
+    } catch { } finally { S.rattrape = 0; }
   }
   function alerte(m) {
     if (enSilence() && !m.urgent) return;   /* v1071 : silence pendant les offices */
@@ -994,9 +1096,10 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => { }); } catch { }
   }
   async function marquerLu() {
-    if (!S.cur) return;
+    if (!sousLesYeux() || !S.msgs.length) return;   /* v1114 : jamais « vu » écran éteint ou page cachée */
     effacerSignal(S.cur.id);
-    const t = new Date().toISOString(); S.nl[S.cur.id] = 0;
+    /* v1114 : lu jusqu’au dernier message affiché (avant : l’heure du téléphone, qui marquait lus des messages pas encore reçus) */
+    const t = S.msgs[S.msgs.length - 1].cree_le; S.nl[S.cur.id] = 0;
     sb.from("msg_lus").upsert({ user_id: S.moi, salon_id: S.cur.id, lu_jusque: t }).then(() => { }, () => { });
   }
 
