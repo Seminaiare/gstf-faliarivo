@@ -221,6 +221,37 @@ with sync_playwright() as p:
         pg.once("dialog", lambda x: x.dismiss()); pg.click("#msgGrpSuppr"); pg.wait_for_timeout(200); verifier(pg.evaluate(dels) == 0, "9. groupe supprimé malgré « Annuler »")
         pg.once("dialog", lambda x: x.accept()); pg.click("#msgGrpSuppr"); pg.wait_for_timeout(400); verifier(pg.evaluate(dels) == 1, "9. groupe non supprimé")
     essai("9", outils)
+    # v1123 : lu par, signalement annoncé, fichiers gardés sans réseau
+    def lupar(pg):
+        pg.evaluate("""() => { window.__rpc = []; window.__pousse = []; const r0 = sb.rpc, M = __DONNEES.messages; sb.rpc = async (n, a) => { __rpc.push(n);
+            if (n === "msg_lus_compte") return { data: [{ total: 7, lus: window.__lusTous || [M[340].cree_le, M[347].cree_le, M[349].cree_le, M[349].cree_le] }], error: null };
+            if (n === "msg_lecteurs") return { data: [{ nom: "Rabe", lu: false, telephone: null }, { nom: "Koto", lu: true, telephone: null }], error: null };
+            if (n === "msg_signaler") return { data: 5, error: null }; return r0(n, a); };
+          sb.functions = { invoke: async (n, o) => { __pousse.push(o.body); return { data: { ok: true } }; } }; }""")
+        pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200); pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(500)
+        verifier("Lu par 3 sur 7" in pg.inner_text("[data-id='348']") and "Lu par 4 sur 7" in pg.inner_text("[data-id='339']") and "Lu par" not in pg.inner_text("[data-id='350']"), "10. « Lu par » faux ou montré sur le message d'un autre")
+        pg.click("[data-id='348'] .msg-lupar"); pg.wait_for_timeout(300); t = pg.inner_text("#msgBar")
+        verifier("N’ont pas encore lu (1)" in t and "Rabe" in t and "Koto" in t and "téléphone enregistré" not in t, "10. liste de ceux qui ont lu ou non")
+        if CAPTURES: pg.screenshot(path=CAPTURES + "/9-lupar.png")
+        pg.click("#msgBar [aria-label='Fermer']"); pg.click("[data-id='350'] .tx"); pg.click("#msgBar button:has-text('Signaler')"); pg.click("#msgSignalOk"); pg.wait_for_timeout(200)
+        verifier(pg.evaluate("__pousse.some(x => x.action === 'msg_push' && x.id === 9000000000000005)"), "10. le téléphone du Père Préfet n'est pas prévenu")
+    essai("10", lupar)
+    def fichiers(pg):
+        png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+        attend = "[...document.querySelectorAll('.msg-b.attente')].filter(x=>x.textContent.includes('attente du réseau')).length"
+        STUB = "() => { window.__up = []; sb.storage = { from: () => ({ upload: async c => { if (window.__coupure) return { error: { message: 'Failed to fetch' } }; __up.push(c); return { error: null }; }, remove: async () => ({}), createSignedUrls: async l => ({ data: l.map(p => ({ path: p, signedUrl: window.__SON })) }) }) }; }"
+        ins = "__appels.filter(x => x.t === 'msg_messages' && (x.op === 'insert' || x.op === 'upsert')).length"
+        pg.evaluate(STUB); pg.evaluate("window.__coupure = true; __appels.length = 0")
+        pg.set_input_files(".msg-form input[type=file]", {"name": "a.png", "mimeType": "image/png", "buffer": png}); pg.wait_for_timeout(900)
+        verifier(pg.evaluate(attend) == 1, "11. photo perdue quand le réseau coupe pendant l'envoi")
+        pg.set_input_files(".msg-form input[type=file]", {"name": "b.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4"}); pg.wait_for_timeout(600)
+        verifier(pg.evaluate(attend) == 2, "11. document non gardé sans réseau")
+        if CAPTURES: pg.screenshot(path=CAPTURES + "/10-attente.png")
+        pg.reload(); pg.evaluate(STUB); pg.evaluate("window.__coupure = false; __appels.length = 0; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(2500)
+        verifier(pg.evaluate("__up.filter(x => !/-v[.]/.test(x)).length") == 2, "11. fichiers non renvoyés après la fermeture de GSTF")
+        pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(500); verifier(pg.evaluate(attend) == 0, "11. fichier envoyé encore marqué en attente")
+        pg.evaluate("__up.length = 0; dispatchEvent(new Event('online'))"); pg.wait_for_timeout(1500); verifier(pg.evaluate("__up.length") == 0, "11. fichier envoyé deux fois")
+    essai("11", fichiers)
     # v1121 : appel vers quelqu'un qui n'est pas en ligne : le dire, et proposer un message
     def absent(pg):
         pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)

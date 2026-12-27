@@ -41,6 +41,8 @@
    avec de quoi laisser un vocal ou un message.
    v1122 : un menu ouvert se ferme en touchant ailleurs ; ⋮ d’une discussion : chercher dans la discussion, photos et documents, infos ;
    ✓ « envoyé » aussi dans les groupes et les salons.
+   v1123 (SQL 361) : « Lu par 4 sur 7 » dans les groupes et les salons ; alerte au téléphone du Père Préfet pour un signalement ;
+   notification quand on est cité avec @ (dans la base : msg_push_cible) ; photos et vocaux gardés sur le téléphone sans réseau (IndexedDB).
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
@@ -52,7 +54,7 @@
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg"];
   const ROLES = { prefet: "Préfet des études", recteur: "Recteur", secretariat: "Secrétariat", etudiant: "Étudiant", enseignant: "Enseignant", educateur: "Éducateur", foyer: "Responsable de foyer", vicerecteur: "Vice-recteur", ceremoniaire: "Maître des cérémonies", master: "Étudiant Master II" };
   const ADMIN = ["prefet", "recteur", "secretariat"];
-  const S = { moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), reac: {}, votes: {}, vu: null, edit: null, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "", tri: "", nouveau: false, menu: false, brouillons: {}, vitesse: 1, plus: false, rang: {}, imp: new Set(), bloq: new Set(), photos: {}, photoUrl: {}, signal: 0, urg: false, horsLigne: 0 };
+  const S = { moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), reac: {}, votes: {}, vu: null, edit: null, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "", tri: "", nouveau: false, menu: false, brouillons: {}, vitesse: 1, fich: [], lus: null, plus: false, rang: {}, imp: new Set(), bloq: new Set(), photos: {}, photoUrl: {}, signal: 0, urg: false, horsLigne: 0 };
   const fr = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const hm = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const err = e => (typeof errText === "function" ? errText(e) : String((e && e.message) || e));
@@ -177,6 +179,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-av{position:relative;overflow:hidden}.msg-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.msg-head{position:relative}.msg-at{color:var(--accent)}.msg-at.moi{background:var(--gold);color:#1a2440;border-radius:6px;padding:0 .25rem}
 .msg-form textarea{scrollbar-width:none}.msg-form textarea::-webkit-scrollbar{display:none}.msg-chercheici{display:flex;align-items:center;gap:.1rem;padding:.3rem .5rem;background:var(--surface,#fff);border-bottom:1px solid var(--line)}.msg-chercheici input{flex:1;min-width:0;min-height:42px;border:0;border-radius:21px;padding:.3rem 1rem;background:var(--accent-soft);color:var(--ink);font:inherit}.msg-chercheici span{font-size:.8rem;color:var(--muted);padding:0 .3rem}.msg-chercheici .msg-ic{width:38px}
 .msg-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:4px;padding:.5rem}.msg-grille button{padding:0;border:0;aspect-ratio:1;overflow:hidden;border-radius:8px;cursor:pointer;background:var(--accent-soft)}.msg-grille img{width:100%;height:100%;object-fit:cover}
+.msg-lupar{border:0;background:none;padding:.1rem .1rem .1rem .45rem;min-height:28px;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .msg-props{display:flex;gap:.4rem;overflow-x:auto;padding:.4rem .6rem;background:var(--surface,#fff);border-top:1px solid var(--line)}.msg-props[hidden]{display:none}.msg-props button{flex:none;min-height:40px;padding:.3rem .8rem;border:0;border-radius:20px;background:var(--accent-soft);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
 .msg-bar .msg-emo{font-size:1.6rem;min-width:44px;min-height:44px}
 .msg-photo{position:fixed;inset:0;z-index:9000;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:.6rem}.msg-photo img{max-width:100%;max-height:82vh;object-fit:contain}.msg-photo button{align-self:flex-end;width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:1.2rem}.msg-photo a{color:#fff;text-decoration:underline;padding:.5rem}
@@ -231,7 +234,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     reglerRoles(p); S.horsLigne = 0;
     if (!vite) racine.replaceChildren(h("div", { class: "msg-wrap", id: "msgWrap" }, h("div", { class: "msg-list", id: "msgList" }), h("div", { class: "msg-chat", id: "msgChat" })));
     await charger();
-    dessinerListe(); if (!S.cur) chatVide(); allerSalon(); abonner(); viderAttente(); ecouterAppels(); ecoutes(); bulle();
+    dessinerListe(); if (!S.cur) chatVide(); allerSalon(); abonner(); viderAttente().then(viderFichiers, () => { }); ecouterAppels(); ecoutes(); bulle();
     chargerPlus().catch(() => { }); chargerVie().then(majBandeau, () => { }); if (!S.vieMinute) S.vieMinute = setInterval(majBandeau, 60000);   /* v1071 */
     majReseau();
   }
@@ -296,11 +299,12 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const q = await sb.rpc("msg_bloquer", { p_autre: u, p_oui: oui }); if (q.error) return bad(oui ? "Non bloqué" : "Non débloqué", q.error);
     oui ? S.bloq.add(u) : S.bloq.delete(u); ouvrirSalon(s);
   }
+  const SIGNAL_NUM = 9000000000000000, SIGNAL_LIEN = "00000000-0000-0000-0000-000000000361";   /* SQL 361 : même chemin que les messages, sans confusion possible */
   function signaler(m) {
     const B = document.getElementById("msgBar"), i = h("input", { id: "msgMotif", maxlength: "500", placeholder: "Pourquoi ? (facultatif)", "aria-label": "Motif du signalement", style: "flex:1 1 100%;min-height:44px;padding:.4rem .8rem;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);color:var(--ink);font:inherit" });
     B.hidden = false; B.style.flexWrap = "wrap";
     B.replaceChildren(h("b", { style: "flex:1 1 100%" }, "🚩 Signaler ce message"), h("span", { style: "flex:1 1 100%;white-space:normal" }, "Seul ce message est transmis au Père Préfet, avec votre nom. La personne signalée n’en est pas prévenue."), i,
-      h("button", { type: "button", class: "btn btn-sm", id: "msgSignalOk", onclick: async () => { const q = await sb.rpc("msg_signaler", { p_message: m.id, p_motif: i.value }); if (q.error) return bad("Signalement non envoyé", q.error); annuler(); try { toast("🚩 Message signalé", "Merci. Il est transmis."); } catch { } } }, "Envoyer le signalement"),
+      h("button", { type: "button", class: "btn btn-sm", id: "msgSignalOk", onclick: async () => { const q = await sb.rpc("msg_signaler", { p_message: m.id, p_motif: i.value }); if (q.error) return bad("Signalement non envoyé", q.error); if (q.data) annoncer({ id: SIGNAL_NUM + Number(q.data) }); annuler(); try { toast("🚩 Message signalé", "Merci. Il est transmis."); } catch { } } }, "Envoyer le signalement"),
       h("button", { type: "button", class: "btn btn-sm", onclick: annuler }, "Annuler"));
   }
   /* v1122 : toucher ailleurs ferme le menu ⋮ ou le panneau d’un message ; ce toucher-là ne fait rien d’autre */
@@ -392,7 +396,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   }
   function ecoutes() {
     if (S.ecoute) return; S.ecoute = 1;
-    addEventListener("online", () => { if (S.horsLigne) { S.horsLigne = 0; rendre(); return; } viderAttente(); majReseau(); rattraper(); });
+    addEventListener("online", () => { if (S.horsLigne) { S.horsLigne = 0; rendre(); return; } viderAttente().then(viderFichiers, () => { }); majReseau(); rattraper(); });
     let cacheLe = 0;
     document.addEventListener("visibilitychange", () => {   /* v1114 : écran rallumé : on marque lu ce qui est affiché, et on rattrape après une vraie absence */
       if (document.hidden) { cacheLe = Date.now(); return; }
@@ -421,6 +425,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   function allerSalon(id) {
     if (id) window.GSTF_SALON = id;
     const v = window.GSTF_SALON; if (!v || !document.getElementById("msgChat")) return false;
+    if (String(v) === SIGNAL_LIEN) { window.GSTF_SALON = null; if (S.juge) panneauSignalements(); return true; }
     const s = S.salons.find(x => String(x.id) === String(v)); if (!s) return false;
     window.GSTF_SALON = null; if (!S.cur || S.cur.id !== s.id) ouvrirSalon(s); return true;
   }
@@ -431,7 +436,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     dessinerListe(); chatVide(); if (!vite) { ecoutes(); majReseau(); }
     return true;
   }
-  try { if (typeof sb !== "undefined" && sb) sb.auth.onAuthStateChange(e => { if (e === "SIGNED_OUT") try { localStorage.removeItem(CACHE); localStorage.removeItem("gstf-msg-photos"); } catch { } }); } catch { }
+  try { if (typeof sb !== "undefined" && sb) sb.auth.onAuthStateChange(e => { if (e === "SIGNED_OUT") try { localStorage.removeItem(CACHE); localStorage.removeItem("gstf-msg-photos"); S.fich = []; if (window.indexedDB) indexedDB.deleteDatabase("gstf-msg-fichiers"); } catch { } }); } catch { }
 
   /* Annuaire (msg_annuaire : tous les comptes reconnus), statuts (msg_profils), non lus et dernier message (msg_non_lus). */
   async function charger() {
@@ -669,6 +674,11 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     if (vers) await allerAuMessage(vers);
   }
   /* v1066 : réactions et votes des messages affichés ; « vu » de l’autre personne (discussions privées) */
+  function luPar(m, moi) {
+    if (!moi || m.supprime || !m.id || !S.cur || S.cur.kind === "prive" || !S.lus || S.lusDe !== S.cur.id) return null;
+    const n = nbLus(m);
+    return h("button", { type: "button", class: "msg-lupar", "aria-label": "Lu par " + n + " sur " + S.lus.total + " : voir les noms", onclick: ev => { ev.stopPropagation(); lecteurs(m); } }, n >= S.lus.total ? "✓ Lu par tous" : "Lu par " + n + " sur " + S.lus.total);
+  }
   async function chargerExtras() {
     const ids = S.msgs.map(m => m.id), sond = S.msgs.filter(m => m.sondage).map(m => m.id), s = S.cur;
     if (!ids.length || !s) { S.reac = {}; S.votes = {}; S.vu = null; return; }
@@ -677,12 +687,26 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       Promise.all(Array.from({ length: Math.ceil(ids.length / 200) }, (_, i) => sb.from("msg_reactions").select("message_id,user_id,emoji").in("message_id", ids.slice(i * 200, i * 200 + 200)).then(x => x, () => ({ data: [] })))).then(l => ({ data: l.flatMap(x => (x && x.data) || []) })),
       sond.length ? sb.from("msg_votes").select("message_id,user_id,choix").in("message_id", sond).then(x => x, () => ({ data: [] })) : Promise.resolve({ data: [] }),
       s.kind === "prive" ? sb.rpc("msg_vu", { p_salon: s.id }).then(x => x, () => ({ data: null })) : Promise.resolve({ data: null })]);
+    if (s.kind !== "prive") await chargerLus(s);
     if (S.cur !== s) return;
     S.reac = {}; ((r && r.data) || []).forEach(x => (S.reac[x.message_id] = S.reac[x.message_id] || []).push(x));
     S.votes = {}; ((v && v.data) || []).forEach(x => (S.votes[x.message_id] = S.votes[x.message_id] || []).push(x));
     S.vu = (u && !u.error && u.data) || null;
   }
   let extrasT = 0;
+  /* « Lu par » : l’heure de lecture de chacun, sans les noms ; les noms viennent en touchant */
+  async function chargerLus(s) {
+    if (S.lusDe !== s.id) { S.lusDe = s.id; S.lus = null; }
+    if (!S.msgs.some(m => m.user_id === S.moi && !m.supprime)) return;
+    const r = await sb.rpc("msg_lus_compte", { p_salon: s.id }).then(x => x, () => null), l = r && !r.error && Array.isArray(r.data) && r.data[0];
+    if (l && l.total && S.lusDe === s.id) S.lus = { total: l.total, l: (l.lus || []).map(t => +new Date(t)) };
+  }
+  const nbLus = m => S.lus && S.lusDe === m.salon_id ? S.lus.l.filter(t => t >= +new Date(m.cree_le)).length : 0;
+  setInterval(() => {
+    const s = S.cur; if (!s || s.kind === "prive" || !S.lus || !sousLesYeux() || navigator.onLine === false) return;
+    const m = S.msgs.filter(x => x.user_id === S.moi && !x.supprime).pop(); if (!m || nbLus(m) >= S.lus.total) return;
+    const a = JSON.stringify(S.lus); chargerLus(s).then(() => { if (S.cur === s && JSON.stringify(S.lus) !== a) dessinerFlux(false); });
+  }, 60000);
   function rafraichirExtras() { clearTimeout(extrasT); extrasT = setTimeout(async () => { if (!S.cur) return; await chargerExtras(); dessinerFlux(false); }, 300); }
   const peutEpingler = s => !!s && (s.kind === "prive" || (s.kind === "groupe" && s.cree_par === S.moi) || (s.kind === "salon" && S.admin));
   const modifiable = m => m.user_id === S.moi && !m.supprime && !!m.texte && Date.now() - new Date(m.cree_le).getTime() < MODIF_MIN * 6e4;
@@ -807,13 +831,16 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
         kids.push(h("div", { class: "msg-reac" }, Object.keys(n).map(e => h("button", { type: "button", class: e === mien ? "moi" : "", title: "Voir qui a réagi", "aria-label": e + " " + n[e] + " : voir qui a réagi", onclick: ev => { ev.stopPropagation(); quiReagit(m); } }, e + " " + n[e]))));
       }
       const vu = moi && S.cur.kind === "prive" && !m.supprime ? (S.vu && new Date(S.vu) >= new Date(m.cree_le) ? " ✓✓ Vu" : " ✓") : moi && !m.supprime ? " ✓" : "";
-      kids.push(h("div", { class: "h" }, (S.imp.has(m.id) ? "⭐ " : "") + (m.modifie_le && !m.supprime ? "modifié · " : "") + hm(m.cree_le) + vu));
+      kids.push(h("div", { class: "h" }, (S.imp.has(m.id) ? "⭐ " : "") + (m.modifie_le && !m.supprime ? "modifié · " : "") + hm(m.cree_le) + vu, luPar(m, moi)));
       if (!m.supprime && m.id && ((moi && m.urgent) || (S.admin && (m.urgent || S.cur.cle === "annonces"))))
         kids.push(h("button", { type: "button", class: "msg-lus", onclick: ev => { ev.stopPropagation(); lecteurs(m); } }, "👁 Qui a lu ?"));
       poser("m" + m.id, h("div", { "data-id": m.id, class: "msg-b" + (moi ? " moi" : "") + (m.urgent && !m.supprime ? " urg" : ""), onclick: () => choisir(m), oncontextmenu: ev => { ev.preventDefault(); choisir(m); } }, kids));   /* v1090 : appui long = menu de GSTF */
     });
     (S.envois || []).filter(x => S.cur && x.salon === S.cur.id).forEach((x, i) =>
       poser("e" + i, h("div", { class: "msg-b moi attente" }, /^image/.test(x.type) ? h("img", { src: x.url, alt: "", class: "vign" }) : h("div", { class: "tx" }, x.voix ? "🎤 Message vocal" : "📎 " + x.nom), h("div", { class: "h" }, "🕓 envoi…"))));
+    S.fich.filter(x => S.cur && x.salon === S.cur.id && !S.msgs.some(m => m.cle === x.cle)).forEach(x =>
+      poser("f" + x.cle, h("div", { class: "msg-b moi attente" }, /^image/.test(x.type) ? h("img", { src: x.url, alt: "", class: "vign" }) : x.voix ? h("audio", { controls: true, src: x.url, preload: "none" }) : h("div", { class: "tx" }, "📎 " + x.nom), x.texte ? h("div", { class: "tx" }, x.texte) : null,
+        h("div", { class: "h" }, "⏳ en attente du réseau ", h("button", { type: "button", class: "msg-lupar", onclick: () => { if (confirm("Ne pas envoyer ce fichier ?")) oublierFichier(x.cle); } }, "Annuler")))));
     attente().filter(x => S.cur && x.salon_id === S.cur.id && !S.msgs.some(m => m.cle && m.cle === x.cle)).forEach(x =>
       poser("a" + x.cle, h("div", { class: "msg-b moi attente" + (x.urgent ? " urg" : "") }, h("div", { class: "tx" }, x.texte), h("div", { class: "h" }, navigator.onLine === false || S.essaisEnvoi ? "⏳ en attente du réseau" : hm(new Date(x.t || Date.now()).toISOString()) + " 🕓"))));
     accorder(F, suite);
@@ -860,6 +887,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       h("button", { type: "button", class: "btn btn-sm", onclick: () => transferer(m) }, "Transférer"),
       peutEpingler(S.cur) ? h("button", { type: "button", class: "btn btn-sm", onclick: () => epingler(m) }, "Épingler") : null,
       m.texte ? h("button", { type: "button", class: "btn btn-sm", onclick: () => { try { navigator.clipboard.writeText(m.texte); toast("Message copié", ""); } catch { } annuler(); } }, "Copier") : null,
+      m.id && m.user_id === S.moi && S.lus && S.cur && S.cur.kind !== "prive" ? h("button", { type: "button", class: "btn btn-sm", onclick: () => lecteurs(m) }, "👁 Qui a lu ?") : null,
       S.plus && m.id ? h("button", { type: "button", class: "btn btn-sm", onclick: () => important(m) }, S.imp.has(m.id) ? "Retirer des importants" : "⭐ Important") : null,
       S.plus && m.id && m.user_id !== S.moi ? h("button", { type: "button", class: "btn btn-sm", onclick: () => signaler(m) }, "🚩 Signaler") : null,
       h("button", { type: "button", class: "btn btn-sm rouge", onclick: () => cacherPourMoi(m) }, "Supprimer pour moi"),
@@ -1003,11 +1031,11 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       Object.assign(m, { texte: n.texte, modifie_le: n.modifie_le }); S.edit = null; t.value = ""; annuler(); dessinerFlux(false); return true;
     }
     const rep = ou ? ou.rep : S.rep, urg = ou ? ou.urg : S.urg;
-    const ligne = Object.assign({ cle: nouvelleCle(), salon_id: ou ? ou.salon : S.cur.id, texte: texte.slice(0, 2000) }, rep ? { repond_a: rep.id } : {}, extra ? { fichier: extra } : {}, urg ? { urgent: true } : {});
+    const ligne = Object.assign({ cle: (ou && ou.cle) || nouvelleCle(), salon_id: ou ? ou.salon : S.cur.id, texte: texte.slice(0, 2000) }, rep ? { repond_a: rep.id } : {}, extra ? { fichier: extra } : {}, urg ? { urgent: true } : {});
     if (!extra) { mettreEnAttente(ligne); if (t) t.value = ""; annuler(); finUrgent(); dessinerFlux(true); viderAttente(); return true; }
     const r = await inserer(ligne);
-    if (r.error) { bad("Message non envoyé", r.error); return false; }
-    if (r.data) { ajouter(r.data); annoncer(r.data); } return true;
+    if (r.error) { if (ou && ou.cle && coupure(r.error)) return "coupure"; bad("Message non envoyé", r.error); return false; }
+    if (r.data) { ajouter(r.data); annoncer(r.data); } else if (ou && ou.cle) rattraper(); return true;
   }
   /* v1065 : prévenir les destinataires (notification sur leur téléphone) ; sans réponse, rien ne bloque */
   function annoncer(m) {
@@ -1155,9 +1183,10 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const corps = ("GSTF" + (m.urgent ? " URGENT" : "") + " : " + (m.texte || "message important") + " (ouvrez la messagerie du site)").slice(0, 300);
     remplir(B,
       h("div", { style: "flex-basis:100%" }, h("b", {}, "👁 Lu par " + lu.length + " sur " + l.length), pas.length ? " · pas encore lu : " + pas.length : " · tout le monde a lu"),
+      pas.length && !m.urgent ? h("b", { style: "flex-basis:100%" }, "⏳ N’ont pas encore lu (" + pas.length + ")") : null,
       pas.length ? h("div", { class: "msg-lect", id: "msgPasLu" }, pas.map(x => h("div", {}, "⏳ " + x.nom + " ",
-        x.telephone ? h("a", { href: "tel:" + telNet(x.telephone), class: "underline" }, "📞 " + x.telephone) : h("span", { class: "text-muted" }, "(pas de téléphone enregistré)")))) : null,
-      lu.length ? h("details", { class: "msg-lect" }, h("summary", {}, "✓ Ont lu (" + lu.length + ")"), lu.map(x => h("div", {}, "✓ " + x.nom))) : null,
+        x.telephone ? h("a", { href: "tel:" + telNet(x.telephone), class: "underline" }, "📞 " + x.telephone) : m.urgent || (S.cur && S.cur.cle === "annonces") ? h("span", { class: "text-muted" }, "(pas de téléphone enregistré)") : null))) : null,
+      lu.length ? h("details", { class: "msg-lect", open: !m.urgent }, h("summary", {}, "✓ Ont lu (" + lu.length + ")"), lu.map(x => h("div", {}, "✓ " + x.nom))) : null,
       tels.length ? h("a", { class: "btn btn-sm", id: "msgSms", href: "sms:" + tels.join(",") + "?body=" + encodeURIComponent(corps), title: "Ouvre les SMS de votre téléphone, message et numéros déjà écrits ; le coût est celui de votre forfait" }, "✉ SMS à ceux qui n’ont pas lu (" + tels.length + ")") : null,
       h("button", { type: "button", class: "btn btn-sm", onclick: annuler, "aria-label": "Fermer" }, "✕"));
   }
@@ -1231,21 +1260,63 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   /* v1104 : la photo se voit tout de suite (🕓) ; elle reste dans la discussion où on l’a choisie, même si on en ouvre une autre */
   async function envoyerFichier(f, voixFlag) {
     if (!S.cur) return;
-    if (navigator.onLine !== false && TYPES.includes(String(f.type || "").split(";")[0])) {
-      const t = document.getElementById("msgTxt"), ou = { salon: S.cur.id, texte: t ? t.value.trim() : "", rep: S.rep, urg: S.urg };
+    if (TYPES.includes(String(f.type || "").split(";")[0])) {
+      const t = document.getElementById("msgTxt"), ou = { cle: nouvelleCle(), salon: S.cur.id, texte: t ? t.value.trim() : "", rep: S.rep, urg: S.urg };
       const e = { salon: ou.salon, nom: f.name || "fichier", type: f.type || "", voix: !!voixFlag, url: URL.createObjectURL(f) };
       if (t) t.value = ""; annuler(); finUrgent();
       (S.envois = S.envois || []).push(e); dessinerFlux(true);
       let ok = false;
-      try { ok = await envoyerFichier2(f, voixFlag, ou); } catch (x) { bad("Fichier non envoyé", x); }
+      try { ok = await envoyerFichier2(f, voixFlag, ou); } catch (x) { if (coupure(x)) ok = "coupure"; else bad("Fichier non envoyé", x); }
+      if (ok === "coupure") ok = await garderFichier(f, voixFlag, ou);
       S.envois = S.envois.filter(x => x !== e); if (S.cur) dessinerFlux(false); setTimeout(() => URL.revokeObjectURL(e.url), 2000);
       if (!ok && ou.texte) { const z = document.getElementById("msgTxt"); if (z && S.cur && S.cur.id === ou.salon && !z.value.trim()) z.value = ou.texte; }
       return;
     }
     return envoyerFichier2(f, voixFlag, { salon: S.cur.id, texte: "", rep: null, urg: false });
   }
+  /* v1123 : fichiers en attente du réseau, gardés dans le téléphone (IndexedDB) et renvoyés avec la même clé : jamais en double.
+     Jamais sur un appareil prêté ; tout est effacé à la déconnexion ou après 7 jours. */
+  const FBASE = "gstf-msg-fichiers", FMAX = 12, FPOIDS = 60 * 1024 * 1024;
+  const fbase = (mode, f) => new Promise((ok, ko) => {
+    const r = indexedDB.open(FBASE, 1); r.onupgradeneeded = () => r.result.createObjectStore("f", { keyPath: "cle" }); r.onerror = () => ko(r.error);
+    r.onsuccess = () => { const d = r.result, t = d.transaction("f", mode), q = f(t.objectStore("f")); t.oncomplete = () => { d.close(); ok(q && q.result); }; t.onerror = t.onabort = () => { d.close(); ko(t.error); }; };
+  });
+  async function garderFichier(f, voixFlag, ou) {
+    const x = { cle: ou.cle, u: S.moi, salon: ou.salon, blob: f, nom: f.name || "fichier", type: f.type || "", voix: !!voixFlag, texte: ou.texte || "", rep: ou.rep ? { id: ou.rep.id } : null, urg: !!ou.urg, t: Date.now() };
+    if (prete()) return bad("Pas de réseau", "Sur un appareil prêté, GSTF ne garde aucun fichier. Réessayez avec du réseau.");
+    if (S.fich.length >= FMAX || S.fich.reduce((n, y) => n + y.blob.size, f.size) > FPOIDS) return bad("Trop de fichiers en attente", "Attendez le réseau avant d’en ajouter d’autres.");
+    try { await fbase("readwrite", b => b.put(x)); } catch { return bad("Fichier non gardé", "Ce téléphone n’a plus de place, ou refuse de garder les fichiers. Réessayez avec du réseau."); }
+    S.fich.push(Object.assign(x, { url: URL.createObjectURL(f) })); if (S.cur) dessinerFlux(true);
+    try { toast("⏳ Gardé sur ce téléphone", "Il partira tout seul au retour du réseau, quand GSTF est ouvert."); } catch { }
+    clearTimeout(S.tFich); S.tFich = setTimeout(viderFichiers, 15000); return true;
+  }
+  async function oublierFichier(cle) {
+    const x = S.fich.find(y => y.cle === cle); S.fich = S.fich.filter(y => y !== x); if (x) setTimeout(() => URL.revokeObjectURL(x.url), 2000);
+    try { await fbase("readwrite", b => b.delete(cle)); } catch { } if (S.cur) dessinerFlux(false);
+  }
+  async function chargerFichiers() {
+    if (S.fichLus || !window.indexedDB || prete()) return; S.fichLus = 1;
+    try {
+      const l = (await fbase("readonly", b => b.getAll())) || [], vieux = l.filter(x => Date.now() - x.t > 6048e5);
+      vieux.forEach(x => fbase("readwrite", b => b.delete(x.cle)).catch(() => { }));
+      S.fich = S.fich.concat(l.filter(x => x.u === S.moi && !vieux.includes(x) && !S.fich.some(y => y.cle === x.cle)).map(x => Object.assign(x, { url: URL.createObjectURL(x.blob) })));
+    } catch { }
+  }
+  async function viderFichiers() {
+    clearTimeout(S.tFich); await chargerFichiers();
+    if (S.vidageF || !S.fich.length || navigator.onLine === false) return;
+    S.vidageF = 1; let coupe = false;
+    try {
+      for (let x; (x = S.fich.find(y => y.u === S.moi));) {
+        let r; try { r = await envoyerFichier2(new File([x.blob], x.nom, { type: x.type }), x.voix, { cle: x.cle, salon: x.salon, texte: x.texte, rep: x.rep, urg: x.urg }); } catch (e) { r = coupure(e) ? "coupure" : false; if (!r) bad("Fichier non envoyé", e); }
+        if (r === "coupure") { coupe = true; break; }
+        await oublierFichier(x.cle);
+      }
+    } finally { S.vidageF = 0; }
+    if (coupe) S.tFich = setTimeout(viderFichiers, 30000);
+  }
   async function envoyerFichier2(f, voixFlag, ou) {
-    if (navigator.onLine === false) return bad("Pas de réseau", "Les fichiers partent seulement avec une connexion. Les messages écrits, eux, attendent le réseau.");
+    if (navigator.onLine === false) return "coupure";
     let type = String(f.type || "").split(";")[0], nom = voixFlag ? "Message vocal" : String(f.name || "fichier").slice(0, 80), vign = null;
     if (!TYPES.includes(type)) return bad("Fichier refusé", "Types admis : photos, PDF, Word, sons.");
     const f0 = f;
@@ -1256,12 +1327,14 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const base = ou.salon + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
     const ext = type === "image/jpeg" ? "jpg" : type === "image/webp" ? "webp" : (String(f.name || "").split(".").pop() || type.split("/")[1] || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 5).toLowerCase();
     let chemin = base + "." + ext; const cv = vign ? base + "-v.jpg" : null;
-    let up = await sb.storage.from("messagerie").upload(chemin, f, { contentType: type });
+    let up = await auPlus(sb.storage.from("messagerie").upload(chemin, f, { contentType: type }), 180000);
     /* v1098 : si l’espace des fichiers refuse le WebP, la photo repart aussitôt en JPEG */
     if (up.error && type === "image/webp" && f0) { try { const j = await reduire(f0, moiEco() ? 1280 : PHOTO_PX, moiEco() ? .72 : .8); if (j) { f = j; type = "image/jpeg"; chemin = base + ".jpg"; nom = nom.replace(/\.webp$/i, ".jpg"); up = await sb.storage.from("messagerie").upload(chemin, f, { contentType: type }); } } catch {} }
+    if (up.error && coupure(up.error)) return "coupure";
     if (up.error) return bad("Fichier non envoyé", /quota|row-level|policy/i.test(String(up.error.message || "")) ? "L’espace des fichiers de la messagerie est plein pour le moment : les messages écrits continuent." : up.error);
     if (cv) { const v = await sb.storage.from("messagerie").upload(cv, vign, { contentType: "image/jpeg" }); if (v.error) vign = null; }
     const ok = await poster(Object.assign({ chemin, nom, type, taille: f.size }, vign ? { vignette: cv } : {}), ou);
+    if (ok === "coupure") return ok;   /* le message est peut-être arrivé : on ne retire pas son fichier ; le ménage de la nuit enlève ce qui reste sans message */
     if (!ok) { try { await sb.storage.from("messagerie").remove([chemin].concat(vign ? [cv] : [])); } catch { } }
     return ok;
   }
