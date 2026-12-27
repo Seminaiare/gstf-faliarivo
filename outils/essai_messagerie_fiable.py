@@ -273,6 +273,20 @@ with sync_playwright() as p:
           const c = (title, body) => g({ tag: 'msg-x', title, body }); return [await c('# Général', 'A : bonjour'), await c('# Général', 'A a cité @Moi R. : viens'), await c('# Général', 'A a cité @Autre : viens'), await c('👥 Chorale', 'A : bonjour'), await c('Père X', 'bonjour')]; }""", f)
         verifier(r == [True, False, True, False, False], f"12. son des notifications de salon : {r}")
     essai("12", prevenir)
+    # v1127 : sur téléphone, la liste occupe l'écran ; un geste vers le bas ne remonte au site (« tirer pour actualiser ») que si la liste est tout en haut
+    def plein(pg):
+        avant = pg.viewport_size; pg.set_viewport_size({"width": 360, "height": 500})
+        pg.evaluate("window.__t = 0; addEventListener('touchstart', () => __t++)")
+        geste = "s => { __t = 0; const e = document.querySelector(s); e.dispatchEvent(new Event('touchstart', { bubbles: true })); return __t; }"
+        if pg.query_selector(".msg-wrap.ouvert"):
+            verifier(pg.evaluate(geste, "#msgChat") == 0, "14. geste dans une discussion : le site s'actualiserait"); pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
+        r = pg.evaluate("(() => { const b = document.querySelector('#msgWrap').getBoundingClientRect(); return [getComputedStyle(document.querySelector('#msgWrap')).position, b.left, b.top, b.width] })()")
+        verifier(r == ["fixed", 0, 0, 360], f"14. la liste n'occupe pas l'écran du téléphone : {r}")
+        verifier(pg.evaluate(geste, "#msgList") == 1, "14. liste en haut : on ne peut plus actualiser")
+        pg.evaluate("document.querySelector('#msgList').append(Object.assign(document.createElement('div'), { style: 'flex:none;height:2000px' })); document.querySelector('#msgList').scrollTop = 200")
+        verifier(pg.evaluate(geste, "#msgList") == 0, "14. liste descendue : le site s'actualiserait")
+        if avant: pg.set_viewport_size(avant)
+    essai("14", plein)
     # v1125 : liste des appels
     def appels(pg):
         pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
