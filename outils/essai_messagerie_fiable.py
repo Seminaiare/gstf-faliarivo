@@ -252,6 +252,27 @@ with sync_playwright() as p:
         pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(500); verifier(pg.evaluate(attend) == 0, "11. fichier envoyé encore marqué en attente")
         pg.evaluate("__up.length = 0; dispatchEvent(new Event('online'))"); pg.wait_for_timeout(1500); verifier(pg.evaluate("__up.length") == 0, "11. fichier envoyé deux fois")
     essai("11", fichiers)
+    # v1124 : bandeau des notifications, signalements à part, salon suivi
+    def prevenir(pg):
+        pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
+        pg.evaluate("""() => { window.__push = 'inactif'; window.etatPush = async () => window.__push; window.activerNotifications = async () => { window.__push = 'actif'; }; __appels.length = 0;
+          state.profil = { type: "enseignant", role: "prefet", roles: ["prefet"], nom: "P" }; const r0 = sb.rpc; sb.rpc = async (n, a) => n === "msg_signalements_liste" ? { data: [{ id: 1, traite_le: null, cree_le: "2026-12-26T10:00:00Z", texte: "x" }], error: null } : r0(n, a);
+          document.body.insertAdjacentHTML('beforeend','<nav id=barreBas><button data-bb=messagerie>Messagerie</button></nav>'); }""")
+        pg.evaluate("MESSAGERIE.ouvrir()"); pg.wait_for_timeout(2300)
+        verifier(pg.is_visible("#msgActiver"), "12. bandeau absent alors que les notifications sont inactives")
+        verifier(pg.is_visible("#msgSignalBandeau") and not pg.is_visible("#barreBas .bb-n"), "12. un signalement est encore compté comme un message")
+        if CAPTURES: pg.screenshot(path=CAPTURES + "/11-prevenir.png")
+        pg.evaluate("window.__push = 'refuse'; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(600); verifier("bloquées" in pg.inner_text("#msgPrevenir") and not pg.is_visible("#msgActiver"), "12. notifications bloquées : mauvais conseil")
+        pg.click("#msgPrevenir button:has-text('Plus tard')"); pg.wait_for_timeout(150); verifier(pg.locator("#msgPrevenir").count() == 0, "12. « Plus tard » ne ferme pas le bandeau")
+        pg.evaluate("localStorage.removeItem('gstf-notif-plustard'); window.__push = 'inactif'; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(600); pg.click("#msgActiver"); pg.wait_for_timeout(600); verifier(pg.locator("#msgPrevenir").count() == 0, "12. le bandeau reste après l'activation")
+        pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(400); pg.click("#msgMenuD summary"); pg.click("#msgMenuD button:has-text('Me prévenir')"); pg.wait_for_timeout(200)
+        verifier(pg.evaluate("__appels.some(x => x.t === 'msg_suivis' && x.op === 'insert')") and pg.locator("#msgMenuD button:has-text('Ne plus me prévenir')").count() == 1, "12. suivre un salon")
+        # la règle de sw.js : sans son, sauf si je suis cité
+        sw = open(os.path.join(R, "sw.js"), encoding="utf-8").read(); f = sw[sw.index("async function salonCalme"):sw.index("async function enOffice")]
+        r = pg.evaluate("""async f => { const caches = { open: async () => ({ match: async () => ({ json: async () => ({ nom: 'Moi R.' }) }) }) }; const g = eval('(' + f.trim() + ')');
+          const c = (title, body) => g({ tag: 'msg-x', title, body }); return [await c('# Général', 'A : bonjour'), await c('# Général', 'A a cité @Moi R. : viens'), await c('# Général', 'A a cité @Autre : viens'), await c('👥 Chorale', 'A : bonjour'), await c('Père X', 'bonjour')]; }""", f)
+        verifier(r == [True, False, True, False, False], f"12. son des notifications de salon : {r}")
+    essai("12", prevenir)
     # v1121 : appel vers quelqu'un qui n'est pas en ligne : le dire, et proposer un message
     def absent(pg):
         pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)

@@ -224,7 +224,7 @@ self.addEventListener('push', e => {
   /* v1071 : pendant un office (horaire gardé par la messagerie), la notification arrive sans son ni vibration, sauf 🚨 Urgent */
   e.waitUntil(enOffice().then(async off => {
     let sig = null; try { const deja = await self.registration.getNotifications(); sig = signalMessage(m, deja); if (sig) { m = Object.assign({}, m, sig); if (sig.fermer) deja.filter(n => n.tag === sig.fermer).forEach(n => n.close()); } } catch (_) { }
-    const calme = (off || await nuitCalme(m)) && !(m.urgent || /🚨|urgent/i.test(String(m.title || '') + ' ' + String(m.tag || '')));
+    const calme = (off || await nuitCalme(m) || await salonCalme(m)) && !(m.urgent || /🚨|urgent/i.test(String(m.title || '') + ' ' + String(m.tag || '')));
     /* v1076 : un appel (📞 / 🎥) reste affiché jusqu'à ce qu'on le touche, avec une longue vibration (environ 10 s) */
     const appel = !!m.appel || /^\s*(📞|🎥)/.test(String(m.title || '')) || /^appel/i.test(String(m.tag || ''));
     const vib = appel ? [800, 400, 800, 400, 800, 400, 800, 400, 800, 400, 800, 400, 800, 400] : sig && sig.manque ? [300, 150, 300, 150, 300] : [80, 40, 80];
@@ -243,6 +243,12 @@ async function nuitCalme(m) {
   if (/annonce/i.test(String(m.title || ''))) return false;
   try { const r = await (await caches.open('gstf-vie')).match('/__annonces.json'); if (r && (await r.json()).includes(t[1])) return false; } catch (_) { }
   return true;
+}
+/* v1124 : un salon suivi (« Me prévenir (sans son) ») s'affiche sans son ; il sonne seulement si l'on m'y cite avec @ */
+async function salonCalme(m) {
+  if (!/^msg-/.test(String(m.tag || '')) || !/^# /.test(String(m.title || ''))) return false;
+  const t = String(m.body || ''); if (!/ a cité @/.test(t)) return !/ vous a cité : /.test(t);
+  try { const r = await (await caches.open('gstf-vie')).match('/__moi.json'), nom = r && (await r.json()).nom; return !!nom && !t.includes('@' + nom) && t.length < 155; } catch (_) { return false; }
 }
 async function enOffice() {
   try {
