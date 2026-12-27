@@ -313,6 +313,27 @@ with sync_playwright() as p:
         c = "[...document.querySelectorAll('#msgList .msg-av')].map(x=>x.style.background).join()"; a = pg.evaluate(c); pg.evaluate("MESSAGERIE.ouvrir()"); pg.wait_for_timeout(400); verifier(pg.evaluate(c) == a, "16. les couleurs changent d'une fois à l'autre")
         pg.click("#msgMenu summary"); verifier(bool(pg.query_selector("#msgMenu .notif-zone")), "16. réglage des notifications absent de ⋮")
     essai("16", allure)
+    # v1131 : animation du haut selon la saison (dates vérifiées), 20 secondes, au choix dans ⋮
+    def decor(pg):
+        if pg.query_selector(".msg-wrap.ouvert"): pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
+        for jour, attendu in {"2026-11-28": "petales", "2026-11-29": "neige", "2026-12-25": "neige", "2027-01-10": "neige", "2027-01-11": "pluie", "2027-02-09": "pluie", "2027-02-10": "", "2027-03-27": "", "2027-03-30": "pluie",
+                              "2027-04-01": "", "2027-07-15": "", "2027-10-01": "petales", "2027-11-27": "petales", "2027-11-28": "neige", "2028-01-09": "neige", "2028-01-10": "pluie", "2028-03-01": "", "2029-01-08": "neige", "2029-01-09": "pluie"}.items():
+            r = pg.evaluate("j => MESSAGERIE.saison(Date.parse(j + 'T09:00:00Z'))", jour); verifier(r == attendu, f"17. saison du {jour} : « {r} » au lieu de « {attendu} »")
+        pg.evaluate("window.__vrai = Date.now; const de = Date.parse('2026-12-28T09:00:00Z') - Date.now(); Date.now = () => __vrai() + de; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(400)
+        verifier(pg.locator(".msg-ciel.neige i").count() == 24, "17. pas de neige au temps de Noël")
+        verifier(pg.evaluate("getComputedStyle(document.querySelector('.msg-ciel')).pointerEvents") == "none", "17. la neige empêche de toucher les boutons")
+        choisir = lambda k: (pg.click("#msgMenu summary"), pg.click("#msgCiel"), pg.wait_for_timeout(200), pg.click(f"[data-ciel='{k}']"), pg.wait_for_timeout(500))
+        choisir("0"); verifier(pg.locator(".msg-ciel").count() == 0 and not pg.query_selector(".msg-wrap.ouvert"), "17. « Aucune » n'enlève pas l'animation")
+        pg.evaluate("MESSAGERIE.ouvrir()"); pg.wait_for_timeout(300); verifier(pg.locator(".msg-ciel").count() == 0, "17. le choix n'est pas retenu")
+        choisir("petales"); verifier(pg.locator(".msg-ciel.petales i").count() == 16, "17. pétales choisis, non affichés")
+        pg.evaluate("window.__noel = Date.now; const c = Date.parse('2027-02-20T09:00:00Z') - Date.now(); Date.now = () => __noel() + c; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(300)
+        verifier(pg.locator(".msg-ciel.petales").count() == 1, "17. un choix fait à la main doit rester pendant le Carême")
+        choisir("saison"); verifier(pg.locator(".msg-ciel").count() == 0, "17. « Selon la saison » : rien pendant le Carême")
+        choisir("pluie"); verifier(pg.locator(".msg-ciel.pluie i").count() == 24, "17. pluie choisie, non affichée")
+        pg.evaluate("const v = Date.now; Date.now = () => v() + 30000; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(300); verifier(pg.locator(".msg-ciel").count() == 0, "17. l'animation ne s'arrête pas après 20 secondes")
+        pg.emulate_media(reduced_motion="reduce"); pg.evaluate("const w = Date.now; Date.now = () => w() + 7e5; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(300); verifier(pg.locator(".msg-ciel").count() == 0, "17. animation malgré « réduire les animations »")
+        pg.emulate_media(reduced_motion="no-preference")
+    essai("17", decor)
     # v1125 : liste des appels
     def appels(pg):
         pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)

@@ -224,6 +224,9 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
 @media (max-width:760px){.msg-chl:not(.vu){display:none}.msg-haut{height:calc(192px + env(safe-area-inset-top))}.msg-wrap:not(.ouvert) .msg-haut .msg-tete{height:calc(60px + env(safe-area-inset-top));padding-top:calc(.3rem + env(safe-area-inset-top));margin:0;background:#0e204e;border:0}}
 @media (min-width:761px){#msgLoupe{display:none}}
 @media (max-height:560px){.msg-haut{height:140px;top:-80px}}
+.msg-ciel{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity 1.800s}.msg-ciel.fin{opacity:0}.msg-ciel i{position:absolute;top:0;animation:msgneige 9s linear infinite}
+.msg-ciel.neige i{width:var(--t);height:var(--t);border-radius:50%;background:#fff}.msg-ciel.petales i{width:calc(var(--t) + 5px);height:calc(var(--t) + 1px);border-radius:70% 20%;background:#c9a8ef;animation-name:msgpetale}.msg-ciel.pluie i{width:1.500px;height:15px;border-radius:2px;background:#dceaffbf;animation-name:msgpluie}
+@keyframes msgneige{from{transform:translate(0,-20px)}50%{transform:translate(12px,115px)}to{transform:translate(-4px,250px)}}@keyframes msgpetale{from{transform:translate(0,-20px)}50%{transform:translate(22px,115px) rotate(200deg)}to{transform:translate(4px,250px) rotate(420deg)}}@keyframes msgpluie{from{transform:translate(18px,-20px) rotate(8deg)}to{transform:translate(-16px,250px) rotate(8deg)}}
 /* v1130 : au doigt, la dernière ligne touchée ne reste pas colorée */
 @media (hover:none){.msg-it:hover:not(.on):not(.ann){background:none}.msg-it:active:not(.ann){background:var(--accent-soft)}}
 `));
@@ -557,9 +560,45 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     return (soir >= 18 || soir < 4 ? "Bonsoir" : "Bonjour") + (qui ? ", " + qui : "") + ".";
   }
   const nouveaux = () => S.salons.reduce((t, s) => t + (S.sourdine.has(s.id) || (S.rang[s.id] || {}).archive ? 0 : nonLus(s)), 0);
+  /* v1131 : une petite animation dans la photo du haut seulement, au choix de chacun (⋮ › « ✨ Animation du haut ») ; sans choix, selon la saison : neige (Avent et temps de Noël), pluie (jusqu’à fin mars),
+     pétales de jacaranda (octobre et novembre) ; jamais pendant le Carême. Rien à télécharger. Elle dure 20 secondes, au plus une fois toutes les 10 minutes.
+     Jamais si le téléphone demande moins d’animations ou économise les données. */
+  function saison(t) {
+    const J = 864e5, n = new Date((t || Date.now()) + 108e5), a = n.getUTCFullYear(), x = Date.UTC(a, n.getUTCMonth(), n.getUTCDate());   // jour à Madagascar
+    const q = a % 19, b = Math.floor(a / 100), c = a % 100, d = (19 * q + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - c % 4) % 7, f = Math.floor((q + 11 * d + 22 * e) / 451), k = d + e - 7 * f + 114;
+    const paques = Date.UTC(a, Math.floor(k / 31) - 1, k % 31 + 1), dim = y => new Date(y).getUTCDay();
+    if (x >= paques - 46 * J && x < paques) return "";                                       // des Cendres au Samedi saint
+    const noel = Date.UTC(a, 11, 25), avent = noel - ((dim(noel) || 7) + 21) * J;            // quatrième dimanche avant Noël
+    const deux = Date.UTC(a, 0, 2), epi = deux + (7 - dim(deux)) % 7 * J, bapteme = epi + (new Date(epi).getUTCDate() > 6 ? 1 : 7) * J;   // Épiphanie : dimanche du 2 au 8
+    if (x >= avent || x <= bapteme) return "neige";
+    if (x < Date.UTC(a, 3, 1)) return "pluie";
+    return x >= Date.UTC(a, 9, 1) ? "petales" : "";
+  }
+  const CIEL = "gstf-msg-ciel", CIELS = [["", "🗓 Selon la saison", "Neige à Noël, pluie ensuite, pétales en octobre et novembre, rien pendant le Carême"], ["neige", "❄️ Neige", "Toute l’année"], ["pluie", "🌧 Pluie", "Toute l’année"], ["petales", "🌸 Pétales de jacaranda", "Toute l’année"], ["0", "🚫 Aucune", "La photo seule"]];
+  const cielChoisi = () => { try { const v = localStorage.getItem(CIEL) || ""; return CIELS.some(x => x[0] === v) ? v : ""; } catch { return ""; } };
+  const panneauCiel = () => panneauPlus("✨ Animation du haut", async c => {
+    c.replaceChildren(h("p", { class: "msg-vide" }, "Votre choix est gardé sur ce téléphone et ne change rien pour les autres. L’animation dure 20 secondes."),
+      ...CIELS.map(([k, t, d]) => h("button", { type: "button", class: "msg-it" + (k === cielChoisi() ? " on" : ""), "aria-pressed": String(k === cielChoisi()), "data-ciel": k || "saison", onclick: () => {
+        try { k ? localStorage.setItem(CIEL, k) : localStorage.removeItem(CIEL); } catch { }
+        S.cielDebut = 0; const L = document.getElementById("msgList"); if (L) L.scrollTop = 0; dessinerListe(); if (document.querySelector(".msg-retour") && getComputedStyle(document.querySelector("#msgChat .msg-retour")).display !== "none") retour(); else panneauCiel(); } },
+        h("div", { class: "msg-mi" }, h("b", {}, t + (k === cielChoisi() ? "  ✓" : "")), h("small", { style: "white-space:normal" }, d)))));
+  });
+  function ciel() {
+    const v = cielChoisi(), k = v === "0" ? "" : v || saison(); if (!k) return null;
+    try { if (matchMedia("(prefers-reduced-motion:reduce)").matches || (navigator.connection && navigator.connection.saveData)) return null; } catch { }
+    if (!S.cielDebut || Date.now() - S.cielDebut > 6e5) S.cielDebut = Date.now();
+    const passe = (Date.now() - S.cielDebut) / 1000; if (passe >= 20) return null;
+    const E = h("div", { class: "msg-ciel " + k, "aria-hidden": "true" });
+    for (let i = 0; i < (k === "petales" ? 16 : 24); i++) {
+      const z = (i * .618034) % 1, w = (i * .381966 + .13) % 1, d = k === "neige" ? 7 + 6 * w : k === "pluie" ? .8 + .5 * w : 5.5 + 3.500 * w;
+      E.append(h("i", { style: "left:" + (z * 98).toFixed(1) + "%;--t:" + (4 + i % 4) + "px;animation-duration:" + d.toFixed(2) + "s;animation-delay:-" + (passe + d * ((i * .7548777) % 1)).toFixed(2) + "s" }));
+    }
+    setTimeout(() => E.classList.add("fin"), (20 - passe) * 1000); setTimeout(() => E.remove(), (22 - passe) * 1000);
+    return E;
+  }
   function haut(...boutons) {
     const n = nouveaux();
-    return h("div", { class: "msg-haut" }, h("div", { class: "msg-tete" }, h("b", {}, "Serasera"), ...boutons),
+    return h("div", { class: "msg-haut" }, ciel(), h("div", { class: "msg-tete" }, h("b", {}, "Serasera"), ...boutons),
       h("div", { class: "msg-devise" }, h("i", {}, "« Vous êtes tous frères »"), h("span", {}, bonjour() + (S.horsLigne ? "" : n ? " " + (n > 99 ? "99+" : n) + (n > 1 ? " nouveaux messages." : " nouveau message.") : " Tout est lu."))));
   }
   function heureListe(t) {
@@ -640,6 +679,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
         S.plus ? e(discret() ? "👁 Montrer que je suis en ligne" : "👁 Ne plus montrer que je suis en ligne", () => { try { discret() ? localStorage.removeItem("gstf-msg-discret") : localStorage.setItem("gstf-msg-discret", "1"); } catch { } dessinerListe(); if (S.cur) { sIci(S.cur); if (discret()) { const x = document.getElementById("msgSous"); if (x && S.cur.kind === "prive") x.textContent = ""; } } }, { title: "Si vous vous cachez, vous ne voyez pas non plus les autres" }) : null,
         e("🎵 Sonnerie des appels", panneauSonnerie, { id: "msgSon" }), e("🔧 Vérifier ce téléphone", panneauDiagnostic, { id: "msgDiag" }),
         S.admin ? e("🚦 Suspendre ou remettre les appels", basculerAppels, { id: "msgInter", title: "Interrupteur d’urgence : pour tout le monde (administration)" }) : null,
+        e("✨ Animation du haut", panneauCiel, { id: "msgCiel" }),
         S.horsLigne ? null : h("div", { class: "notif-zone text-sm" })));
   }
   function dessinerListe() {
@@ -2525,6 +2565,6 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     }
     b.setAttribute("aria-label", n ? "Serasera : " + n + " message(s) non lu(s)" : "Serasera");
   }
-  window.MESSAGERIE = { ouvrir: rendre, veiller, allerSalon };
+  window.MESSAGERIE = { saison, ouvrir: rendre, veiller, allerSalon };
   window.__M_messagerie = 1;
 })();
