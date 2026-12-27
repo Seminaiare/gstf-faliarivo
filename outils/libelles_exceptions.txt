@@ -77,3 +77,5 @@ Ne pas optimiser
 Non restreinte
 Pas de restrictions
 Économiseur de batterie
+# réglage d’Android (batterie), pas un bouton de GSTF
+Suspendre l’activité si inutilisée

@@ -560,32 +560,52 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     return (soir >= 18 || soir < 4 ? "Bonsoir" : "Bonjour") + (qui ? ", " + qui : "") + ".";
   }
   const nouveaux = () => S.salons.reduce((t, s) => t + (S.sourdine.has(s.id) || (S.rang[s.id] || {}).archive ? 0 : nonLus(s)), 0);
-  /* v1131 : une petite animation dans la photo du haut seulement, au choix de chacun (⋮ › « ✨ Animation du haut ») ; sans choix, selon la saison : neige (Avent et temps de Noël), pluie (jusqu’à fin mars),
+  /* v1131 : une petite animation dans la photo du haut seulement, au choix de chacun (⋮ › « ✨ Animation du haut ») ; sans choix, selon la saison : neige (Avent et temps de Noël), pluie quand il pleut vraiment au Séminaire (v1132),
      pétales de jacaranda (octobre et novembre) ; jamais pendant le Carême. Rien à télécharger. Elle dure 20 secondes, au plus une fois toutes les 10 minutes.
      Jamais si le téléphone demande moins d’animations ou économise les données. */
   function saison(t) {
     const J = 864e5, n = new Date((t || Date.now()) + 108e5), a = n.getUTCFullYear(), x = Date.UTC(a, n.getUTCMonth(), n.getUTCDate());   // jour à Madagascar
     const q = a % 19, b = Math.floor(a / 100), c = a % 100, d = (19 * q + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - c % 4) % 7, f = Math.floor((q + 11 * d + 22 * e) / 451), k = d + e - 7 * f + 114;
     const paques = Date.UTC(a, Math.floor(k / 31) - 1, k % 31 + 1), dim = y => new Date(y).getUTCDay();
-    if (x >= paques - 46 * J && x < paques) return "";                                       // des Cendres au Samedi saint
+    if (x >= paques - 46 * J && x < paques) return "careme";                                     // des Cendres au Samedi saint
     const noel = Date.UTC(a, 11, 25), avent = noel - ((dim(noel) || 7) + 21) * J;            // quatrième dimanche avant Noël
     const deux = Date.UTC(a, 0, 2), epi = deux + (7 - dim(deux)) % 7 * J, bapteme = epi + (new Date(epi).getUTCDate() > 6 ? 1 : 7) * J;   // Épiphanie : dimanche du 2 au 8
     if (x >= avent || x <= bapteme) return "neige";
-    if (x < Date.UTC(a, 3, 1)) return "pluie";
     return x >= Date.UTC(a, 9, 1) ? "petales" : "";
   }
-  const CIEL = "gstf-msg-ciel", CIELS = [["", "🗓 Selon la saison", "Neige à Noël, pluie ensuite, pétales en octobre et novembre, rien pendant le Carême"], ["neige", "❄️ Neige", "Toute l’année"], ["pluie", "🌧 Pluie", "Toute l’année"], ["petales", "🌸 Pétales de jacaranda", "Toute l’année"], ["0", "🚫 Aucune", "La photo seule"]];
+  const CIEL = "gstf-msg-ciel", CIELS = [["", "🗓 Automatique", "Pluie quand il pleut vraiment au Séminaire, neige à Noël, pétales en octobre et novembre, rien pendant le Carême"], ["neige", "❄️ Neige", "Toute l’année"], ["pluie", "🌧 Pluie", "Toute l’année"], ["petales", "🌸 Pétales de jacaranda", "Toute l’année"], ["0", "🚫 Aucune", "La photo seule"]];
+  /* v1132 : la vraie pluie au Séminaire. Service gratuit Open-Meteo (usage non commercial, source à citer) : seule la position du Séminaire est envoyée, jamais celle de la personne.
+     Au plus une demande par demi-heure et par téléphone, gardée une heure ; sans réponse : pas de pluie, et rien d’autre ne change. */
+  const METEO = "gstf-msg-meteo", meteoGardee = () => { try { const m = JSON.parse(localStorage.getItem(METEO)); return m && Math.abs(Date.now() - m.t) < 36e5 ? m : null; } catch { return null; } };
+  async function meteo() {
+    const m = meteoGardee(); if (m && Date.now() - m.t < 18e5) return m;
+    if (navigator.onLine === false || Date.now() - (S.meteoEssai || 0) < 6e5) return m;
+    S.meteoEssai = Date.now();
+    const stop = new AbortController(), fin = setTimeout(() => stop.abort(), 8000);
+    try {
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=-18.92&longitude=47.54&current=precipitation", { credentials: "omit", referrerPolicy: "no-referrer", signal: stop.signal });
+      const mm = r.ok ? (await r.json()).current.precipitation : null; if (typeof mm !== "number") return m;
+      const n = { t: Date.now(), pluie: mm >= .1 }; try { localStorage.setItem(METEO, JSON.stringify(n)); } catch { }
+      return n;
+    } catch { return m; } finally { clearTimeout(fin); }
+  }
+  const cielAuto = () => { const s = saison(), m = meteoGardee(); return s === "careme" ? "" : m && m.pluie ? "pluie" : s; };
   const cielChoisi = () => { try { const v = localStorage.getItem(CIEL) || ""; return CIELS.some(x => x[0] === v) ? v : ""; } catch { return ""; } };
   const panneauCiel = () => panneauPlus("✨ Animation du haut", async c => {
     c.replaceChildren(h("p", { class: "msg-vide" }, "Votre choix est gardé sur ce téléphone et ne change rien pour les autres. L’animation dure 20 secondes."),
+      h("p", { class: "msg-vide", id: "msgMeteo" }, "Météo au Séminaire : " + (m => m ? (m.pluie ? "🌧 il pleut" : "pas de pluie") + " (vu à " + new Date(m.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ")" : "pas de réponse pour le moment")(await meteo()) + ". Estimation du service Open-Meteo : une petite averse peut lui échapper."),
       ...CIELS.map(([k, t, d]) => h("button", { type: "button", class: "msg-it" + (k === cielChoisi() ? " on" : ""), "aria-pressed": String(k === cielChoisi()), "data-ciel": k || "saison", onclick: () => {
         try { k ? localStorage.setItem(CIEL, k) : localStorage.removeItem(CIEL); } catch { }
         S.cielDebut = 0; const L = document.getElementById("msgList"); if (L) L.scrollTop = 0; dessinerListe(); if (document.querySelector(".msg-retour") && getComputedStyle(document.querySelector("#msgChat .msg-retour")).display !== "none") retour(); else panneauCiel(); } },
         h("div", { class: "msg-mi" }, h("b", {}, t + (k === cielChoisi() ? "  ✓" : "")), h("small", { style: "white-space:normal" }, d)))));
   });
   function ciel() {
-    const v = cielChoisi(), k = v === "0" ? "" : v || saison(); if (!k) return null;
+    const v = cielChoisi(), k = v === "0" ? "" : v || cielAuto();
     try { if (matchMedia("(prefers-reduced-motion:reduce)").matches || (navigator.connection && navigator.connection.saveData)) return null; } catch { }
+    if (!v && saison() !== "careme") meteo().then(() => {   // la réponse arrive après l’affichage : le ciel change tout seul
+      const H = document.querySelector("#msgList .msg-haut") || document.querySelector(".msg-haut"); if (cielChoisi() || cielAuto() === k || !H) return;
+      S.cielDebut = 0; const E = ciel(), vieux = H.querySelector(".msg-ciel"); if (vieux) vieux.remove(); if (E) H.prepend(E); });
+    if (!k) return null;
     if (!S.cielDebut || Date.now() - S.cielDebut > 6e5) S.cielDebut = Date.now();
     const passe = (Date.now() - S.cielDebut) / 1000; if (passe >= 20) return null;
     const E = h("div", { class: "msg-ciel " + k, "aria-hidden": "true" });
@@ -2565,6 +2585,6 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     }
     b.setAttribute("aria-label", n ? "Serasera : " + n + " message(s) non lu(s)" : "Serasera");
   }
-  window.MESSAGERIE = { saison, ouvrir: rendre, veiller, allerSalon };
+  window.MESSAGERIE = { saison, cielAuto, ouvrir: rendre, veiller, allerSalon };
   window.__M_messagerie = 1;
 })();

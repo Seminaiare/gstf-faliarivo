@@ -315,9 +315,9 @@ with sync_playwright() as p:
     essai("16", allure)
     # v1131 : animation du haut selon la saison (dates vérifiées), 20 secondes, au choix dans ⋮
     def decor(pg):
+        pg.route("**/api.open-meteo.com/**", lambda r: r.abort())
         if pg.query_selector(".msg-wrap.ouvert"): pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
-        for jour, attendu in {"2026-11-28": "petales", "2026-11-29": "neige", "2026-12-25": "neige", "2027-01-10": "neige", "2027-01-11": "pluie", "2027-02-09": "pluie", "2027-02-10": "", "2027-03-27": "", "2027-03-30": "pluie",
-                              "2027-04-01": "", "2027-07-15": "", "2027-10-01": "petales", "2027-11-27": "petales", "2027-11-28": "neige", "2028-01-09": "neige", "2028-01-10": "pluie", "2028-03-01": "", "2029-01-08": "neige", "2029-01-09": "pluie"}.items():
+        for jour, attendu in {"2026-11-28": "petales", "2026-11-29": "neige", "2026-12-25": "neige", "2027-01-10": "neige", "2027-01-11": "", "2027-02-09": "", "2027-02-10": "careme", "2027-03-27": "careme", "2027-03-30": "", "2027-04-01": "", "2027-07-15": "", "2027-10-01": "petales", "2027-11-27": "petales", "2027-11-28": "neige", "2028-01-09": "neige", "2028-01-10": "", "2028-03-01": "careme", "2029-01-08": "neige", "2029-01-09": ""}.items():
             r = pg.evaluate("j => MESSAGERIE.saison(Date.parse(j + 'T09:00:00Z'))", jour); verifier(r == attendu, f"17. saison du {jour} : « {r} » au lieu de « {attendu} »")
         pg.evaluate("window.__vrai = Date.now; const de = Date.parse('2026-12-28T09:00:00Z') - Date.now(); Date.now = () => __vrai() + de; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(400)
         verifier(pg.locator(".msg-ciel.neige i").count() == 24, "17. pas de neige au temps de Noël")
@@ -328,8 +328,28 @@ with sync_playwright() as p:
         choisir("petales"); verifier(pg.locator(".msg-ciel.petales i").count() == 16, "17. pétales choisis, non affichés")
         pg.evaluate("window.__noel = Date.now; const c = Date.parse('2027-02-20T09:00:00Z') - Date.now(); Date.now = () => __noel() + c; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(300)
         verifier(pg.locator(".msg-ciel.petales").count() == 1, "17. un choix fait à la main doit rester pendant le Carême")
-        choisir("saison"); verifier(pg.locator(".msg-ciel").count() == 0, "17. « Selon la saison » : rien pendant le Carême")
+        choisir("saison"); verifier(pg.locator(".msg-ciel").count() == 0, "17. « Automatique » : rien pendant le Carême")
         choisir("pluie"); verifier(pg.locator(".msg-ciel.pluie i").count() == 24, "17. pluie choisie, non affichée")
+        # v1132 : la vraie pluie (service imité, aucun appel dehors)
+        etat = {"mm": 1.2, "n": 0, "url": ""}
+        def repondre(r):
+            etat["n"] += 1; etat["url"] = r.request.url
+            r.abort() if etat["mm"] is None else r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body='{"current":{"precipitation":%s}}' % etat["mm"])
+        pg.unroute("**/api.open-meteo.com/**"); pg.route("**/api.open-meteo.com/**", repondre)
+        def ouvrir(jour, mm, garde=False):
+            etat["mm"] = mm; etat["n"] = etat["n"] if garde else 0
+            pg.evaluate("([j, g]) => { window.__noel = window.__noel || Date.now; if (!g) localStorage.removeItem('gstf-msg-meteo'); localStorage.removeItem('gstf-msg-ciel'); const c = Date.parse(j) - __vrai(); Date.now = () => __vrai() + c; MESSAGERIE.ouvrir(); }", [jour, garde]); pg.wait_for_timeout(700)
+        nb = lambda k: pg.locator(".msg-ciel." + k).count()
+        ouvrir("2027-07-01T09:00:00Z", 1.2); verifier(nb("pluie") == 1 and pg.locator(".msg-ciel").count() == 1, "17. il pleut au Séminaire, pas dans Serasera")
+        verifier("latitude=-18.92&longitude=47.54" in etat["url"], "17. la position demandée n'est pas celle du Séminaire")
+        ouvrir("2027-07-01T09:20:00Z", 0, True); verifier(etat["n"] == 1 and nb("pluie") == 1, "17. météo redemandée avant une demi-heure")
+        ouvrir("2027-07-01T09:45:00Z", 0, True); verifier(etat["n"] == 2 and pg.locator(".msg-ciel").count() == 0, "17. la pluie finie reste affichée")
+        ouvrir("2027-12-20T09:00:00Z", 0); verifier(nb("neige") == 1, "17. pas de pluie à Noël : la neige doit rester")
+        ouvrir("2027-12-22T09:00:00Z", 2); verifier(nb("pluie") == 1 and nb("neige") == 0, "17. la vraie pluie doit remplacer la neige")
+        ouvrir("2028-03-01T09:00:00Z", 2); verifier(etat["n"] == 0 and pg.locator(".msg-ciel").count() == 0, "17. rien pendant le Carême, même s'il pleut")
+        ouvrir("2028-07-01T09:00:00Z", None); verifier(pg.locator(".msg-ciel").count() == 0 and pg.locator(".msg-haut").count() == 1, "17. la météo ne répond pas : Serasera doit rester comme d'habitude")
+        ouvrir("2028-08-01T09:00:00Z", 0); pg.click("#msgMenu summary"); pg.click("#msgCiel"); pg.wait_for_timeout(300); verifier("pas de pluie" in pg.inner_text("#msgMeteo") and "Open-Meteo" in pg.inner_text("#msgMeteo"), "17. météo ou source non affichée dans le choix")
+        pg.click("[data-ciel='pluie']"); pg.wait_for_timeout(400)
         pg.evaluate("const v = Date.now; Date.now = () => v() + 30000; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(300); verifier(pg.locator(".msg-ciel").count() == 0, "17. l'animation ne s'arrête pas après 20 secondes")
         pg.emulate_media(reduced_motion="reduce"); pg.evaluate("const w = Date.now; Date.now = () => w() + 7e5; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(300); verifier(pg.locator(".msg-ciel").count() == 0, "17. animation malgré « réduire les animations »")
         pg.emulate_media(reduced_motion="no-preference")
