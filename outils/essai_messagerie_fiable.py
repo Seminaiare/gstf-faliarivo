@@ -287,6 +287,18 @@ with sync_playwright() as p:
         verifier(pg.evaluate(geste, "#msgList") == 0, "14. liste descendue : le site s'actualiserait")
         if avant: pg.set_viewport_size(avant)
     essai("14", plein)
+    # v1128 : 📷 dans la discussion (caméra simulée) : prendre, regarder, envoyer une seule fois avec son texte ; la caméra s'éteint
+    def photo(pg):
+        if not pg.query_selector(".msg-wrap.ouvert"): pg.click("#msgList .msg-it >> nth=0"); pg.wait_for_timeout(400)
+        pg.evaluate("() => { sb.storage = { from: () => ({ upload: async () => ({ error: null }), remove: async () => ({}), createSignedUrls: async () => ({ data: [] }) }) }; }")
+        n = pg.evaluate("__envoyes.length"); pg.click("#msgCam"); pg.wait_for_selector("#msgDeclic", timeout=10000); pg.wait_for_timeout(400)
+        pg.evaluate("window.__v = document.querySelector('.msg-cam video').srcObject.getTracks()[0]"); pg.click("#msgDeclic"); pg.wait_for_selector("#msgCamOui")
+        verifier(pg.evaluate("__v.readyState") == "ended", "15. la caméra reste allumée après la photo")
+        pg.fill(".msg-cam input[type=text]", "Légende"); pg.click("#msgCamOui"); pg.wait_for_timeout(1500)
+        l = pg.evaluate("n => __envoyes.slice(n).map(m => [m.texte, (m.fichier || {}).type || ''])", n)
+        verifier(len(l) == 1 and l[0][0] == "Légende" and l[0][1].startswith("image/"), f"15. photo prise mal envoyée : {l}")
+        verifier(not pg.query_selector(".msg-cam") and bool(pg.query_selector(".msg-wrap.ouvert")), "15. la discussion s'est fermée avec la caméra")
+    essai("15", photo)
     # v1125 : liste des appels
     def appels(pg):
         pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)

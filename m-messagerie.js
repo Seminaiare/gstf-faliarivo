@@ -196,6 +196,9 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-appelit{padding-right:.4rem}.msg-appelit .ouvre{display:flex;align-items:center;gap:.7rem;flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}.msg-mi b.manque{color:var(--bad,#b3261e)}
 .msg-props{display:flex;gap:.4rem;overflow-x:auto;padding:.4rem .6rem;background:var(--surface,#fff);border-top:1px solid var(--line)}.msg-props[hidden]{display:none}.msg-props button{flex:none;min-height:40px;padding:.3rem .8rem;border:0;border-radius:20px;background:var(--accent-soft);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
 .msg-bar .msg-emo{font-size:1.6rem;min-width:44px;min-height:44px}
+.msg-cam{position:fixed;inset:0;z-index:9000;background:#000;color:#fff;display:flex;flex-direction:column;outline:0}.msg-cam .vue{flex:1;min-height:0;display:grid;place-items:center}.msg-cam video,.msg-cam img{grid-area:1/1;width:100%;height:100%;min-height:0;object-fit:contain}.msg-cam .miroir{transform:scaleX(-1)}.msg-cam [hidden]{display:none!important}.msg-cam p{grid-area:1/1;z-index:1;max-width:320px;padding:1rem;text-align:center;line-height:1.5}
+.msg-cam button{border:0;cursor:pointer;color:#fff;font:inherit}.msg-cam .fermer{position:absolute;z-index:2;top:calc(.7rem + env(safe-area-inset-top));left:.7rem;width:46px;height:46px;border-radius:50%;background:#0009;font-size:1.3rem}.msg-cam .bas{display:flex;align-items:center;justify-content:space-around;gap:.6rem;min-height:104px;padding:.7rem .8rem calc(.7rem + env(safe-area-inset-bottom))}.msg-cam .bas>span{width:52px}.msg-cam .declic{width:74px;height:74px;border-radius:50%;background:#fff;border:5px solid #000;box-shadow:0 0 0 4px #fff}.msg-cam .rond{flex:none;width:52px;height:52px;border-radius:50%;background:#fff3;font-size:1.4rem}.msg-cam .envoi{background:#2366e0}.msg-cam .texte{min-height:46px;padding:.5rem 1rem;border-radius:23px;background:#fff3}.msg-cam .bas input{flex:1;min-width:0;min-height:48px;padding:.4rem 1.1rem;border:0;border-radius:24px;background:#fff;color:#111;font:inherit}.msg-cam button:focus-visible{outline:3px solid #f3d77a;outline-offset:3px}
+.msg-form:has(textarea:not(:placeholder-shown)) #msgCam{display:none}
 .msg-photo{position:fixed;inset:0;z-index:9000;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:.6rem}.msg-photo img{max-width:100%;max-height:82vh;object-fit:contain}.msg-photo button{align-self:flex-end;width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:1.2rem}.msg-photo a{color:#fff;text-decoration:underline;padding:.5rem}
 @media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}.msg-wrap.ouvert{grid-template-rows:minmax(0,1fr);position:fixed;inset:0;z-index:70;height:100vh;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;background:var(--surface,#fff);padding-bottom:env(safe-area-inset-bottom)}}
 @media (max-width:760px){html:has(#panel-messagerie:not([hidden]) .msg-wrap){overflow:hidden}.msg-wrap:not(.ouvert){grid-template-rows:minmax(0,1fr);position:fixed;inset:0 0 var(--msgbas,69px);z-index:50;height:auto;min-height:0;max-height:none;border:0;border-radius:0;background:var(--surface,#fff)}.msg-wrap:not(.ouvert) .msg-list{border:0;overscroll-behavior:contain}
@@ -810,7 +813,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       h("button", { type: "button", class: "btn btn-sm opt", title: "Sondage", "aria-label": "Sondage", onclick: formSondage }, "📊"),
       S.peutUrgent ? h("button", { type: "button", class: "btn btn-sm opt", id: "msgUrg", title: "Message urgent : prévient tout le monde, même en sourdine et la nuit", "aria-label": "Message urgent", "aria-pressed": "false", onclick: basculerUrgent }, "🚨") : null,
       S.etu && S.cur && S.cur.kind === "prive" && autreEstEns(S.cur) ? h("button", { type: "button", class: "btn btn-sm opt", title: "Demande de permission", "aria-label": "Demande de permission", onclick: formDemande }, "📝") : null,
-      ta, mic,
+      ta, h("button", { type: "button", class: "btn btn-sm", id: "msgCam", title: "Prendre une photo", "aria-label": "Prendre une photo", onclick: camera }, "📷"), mic,
       h("button", { type: "submit", class: "btn btn-sm msg-rond", "aria-label": "Envoyer" }, "➤"));
   }
 
@@ -1417,6 +1420,67 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const v = h("div", { class: "msg-photo", role: "dialog", "aria-label": "Photo", tabindex: "-1", onclick: () => v.remove(), onkeydown: e => { if (e.key === "Escape") v.remove(); } },
       h("button", { type: "button", "aria-label": "Fermer la photo" }, "✕"), h("img", { src: data.signedUrl, alt: fi.nom || "Photo" }), h("a", { href: data.signedUrl, target: "_blank", rel: "noopener", onclick: e => e.stopPropagation() }, "Ouvrir à part"));
     document.body.append(v); v.focus(); addEventListener("popstate", () => v.remove(), { once: true });
+  }
+
+  /* v1128 : 📷 : la caméra s’ouvre dans GSTF (téléphone et ordinateur). On prend, on regarde, on ajoute un texte, on envoie : même chemin que 📎.
+     Le dernier côté choisi (selfie ou arrière) est retenu sur l’appareil. Caméra refusée : l’appareil photo du téléphone, ou un fichier. */
+  async function camera() {
+    if (!S.cur || document.querySelector(".msg-cam")) return;
+    if (A.id) return bad("Caméra occupée", "Terminez d’abord l’appel en cours.");
+    const salon = S.cur, mobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+    let flux = null, photo = null, url = "", ferme = false, tour = 0, cote = "user";
+    try { if (localStorage.getItem("gstf-msg-camera") === "environment") cote = "environment"; } catch { }
+    const film = h("video", { autoplay: true, playsinline: true, "aria-label": "Image de la caméra" }), vue = h("img", { alt: "Photo prise", hidden: true }), info = h("p", { role: "status" }, "Ouverture de la caméra…"), bas = h("div", { class: "bas" });
+    film.muted = true;
+    const autre = h("input", { type: "file", hidden: true, accept: "image/*", onchange: e => { const f = e.target.files[0]; if (f) montrer(f); } });
+    const b = (t, nom, f, p) => h("button", Object.assign({ type: "button", title: nom, "aria-label": nom, onclick: f }, p || {}), t);
+    const D = h("div", { class: "msg-cam", role: "dialog", "aria-modal": "true", "aria-label": "Prendre une photo", tabindex: "-1", onkeydown: e => { if (e.key === "Escape") quitter(); } },
+      b("✕", "Fermer la caméra", () => quitter(), { class: "fermer" }), h("div", { class: "vue" }, film, vue, info), bas, autre);
+    const couper = () => { tour++; if (flux) flux.getTracks().forEach(t => t.stop()); flux = null; film.srcObject = null; };
+    const fermer = () => { if (ferme) return; ferme = true; couper(); if (url) URL.revokeObjectURL(url); D.remove(); removeEventListener("popstate", fermer); document.removeEventListener("visibilitychange", veille); };
+    const quitter = () => { const h0 = history.state && history.state.msgCam; fermer(); if (h0) history.back(); };
+    const veille = () => { if (photo) return; if (document.hidden) couper(); else if (!flux) allumer(); };
+    async function allumer() {
+      couper(); const n = tour; photo = null; vue.hidden = true; film.hidden = false; info.hidden = false; info.textContent = "Ouverture de la caméra…"; bas.replaceChildren();
+      try {
+        if (!navigator.mediaDevices) throw new Error("absente");
+        const f = await navigator.mediaDevices.getUserMedia({ video: { facingMode: cote, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+        if (ferme || n !== tour) return f.getTracks().forEach(t => t.stop());
+        flux = f; film.srcObject = f; const reel = (f.getVideoTracks()[0].getSettings() || {}).facingMode; film.classList.toggle("miroir", (reel || (mobile ? cote : "user")) === "user");
+        await film.play().catch(() => { }); if (ferme || n !== tour) return;
+        info.hidden = true;
+        const plusieurs = (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter(x => x.kind === "videoinput").length > 1; if (ferme || n !== tour) return;
+        bas.replaceChildren(h("span"), b("", "Prendre la photo", prendre, { class: "declic", id: "msgDeclic" }),
+          plusieurs ? b("🔄", "Changer de caméra", () => { cote = cote === "user" ? "environment" : "user"; try { localStorage.setItem("gstf-msg-camera", cote); } catch { } allumer(); }, { class: "rond" }) : h("span"));
+        document.getElementById("msgDeclic").focus();
+      } catch (e) {
+        if (ferme || n !== tour) return;
+        film.hidden = true; info.textContent = e && e.name === "NotAllowedError" ? "La caméra n’est pas autorisée pour GSTF. Autorisez-la dans les réglages du navigateur ou du téléphone, ou utilisez le bouton ci-dessous." : e && e.name === "NotReadableError" ? "La caméra est déjà utilisée par une autre application. Fermez-la, puis réessayez." : "Aucune caméra trouvée sur cet appareil.";
+        if (mobile) autre.setAttribute("capture", cote);
+        bas.replaceChildren(b("Réessayer", "Réessayer", allumer, { class: "texte" }), b(mobile ? "Appareil photo" : "Choisir une photo", mobile ? "Ouvrir l’appareil photo du téléphone" : "Choisir une photo", () => autre.click(), { class: "texte" }));
+      }
+    }
+    async function prendre() {
+      if (!film.videoWidth) return;
+      const c = document.createElement("canvas"); c.width = film.videoWidth; c.height = film.videoHeight; c.getContext("2d").drawImage(film, 0, 0);
+      const x = await new Promise(ok => c.toBlob(ok, "image/jpeg", .92)); if (!x || ferme) return;
+      montrer(new File([x], "Photo.jpg", { type: "image/jpeg" }));
+    }
+    function montrer(f) {
+      couper(); photo = f; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); vue.src = url; vue.hidden = false; film.hidden = info.hidden = true;
+      const t = document.getElementById("msgTxt"), mot = h("input", { type: "text", maxlength: "2000", placeholder: "Ajouter un texte", "aria-label": "Texte de la photo", value: t ? t.value : "" });
+      const envoi = b("➤", "Envoyer la photo", () => {
+        const z = document.getElementById("msgTxt"); quitter();
+        if (S.cur !== salon) return bad("Photo non envoyée", "La discussion a été fermée.");
+        if (z) z.value = mot.value; envoyerFichier(f);
+      }, { class: "rond envoi", id: "msgCamOui" });
+      mot.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); envoi.click(); } };
+      bas.replaceChildren(b("↺", "Reprendre la photo", allumer, { class: "rond" }), mot, envoi); envoi.focus();
+    }
+    document.body.append(D); D.focus();
+    try { history.pushState(Object.assign({}, history.state, { msgCam: 1 }), "", location.href); } catch { }
+    addEventListener("popstate", fermer); document.addEventListener("visibilitychange", veille);
+    allumer();
   }
 
   async function voix() {
