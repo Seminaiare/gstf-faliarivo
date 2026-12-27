@@ -102,7 +102,7 @@ with sync_playwright() as p:
         verifier(pg.locator(".msg-anciens").count() == 0, "3. bouton « plus anciens » encore là au début de la discussion")
     essai("3", anciens)
     def recherche(pg):
-        pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200); pg.click("[aria-label='Chercher dans les messages']"); pg.fill("#msgCherche", "sakafo"); pg.wait_for_timeout(500)
+        pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200); pg.click("#msgLoupe"); pg.click("[aria-label='Chercher dans les messages']"); pg.fill("#msgCherche", "sakafo"); pg.wait_for_timeout(500)
         pg.click("#msgRes .msg-it"); pg.wait_for_timeout(1500)
         verifier(pg.evaluate("(()=>{const x=document.querySelector('[data-id=\"20\"]');if(!x)return false;const r=x.getBoundingClientRect(),F=msgFlux.getBoundingClientRect();return r.top>=F.top&&r.bottom<=F.bottom})()"), "3. la recherche ne mène pas au message")
     essai("3 (recherche)", recherche)
@@ -299,6 +299,20 @@ with sync_playwright() as p:
         verifier(len(l) == 1 and l[0][0] == "Légende" and l[0][1].startswith("image/"), f"15. photo prise mal envoyée : {l}")
         verifier(not pg.query_selector(".msg-cam") and bool(pg.query_selector(".msg-wrap.ouvert")), "15. la discussion s'est fermée avec la caméra")
     essai("15", photo)
+    # v1129 : nouvelle présentation : photo et compte en haut, Annonces à part, loupe, réglage des notifications dans ⋮
+    def allure(pg):
+        if pg.query_selector(".msg-wrap.ouvert"): pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
+        pg.set_viewport_size({"width": 320, "height": 600})
+        pg.evaluate("window.__nl = { 's-etu': 4 }; window.__DONNEES.salons.push({ id: 's-ann', cle: 'annonces', nom: 'Annonces', kind: 'salon', cree_le: '2026-12-01T08:00:02Z' }); MESSAGERIE.ouvrir()"); pg.wait_for_timeout(500)
+        verifier("4 nouveaux messages" in pg.inner_text(".msg-devise"), "16. nombre de nouveaux messages faux en haut : " + pg.inner_text(".msg-devise"))
+        verifier(pg.evaluate("document.querySelector('#msgList .msg-it').classList.contains('ann')"), "16. les Annonces ne sont pas en premier, dans leur carte")
+        verifier(pg.evaluate("document.querySelector('#msgList').scrollWidth") <= 320, "16. la liste déborde sur un petit téléphone")
+        verifier(not pg.is_visible("#msgList .msg-cherche"), "16. champ de recherche affiché sans la loupe"); pg.click("#msgLoupe"); pg.keyboard.type("Etud"); pg.wait_for_timeout(150)
+        verifier(pg.evaluate("[...document.querySelectorAll('#msgList .msg-it b')].map(x=>x.textContent)")[:1] == ["Étudiants"], "16. la loupe ne filtre pas les discussions")
+        pg.click("#msgLoupe"); pg.wait_for_timeout(150); verifier(pg.locator("#msgList .msg-it").count() >= 3, "16. fermer la loupe ne rend pas toute la liste")
+        c = "[...document.querySelectorAll('#msgList .msg-av')].map(x=>x.style.background).join()"; a = pg.evaluate(c); pg.evaluate("MESSAGERIE.ouvrir()"); pg.wait_for_timeout(400); verifier(pg.evaluate(c) == a, "16. les couleurs changent d'une fois à l'autre")
+        pg.click("#msgMenu summary"); verifier(bool(pg.query_selector("#msgMenu .notif-zone")), "16. réglage des notifications absent de ⋮")
+    essai("16", allure)
     # v1125 : liste des appels
     def appels(pg):
         pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)

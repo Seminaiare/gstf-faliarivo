@@ -202,7 +202,29 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-photo{position:fixed;inset:0;z-index:9000;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:.6rem}.msg-photo img{max-width:100%;max-height:82vh;object-fit:contain}.msg-photo button{align-self:flex-end;width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:1.2rem}.msg-photo a{color:#fff;text-decoration:underline;padding:.5rem}
 @media (max-width:760px){.msg-wrap{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg-chat{display:none}.msg-wrap.ouvert .msg-list{display:none}.msg-wrap.ouvert .msg-chat{display:flex}.msg-retour{display:inline-flex}.msg-wrap.ouvert{grid-template-rows:minmax(0,1fr);position:fixed;inset:0;z-index:70;height:100vh;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;background:var(--surface,#fff);padding-bottom:env(safe-area-inset-bottom)}}
 @media (max-width:760px){html:has(#panel-messagerie:not([hidden]) .msg-wrap){overflow:hidden}.msg-wrap:not(.ouvert){grid-template-rows:minmax(0,1fr);position:fixed;inset:0 0 var(--msgbas,69px);z-index:50;height:auto;min-height:0;max-height:none;border:0;border-radius:0;background:var(--surface,#fff)}.msg-wrap:not(.ouvert) .msg-list{border:0;overscroll-behavior:contain}
-.msg-wrap:not(.ouvert) .msg-tete{position:sticky;top:0;z-index:5;padding:calc(.25rem + env(safe-area-inset-top)) .4rem .25rem 1rem;margin-bottom:.5rem;background:linear-gradient(180deg,#13295c,#1d4e9e);border-bottom:2px solid var(--gold)}.msg-wrap:not(.ouvert) .msg-tete>b,.msg-wrap:not(.ouvert) .msg-tete>.msg-ic,.msg-wrap:not(.ouvert) .msg-tete summary{color:#fff}.msg-list .msg-cherche{margin-left:.8rem;margin-right:.8rem;width:auto}.msg-list .msg-menu>div{max-height:calc(100dvh - var(--msgbas,69px) - 4.5rem);overflow-y:auto}}`));
+.msg-wrap:not(.ouvert) .msg-tete{position:sticky;top:0;z-index:5;padding:calc(.25rem + env(safe-area-inset-top)) .4rem .25rem 1rem;margin-bottom:.5rem;background:linear-gradient(180deg,#13295c,#1d4e9e);border-bottom:2px solid var(--gold)}.msg-wrap:not(.ouvert) .msg-tete>b,.msg-wrap:not(.ouvert) .msg-tete>.msg-ic,.msg-wrap:not(.ouvert) .msg-tete summary{color:#fff}.msg-list .msg-cherche{margin-left:.8rem;margin-right:.8rem;width:auto}.msg-list .msg-menu>div{max-height:calc(100dvh - var(--msgbas,69px) - 4.5rem);overflow-y:auto}}
+.msg-haut{position:sticky;top:-124px;z-index:6;height:184px;color:#fff;background:#0e204e url(serasera-entete.webp) center top/cover no-repeat}
+.msg-haut::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:24px;background:var(--surface,#fff);border-radius:24px 24px 0 0}
+.msg-wrap .msg-haut .msg-tete{position:sticky;top:0;z-index:2;height:60px;box-sizing:border-box;margin:0;padding:.3rem .4rem .1rem 1.1rem;border:0;background:#0e204e}
+.msg-haut .msg-tete>b{font-family:"Cormorant Garamond",Georgia,serif;font-size:2.2rem;line-height:1;font-weight:700;color:#fff}.msg-haut .msg-tete .msg-ic,.msg-haut .msg-tete summary{color:#fff}.msg-haut .msg-menu>div{color:var(--ink)}
+.msg-devise{position:relative;padding:0 1.1rem;text-shadow:0 1px 3px #0e204e}.msg-devise i{display:block;font:italic 600 1.35rem/1.2 "Cormorant Garamond",Georgia,serif}.msg-devise span{display:block;font-size:.98rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;background:#08102a80}
+@media (prefers-color-scheme:dark){html:not(.mar-sombre) body:not(.th-marial) .msg-haut::before{content:"";position:absolute;inset:0;background:#08102a80}}
+.msg-svg{display:grid;place-items:center}.msg-chl{display:flex;align-items:center;gap:.2rem;padding:0 .5rem 0 .9rem}.msg-list .msg-chl .msg-cherche{flex:1;min-width:0;width:auto;margin:.1rem 0 .5rem}
+.msg-list .msg-filtres{gap:.45rem;padding:.1rem .9rem .6rem;scrollbar-width:none}.msg-filtres::-webkit-scrollbar{display:none}
+.msg-list .msg-filtres button{min-height:42px;padding:.2rem .9rem;border:0;border-radius:21px;background:var(--accent-soft);color:var(--ink);font-size:.98rem;font-weight:600}.msg-list .msg-filtres [aria-pressed=true]{background:var(--accent);color:var(--accent-ink,#fff);font-weight:700}.msg-filtres .nb{font-weight:700}
+.msg-list .msg-it{padding:.55rem 1.1rem;gap:.85rem}.msg-list .msg-av{width:52px;height:52px;font-size:1.12rem}.msg-list .msg-mi b{font-size:1.04rem}.msg-list .msg-it .msg-mi small{font-size:.96rem}
+.msg-list .msg-it.neuf .msg-mi b{font-weight:700}.msg-list .msg-it.neuf .msg-mi small:not(.msg-abs){color:var(--ink)}
+.msg-list .msg-it.ann{width:auto;margin:0 .9rem .4rem;padding:.7rem .85rem;border-radius:18px;background:color-mix(in srgb,#e3b341 34%,var(--surface,#fff))}.msg-list .msg-it.ann .msg-mi b{font-weight:700}.msg-list .msg-it.ann small,.msg-list .msg-it.ann time{color:var(--ink)}.msg-it.ann .msg-av{width:46px;height:46px}
+.msg-list .msg-fab button{width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
+.msg-flux,.msg-form{background:color-mix(in srgb,var(--accent) 9%,var(--surface,#fff))}
+.msg-wrap .msg-head{background:#13295c;color:#fff;border:0}.msg-wrap .msg-head .text-muted{color:#d3def5}.msg-wrap .msg-head>.btn,.msg-wrap .msg-head .msg-retour,.msg-wrap .msg-head>.msg-menu summary{color:#fff!important}.msg-head .msg-menu>div{color:var(--ink)}
+.msg-b{border-radius:18px 18px 18px 5px;padding:.5rem .8rem}.msg-b.moi{border-radius:18px 18px 5px 18px}.msg-b img{border-radius:13px}
+.msg-b.urg{--ink:#1b2438;--muted:#5b6275}.msg-menu .notif-zone{padding:.4rem 1rem}.msg-menu .notif-zone:empty{display:none}.msg-b.moi:not(.urg){--ink:#fff;--muted:#dbe6fb;--accent:#fff;--accent-ink:#1d4e9e;--accent-soft:#3365b5;--surface:#2a5cab;--line:#7ea2dd;--gold:#f3d77a;background:#1d4e9e;color:#fff}
+@media (max-width:760px){.msg-chl:not(.vu){display:none}.msg-haut{height:calc(184px + env(safe-area-inset-top))}.msg-wrap:not(.ouvert) .msg-haut .msg-tete{height:calc(60px + env(safe-area-inset-top));padding-top:calc(.3rem + env(safe-area-inset-top));margin:0;background:#0e204e;border:0}}
+@media (min-width:761px){#msgLoupe{display:none}}
+@media (max-height:560px){.msg-haut{height:132px;top:-72px}}
+`));
   }
 
   /* ───── Entrée ───── */
@@ -514,14 +536,37 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   const rond = (cle, texte, photo) => { let n = 0; for (const c of String(cle)) n = (n * 31 + c.charCodeAt(0)) >>> 0; const k = COULEURS[n % COULEURS.length];
     return h("div", { class: "msg-av", style: "background:" + k[0] + ";color:" + k[1] }, texte, photo ? h("img", { src: photo, alt: "", loading: "lazy", onerror: e => e.target.remove() }) : null); };
   const initiales = t => { const m = String(t || "?").trim().split(/\s+/); return (initiale(m[0]) + (m.length > 1 ? initiale(m[m.length - 1]) : "")); };
-  const rondDe = s => rond(s.id, s.kind === "salon" ? (s.cle === "annonces" ? "📢" : "#") : s.kind === "groupe" ? "👥" : initiales(titreDe(s)), s.kind === "prive" ? S.photoUrl[S.photos[autrePrive(s)]] : null);
+  /* v1129 : couleur franche, toujours la même, pour chaque groupe et salon ; couleur claire ou photo pour une personne */
+  const FORTES = ["#6b3fa0", "#17767a", "#2f7a4a", "#1d4e9e", "#8c2a34", "#9a4f0c", "#0f6a8a", "#7a3b78"];
+  const rondDe = s => {
+    if (s.kind === "prive") return rond(s.id, initiales(titreDe(s)), S.photoUrl[S.photos[autrePrive(s)]]);
+    let n = 0; for (const c of String(s.id)) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+    const an = /^\s*(\d+(?:re|e|è?me)?)/i.exec(s.nom || "");
+    return h("div", { class: "msg-av", style: "color:#fff;background:" + (s.cle === "annonces" ? "#8c6a12" : FORTES[n % FORTES.length]) }, s.cle === "annonces" ? ico("annonce") : s.kind === "salon" ? "#" : an ? an[1] : initiales(s.nom));
+  };
+  /* v1129 : petits dessins (texte fixe, jamais une donnée) */
+  const DESSINS = { loupe: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', crayon: '<path d="M4 20l1-4.5L16.500 4a2 2 0 0 1 3 3L8 18.800z"/><path d="M14.500 6l3 3"/>',
+    annonce: '<path d="M4 10v4h3l9 4.500v-13L7 10z"/><path d="M8 14l1.500 5H12"/><path d="M19 9.500a4 4 0 0 1 0 5"/>' };
+  function ico(n) { const e = h("span", { class: "msg-svg", "aria-hidden": "true" }); e.innerHTML = '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + DESSINS[n] + "</svg>"; return e; }
+  /* v1129 : haut de la liste : la maison, la devise, un bonjour et le nombre de nouveaux messages */
+  function bonjour() {
+    const p = (typeof state !== "undefined" && state && state.profil) || {}, nom = S.moi ? String(nomDe(S.moi) || "") : "", prenom = String(p.prenoms || "").trim().split(/\s+/)[0];
+    const qui = /^Mgr\b/.test(nom) ? "Monseigneur" : /^P\.?\s/.test(nom) ? "mon Père" : prenom, soir = new Date().getHours(); 
+    return (soir >= 18 || soir < 4 ? "Bonsoir" : "Bonjour") + (qui ? ", " + qui : "") + ".";
+  }
+  const nouveaux = () => S.salons.reduce((t, s) => t + (S.sourdine.has(s.id) || (S.rang[s.id] || {}).archive ? 0 : nonLus(s)), 0);
+  function haut(...boutons) {
+    const n = nouveaux();
+    return h("div", { class: "msg-haut" }, h("div", { class: "msg-tete" }, h("b", {}, "Serasera"), ...boutons),
+      h("div", { class: "msg-devise" }, h("i", {}, "« Vous êtes tous frères »"), h("span", {}, bonjour() + (S.horsLigne ? "" : n ? " " + (n > 99 ? "99+" : n) + (n > 1 ? " nouveaux messages." : " nouveau message.") : " Tout est lu."))));
+  }
   function heureListe(t) {
     const d = new Date(t), j = x => new Date(x).toDateString(), hier = new Date(); hier.setDate(hier.getDate() - 1);
     return j(d) === j(Date.now()) ? hm(t) : j(d) === j(hier) ? "Hier" : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" });
   }
   function ligne(s) {
     const n = nonLus(s), m = S.dernier[s.id], br = !(S.cur && S.cur.id === s.id) && (S.brouillons[s.id] || "").trim();
-    return h("button", { type: "button", class: "msg-it" + (S.cur && S.cur.id === s.id ? " on" : ""), onclick: () => ouvrirSalon(s) }, rondDe(s),
+    return h("button", { type: "button", class: "msg-it" + (S.cur && S.cur.id === s.id ? " on" : "") + (n ? " neuf" : "") + (s.cle === "annonces" ? " ann" : ""), onclick: () => ouvrirSalon(s) }, rondDe(s),
       h("div", { class: "msg-mi" }, h("b", {}, titreDe(s)), h("small", enAbsence(s) ? { class: "msg-abs" } : {}, br ? "✏️ Brouillon : " + br : apercu(s))),
       h("div", { class: "msg-dr" + (n ? " neuf" : "") }, m && m.cree_le ? h("time", {}, heureListe(m.cree_le)) : null,
         h("span", {}, S.sourdine.has(s.id) ? "🔕" : s.cle === "annonces" || (S.rang[s.id] || {}).epingle ? "📌" : "", n ? h("span", { class: "msg-n" }, n > 99 ? "99+" : n) : null)));
@@ -592,14 +637,16 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
         S.plus ? e("⭐ Messages importants", panneauImportants) : null, S.plus && S.juge ? e("🚩 Signalements" + (S.signal ? " (" + S.signal + ")" : ""), panneauSignalements, { id: "msgSignaux" }) : null,
         S.plus ? e(discret() ? "👁 Montrer que je suis en ligne" : "👁 Ne plus montrer que je suis en ligne", () => { try { discret() ? localStorage.removeItem("gstf-msg-discret") : localStorage.setItem("gstf-msg-discret", "1"); } catch { } dessinerListe(); if (S.cur) { sIci(S.cur); if (discret()) { const x = document.getElementById("msgSous"); if (x && S.cur.kind === "prive") x.textContent = ""; } } }, { title: "Si vous vous cachez, vous ne voyez pas non plus les autres" }) : null,
         e("🎵 Sonnerie des appels", panneauSonnerie, { id: "msgSon" }), e("🔧 Vérifier ce téléphone", panneauDiagnostic, { id: "msgDiag" }),
-        S.admin ? e("🚦 Suspendre ou remettre les appels", basculerAppels, { id: "msgInter", title: "Interrupteur d’urgence : pour tout le monde (administration)" }) : null));
+        S.admin ? e("🚦 Suspendre ou remettre les appels", basculerAppels, { id: "msgInter", title: "Interrupteur d’urgence : pour tout le monde (administration)" }) : null,
+        S.horsLigne ? null : h("div", { class: "notif-zone text-sm" })));
   }
   function dessinerListe() {
     const L = document.getElementById("msgList"); if (!L) return;
-    const haut = L.scrollTop, cherche = champCherche(dessinerListe);
-    const notif = h("div", { class: "notif-zone px-4 pt-2 text-sm" });
-    setTimeout(() => { try { if (typeof majBoutonsNotif === "function") majBoutonsNotif(); } catch { } }, 0);
+    const y0 = L.scrollTop, cherche = champCherche(dessinerListe);
     const btn = (t, titre, f, id) => h("button", { type: "button", class: "msg-ic", title: titre, "aria-label": titre, onclick: f, id }, t);
+    const prevenir = S.horsLigne ? null : bandeauNotif();   /* v1129 : notifications en place : le réglage est dans ⋮ ; le bandeau ne reste que s’il y a quelque chose à activer */
+    const chercher = h("div", { class: "msg-chl" + (S.loupe || S.filtre ? " vu" : "") }, cherche, btn("💬", "Chercher dans les messages", panneauRecherche));
+    setTimeout(() => { try { if (typeof majBoutonsNotif === "function") majBoutonsNotif(); } catch { } }, 0);
     if (S.nouveau) {   /* « Nouvelle discussion » : créer un groupe ou choisir une personne */
       remplir(L, h("div", { class: "msg-tete" }, btn("←", "Revenir aux discussions", () => { S.nouveau = false; S.filtre = ""; dessinerListe(); }), h("b", {}, "Nouvelle discussion")), cherche,
         h("button", { type: "button", class: "msg-it", onclick: () => { S.nouveau = false; formGroupe(); } }, h("div", { class: "msg-av" }, "👥"), h("div", { class: "msg-mi" }, h("b", {}, "+ Nouveau groupe"))),
@@ -610,13 +657,13 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const vues = S.salons.filter(s => (!v || sansAccent(titreDe(s)).includes(v)) && (v || (S.tri === "archive") === !!(S.rang[s.id] || {}).archive) && (v || !S.tri || S.tri === "archive" || (S.tri === "nl" ? nonLus(s) > 0 : s.kind === S.tri)))
       .sort((a, b) => (b.cle === "annonces") - (a.cle === "annonces") || !!(S.rang[b.id] || {}).epingle - !!(S.rang[a.id] || {}).epingle || date(b) - date(a));
     const gens = v ? personnes() : [];
-    remplir(L, h("div", { class: "msg-tete" }, h("b", {}, "Serasera"), btn("🔎", "Chercher dans les messages", panneauRecherche), menuListe()), cherche,
-      h("div", { class: "msg-filtres" }, FILTRES.concat(S.tri === "archive" || Object.values(S.rang).some(x => x.archive) ? [["archive", "Archivées"]] : []).map(([k, t]) => h("button", { type: "button", "aria-pressed": String((S.tri || "") === k), onclick: () => { S.tri = k; if (k === "appels") { S.appels = null; chargerAppels(); } dessinerListe(); } }, t))),
-      S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : bandeauNotif() || notif, bandeauSignal(), bandeauPartage(), bandeauVie(),
+    remplir(L, haut(btn(ico("loupe"), "Rechercher", () => { S.loupe = !S.loupe; if (!S.loupe) S.filtre = ""; dessinerListe(); const c = document.querySelector("#msgList .msg-cherche"); if (S.loupe && c) { L.scrollTop = 0; c.focus(); } }, "msgLoupe"), menuListe()), chercher,
+      h("div", { class: "msg-filtres" }, FILTRES.concat(S.tri === "archive" || Object.values(S.rang).some(x => x.archive) ? [["archive", "Archivées"]] : []).map(([k, t]) => h("button", { type: "button", "aria-pressed": String((S.tri || "") === k), onclick: () => { S.tri = k; if (k === "appels") { S.appels = null; chargerAppels(); } dessinerListe(); } }, t, k === "nl" && nouveaux() ? h("span", { class: "nb" }, " " + nouveaux()) : null))),
+      S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : prevenir, bandeauSignal(), bandeauPartage(), bandeauVie(),
       ...(S.tri === "appels" && !v ? listeAppels() : vues.map(ligne)), S.tri === "appels" && !v || vues.length || gens.length ? null : h("p", { class: "msg-vide" }, v ? "Personne et aucune discussion à ce nom." : S.tri === "nl" ? "Tout est lu." : "Aucune discussion ici."),
       gens.length ? h("div", { class: "msg-sec" }, h("span", {}, "Personnes")) : null, ...gens.map(lignePersonne),
-      h("div", { class: "msg-fab" }, h("button", { type: "button", id: "msgNouveau", title: "Nouvelle discussion", "aria-label": "Nouvelle discussion", onclick: () => { S.nouveau = true; S.filtre = ""; dessinerListe(); L.scrollTop = 0; } }, "✎")));
-    L.scrollTop = haut;
+      h("div", { class: "msg-fab" }, h("button", { type: "button", id: "msgNouveau", title: "Nouvelle discussion", "aria-label": "Nouvelle discussion", onclick: () => { S.nouveau = true; S.filtre = ""; dessinerListe(); L.scrollTop = 0; } }, ico("crayon"))));
+    L.scrollTop = y0;
   }
   const sansAccent = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const personnes = () => Object.values(S.profils).filter(x => x.user_id !== S.moi && (!S.filtre || sansAccent(x.nom + " " + x.role).includes(sansAccent(S.filtre)))).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
