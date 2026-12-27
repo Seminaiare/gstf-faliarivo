@@ -1,4 +1,4 @@
-/* GSTF : morceau « messagerie » (SQL 345, site v1064 « Fondations » ; v1065 : notifications, SQL 346), chargé à la demande par l’onglet « Messagerie ».
+/* GSTF : morceau « messagerie » (SQL 345, site v1064 « Fondations » ; v1065 : notifications, SQL 346), chargé à la demande par l’onglet « Serasera ».
    Salons (Général, Enseignants, Étudiants, Annonces), groupes, discussions privées, réponses, suppression,
    photos (réduites sur le téléphone, avec vignette), documents (PDF, Word) et messages vocaux de 2 minutes
    (5 Mo par fichier, 250 Mo en tout), messages non lus calculés par la base, annuaire de tous les comptes,
@@ -35,7 +35,7 @@
    v1118 à v1120 (SQL 360) : épingler ou archiver une discussion, messages importants ⭐, @mentions, « en ligne » et « écrit… »
    (canal privé « ici:<discussion> », seulement discussion ouverte), photo de la carte, signaler (Père Préfet seul), bloquer un étudiant.
    Tant que le SQL 360 n’est pas exécuté (S.plus = false), ces fonctions restent cachées et le reste marche.
-   v1121 : sur téléphone, « Messagerie » est dans la barre du bas avec le nombre de non lus (la bulle 💬 ne sert plus que sur ordinateur) ;
+   v1121 : sur téléphone, « Serasera » est dans la barre du bas avec le nombre de non lus (la bulle 💬 ne sert plus que sur ordinateur) ;
    repère « messages non lus » à l’ouverture ; fenêtre plus haute sur ordinateur ; signalements comptés avec les non lus (Père Préfet).
    v1121 : appel : « Ça sonne » seulement quand l’autre téléphone l’a dit (canal « ici: ») ; sinon « ne semble pas en ligne »,
    avec de quoi laisser un vocal ou un message.
@@ -44,6 +44,7 @@
    v1123 (SQL 361) : « Lu par 4 sur 7 » dans les groupes et les salons ; alerte au téléphone du Père Préfet pour un signalement ;
    notification quand on est cité avec @ (dans la base : msg_push_cible) ; photos et vocaux gardés sur le téléphone sans réseau (IndexedDB).
    v1124 (SQL 362) : bandeau « ce téléphone ne vous prévient pas » ; signalements comptés à part des messages ; salons : « Me prévenir (sans son) ».
+   v1125 : « Appels » : la liste de tous mes appels, avec de quoi rappeler. Pas d'« Actus » (choix du 27/12 : données, surveillance, double emploi avec les Annonces).
    - Sans compte : seules les annonces sont visibles (fonction msg_annonces_publiques), en lecture.
    - Avec un compte reconnu : tout le reste, selon les règles de sécurité du SQL 345 (rien n’est filtré ici seulement).
    - Si le SQL 345 n’est pas encore exécuté, un message l’indique. */
@@ -162,7 +163,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-ic,.msg-menu summary{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--ink);font-size:1.2rem;cursor:pointer;border-radius:50%;list-style:none}.msg-menu summary{font-size:1.5rem;font-weight:700}.msg-menu summary::-webkit-details-marker{display:none}
 .msg-menu>div{position:absolute;right:.6rem;top:3.2rem;z-index:5;min-width:240px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px #0003;padding:.4rem 0}.msg-menu>div button{display:block;width:100%;min-height:44px;padding:.5rem 1rem;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .msg-list .msg-cherche{border:0;background:var(--accent-soft);border-radius:24px;padding:.65rem 1.1rem;min-height:44px}
-.msg-filtres{display:flex;gap:.4rem;padding:.2rem 1rem .5rem;overflow-x:auto}.msg-filtres button{flex:none;min-height:36px;padding:.2rem .8rem;border:1px solid var(--line);border-radius:18px;background:none;color:var(--muted);font:inherit;font-size:.88rem;cursor:pointer}.msg-filtres [aria-pressed=true]{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:700}
+.msg-filtres{display:flex;gap:.3rem;padding:.2rem .7rem .5rem;overflow-x:auto}.msg-filtres button{flex:none;min-height:36px;padding:.2rem .6rem;border:1px solid var(--line);border-radius:18px;background:none;color:var(--muted);font:inherit;font-size:.88rem;cursor:pointer}.msg-filtres [aria-pressed=true]{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:700}
 .msg-list .msg-it{border-bottom:0;min-height:68px}.msg-list .msg-av{width:46px;height:46px}.msg-mi{flex:1;min-width:0}.msg-mi b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg-it .msg-mi small{max-width:none;font-size:.88rem}
 .msg-dr{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem;flex:none;font-size:.75rem;color:var(--muted);min-height:2.4rem}.msg-dr.neuf time{color:var(--accent);font-weight:700}.msg-dr .msg-n{display:inline-block;margin-left:.3rem;background:var(--accent);color:var(--accent-ink,#fff)}
 .msg-fab{order:2;margin-top:auto;position:sticky;bottom:1rem;height:0;display:flex;justify-content:flex-end;align-items:flex-end;padding-right:1rem;z-index:4}.msg-fab button{width:56px;height:56px;border:0;border-radius:17px;background:var(--accent);color:var(--accent-ink,#fff);font-size:1.5rem;box-shadow:0 4px 12px #0004;cursor:pointer;flex:none}.msg-list::after{content:"";order:1;flex:none;height:5rem}
@@ -182,6 +183,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:4px;padding:.5rem}.msg-grille button{padding:0;border:0;aspect-ratio:1;overflow:hidden;border-radius:8px;cursor:pointer;background:var(--accent-soft)}.msg-grille img{width:100%;height:100%;object-fit:cover}
 .msg-lupar{border:0;background:none;padding:.1rem .1rem .1rem .45rem;min-height:28px;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .msg-prevenir{margin:.4rem .8rem;padding:.7rem .9rem;border-radius:14px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--surface,#fff));color:var(--ink);font:inherit;font-size:.92rem;line-height:1.4;text-align:left}.msg-prevenir>div{display:flex;align-items:center;gap:.8rem;margin-top:.5rem}.msg-prevenir .btn{min-height:44px}.msg-prevenir.signal{font-weight:700;cursor:pointer;min-height:44px}
+.msg-appelit{padding-right:.4rem}.msg-appelit .ouvre{display:flex;align-items:center;gap:.7rem;flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}.msg-mi b.manque{color:var(--bad,#b3261e)}
 .msg-props{display:flex;gap:.4rem;overflow-x:auto;padding:.4rem .6rem;background:var(--surface,#fff);border-top:1px solid var(--line)}.msg-props[hidden]{display:none}.msg-props button{flex:none;min-height:40px;padding:.3rem .8rem;border:0;border-radius:20px;background:var(--accent-soft);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
 .msg-bar .msg-emo{font-size:1.6rem;min-width:44px;min-height:44px}
 .msg-photo{position:fixed;inset:0;z-index:9000;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:.6rem}.msg-photo img{max-width:100%;max-height:82vh;object-fit:contain}.msg-photo button{align-self:flex-end;width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:1.2rem}.msg-photo a{color:#fff;text-decoration:underline;padding:.5rem}
@@ -459,7 +461,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       sb.rpc("msg_non_lus"),
       sb.from("msg_sourdine").select("salon_id").then(x => x, () => ({ data: [] }))]);
     const ko = [a, b, c, d, e].find(x => x.error);
-    if (ko) { if (coupure(ko.error) && S.salons.length) return; bad("Messagerie", ko.error); }
+    if (ko) { if (coupure(ko.error) && S.salons.length) return; bad("Serasera", ko.error); }
     const base = { salons: a.data || [], membres: b.data || [], annuaire: c.data || [], statuts: d.data || [], nonlus: e.data || [],
       sourdine: ((f && !f.error && f.data) || []).map(x => x.salon_id) };
     poserBase(base);
@@ -481,7 +483,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   const initiale = t => (String(t || "?").trim()[0] || "?").toUpperCase();
   function autrePrive(s) { const m = S.membres.find(x => x.salon_id === s.id && x.user_id !== S.moi); return m ? m.user_id : null; }
   const titreDe = s => s.kind === "prive" ? nomDe(autrePrive(s)) : s.nom;
-  /* v1114 : une discussion n’est « lue » que si elle est vraiment sous les yeux (écran allumé, GSTF au premier plan, onglet Messagerie affiché) */
+  /* v1114 : une discussion n’est « lue » que si elle est vraiment sous les yeux (écran allumé, GSTF au premier plan, onglet Serasera affiché) */
   const sousLesYeux = () => { const F = document.getElementById("msgFlux"); return !!S.cur && !document.hidden && !!F && F.getClientRects().length > 0; };
   const nonLus = s => (S.cur && S.cur.id === s.id && sousLesYeux()) ? 0 : (S.nl[s.id] || 0);
   const APPEL_MANQUE = /^(📞|🎥) Appel (vidéo|vocal) · sans réponse$/;
@@ -531,12 +533,40 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
   }
   /* v1124 : signalements à lire : à part, pour ne pas les confondre avec des messages */
   const bandeauSignal = () => S.juge && S.signal ? h("button", { type: "button", class: "msg-prevenir signal", id: "msgSignalBandeau", onclick: panneauSignalements }, "🚩 " + S.signal + (S.signal > 1 ? " signalements à lire" : " signalement à lire")) : null;
+  /* v1125 : mes appels, lus dans les traces des discussions privées (aucune table de plus) */
+  const APPEL = /^(📞 Appel vocal|🎥 Appel vidéo) · (.+)$/;
+  async function chargerAppels() {
+    const r = await sb.from("msg_messages").select("id,salon_id,user_id,texte,cree_le").eq("supprime", false).ilike("texte", "%Appel v%").order("cree_le", { ascending: false }).limit(100).then(x => x, e => ({ error: e }));
+    if (S.tri !== "appels") return;
+    if (r.error) S.appels = { err: coupure(r.error) ? "Pas de réseau : la liste des appels n’est pas disponible." : "Liste des appels indisponible. Réessayez." };
+    else {
+      const l = [];
+      (r.data || []).sort((a, b) => new Date(b.cree_le) - new Date(a.cree_le)).forEach(m => {
+        const x = APPEL.exec(m.texte || ""), s = x && S.salons.find(y => y.id === m.salon_id && y.kind === "prive"); if (!s) return;
+        const moi = m.user_id === S.moi, manque = !moi && x[2] === "sans réponse", jour = new Date(m.cree_le).toDateString(), a = l[l.length - 1];
+        if (a && a.s === s && a.moi === moi && a.manque === manque && a.jour === jour) a.n++;
+        else l.push({ s, moi, manque, jour, n: 1, video: /vidéo/.test(x[1]), detail: x[2], t: m.cree_le });
+      });
+      S.appels = { l };
+    }
+    dessinerListe();
+  }
+  function listeAppels() {
+    if (!S.appels) return [h("p", { class: "msg-vide" }, "Chargement…")];
+    if (S.appels.err) return [h("p", { class: "msg-vide" }, S.appels.err)];
+    if (!S.appels.l.length) return [h("p", { class: "msg-vide" }, "Aucun appel. Pour appeler : ouvrez une discussion privée, puis 📞 ou 🎥.")];
+    return S.appels.l.map(a => h("div", { class: "msg-it msg-appelit" },
+      h("button", { type: "button", class: "ouvre", "aria-label": "Ouvrir la discussion avec " + titreDe(a.s), onclick: () => ouvrirSalon(a.s) }, rondDe(a.s),
+        h("div", { class: "msg-mi" }, h("b", a.manque ? { class: "manque" } : {}, titreDe(a.s) + (a.n > 1 ? " (" + a.n + ")" : "")),
+          h("small", {}, (a.moi ? "↗ " : a.manque ? "↙ Manqué · " : "↙ ") + heureListe(a.t) + (heureListe(a.t) === hm(a.t) ? "" : " " + hm(a.t)) + (a.n > 1 || a.manque ? "" : " · " + a.detail)))),
+      h("button", { type: "button", class: "msg-ic", title: "Rappeler", "aria-label": (a.video ? "Appel vidéo à " : "Appel vocal à ") + titreDe(a.s), onclick: () => ouvrirSalon(a.s).then(() => { if (S.cur === a.s) appeler(a.s, a.video); }) }, a.video ? "🎥" : "📞")));
+  }
   function bandeauPartage() {
     const t = partage(); if (!t) return null;
     return h("div", { class: "msg-partage", id: "msgPartage" }, h("b", {}, "📤 Choisissez la discussion où envoyer :"), h("small", {}, t.length > 140 ? t.slice(0, 140) + "…" : t),
       h("button", { type: "button", class: "btn btn-sm", onclick: () => { try { localStorage.removeItem("gstf-partage"); } catch { } dessinerListe(); } }, "✕ Annuler"));
   }
-  const FILTRES = [["", "Toutes"], ["nl", "Non lues"], ["groupe", "Groupes"], ["salon", "Salons"]];
+  const FILTRES = [["", "Toutes"], ["nl", "Non lues"], ["groupe", "Groupes"], ["salon", "Salons"], ["appels", "Appels"]];
   const lignePersonne = x => h("button", { type: "button", class: "msg-it msg-pers", onclick: () => { S.nouveau = false; S.filtre = ""; ecrireA(x.user_id); } },
     rond(x.user_id, initiales(x.nom)), h("div", { class: "msg-mi" }, h("b", {}, x.nom), h("small", {}, [x.role, x.annee && x.role === ROLES.etudiant ? x.annee + "e année" : "", S.statuts[x.user_id]].filter(Boolean).join(" · "))));
   function menuListe() {
@@ -565,10 +595,10 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     const vues = S.salons.filter(s => (!v || sansAccent(titreDe(s)).includes(v)) && (v || (S.tri === "archive") === !!(S.rang[s.id] || {}).archive) && (v || !S.tri || S.tri === "archive" || (S.tri === "nl" ? nonLus(s) > 0 : s.kind === S.tri)))
       .sort((a, b) => (b.cle === "annonces") - (a.cle === "annonces") || !!(S.rang[b.id] || {}).epingle - !!(S.rang[a.id] || {}).epingle || date(b) - date(a));
     const gens = v ? personnes() : [];
-    remplir(L, h("div", { class: "msg-tete" }, h("b", {}, "GSTF"), btn("🔎", "Chercher dans les messages", panneauRecherche), menuListe()), cherche,
-      h("div", { class: "msg-filtres" }, FILTRES.concat(S.tri === "archive" || Object.values(S.rang).some(x => x.archive) ? [["archive", "Archivées"]] : []).map(([k, t]) => h("button", { type: "button", "aria-pressed": String((S.tri || "") === k), onclick: () => { S.tri = k; dessinerListe(); } }, t))),
+    remplir(L, h("div", { class: "msg-tete" }, h("b", {}, "Serasera"), btn("🔎", "Chercher dans les messages", panneauRecherche), menuListe()), cherche,
+      h("div", { class: "msg-filtres" }, FILTRES.concat(S.tri === "archive" || Object.values(S.rang).some(x => x.archive) ? [["archive", "Archivées"]] : []).map(([k, t]) => h("button", { type: "button", "aria-pressed": String((S.tri || "") === k), onclick: () => { S.tri = k; if (k === "appels") { S.appels = null; chargerAppels(); } dessinerListe(); } }, t))),
       S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : bandeauNotif() || notif, bandeauSignal(), bandeauPartage(), bandeauVie(),
-      ...vues.map(ligne), vues.length || gens.length ? null : h("p", { class: "msg-vide" }, v ? "Personne et aucune discussion à ce nom." : S.tri === "nl" ? "Tout est lu." : "Aucune discussion ici."),
+      ...(S.tri === "appels" && !v ? listeAppels() : vues.map(ligne)), S.tri === "appels" && !v || vues.length || gens.length ? null : h("p", { class: "msg-vide" }, v ? "Personne et aucune discussion à ce nom." : S.tri === "nl" ? "Tout est lu." : "Aucune discussion ici."),
       gens.length ? h("div", { class: "msg-sec" }, h("span", {}, "Personnes")) : null, ...gens.map(lignePersonne),
       h("div", { class: "msg-fab" }, h("button", { type: "button", id: "msgNouveau", title: "Nouvelle discussion", "aria-label": "Nouvelle discussion", onclick: () => { S.nouveau = true; S.filtre = ""; dessinerListe(); L.scrollTop = 0; } }, "✎")));
     L.scrollTop = haut;
@@ -610,7 +640,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
         await charger(); dessinerListe(); const s = S.salons.find(x => x.id === r.data.id); if (s) ouvrirSalon(s);
       } }, "Créer le groupe")));
   }
-  /* v1090 : le bouton Retour du téléphone revient d’abord à la liste des discussions (avant : on quittait la Messagerie) */
+  /* v1090 : le bouton Retour du téléphone revient d’abord à la liste des discussions (avant : on quittait Serasera) */
   function ouvrirVue() {
     const W = document.getElementById("msgWrap"); if (!W) return;
     W.classList.add("ouvert");
@@ -2133,7 +2163,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     try { const reg = await Promise.race([navigator.serviceWorker.ready, new Promise(ok => setTimeout(() => ok(null), 2500))]); abo = !!(reg && await reg.pushManager.getSubscription()); } catch { }
     if (perm === "granted" && abo) ligne("ok", "Notifications du site", "activées et abonnées");
     else if (perm === "denied") ligne("bad", "Notifications du site refusées", "réglages du téléphone › Applications › " + (appli ? "GSTF" : "navigateur") + " › Notifications › autoriser.");
-    else ligne(fcm ? "info" : "warn", "Notifications du site non activées", "touchez « 🔔 Recevoir les notifications » en haut de la Messagerie." + (fcm ? " (La vraie sonnerie Android passe par l’application, sans cela.)" : ""),
+    else ligne(fcm ? "info" : "warn", "Notifications du site non activées", "touchez « 🔔 Recevoir les notifications » en haut de Serasera." + (fcm ? " (La vraie sonnerie Android passe par l’application, sans cela.)" : ""),
       typeof activerNotifications === "function" ? h("button", { type: "button", class: "btn btn-sm", onclick: () => activerNotifications() }, "🔔 Activer maintenant") : null);
     // 5. serveur
     const et = await sb.functions.invoke("inviter", { body: { action: "etat" } }).then(x => x, e => ({ error: e }));
@@ -2347,13 +2377,13 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
       await charger(); ecouterAppels(); abonner(); bulle();   /* v1093 : messages en direct partout, pour la bulle 💬 */
     } catch { }
   }
-  /* v1093 : bouton flottant 💬 sur toutes les pages, avec le nombre de messages non lus ; un toucher ouvre la Messagerie.
-     Caché dans la Messagerie elle-même et pendant un appel. Rien n’est chargé en plus : il lit les compteurs déjà tenus. */
+  /* v1093 : bouton flottant 💬 sur toutes les pages, avec le nombre de messages non lus ; un toucher ouvre Serasera.
+     Caché dans Serasera elle-même et pendant un appel. Rien n’est chargé en plus : il lit les compteurs déjà tenus. */
   function bulle() {
     if (!S.moi) return;
     let b = document.getElementById("msgBulle");
     if (!b) {
-      b = h("button", { type: "button", id: "msgBulle", class: "msg-bulle", title: "Messagerie", "aria-label": "Messagerie",
+      b = h("button", { type: "button", id: "msgBulle", class: "msg-bulle", title: "Serasera", "aria-label": "Serasera",
         onclick: () => { try { if (typeof showTab === "function") showTab("messagerie"); else location.hash = "#messagerie"; } catch { } } }, "💬", h("span", { class: "n", hidden: true }));
       document.body.append(b); setInterval(bulle, 1500);
     }
@@ -2366,9 +2396,9 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
     c.hidden = !n; c.textContent = n > 99 ? "99+" : String(n); pastille(n);
     if (bb) {
       let k = bb.querySelector(".bb-n"); if (!k) { k = h("span", { class: "bb-n", hidden: true, "aria-hidden": "true" }); bb.append(k); }
-      k.hidden = !n; k.textContent = n > 99 ? "99+" : String(n); if (n) bb.setAttribute("aria-label", "Messagerie : " + n + " non lu(s)"); else bb.removeAttribute("aria-label");
+      k.hidden = !n; k.textContent = n > 99 ? "99+" : String(n); if (n) bb.setAttribute("aria-label", "Serasera : " + n + " non lu(s)"); else bb.removeAttribute("aria-label");
     }
-    b.setAttribute("aria-label", n ? "Messagerie : " + n + " message(s) non lu(s)" : "Messagerie");
+    b.setAttribute("aria-label", n ? "Serasera : " + n + " message(s) non lu(s)" : "Serasera");
   }
   window.MESSAGERIE = { ouvrir: rendre, veiller, allerSalon };
   window.__M_messagerie = 1;

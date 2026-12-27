@@ -1286,17 +1286,17 @@
    }
   },
   "tab-messagerie": {
-   "nom": "Messagerie",
+   "nom": "Serasera",
    "faire": "ok",
    "donnees": "sans_objet",
    "documents": "sans_objet",
    "reparer": "ok",
    "refs": {
     "faire": [
-     "Messagerie : écrire aux salons, aux groupes et en privé, avec photos, documents et messages vocaux"
+     "Serasera (messagerie) : écrire aux salons, aux groupes et en privé, avec photos, documents et messages vocaux"
     ],
     "reparer": [
-     "Messagerie : message qui ne part pas, photo refusée, micro ou discussion introuvable"
+     "Serasera (messagerie) : message qui ne part pas, photo refusée, micro ou discussion introuvable"
     ]
    }
   }

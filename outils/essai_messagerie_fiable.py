@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · v1114 : quatre corrections de la Messagerie, dans un vrai navigateur, avec une base simulée (aucune donnée réelle).
+"""GSTF · v1114 : quatre corrections de Serasera, dans un vrai navigateur, avec une base simulée (aucune donnée réelle).
 
   1. « Vu » : un message reçu écran éteint, ou quand un autre onglet du site est affiché, n'est pas marqué lu ; il l'est au retour ;
   2. coupure : les messages arrivés pendant la coupure (et les suppressions) apparaissent au retour du réseau, de l'écran ou du direct ;
@@ -191,7 +191,7 @@ with sync_playwright() as p:
     # v1121 : repère des non lus, nombre sur la barre du bas, bulle cachée quand la barre est là
     def repere(pg):
         pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
-        pg.evaluate("document.body.insertAdjacentHTML('beforeend','<nav id=barreBas><button data-bb=messagerie>Messagerie</button></nav>'); for(let i=0;i<30;i++)arrive(970+i,'non lu '+i,true)"); pg.wait_for_timeout(1700)
+        pg.evaluate("document.body.insertAdjacentHTML('beforeend','<nav id=barreBas><button data-bb=messagerie>Serasera</button></nav>'); for(let i=0;i<30;i++)arrive(970+i,'non lu '+i,true)"); pg.wait_for_timeout(1700)
         verifier(pg.inner_text("#barreBas .bb-n") == "30" and not pg.is_visible("#msgBulle"), "7. nombre absent de la barre, ou bulle encore là")
         pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(500)
         verifier(pg.inner_text("#msgRepere") == "30 messages non lus" and pg.evaluate("msgRepere.nextElementSibling.textContent.includes('non lu 0')"), "7. repère des non lus mal placé")
@@ -257,7 +257,7 @@ with sync_playwright() as p:
         pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
         pg.evaluate("""() => { window.__push = 'inactif'; window.etatPush = async () => window.__push; window.activerNotifications = async () => { window.__push = 'actif'; }; __appels.length = 0;
           state.profil = { type: "enseignant", role: "prefet", roles: ["prefet"], nom: "P" }; const r0 = sb.rpc; sb.rpc = async (n, a) => n === "msg_signalements_liste" ? { data: [{ id: 1, traite_le: null, cree_le: "2026-12-26T10:00:00Z", texte: "x" }], error: null } : r0(n, a);
-          document.body.insertAdjacentHTML('beforeend','<nav id=barreBas><button data-bb=messagerie>Messagerie</button></nav>'); }""")
+          document.body.insertAdjacentHTML('beforeend','<nav id=barreBas><button data-bb=messagerie>Serasera</button></nav>'); }""")
         pg.evaluate("MESSAGERIE.ouvrir()"); pg.wait_for_timeout(2300)
         verifier(pg.is_visible("#msgActiver"), "12. bandeau absent alors que les notifications sont inactives")
         verifier(pg.is_visible("#msgSignalBandeau") and not pg.is_visible("#barreBas .bb-n"), "12. un signalement est encore compté comme un message")
@@ -273,6 +273,18 @@ with sync_playwright() as p:
           const c = (title, body) => g({ tag: 'msg-x', title, body }); return [await c('# Général', 'A : bonjour'), await c('# Général', 'A a cité @Moi R. : viens'), await c('# Général', 'A a cité @Autre : viens'), await c('👥 Chorale', 'A : bonjour'), await c('Père X', 'bonjour')]; }""", f)
         verifier(r == [True, False, True, False, False], f"12. son des notifications de salon : {r}")
     essai("12", prevenir)
+    # v1125 : liste des appels
+    def appels(pg):
+        pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
+        pg.evaluate("""() => { const D = __DONNEES, a = (id, u, t, h, s) => D.messages.push({ id, salon_id: s || "s-pr", user_id: u, texte: t, supprime: false, cree_le: "2026-12-2" + h + ":00.000Z", cle: "a" + id });
+          D.salons.push({ id: "s-pr", nom: "Privé", kind: "prive", cree_le: "2026-12-01T09:00:00Z" }); D.membres = [{ salon_id: "s-pr", user_id: "moi" }, { salon_id: "s-pr", user_id: "u-prof" }];
+          a(801, "moi", "🎥 Appel vidéo · 1 min 07 s · 1,4 Mo", "0T10:00"); a(802, "u-prof", "📞 Appel vocal · sans réponse", "1T10:00"); a(803, "u-prof", "📞 Appel vocal · sans réponse", "1T10:05"); a(804, "u-prof", "Appel vers midi ?", "1T10:06"); a(805, "u-prof", "📞 Appel vocal · 5 s", "1T10:07", "s-gen"); D.messages.sort((x, y) => x.cree_le < y.cree_le ? 1 : -1); }""")
+        pg.evaluate("MESSAGERIE.ouvrir()"); pg.wait_for_timeout(500); pg.click(".msg-filtres button:has-text('Appels')"); pg.wait_for_timeout(400)
+        t = pg.eval_on_selector_all(".msg-appelit", "l => l.map(x => x.innerText.replace(/\\s+/g, ' '))")
+        verifier(len(t) == 2 and "(2)" in t[0] and "Manqué" in t[0] and "↗" in t[1] and "1 min 07 s" in t[1], f"13. liste des appels : {t}")
+        if CAPTURES: pg.screenshot(path=CAPTURES + "/12-appels.png")
+        pg.click(".msg-appelit .ouvre >> nth=0"); pg.wait_for_timeout(400); verifier("Professeur" in pg.inner_text(".msg-head"), "13. toucher un appel n'ouvre pas la discussion")
+    essai("13", appels)
     # v1121 : appel vers quelqu'un qui n'est pas en ligne : le dire, et proposer un message
     def absent(pg):
         pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)

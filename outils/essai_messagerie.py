@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSTF · v1064 : essai de l'onglet « Messagerie » (m-messagerie.js) dans un vrai navigateur, avec une base simulée.
+"""GSTF · v1064 : essai de l'onglet « Serasera » (m-messagerie.js) dans un vrai navigateur, avec une base simulée.
 
 La base Supabase est remplacée par un faux client (en mémoire) : aucune donnée réelle, aucun réseau. On vérifie :
   - visiteur sans compte : seules les annonces publiques ;

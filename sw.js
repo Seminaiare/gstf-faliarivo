@@ -193,7 +193,7 @@ self.addEventListener('fetch', e => {
   if (HORS_LIGNE.includes(u.pathname)) e.respondWith(caches.match(r).then(x => x || fetch(r)));
 });
 /* v1104 : une image et un nom par sorte de notification (le serveur la dit dans « genre » ; sinon elle se lit dans « tag » ou le lien) */
-const SORTES = { message: 'Messagerie', appel: 'Appel', annonce: 'Annonce', actu: 'Actualité', article: 'Article', homelie: 'Homélie', livre: 'Bibliothèque', agenda: 'Agenda', accord: 'Administration', alerte: 'Administration' };
+const SORTES = { message: 'Serasera', appel: 'Appel', annonce: 'Annonce', actu: 'Actualité', article: 'Article', homelie: 'Homélie', livre: 'Bibliothèque', agenda: 'Agenda', accord: 'Administration', alerte: 'Administration' };
 function sorteDe(m) {
   const g = String(m.genre || ''), t = String(m.tag || ''), u = String(m.url || '');
   if (SORTES[g]) return g;
