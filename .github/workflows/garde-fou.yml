@@ -418,6 +418,11 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_hors_ligne.py .
 
+      - name: 2 ter bis. Proposition d’installer l’application (accueil seulement, réponses retenues)
+        id: installation
+        continue-on-error: true
+        run: python3 outils/essai_installation.py .
+
       - name: 2 quater. Langue du panneau « Aide » (une seule langue)
         id: langue_aide
         continue-on-error: true
