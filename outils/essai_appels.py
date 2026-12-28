@@ -106,9 +106,19 @@ with sync_playwright() as p:
 
     # v1105 : sonnerie au choix
     A.evaluate("document.getElementById('msgMenu').open=true"); A.click("#msgSon"); A.wait_for_timeout(200)
-    verifier(A.locator("[data-son]").count() == 6 and A.get_attribute("[data-son=classique]", "aria-pressed") == "true", "v1105 : panneau des sonneries incomplet")
+    verifier(A.locator("[data-son]").count() == 7 and A.get_attribute("[data-son=classique]", "aria-pressed") == "true", "v1105 : panneau des sonneries incomplet")
     for k in ("telephone", "cloches", "douce", "montante", "vibreur"): A.click(f"[data-son={k}]")
     verifier(A.evaluate("localStorage.getItem('gstf-sonnerie')") == "vibreur" and A.locator("[data-son][aria-pressed=true]").count() == 1, "v1105 : choix de la sonnerie non gardé")
+    # musique du téléphone : fichier illisible refusé, vrai son gardé et joué
+    import io, math, struct, wave
+    w = io.BytesIO(); o = wave.open(w, "wb"); o.setnchannels(1); o.setsampwidth(2); o.setframerate(8000)
+    o.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(k / 3))) for k in range(16000))); o.close()
+    A.set_input_files("#msgSonFichier", {"name": "faux.mp3", "mimeType": "audio/mpeg", "buffer": b"pas un son"}); A.wait_for_timeout(600)
+    verifier(A.evaluate("localStorage.getItem('gstf-sonnerie')") == "vibreur", "musique illisible acceptée comme sonnerie")
+    A.set_input_files("#msgSonFichier", {"name": "Ma chanson.wav", "mimeType": "audio/wav", "buffer": w.getvalue()}); A.wait_for_timeout(800)
+    verifier(A.evaluate("localStorage.getItem('gstf-sonnerie')") == "musique" and A.get_attribute("[data-son=musique]", "aria-pressed") == "true" and "Ma chanson" in A.inner_text("#msgSonNom"), "musique choisie non gardée")
+    verifier(A.evaluate("!!(window.__APPEL.mus && !window.__APPEL.mus.paused)"), "musique choisie : pas d’écoute")
+    A.click("[data-son=douce]"); verifier(A.evaluate("!window.__APPEL.mus"), "la musique continue après un autre choix")
     A.evaluate("localStorage.setItem('gstf-sonnerie','cloches')")   # même navigateur : vaut aussi pour B, l’appelé
     A.set_viewport_size({"width": 390, "height": 800}); A.wait_for_timeout(200)
     if os.environ.get("CAPTURE_SON"): A.screenshot(path=os.environ["CAPTURE_SON"])
@@ -236,10 +246,16 @@ with sync_playwright() as p:
     except Exception as e:
         fautes.append("appel vocal : sonnerie absente (" + str(e)[:80] + ")")
     # v1089 : appel vocal décroché : pas de micro pendant la sonnerie, micro ouvert au décroché, son dans les deux sens
+    A.evaluate("localStorage.setItem('gstf-sonnerie','musique')")   # cet appel sonne avec la musique choisie plus haut
     A.wait_for_timeout(800); A.click("#msgAppelVoix"); A.wait_for_timeout(600)
     verifier(A.evaluate("!window.__APPEL.flux"), "v1089 : appel vocal, micro ouvert pendant la sonnerie")
     try:
-        B.wait_for_selector("#msgAppel button[aria-label='Décrocher']", timeout=8000); B.click("#msgAppel button[aria-label='Décrocher']")
+        B.wait_for_selector("#msgAppel button[aria-label='Décrocher']", timeout=8000); B.wait_for_timeout(500)
+        # page jamais touchée : si le navigateur bloque le son, « Téléphone » prend le relais (jamais un appel muet sans raison)
+        joue = B.evaluate("window.__APPEL.sonJoue === 'musique' ? !!(window.__APPEL.mus && !window.__APPEL.mus.paused) : window.__APPEL.sonJoue === 'telephone'")
+        print("appel avec musique :", B.evaluate("window.__APPEL.sonJoue")); verifier(joue, "la musique choisie ne sonne pas chez l’appelé")
+        B.click("#msgAppel button[aria-label='Décrocher']"); B.wait_for_timeout(200)
+        verifier(B.evaluate("!window.__APPEL.mus"), "la musique continue après le décroché")
         okv = False
         for _ in range(30):
             A.wait_for_timeout(500)

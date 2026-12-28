@@ -1998,10 +1998,11 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     } catch { A.ecoute = null; }
   }
   function sonnerie(on) {
-    clearInterval(A.son); A.son = null;
+    clearInterval(A.son); A.son = null; arreterMusique();
     if (!on) { try { navigator.vibrate && navigator.vibrate(0); } catch { } return; }
     if (enSilence()) return;   /* v1071 : pendant un office, l’appel s’affiche sans sonner */
     const c = sonnerieChoisie(); A.sonJoue = c;
+    if (c === "musique") { const vib = () => { try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch { } }; vib(); A.son = setInterval(vib, 3000); jouerMusique(() => { if (A.sonJoue !== "musique" || !A.son) return; clearInterval(A.son); A.sonJoue = "telephone"; jouerSonnerie("telephone"); A.son = setInterval(() => jouerSonnerie("telephone"), SONNERIES.telephone.toutes); }); return; }
     jouerSonnerie(c); A.son = setInterval(() => jouerSonnerie(c), SONNERIES[c].toutes);
   }
   /* v1105 : 🎵 sonnerie au choix, gardée sur ce téléphone. Les sons sont fabriqués par le téléphone (notes : fréquence en Hz,
@@ -2014,7 +2015,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     montante: { nom: "Montante", dit: "vive, pour un lieu bruyant", toutes: 2200, vol: .24, notes: [[523, 0, .16], [659, .18, .16], [784, .36, .16], [1047, .54, .4]] },
     vibreur: { nom: "Vibreur seul", dit: "aucun son", toutes: 2000, vol: 0, notes: [] }
   };
-  const sonnerieChoisie = () => { try { const c = localStorage.getItem("gstf-sonnerie"); return Object.prototype.hasOwnProperty.call(SONNERIES, c) ? c : "classique"; } catch { return "classique"; } };
+  const sonnerieChoisie = () => { try { const c = localStorage.getItem("gstf-sonnerie"); if (c === "musique") return prete() ? "telephone" : c; return Object.prototype.hasOwnProperty.call(SONNERIES, c) ? c : "classique"; } catch { return "classique"; } };
   function jouerSonnerie(cle) {
     const s = SONNERIES[cle];
     try {
@@ -2031,15 +2032,54 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     } catch { }
     try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch { }
   }
+  /* Musique du téléphone comme sonnerie : le morceau est gardé sur ce téléphone seulement (IndexedDB), jamais envoyé.
+     Fichier illisible, effacé, ou son bloqué par le navigateur : la sonnerie « Téléphone » le remplace. */
+  const MUS = { el: null, url: "", tour: 0, fin: 0 }, MUSMAX = 20 * 1024 * 1024;
+  const musBase = (mode, f) => new Promise((ok, ko) => {
+    const r = indexedDB.open("gstf-sonnerie", 1); r.onupgradeneeded = () => r.result.createObjectStore("m"); r.onerror = () => ko(r.error);
+    r.onsuccess = () => { const d = r.result, t = d.transaction("m", mode), q = f(t.objectStore("m")); t.oncomplete = () => { d.close(); ok(q && q.result); }; t.onerror = t.onabort = () => { d.close(); ko(t.error); }; };
+  });
+  function arreterMusique() {
+    MUS.tour++; clearTimeout(MUS.fin);
+    if (MUS.el) { try { MUS.el.pause(); } catch { } MUS.el = A.mus = null; }
+    if (MUS.url) { URL.revokeObjectURL(MUS.url); MUS.url = ""; }
+  }
+  async function jouerMusique(echec, fichier, duree) {
+    arreterMusique(); const tour = MUS.tour;
+    try {
+      const f = fichier || await musBase("readonly", b => b.get("son")); if (tour !== MUS.tour) return false;
+      if (!f) throw new Error("absente");
+      MUS.url = URL.createObjectURL(f); const e = A.mus = MUS.el = new Audio(MUS.url); e.loop = true; await e.play();
+      if (tour !== MUS.tour) { e.pause(); return false; }
+      if (duree) MUS.fin = setTimeout(arreterMusique, duree);
+      return true;
+    } catch { if (tour === MUS.tour) { arreterMusique(); if (echec) echec(); } return false; }
+  }
+  const musiqueNom = () => { try { return localStorage.getItem("gstf-sonnerie-nom") || ""; } catch { return ""; } };
+  async function choisirMusique(f, apres) {
+    if (!f) return;
+    if (prete()) return bad("Appareil prêté", "GSTF n’y garde aucune musique. Choisissez une des autres sonneries.");
+    if (f.size > MUSMAX) return bad("Musique trop lourde", "Choisissez un morceau de moins de 20 Mo.");
+    if (!await jouerMusique(null, f, 8000)) return bad("Musique illisible", "Ce téléphone ne peut pas lire ce fichier. Essayez un MP3.");
+    try { await musBase("readwrite", b => b.put(f, "son")); localStorage.setItem("gstf-sonnerie-nom", String(f.name || "Ma musique").slice(0, 80)); localStorage.setItem("gstf-sonnerie", "musique"); }
+    catch { arreterMusique(); return bad("Musique non gardée", "Ce téléphone n’a plus de place, ou refuse de garder les fichiers."); }
+    apres();
+  }
   function panneauSonnerie() {
     const F = panneau("🎵 Sonnerie des appels", "msgSonF"); if (!F) return;
     const choix = sonnerieChoisie();
     F.replaceChildren(h("p", { class: "text-sm" }, "Touchez une sonnerie pour l’entendre et la choisir. Elle est gardée sur ce téléphone."),
       ...Object.keys(SONNERIES).map(k => h("button", { type: "button", class: "msg-it", "data-son": k, "aria-pressed": String(k === choix), onclick: () => {
         try { localStorage.setItem("gstf-sonnerie", k); } catch { }
-        jouerSonnerie(k);
+        arreterMusique(); jouerSonnerie(k);
         F.querySelectorAll("[data-son]").forEach(b => { const oui = b.dataset.son === k; b.setAttribute("aria-pressed", String(oui)); b.querySelector(".msg-av").textContent = oui ? "✅" : "🎵"; });
       } }, h("div", { class: "msg-av" }, k === choix ? "✅" : "🎵"), h("div", {}, h("b", {}, SONNERIES[k].nom), h("small", {}, SONNERIES[k].dit)))),
+      ...(prete() ? [] : [h("button", { type: "button", class: "msg-it", "data-son": "musique", "aria-pressed": String(choix === "musique"), onclick: () => F.querySelector("#msgSonFichier").click() },
+        h("div", { class: "msg-av" }, choix === "musique" ? "✅" : "🎵"), h("div", {}, h("b", {}, "Choisir une musique"), h("small", { id: "msgSonNom" }, choix === "musique" && musiqueNom() || "un morceau gardé dans ce téléphone"))),
+      h("input", { type: "file", id: "msgSonFichier", accept: "audio/*", hidden: true, "aria-label": "Choisir une musique", onchange: ev => { const z = ev.target, f = z.files[0]; z.value = ""; choisirMusique(f, () => {
+        const n = F.querySelector("#msgSonNom"); if (n) n.textContent = musiqueNom();
+        F.querySelectorAll("[data-son]").forEach(b => { const oui = b.dataset.son === "musique"; b.setAttribute("aria-pressed", String(oui)); b.querySelector(".msg-av").textContent = oui ? "✅" : "🎵"; });
+      }); } })]),
       h("p", { class: "text-sm text-muted" }, "Ce choix vaut quand GSTF est ouvert. Téléphone verrouillé, avec l’application Android : Paramètres › Applications › GSTF › Notifications › « Appels GSTF » › Son. Pendant un office, rien ne sonne."));
   }
   function finSonnerie() { sonnerie(false); clearInterval(A.sonnerie); A.sonnerie = 0; tonalite(false); }
