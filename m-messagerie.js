@@ -1017,7 +1017,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     if (S.cur !== s) return;
     const b = document.querySelector('#msgFlux [data-id="' + x.id + '"]');
     if (!b) { if (!la()) try { toast("Message trop ancien", "Il n’a pas pu être affiché. Remontez dans la discussion pour le retrouver."); } catch { } return; }
-    document.querySelectorAll(".msg-ici").forEach(x => x.classList.remove("msg-ici")); b.scrollIntoView({ block: "center" }); b.classList.add("msg-ici"); setTimeout(() => b.classList.remove("msg-ici"), 2500);
+    document.querySelectorAll(".msg-ici").forEach(x => x.classList.remove("msg-ici")); document.getElementById("msgFlux").__colle = false; b.scrollIntoView({ block: "center" }); b.classList.add("msg-ici"); setTimeout(() => b.classList.remove("msg-ici"), 2500);
   }
   /* v1117 : le texte commencé reste dans sa discussion (en mémoire seulement : rien n’est écrit sur le téléphone) */
   function garderBrouillon() { const t = document.getElementById("msgTxt"); if (t && S.cur) S.brouillons[S.cur.id] = S.edit ? "" : t.value; }
@@ -1040,11 +1040,11 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
           title: S.sourdine.has(s.id) ? "Discussion en sourdine : pas de notification" : "Notifications de cette discussion : activées", "aria-label": "Sourdine" }, S.sourdine.has(s.id) ? "🔕" : "🔔") : null, menuTete(s)),
       h("div", { class: "msg-hl", id: "msgHl", hidden: navigator.onLine !== false }, "Pas de réseau : vos messages et vos fichiers partiront dès le retour de la connexion."),
       h("div", { class: "msg-pin", id: "msgPin", hidden: true }),
-      h("div", { class: "msg-flux", id: "msgFlux", onscroll: e => { if (e.target.scrollTop < 60) plusAnciens(); } }, h("p", { class: "msg-vide" }, "Chargement…")),
+      h("div", { class: "msg-flux", id: "msgFlux", onscroll: e => { const F = e.target; if (F.scrollHeight - F.scrollTop - F.clientHeight < 140) F.__colle = true; else if (F.scrollTop < F.__y - 2) F.__colle = false; F.__y = F.scrollTop; if (F.scrollTop < 60) plusAnciens(); } }, h("p", { class: "msg-vide" }, "Chargement…")),
       h("div", { class: "msg-bar", id: "msgBar", hidden: true }), h("div", { class: "msg-props", id: "msgAt", hidden: true }),
       s.kind === "prive" && S.bloq.has(autrePrive(s)) ? h("p", { class: "msg-vide" }, "Vous avez bloqué cette personne. ", h("button", { type: "button", class: "btn btn-sm", onclick: () => bloquer(s) }, "Débloquer")) : peutEcrire ? formulaire() : h("p", { class: "msg-vide" }, "Salon réservé à l’administration."));
     sIci(s);
-    { const F = document.getElementById("msgFlux"); if (F) glisser(F); }
+    { const F = document.getElementById("msgFlux"); if (F) { glisser(F); suivreBas(F); } }
     { const ta = document.getElementById("msgTxt"); if (ta && S.brouillons[s.id]) ta.value = S.brouillons[s.id]; }
     { const t = peutEcrire && partage(), ta = document.getElementById("msgTxt");   // v1101 : texte partagé, prêt à envoyer (on peut le modifier)
       if (t && ta) { ta.value = t; try { localStorage.removeItem("gstf-partage"); } catch { } ta.dispatchEvent(new Event("input")); setTimeout(() => ta.focus(), 50); } }
@@ -1058,7 +1058,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     if (S.cur !== s) return;
     if (neufs && !vers) { const l = S.msgs.filter(m => m.user_id !== S.moi && !m.supprime); S.repere = l.length ? { id: l[Math.max(0, l.length - neufs)].id, n: Math.min(neufs, l.length) } : null; }   /* v1121 */
     await dessinerFlux(true); marquerLu();
-    if (S.repere) { const r = document.getElementById("msgRepere"); if (r) r.scrollIntoView({ block: "center" }); }
+    if (S.repere) { const r = document.getElementById("msgRepere"); if (r) { document.getElementById("msgFlux").__colle = false; r.scrollIntoView({ block: "center" }); } }
     if (innerWidth > 760) { const W = document.getElementById("msgWrap"); if (W) W.scrollIntoView({ block: "nearest" }); } dessinerListe();
     if (vers) await allerAuMessage(vers);
   }
@@ -1179,6 +1179,13 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     apres.forEach(({ n }) => { if (n === ici) ici = ici.nextSibling; else F.insertBefore(n, ici); });
     F.__bulles = apres;
   }
+  /* v1137 : qui lit le dernier message continue de le voir quand une photo finit d’arriver ou quand le clavier réduit la zone.
+     Dès qu’on remonte dans la discussion (ou au repère des non lus), plus rien ne bouge. */
+  function suivreBas(F) {
+    const coller = () => { if (F.__colle && F.isConnected) F.scrollTop = F.scrollHeight; };
+    F.__y = 0; F.addEventListener("load", coller, true); F.addEventListener("error", coller, true);
+    if (window.ResizeObserver) new ResizeObserver(coller).observe(F);
+  }
   async function dessinerFlux(bas) {
     const F = document.getElementById("msgFlux"); if (!F) return;
     /* v1104 : le texte s’affiche tout de suite ; les adresses des photos arrivent ensuite */
@@ -1248,7 +1255,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     attente().filter(x => S.cur && x.salon_id === S.cur.id && !S.msgs.some(m => m.cle && m.cle === x.cle)).forEach(x =>
       poser("a" + x.cle, h("div", { class: "msg-b moi attente" + (x.urgent ? " urg" : "") }, h("div", { class: "tx" }, x.texte), h("div", { class: "h" }, navigator.onLine === false || S.essaisEnvoi ? "⏳ en attente du réseau" : hm(new Date(x.t || Date.now()).toISOString()) + " 🕓"))));
     accorder(F, suite); chercherApercus();
-    if (bas || proche) F.scrollTop = F.scrollHeight;
+    if (bas || proche) { F.scrollTop = F.scrollHeight; F.__colle = true; }
     dessinerEpingle();
   }
   function blocSondage(m) {
