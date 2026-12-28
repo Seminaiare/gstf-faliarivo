@@ -180,7 +180,10 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-chat{position:relative}.msg-flux,.msg-form{background:color-mix(in srgb,var(--gold) 11%,var(--surface,#fff))}.msg-head{background:var(--surface,#fff)}
 .msg-b{border:0;border-radius:4px 16px 16px 16px;background:var(--surface,#fff);box-shadow:0 1px 1px #0002;padding:.42rem .7rem;transition:transform .12s}.msg-b.moi{border-radius:16px 4px 16px 16px;background:color-mix(in srgb,var(--accent) 16%,var(--surface,#fff))}.msg-b .tx{display:inline}.msg-b .h{float:right;margin:.4rem 0 0 .7rem}.msg-b .msg-lus{clear:both}.msg-b.urg{border:2px solid #dc2626;background:#fef2f2}
 .msg-flux>.msg-jour:not(.msg-anciens){align-self:center;background:var(--surface,#fff);border-radius:8px;padding:.25rem .8rem;margin:.3rem 0}.msg-vit{min-width:44px;min-height:32px;border:0;border-radius:16px;background:var(--accent-soft);color:var(--accent);font:700 .8rem system-ui,sans-serif;cursor:pointer}
-.msg-form{border-top:0;flex-wrap:wrap;align-items:center}.msg-form textarea{border:0;border-radius:24px;padding:.7rem 1rem;min-height:46px;height:46px;field-sizing:content;line-height:1.5;min-width:0;background:var(--surface,#fff)}.msg-form .btn{min-width:42px;min-height:44px;justify-content:center;border-radius:22px}.msg-form .opt{display:none;order:9}.msg-form.plus .opt{display:inline-flex}
+.msg-form{border-top:0;flex-wrap:wrap;align-items:center}.msg-form textarea{border:0;border-radius:24px;padding:.7rem 1rem;min-height:46px;height:46px;field-sizing:content;line-height:1.5;min-width:0;background:var(--surface,#fff)}.msg-form .btn{min-width:42px;min-height:44px;justify-content:center;border-radius:22px}
+.msg-champ{flex:1 1 0;min-width:0;display:flex;align-items:flex-end;padding:0 .3rem;border-radius:24px;background:var(--surface,#fff)}.msg-champ:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}.msg-form .msg-champ textarea{padding:.7rem .2rem;border-radius:0;background:none;outline:0;box-shadow:none}.msg-champ .msg-ic{flex:none;width:40px;height:46px;color:var(--muted)}
+.msg-envois,.msg-emos{display:none;flex:1 1 100%;border-radius:18px;background:var(--surface,#fff);padding:.5rem}.msg-form.plus .msg-envois{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.2rem}.msg-form.emos .msg-emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));max-height:min(220px,36vh);overflow-y:auto;overscroll-behavior:contain}.msg-emos button{height:44px;padding:0;border:0;background:none;font-size:1.6rem;line-height:1;cursor:pointer}
+.msg-choix{display:flex;align-items:center;gap:.6rem;min-height:50px;padding:.3rem .6rem;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:.98rem;text-align:left;cursor:pointer}.msg-choix span{font-size:1.4rem}.msg-choix.msg-on{background:#dc2626;color:#fff}
 .msg-form .msg-rond{width:46px;height:46px;padding:0;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink,#fff);font-size:1.1rem}.msg-form:has(textarea:placeholder-shown) [type=submit]{display:none}.msg-form:has(textarea:not(:placeholder-shown)) #msgMic{display:none}
 .msg-bar:has(.msg-emo){position:absolute;left:1rem;right:1rem;bottom:4.6rem;z-index:6;max-width:340px;margin-left:auto;max-height:calc(100% - 6rem);overflow-y:auto;gap:0;padding:.5rem 0;border:0;border-radius:18px;background:var(--surface,#fff);box-shadow:0 0 0 200vmax #0006}
 .msg-bar:has(.msg-emo) .btn{flex:1 1 100%;justify-content:flex-start;min-height:44px;padding:.4rem 1.2rem;border:0;border-radius:0;background:none;color:var(--ink);font-size:1rem;font-weight:400}.msg-bar:has(.msg-emo) .rouge{color:var(--bad,#b3261e)}.msg-bar:has(.msg-emo)>span{flex:1 1 100%;padding:.2rem 1.2rem .4rem}.msg-bar:has(.msg-emo)>div{order:-1;justify-content:space-around;padding:.1rem .8rem .3rem}.msg-bar:has(.msg-emo) .btn,.msg-head .msg-retour,.msg-form .btn:not(.msg-rond):not(.msg-on){background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-shadow:none}.msg-bar:has(.msg-emo) .btn.rouge{color:var(--bad,#b3261e)!important}.msg-head .msg-retour{min-width:44px;min-height:44px;font-size:1.25rem}.msg-form .btn:not(.msg-rond){font-size:1.2rem;padding:0}
@@ -551,7 +554,13 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   };
   /* v1129 : petits dessins (texte fixe, jamais une donnée) */
   const DESSINS = { loupe: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', crayon: '<path d="M4 20l1-4.5L16.500 4a2 2 0 0 1 3 3L8 18.800z"/><path d="M14.500 6l3 3"/>',
-    annonce: '<path d="M4 10v4h3l9 4.500v-13L7 10z"/><path d="M8 14l1.500 5H12"/><path d="M19 9.500a4 4 0 0 1 0 5"/>' };
+    annonce: '<path d="M4 10v4h3l9 4.500v-13L7 10z"/><path d="M8 14l1.500 5H12"/><path d="M19 9.500a4 4 0 0 1 0 5"/>',
+    /* v1134 : barre d’écriture */
+    sourire: '<circle cx="12" cy="12" r="9"/><path d="M8.500 14.500a4.500 4.500 0 0 0 7 0M9 9.500v.01M15 9.500v.01"/>', clavier: '<rect x="2.500" y="6" width="19" height="12" rx="2"/><path d="M6.500 10v.01M10 10v.01M14 10v.01M17.500 10v.01M8 14.500h8"/>',
+    trombone: '<path d="M20 11.500l-8 8a5 5 0 0 1-7-7l8.500-8.500a3.300 3.300 0 0 1 4.700 4.700l-8.400 8.400a1.700 1.700 0 0 1-2.400-2.400l7.600-7.600"/>',
+    camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 20 19H4a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 4 8z"/><circle cx="12" cy="13" r="3.300"/>',
+    micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>' };
+  const EMOS = "😀 😃 😄 😁 😆 😅 😂 🤣 😊 🙂 😉 😍 🥰 😘 😇 🤗 🤔 😮 😲 😢 😭 🥹 😔 😟 😴 🤒 😷 😎 🥳 😬 😳 😡 👍 👎 👌 👏 🙌 🙏 🤝 💪 👋 ✌️ 👉 👀 ❤️ 💙 💚 💛 🤍 💔 ⭐ ✨ 🔥 🎉 🎂 🎁 ✅ ❌ ❗ ❓ ✝️ ⛪ 🕊️ 📖 🕯️ 🌹 🌸 🌿 ☀️ 🌧️ 🌙 ⏰ 🍚 ☕ ⚽ 🎵 📚 ✏️ 🚌 🏠".split(" ");
   function ico(n) { const e = h("span", { class: "msg-svg", "aria-hidden": "true" }); e.innerHTML = '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + DESSINS[n] + "</svg>"; return e; }
   /* v1129 : haut de la liste : la maison, la devise, un bonjour et le nombre de nouveaux messages */
   function bonjour() {
@@ -914,16 +923,23 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     ta.oninput = () => { mentions(ta); const I = S.ici; if (I && ta.value && Date.now() - I.dit > 3000) { I.dit = Date.now(); I.dire("ecrit"); } };
     ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); envoyer(); } };
     const fi = h("input", { type: "file", hidden: true, accept: TYPES.join(","), onchange: e => { const f = e.target.files[0]; e.target.value = ""; if (f) envoyerFichier(f); } });
-    const mic = h("button", { type: "button", class: "btn btn-sm msg-rond", id: "msgMic", title: "Message vocal", "aria-label": "Message vocal", onclick: voix }, "🎤");
+    const mic = h("button", { type: "button", class: "btn btn-sm msg-rond", id: "msgMic", title: "Message vocal", "aria-label": "Message vocal", onclick: voix }, ico("micro"));
     if (!(navigator.mediaDevices && window.MediaRecorder)) mic.hidden = true;
-    return h("form", { class: "msg-form", onsubmit: e => { e.preventDefault(); envoyer(); } },
-      h("button", { type: "button", class: "btn btn-sm msg-plus", title: "Autres envois", "aria-label": "Autres envois", "aria-expanded": "false", onclick: e => { const o = e.currentTarget.closest("form").classList.toggle("plus"); e.currentTarget.setAttribute("aria-expanded", String(o)); } }, "＋"),
-      h("button", { type: "button", class: "btn btn-sm", title: "Joindre une photo ou un document", "aria-label": "Joindre", onclick: () => fi.click() }, "📎"), fi,
-      h("button", { type: "button", class: "btn btn-sm opt", title: "Sondage", "aria-label": "Sondage", onclick: formSondage }, "📊"),
-      S.peutUrgent ? h("button", { type: "button", class: "btn btn-sm opt", id: "msgUrg", title: "Message urgent : prévient tout le monde, même en sourdine et la nuit", "aria-label": "Message urgent", "aria-pressed": "false", onclick: basculerUrgent }, "🚨") : null,
-      S.etu && S.cur && S.cur.kind === "prive" && autreEstEns(S.cur) ? h("button", { type: "button", class: "btn btn-sm opt", title: "Demande de permission", "aria-label": "Demande de permission", onclick: formDemande }, "📝") : null,
-      ta, h("button", { type: "button", class: "btn btn-sm", id: "msgCam", title: "Prendre une photo", "aria-label": "Prendre une photo", onclick: camera }, "📷"), mic,
-      h("button", { type: "submit", class: "btn btn-sm msg-rond", "aria-label": "Envoyer" }, "➤"));
+    /* v1134 : comme sur WhatsApp : émojis, texte, trombone et appareil photo dans un seul champ ; le trombone ouvre les envois, avec leur nom */
+    const emo = h("button", { type: "button", class: "msg-ic", id: "msgEmo", title: "Émojis", "aria-label": "Émojis", "aria-expanded": "false", onclick: () => { if (F.classList.contains("emos")) { ouvrir(""); ta.focus(); } else { ta.blur(); ouvrir("emos"); } } }, ico("sourire"));
+    const joindre = h("button", { type: "button", class: "msg-ic", id: "msgJoindre", title: "Joindre", "aria-label": "Joindre", "aria-expanded": "false", onclick: () => ouvrir(F.classList.contains("plus") ? "" : "plus") }, ico("trombone"));
+    const ouvrir = q => { F.classList.toggle("plus", q === "plus"); F.classList.toggle("emos", q === "emos"); joindre.setAttribute("aria-expanded", String(q === "plus")); emo.setAttribute("aria-expanded", String(q === "emos")); emo.replaceChildren(ico(q === "emos" ? "clavier" : "sourire")); };
+    const choix = (dessin, nom, faire, plus) => h("button", Object.assign({ type: "button", class: "msg-choix", "aria-label": nom, onclick: () => { ouvrir(""); faire(); } }, plus), h("span", { "aria-hidden": "true" }, dessin), nom);
+    const poser = e => { if (ta.value.length + e.length > 2000) return; ta.setRangeText(e, ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); };
+    ta.addEventListener("pointerdown", () => ouvrir(""));
+    const F = h("form", { class: "msg-form", onkeydown: e => { if (e.key === "Escape") ouvrir(""); }, onsubmit: e => { e.preventDefault(); ouvrir(""); envoyer(); } },
+      h("div", { class: "msg-champ" }, emo, ta, joindre, h("button", { type: "button", class: "msg-ic", id: "msgCam", title: "Prendre une photo", "aria-label": "Prendre une photo", onclick: camera }, ico("camera"))), fi, mic,
+      h("button", { type: "submit", class: "btn btn-sm msg-rond", "aria-label": "Envoyer" }, "➤"),
+      h("div", { class: "msg-envois" }, choix("🖼️", "Photo ou document", () => fi.click()), choix("📊", "Sondage", formSondage),
+        S.etu && S.cur && S.cur.kind === "prive" && autreEstEns(S.cur) ? choix("📝", "Demande de permission", formDemande) : null,
+        S.peutUrgent ? choix("🚨", "Message urgent", basculerUrgent, { id: "msgUrg", title: "Prévient tout le monde, même en sourdine et la nuit", "aria-pressed": "false" }) : null),
+      h("div", { class: "msg-emos", role: "group", "aria-label": "Émojis" }, EMOS.map(e => h("button", { type: "button", "aria-label": "Ajouter " + e, onclick: () => poser(e) }, e))));
+    return F;
   }
 
   const resume = m => m.supprime ? "🚫 Message supprimé" : m.sondage && !m.texte ? ("📊 " + (m.sondage.question || "Sondage")).slice(0, 80) : (m.texte || (m.fichier ? (/^audio/.test(m.fichier.type) ? "🎤 Message vocal" : /^image/.test(m.fichier.type) ? "📷 Photo" : "📎 " + m.fichier.nom) : "")).slice(0, 80);
@@ -1353,7 +1369,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   function basculerUrgent() {
     S.urg = !S.urg;
     const b = document.getElementById("msgUrg"); if (b) { b.classList.toggle("msg-on", S.urg); b.setAttribute("aria-pressed", String(S.urg)); }
-    const t = document.getElementById("msgTxt"); if (t) t.placeholder = S.urg ? "🚨 Message URGENT" : "Écrire un message";
+    const t = document.getElementById("msgTxt"); if (t) t.placeholder = S.urg ? "🚨 Message URGENT" : "Message";
     if (S.urg) try { toast("🚨 Message urgent", "Il préviendra tout le monde, même en sourdine et la nuit. Ensuite, « 👁 Qui a lu ? » montre qui ne l’a pas encore lu."); } catch { }
   }
   function finUrgent() { if (S.urg) basculerUrgent(); }
@@ -1604,7 +1620,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       r.ondataavailable = e => morceaux.push(e.data);
       const fin = setTimeout(() => { if (r.state !== "inactive") r.stop(); }, VOIX_S * 1000);
       r.onstop = async () => {
-        clearTimeout(fin); flux.getTracks().forEach(t => t.stop()); S.rec = null; B.textContent = "🎤";
+        clearTimeout(fin); flux.getTracks().forEach(t => t.stop()); S.rec = null; B.replaceChildren(ico("micro")); B.setAttribute("aria-label", "Message vocal");
         const son = new Blob(morceaux, { type: r.mimeType || "audio/webm" }), A0 = document.getElementById("msgBar");
         if (S.cur !== ou0 || !A0 || !son.size) return;   /* discussion quittée pendant l’enregistrement : rien ne part */
         const url = URL.createObjectURL(son), finir = () => { annuler(); URL.revokeObjectURL(url); };

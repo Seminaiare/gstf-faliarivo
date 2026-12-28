@@ -299,6 +299,24 @@ with sync_playwright() as p:
         verifier(len(l) == 1 and l[0][0] == "Légende" and l[0][1].startswith("image/"), f"15. photo prise mal envoyée : {l}")
         verifier(not pg.query_selector(".msg-cam") and bool(pg.query_selector(".msg-wrap.ouvert")), "15. la discussion s'est fermée avec la caméra")
     essai("15", photo)
+    # v1134 : barre d'écriture : un seul champ, émojis au curseur, trombone avec des noms, rien ne déborde à 320 px
+    def barre(pg):
+        if not pg.query_selector(".msg-wrap.ouvert"): pg.click("#msgList .msg-it >> nth=0"); pg.wait_for_timeout(400)
+        avant = pg.viewport_size; pg.set_viewport_size({"width": 320, "height": 600})
+        verifier(pg.evaluate("(() => { const f = document.querySelector('.msg-form'); return f.scrollWidth <= f.clientWidth && document.querySelector('#msgTxt').clientWidth >= 100 && document.querySelector('#msgMic').getBoundingClientRect().top < document.querySelector('.msg-champ').getBoundingClientRect().bottom; })()"), "18. la barre déborde ou le champ est trop étroit à 320 px")
+        verifier(not pg.is_visible(".msg-envois") and not pg.is_visible(".msg-emos"), "18. un panneau est ouvert sans être demandé")
+        pg.fill("#msgTxt", "ab"); pg.evaluate("document.querySelector('#msgTxt').setSelectionRange(1, 1)")
+        pg.click("#msgEmo"); pg.click("[aria-label='Ajouter 🙏']"); pg.click("[aria-label='Ajouter 😀']")
+        verifier(pg.input_value("#msgTxt") == "a🙏😀b", "18. émojis mal placés : " + pg.input_value("#msgTxt"))
+        pg.click("#msgJoindre"); verifier(pg.is_visible(".msg-envois") and not pg.is_visible(".msg-emos"), "18. le trombone ne remplace pas les émojis")
+        verifier("Photo ou document" in pg.inner_text(".msg-envois") and "Sondage" in pg.inner_text(".msg-envois"), "18. envois sans leur nom")
+        with pg.expect_file_chooser() as fc: pg.click("button[aria-label='Photo ou document']")
+        verifier(bool(fc.value) and not pg.is_visible(".msg-envois"), "18. le choix d'un fichier ne ferme pas le panneau")
+        pg.click("#msgEmo"); pg.click("#msgTxt"); verifier(not pg.is_visible(".msg-emos"), "18. toucher le champ ne ferme pas les émojis")
+        n = pg.evaluate("__envoyes.length"); pg.click("[aria-label='Envoyer']"); pg.wait_for_timeout(400)
+        verifier(pg.evaluate("n => __envoyes.slice(n).map(m => m.texte)", n) == ["a🙏😀b"], "18. message avec émojis mal envoyé")
+        pg.fill("#msgTxt", ""); pg.set_viewport_size(avant)
+    essai("18", barre)
     # v1129 : nouvelle présentation : photo et compte en haut, Annonces à part, loupe, réglage des notifications dans ⋮
     def allure(pg):
         if pg.query_selector(".msg-wrap.ouvert"): pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200)
