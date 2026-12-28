@@ -56,7 +56,7 @@
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg"];
   const ROLES = { prefet: "Préfet des études", recteur: "Recteur", secretariat: "Secrétariat", etudiant: "Étudiant", enseignant: "Enseignant", educateur: "Éducateur", foyer: "Responsable de foyer", vicerecteur: "Vice-recteur", ceremoniaire: "Maître des cérémonies", master: "Étudiant Master II" };
   const ADMIN = ["prefet", "recteur", "secretariat"];
-  const S = { moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), reac: {}, votes: {}, vu: null, edit: null, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "", tri: "", nouveau: false, menu: false, brouillons: {}, vitesse: 1, fich: [], lus: null, plus: false, rang: {}, imp: new Set(), bloq: new Set(), photos: {}, photoUrl: {}, signal: 0, urg: false, horsLigne: 0 };
+  const S = { apercus: {}, apercusVus: new Set(), moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), reac: {}, votes: {}, vu: null, edit: null, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "", tri: "", nouveau: false, menu: false, brouillons: {}, vitesse: 1, fich: [], lus: null, plus: false, rang: {}, imp: new Set(), bloq: new Set(), photos: {}, photoUrl: {}, signal: 0, urg: false, horsLigne: 0 };
   const fr = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const hm = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const err = e => (typeof errText === "function" ? errText(e) : String((e && e.message) || e));
@@ -228,8 +228,19 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
 @media (min-width:761px){#msgLoupe{display:none}}
 @media (max-height:560px){.msg-haut{height:140px;top:-80px}}
 .msg-ciel{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity 1.800s}.msg-ciel.fin{opacity:0}.msg-ciel i{position:absolute;top:0;animation:msgneige 9s linear infinite}
-.msg-ciel.neige i{width:var(--t);height:var(--t);border-radius:50%;background:#fff}.msg-ciel.petales i{width:calc(var(--t) + 5px);height:calc(var(--t) + 1px);border-radius:70% 20%;background:#c9a8ef;animation-name:msgpetale}.msg-ciel.pluie i{width:1.500px;height:15px;border-radius:2px;background:#dceaffbf;animation-name:msgpluie}
+.msg-ciel.neige{inset:auto;position:sticky;top:0;height:0;overflow:visible;z-index:7}.msg-ciel.neige>div{position:absolute;top:0;left:0;right:0;height:var(--H,100vh);overflow:hidden}.msg-ciel.neige i{width:var(--t);height:calc(var(--t)*.72);border-radius:62% 38% 55% 45%/50% 60% 40% 50%;background:#a5c5ea;animation-name:msgflocon}
+.msg-list:not(:has(.msg-menu[open])) .msg-fab{z-index:8}.msg-ciel .tas{position:absolute;left:0;right:0;bottom:-1px;height:30px;transform-origin:bottom;animation:msgtas 18s ease-out both}.msg-ciel .tas path{fill:#e6f0fc}.msg-ciel .tas .f{fill:#c3daf5}html.mar-sombre .msg-ciel .tas{opacity:.55}@media (prefers-color-scheme:dark){html:not(.mar-sombre) body:not(.th-marial) .msg-ciel .tas{opacity:.55}}
+@keyframes msgflocon{from{transform:translate(0,-12px) rotate(var(--r))}50%{transform:translate(var(--v),calc(var(--H,100vh)/2)) rotate(calc(var(--r) + 60deg))}to{transform:translate(0,var(--H,100vh)) rotate(calc(var(--r) + 140deg))}}@keyframes msgtas{from{transform:scaleY(0)}}
+.msg-ciel.petales i{width:calc(var(--t) + 5px);height:calc(var(--t) + 1px);border-radius:70% 20%;background:#c9a8ef;animation-name:msgpetale}.msg-ciel.pluie i{width:1.500px;height:15px;border-radius:2px;background:#dceaffbf;animation-name:msgpluie}
 @keyframes msgneige{from{transform:translate(0,-20px)}50%{transform:translate(12px,115px)}to{transform:translate(-4px,250px)}}@keyframes msgpetale{from{transform:translate(0,-20px)}50%{transform:translate(22px,115px) rotate(200deg)}to{transform:translate(4px,250px) rotate(420deg)}}@keyframes msgpluie{from{transform:translate(18px,-20px) rotate(8deg)}to{transform:translate(-16px,250px) rotate(8deg)}}
+/* v1135 */
+.msg-wrap[data-teinte] .msg-head{background:var(--t-tete)}.msg-wrap[data-teinte] .msg-flux,.msg-wrap[data-teinte] .msg-form{background:color-mix(in srgb,var(--t-tete) 8%,var(--surface,#fff))}
+.msg-wrap[data-teinte],.msg-ech{--t-m:var(--t-mc);--t-i:var(--t-mct)}html.mar-sombre .msg-wrap[data-teinte],html.mar-sombre .msg-ech{--t-m:var(--t-ms);--t-i:var(--t-mst)}@media (prefers-color-scheme:dark){html:not(.mar-sombre) body:not(.th-marial) .msg-wrap[data-teinte],html:not(.mar-sombre) body:not(.th-marial) .msg-ech{--t-m:var(--t-ms);--t-i:var(--t-mst)}}
+.msg-wrap[data-teinte] .msg-b.moi:not(.urg){--ink:var(--t-i);--muted:color-mix(in srgb,var(--t-i) 80%,var(--t-m));--accent:var(--t-i);--accent-ink:var(--t-m);--accent-soft:color-mix(in srgb,var(--t-i) 13%,var(--t-m));--surface:color-mix(in srgb,var(--t-i) 9%,var(--t-m));--line:color-mix(in srgb,var(--t-i) 38%,var(--t-m));background:var(--t-m);color:var(--t-i)}
+.msg-wrap[data-teinte] .msg-form .msg-rond{background:var(--t-tete)!important;color:#fff!important;border:0!important}.msg-ech{flex:none;padding:.5rem .8rem;border-radius:16px 16px 4px 16px;background:var(--t-m);color:var(--t-i);border-bottom:3px solid var(--t-tete)}
+.msg-b .tx a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}.msg-b:not(.moi) .tx a{color:var(--accent)}.msg-lien{display:block;clear:both;margin:.45rem 0 .15rem;padding:.5rem .7rem;border-left:3px solid var(--gold);border-radius:8px;background:var(--accent-soft);color:var(--ink);text-decoration:none;max-width:320px}.msg-lien b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.95rem;line-height:1.35}.msg-lien small{color:var(--muted);font-size:.82rem}
+.msg-apphoto .msg-av{width:84px;height:84px;font-size:1.6rem}.msg-difp{display:flex;flex-direction:column;gap:.6rem;padding:.8rem 1rem 1.5rem}.msg-difp .msg-cherche{width:100%;margin:0;background:var(--surface,#fff)}.msg-dif{max-height:38vh;overflow-y:auto;border-radius:14px;background:var(--surface,#fff);padding:.3rem .8rem}.msg-dif label{display:flex;align-items:center;gap:.7rem;min-height:46px;cursor:pointer}.msg-dif input{width:20px;height:20px;flex:none}.msg-dif small{display:block;color:var(--muted)}
+.msg-difl{display:flex;flex-wrap:wrap;gap:.4rem}.msg-difl span{display:inline-flex;border-radius:20px;background:var(--surface,#fff);overflow:hidden}.msg-difl button{min-height:40px;border:0;background:none;color:var(--ink);font:inherit;font-size:.92rem;padding:.3rem .3rem .3rem .9rem;cursor:pointer}.msg-difl button+button{padding:.3rem .8rem;color:var(--muted)}
 /* v1130 : au doigt, la dernière ligne touchée ne reste pas colorée */
 @media (hover:none){.msg-it:hover:not(.on):not(.ann){background:none}.msg-it:active:not(.ann){background:var(--accent-soft)}}
 `));
@@ -306,12 +317,54 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     let garde = {}; if (!prete()) try { garde = JSON.parse(localStorage.getItem("gstf-msg-photos") || "{}") || {}; } catch { }
     const l = [...new Set(S.salons.filter(s => s.kind === "prive").map(s => S.photos[autrePrive(s)]).filter(Boolean))], manque = [];
     l.forEach(c => { const g = garde[c]; if (g && g.x > Date.now()) S.photoUrl[c] = g.u; else if (!S.photoUrl[c]) manque.push(c); });
-    if (manque.length) try {
-      const { data } = await sb.storage.from("photos").createSignedUrls(manque, 604800);
-      (data || []).forEach(x => { if (x.signedUrl) { S.photoUrl[x.path] = x.signedUrl; garde[x.path] = { u: x.signedUrl, x: Date.now() + 5184e5 }; } });
+    const deGroupe = S.salons.map(s => s.photo).filter(Boolean), manqueG = [];   /* v1135 : photos des groupes et des salons */
+    deGroupe.forEach(c => { const g = garde[c]; if (g && g.x > Date.now()) S.photoUrl[c] = g.u; else if (!S.photoUrl[c]) manqueG.push(c); });
+    if (manque.length || manqueG.length) try {
+      const signer = async (ou, x) => x.length ? (await sb.storage.from(ou).createSignedUrls(x, 604800)).data || [] : [];
+      (await Promise.all([signer("photos", manque), signer("messagerie", manqueG)])).flat().forEach(x => { if (x.signedUrl) { S.photoUrl[x.path] = x.signedUrl; garde[x.path] = { u: x.signedUrl, x: Date.now() + 5184e5 }; } });
       if (!prete()) localStorage.setItem("gstf-msg-photos", JSON.stringify(garde));
     } catch { }
-    if (l.length) { dessinerListe(); if (S.cur) photoTete(S.cur); }
+    if (l.length || deGroupe.length) { dessinerListe(); if (S.cur) photoTete(S.cur); }
+  }
+  /* v1135 (SQL 364) : le créateur choisit la photo de son groupe, l’administration celle d’un salon ; carré de 256 points, environ 15 Ko */
+  const peutPhoto = s => "photo" in s && (s.kind === "groupe" ? s.cree_par === S.moi : s.kind === "salon" && S.admin);
+  function formPhoto(s) {
+    const B = document.getElementById("msgBar"); if (!B) return;
+    let image = null, url = "";
+    const vue = h("div", { class: "msg-apphoto" }, rondDe(s)), dire = h("div", { role: "status", style: "flex:1;min-width:0;white-space:normal;font-size:.92rem" }, "Choisissez une image : elle sera coupée en rond.");
+    const fi = h("input", { type: "file", hidden: true, accept: "image/jpeg,image/png,image/webp", id: "msgPhotoFi", onchange: async e => {
+      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+      try { image = await carre(f, 256); } catch { return bad("Image illisible", "Choisissez une autre photo."); }
+      if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(image);
+      vue.replaceChildren(h("div", { class: "msg-av" }, h("img", { src: url, alt: "Aperçu de la nouvelle photo" }))); garder.hidden = false; dire.textContent = "Touchez « Garder cette photo » pour l’enregistrer.";
+    } });
+    const poserPhoto = async chemin => {
+      const x = await sb.rpc("msg_photo_groupe", { p_salon: s.id, p_photo: chemin }); if (x.error) return x.error;
+      if (x.data && x.data !== chemin) try { await sb.storage.from("messagerie").remove([x.data]); } catch { }   /* l’ancienne ; sinon le ménage de la nuit s’en charge */
+      s.photo = chemin; const y = S.salons.find(z => z.id === s.id); if (y) y.photo = chemin; return null;
+    };
+    const fini = (t, d) => { annuler(); dessinerListe(); photoTete(s); try { toast(t, d); } catch { } };
+    const garder = h("button", { type: "button", class: "btn btn-sm", id: "msgPhotoOk", hidden: true, onclick: async () => {
+      if (!image) return; garder.disabled = true;
+      const chemin = s.id + "/photo-" + Date.now() + (image.type === "image/webp" ? ".webp" : ".jpg");
+      let e; try { e = (await sb.storage.from("messagerie").upload(chemin, image, { contentType: image.type, cacheControl: "31536000" })).error || await poserPhoto(chemin); } catch (x) { e = x; }
+      garder.disabled = false; if (e) return bad("Photo non enregistrée", e);
+      S.photoUrl[chemin] = url; fini("Photo enregistrée", "Les autres la verront en rouvrant Serasera.");
+    } }, "Garder cette photo");
+    B.hidden = false; B.style.flexWrap = "wrap";
+    remplir(B, h("b", { style: "flex-basis:100%" }, "Photo de « " + s.nom + " »"), vue, dire, fi,
+      h("button", { type: "button", class: "btn btn-sm", id: "msgPhotoChoisir", onclick: () => fi.click() }, "Choisir une image"), garder,
+      s.photo ? h("button", { type: "button", class: "btn btn-sm", id: "msgPhotoNon", onclick: async () => { if (!confirm("Retirer la photo de « " + s.nom + " » ?")) return; const e = await poserPhoto(null); if (e) return bad("Photo non retirée", e); fini("Photo retirée", "Le rond de couleur est revenu."); } }, "Retirer la photo") : null,
+      h("button", { type: "button", class: "btn btn-sm", onclick: annuler }, "Annuler"));
+  }
+  async function carre(f, px) {
+    const u = URL.createObjectURL(f);
+    try {
+      const i = await new Promise((ok, ko) => { const x = new Image(); x.onload = () => ok(x); x.onerror = ko; x.src = u; }), n = Math.min(i.naturalWidth, i.naturalHeight), c = document.createElement("canvas");
+      c.width = c.height = px; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, px, px); x.imageSmoothingQuality = "high";
+      x.drawImage(i, (i.naturalWidth - n) / 2, (i.naturalHeight - n) / 2, n, n, 0, 0, px, px);
+      const w = await new Promise(ok => c.toBlob(ok, "image/webp", .82)); return w && w.type === "image/webp" ? w : await new Promise(ok => c.toBlob(ok, "image/jpeg", .85));
+    } finally { URL.revokeObjectURL(u); }
   }
   function photoTete(s) { const a = document.querySelector(".msg-head .msg-av"); if (a) a.replaceWith(rondDe(s)); }
   /* « En ligne » : l’autre a cette discussion ouverte sous les yeux. Rien n’est enregistré ; qui se cache ne voit pas non plus les autres. */
@@ -419,11 +472,80 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     c.replaceChildren(...((data || []).length ? data.map(x => h("div", { class: "vie-serv", style: "margin:.6rem 1rem" }, h("b", {}, x.auteur_nom), h("p", { style: "white-space:pre-wrap;overflow-wrap:anywhere" }, "« " + x.texte + " »"), h("small", {}, "Signalé par " + x.signale_par_nom + ", " + fr(x.cree_le) + (x.motif ? " : " + x.motif : "")),
       x.traite_le ? h("p", {}, "✔ Traité le " + fr(x.traite_le)) : h("p", {}, h("button", { type: "button", class: "btn btn-sm", onclick: async () => { const q = await sb.rpc("msg_signalement_traite", { p_id: x.id }); if (q.error) return bad("Non enregistré", q.error); S.signal = Math.max(0, S.signal - 1); dessinerListe(); panneauSignalements(); } }, "Marquer comme traité")))) : [h("p", { class: "msg-vide" }, "Aucun signalement.")]));
   });
+  /* v1135 (SQL 364) : messages programmés ; ils partent du serveur, même téléphone éteint, dans les 5 minutes qui suivent l’heure choisie */
+  const absent = e => /Could not find|schema cache|does not exist|PGRST202|PGRST205|42P01|42883/i.test(String((e && (e.message || "") + (e.code || "")) || e));
+  const pasEncore = () => bad("Pas encore activé", "Cette fonction attend une mise à jour de la base (SQL 364) et de « inviter » (v107).");
+  const quandPart = t => new Date(t).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  const auSeminaire = t => { const o = { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }, d = new Date(t), a = d.toLocaleString("fr-FR", Object.assign({ timeZone: MADA }, o)); return a === d.toLocaleString("fr-FR", o) ? "" : a; };
+  const champDate = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  function formProgramme() {
+    const B = document.getElementById("msgBar"), t0 = document.getElementById("msgTxt"), s = S.cur; if (!B || !s) return;
+    const a = (j, hh) => { const d = new Date(); d.setDate(d.getDate() + j); d.setHours(hh, 0, 0, 0); return d; };
+    const texte = h("textarea", { class: "border border-line rounded px-2 py-1 w-full", id: "msgProgTxt", rows: "3", maxlength: "2000", placeholder: "Message à envoyer plus tard", "aria-label": "Message à envoyer plus tard" }); texte.value = t0 ? t0.value : "";
+    const le = h("input", { type: "datetime-local", class: "border border-line rounded px-2 py-1", id: "msgProgLe", "aria-label": "Jour et heure de l’envoi", min: champDate(new Date(Date.now() + 3e5)), max: champDate(new Date(Date.now() + 60 * 864e5)), oninput: () => dire() });
+    const info = h("small", { role: "status", id: "msgProgInfo", style: "flex-basis:100%" });
+    const dire = () => { const d = le.value && new Date(le.value), m = d && auSeminaire(d); info.textContent = !d || isNaN(d) ? "" : "Départ : " + quandPart(d) + (m ? " (au Séminaire : " + m + ")" : "") + "."; };
+    const vite = (n, d) => h("button", { type: "button", class: "btn btn-sm", onclick: () => { le.value = champDate(d); dire(); } }, n);
+    le.value = champDate(a(1, 7)); dire();
+    B.hidden = false; B.style.flexWrap = "wrap";
+    remplir(B, h("b", { style: "flex-basis:100%" }, "⏰ Programmer un message · " + titreDe(s)), texte, new Date().getHours() < 17 ? vite("Ce soir 18 h", a(0, 18)) : null, vite("Demain 7 h", a(1, 7)), vite("Demain 18 h", a(1, 18)), le, info,
+      h("button", { type: "button", class: "btn btn-sm", id: "msgProgOk", onclick: async e => {
+        const d = new Date(le.value), t = texte.value.trim(); if (!t) { texte.focus(); return; } if (isNaN(d)) { le.focus(); return; }
+        const b = e.currentTarget; b.disabled = true; const x = await sb.rpc("msg_programmer", { p_salon: s.id, p_texte: t, p_le: d.toISOString() }).then(y => y, y => ({ error: y })); b.disabled = false;
+        if (x.error) return absent(x.error) ? pasEncore() : bad("Message non programmé", x.error);
+        if (S.cur === s && t0 && t0.value.trim() === t) t0.value = ""; annuler(); try { toast("⏰ Message programmé", "Départ : " + quandPart(d) + ". Pour l’annuler : ⋮ en haut de la liste, puis « Messages programmés »."); } catch { }
+      } }, "Programmer"), h("button", { type: "button", class: "btn btn-sm", onclick: () => panneauProgrammes() }, "Voir les messages programmés"), h("button", { type: "button", class: "btn btn-sm", onclick: annuler }, "Annuler"));
+  }
+  const panneauProgrammes = () => panneauPlus("⏰ Messages programmés", async c => {
+    const { data, error } = await sb.from("msg_programmes").select("id,salon_id,texte,partir_le,etat,raison").order("partir_le").limit(60);
+    if (error) { if (absent(error)) return c.replaceChildren(h("p", { class: "msg-vide" }, "Cette fonction n’est pas encore activée.")); throw error; }
+    const l = (data || []).filter(x => x.etat !== "parti");
+    c.replaceChildren(...(l.length ? l.map(x => { const s = S.salons.find(y => y.id === x.salon_id), m = auSeminaire(x.partir_le); return h("div", { class: "vie-serv msg-prog", style: "margin:.6rem 1rem" }, h("b", {}, s ? titreDe(s) : "Discussion"), h("p", { style: "white-space:pre-wrap;overflow-wrap:anywhere" }, x.texte),
+      h("small", {}, x.etat === "refuse" ? "❌ Pas parti. " + (x.raison || "") : "⏰ " + quandPart(x.partir_le) + (m ? " (au Séminaire : " + m + ")" : "")),
+      h("p", {}, h("button", { type: "button", class: "btn btn-sm", onclick: async () => { const q = await sb.rpc("msg_programme_annuler", { p_id: x.id }); if (q.error) return bad("Non annulé", q.error); try { q.data ? toast("Message retiré", "Il ne partira pas.") : toast("Trop tard", "Ce message est déjà parti."); } catch { } panneauProgrammes(); } }, x.etat === "refuse" ? "Effacer" : "Annuler l’envoi"))); })
+      : [h("p", { class: "msg-vide" }, "Aucun message programmé. Dans une discussion : le trombone, puis « Programmer ».")]));
+  });
+  /* v1135 (SQL 364) : un même message à plusieurs personnes ; chacune le reçoit dans sa discussion privée et ne voit pas les autres */
+  const panneauDiffusion = () => panneauPlus("📣 Liste de diffusion", async c => {
+    const q = await sb.from("msg_listes").select("id,nom,membres").order("nom");
+    if (q.error) { if (absent(q.error)) return c.replaceChildren(h("p", { class: "msg-vide" }, "Cette fonction n’est pas encore activée.")); throw q.error; }
+    const listes = q.data || [], choisis = new Set(), MAXI = 60; let cle = nouvelleCle(), liste = null;
+    const gens = Object.values(S.profils).filter(x => x.user_id !== S.moi).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    const filtre = h("input", { type: "search", class: "msg-cherche", placeholder: "Chercher (nom, Étudiant, 2e année…)", "aria-label": "Chercher une personne", oninput: () => montrer() });
+    const boite = h("div", { class: "msg-dif" }), nb = h("b", { role: "status", id: "msgDifNb" }), mes = h("div", { class: "msg-difl" });
+    const quoi = x => [x.role, x.annee && x.role === ROLES.etudiant ? x.annee + "e année" : ""].filter(Boolean).join(" · ");
+    const vus = () => { const v = sansAccent(filtre.value.trim()); return gens.filter(x => !v || sansAccent(x.nom + " " + quoi(x)).includes(v)); };
+    const compter = () => { nb.textContent = choisis.size + (choisis.size > 1 ? " personnes choisies" : " personne choisie") + (choisis.size > MAXI ? " : " + MAXI + " au plus" : ""); envoi.textContent = choisis.size > 1 ? "Envoyer à " + choisis.size + " personnes" : "Envoyer"; };
+    const montrer = () => { boite.replaceChildren(...vus().map(x => h("label", {}, h("input", { type: "checkbox", value: x.user_id, checked: choisis.has(x.user_id), onchange: e => { e.target.checked ? choisis.add(x.user_id) : choisis.delete(x.user_id); compter(); } }), h("span", {}, x.nom, h("small", {}, quoi(x)))))); compter(); };
+    const texte = h("textarea", { id: "msgDifTxt", class: "border border-line rounded px-2 py-1 w-full", rows: "4", maxlength: "2000", placeholder: "Votre message", "aria-label": "Votre message", oninput: () => { cle = nouvelleCle(); } });
+    const garder = h("button", { type: "button", class: "btn btn-sm", id: "msgDifGarder", onclick: async () => {
+      if (!choisis.size || choisis.size > MAXI) return bad("Liste non gardée", "Choisissez de 1 à " + MAXI + " personnes.");
+      const nom = (prompt("Nom de la liste (par exemple « Professeurs de 2e année »)", liste ? liste.nom : "") || "").trim().slice(0, 60); if (!nom) return;
+      const x = await sb.from("msg_listes").upsert({ nom, membres: [...choisis], user_id: S.moi }, { onConflict: "user_id,nom" }); if (x.error) return bad("Liste non gardée", x.error);
+      try { toast("Liste gardée", "« " + nom + " » : " + choisis.size + " personne(s)."); } catch { } panneauDiffusion();
+    } }, "Garder cette liste");
+    const envoi = h("button", { type: "button", class: "btn", id: "msgDifOk", onclick: async () => {
+      const t = texte.value.trim(); if (!t) { texte.focus(); return; } if (!choisis.size || choisis.size > MAXI) return bad("Message non envoyé", "Choisissez de 1 à " + MAXI + " personnes.");
+      if (!confirm("Envoyer ce message à " + choisis.size + " personne(s), chacune en privé ?")) return;
+      envoi.disabled = true; const x = await sb.rpc("msg_diffuser", { p_membres: [...choisis], p_texte: t, p_cle: cle }).then(y => y, y => ({ error: y })); envoi.disabled = false;
+      if (x.error) return absent(x.error) ? pasEncore() : bad("Message non envoyé", coupure(x.error) ? "Pas de réseau. Touchez de nouveau « Envoyer » : personne ne le recevra deux fois." : x.error);
+      const l = x.data || [], ok = l.filter(y => y.message_id), non = l.filter(y => !y.message_id);
+      (async () => { for (const y of ok) try { await sb.functions.invoke("inviter", { body: { action: "msg_push", id: y.message_id } }); } catch { } })();
+      c.replaceChildren(h("p", { class: "msg-vide" }, "✅ Envoyé à " + ok.length + (ok.length > 1 ? " personnes." : " personne.") + " Les réponses arrivent dans vos discussions privées."), non.length ? h("p", { class: "msg-vide" }, "Pas reçu : " + non.map(y => nomDe(y.user_id)).join(", ") + ".") : "", h("p", { class: "msg-vide" }, h("button", { type: "button", class: "btn btn-sm", onclick: () => panneauDiffusion() }, "Autre message")));
+      await charger(); dessinerListe();
+    } });
+    const tous = h("button", { type: "button", class: "btn btn-sm", id: "msgDifTous", onclick: () => { const v = vus(), t = v.every(x => choisis.has(x.user_id)); v.forEach(x => t ? choisis.delete(x.user_id) : choisis.add(x.user_id)); montrer(); } }, "Cocher ou décocher les noms affichés");
+    remplir(mes, ...listes.map(x => h("span", {}, h("button", { type: "button", onclick: () => { liste = x; choisis.clear(); x.membres.filter(u => S.profils[u] && u !== S.moi).forEach(u => choisis.add(u)); montrer(); } }, x.nom + " (" + x.membres.length + ")"),
+      h("button", { type: "button", "aria-label": "Effacer la liste " + x.nom, onclick: async () => { if (!confirm("Effacer la liste « " + x.nom + " » ? Les messages déjà envoyés restent.")) return; const y = await sb.from("msg_listes").delete().eq("id", x.id); if (y.error) return bad("Liste non effacée", y.error); panneauDiffusion(); } }, "✕"))));
+    montrer();
+    remplir(c, h("div", { class: "msg-difp" }, h("p", {}, "Chacun reçoit le message dans sa discussion privée avec vous et ne voit pas les autres destinataires."), listes.length ? h("b", {}, "Mes listes") : null, listes.length ? mes : null,
+      filtre, boite, h("div", { class: "flex flex-wrap gap-2 items-center" }, tous, garder), nb, texte, envoi));
+  });
   function menuTete(s) {
     const v = document.getElementById("msgMenuD"), x = S.rang[s.id] || {}, u = s.kind === "prive" ? autrePrive(s) : null, t = u && S.profils[u] && S.profils[u].type;
     const e = (txt, f) => h("button", { type: "button", onclick: () => { const m = document.getElementById("msgMenuD"); if (m) m.open = false; f(); } }, txt);
     const n = S.plus ? h("details", { class: "msg-menu", id: "msgMenuD" }, h("summary", { "aria-label": "Options de la discussion", title: "Options de la discussion" }, "⋮"), h("div", {},
-      e("🔎 Chercher dans la discussion", () => chercherIci(s)), e("🖼 Photos et documents", () => panneauMedias(s)), s.kind === "salon" ? null : e(s.kind === "groupe" ? "👥 Infos du groupe" : "👤 Infos", () => infos(s)),
+      e("🔎 Chercher dans la discussion", () => chercherIci(s)), e("🖼 Photos et documents", () => panneauMedias(s)), s.kind === "salon" ? null : e(s.kind === "groupe" ? "👥 Infos du groupe" : "👤 Infos", () => infos(s)), peutPhoto(s) ? e(s.kind === "groupe" ? "📷 Photo du groupe" : "📷 Photo du salon", () => formPhoto(s)) : null,
       s.cle === "annonces" ? null : e(x.epingle ? "📌 Ne plus épingler" : "📌 Épingler la discussion", () => ranger(s, "epingle")), s.cle === "annonces" ? null : e(x.archive ? "📦 Sortir des archives" : "📦 Archiver la discussion", () => ranger(s, "archive")),
       s.kind === "salon" && s.cle !== "annonces" && S.suivis ? e(S.suivis.has(s.id) ? "🔕 Ne plus me prévenir" : "🔔 Me prévenir (sans son)", () => suivre(s)) : null,
       sonne(s) ? e(S.sourdine.has(s.id) ? "🔔 Rétablir les notifications" : "🔕 Mettre en sourdine", () => basculerSourdine(s).then(() => menuTete(s))) : null,
@@ -439,11 +561,45 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     B.hidden = !l.length;
     B.replaceChildren(...l.map(x => h("button", { type: "button", onclick: () => { const i = ta.selectionStart - m[1].length - 1; ta.setRangeText("@" + x.nom + " ", i, ta.selectionStart, "end"); B.hidden = true; ta.focus(); } }, x.nom)));
   }
+  /* v1135 : une adresse web se touche ; son titre, lu une seule fois par « inviter », s’affiche sous le message */
+  const LIEN = /\bhttps?:\/\/[^\s<>"«»]+/gi, propre = u => { u = u.replace(/[.,;:!?…'’]+$/, ""); while (/\)$/.test(u) && u.split(")").length > u.split("(").length) u = u.slice(0, -1); return u; };
+  const liensDe = t => (String(t || "").match(LIEN) || []).map(propre).filter(u => { try { return !!new URL(u).hostname; } catch { return false; } });
+  const lienVers = (u, ...k) => h("a", { href: u, target: "_blank", rel: "noopener noreferrer", onclick: e => e.stopPropagation() }, ...k);
+  function avecLiens(t) {
+    const l = liensDe(t); if (!l.length) return [t]; const s = []; let i = 0;
+    l.forEach(u => { const k = t.indexOf(u, i); if (k < 0) return; if (k > i) s.push(t.slice(i, k)); s.push(lienVers(u, u)); i = k + u.length; });
+    if (i < t.length) s.push(t.slice(i)); return s;
+  }
+  const hoteDe = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+  function blocLien(m) {
+    const u = liensDe(m.texte)[0], a = u && S.apercus[u]; if (!a || !a.titre) return null;
+    return h("a", { href: u, class: "msg-lien", target: "_blank", rel: "noopener noreferrer", onclick: e => e.stopPropagation() }, h("b", {}, a.titre), h("small", {}, a.site && sansAccent(a.site) !== sansAccent(hoteDe(u)) ? a.site + " · " + hoteDe(u) : hoteDe(u)));
+  }
+  async function chercherApercus() {
+    if (!S.apercus.__lu) { Object.defineProperty(S.apercus, "__lu", { value: 1 }); if (!prete()) try { Object.assign(S.apercus, JSON.parse(localStorage.getItem("gstf-msg-liens") || "{}")); } catch { } }
+    if (navigator.onLine === false || S.sansApercus || S.apercusEn) return;
+    const l = [], s = S.cur; S.msgs.forEach(m => { const u = !m.supprime && m.id && liensDe(m.texte)[0]; if (u && u.length <= 600 && /^https:/i.test(u) && !S.apercus[u] && !S.apercusVus.has(u) && !l.some(x => x.u === u)) l.push({ u, m }); });
+    if (!l.length) return;
+    S.apercusEn = 1; let neuf = 0; const lot = l.slice(-40);
+    try {
+      const x = await sb.rpc("msg_apercus_lire", { p_urls: lot.map(y => y.u) });
+      if (x.error || !Array.isArray(x.data)) { if (x.error && !coupure(x.error)) S.sansApercus = 1; return; }
+      x.data.forEach(y => { S.apercus[y.url] = { titre: y.titre, site: y.site }; neuf++; });
+      for (const y of lot.filter(z => !S.apercus[z.u])) {
+        S.apercusVus.add(y.u);
+        if (y.m.user_id === S.moi && Date.now() - new Date(y.m.cree_le) < 6e5) {   /* l’auteur fait lire la page ; les autres relisent la réponse */
+          const q = await sb.functions.invoke("inviter", { body: { action: "msg_apercu", url: y.u } }).catch(() => null);
+          if (q && q.data && q.data.titre) { S.apercus[y.u] = { titre: String(q.data.titre), site: String(q.data.site || "") }; neuf++; }
+        } else if (Date.now() - new Date(y.m.cree_le) < 6e4) setTimeout(() => { S.apercusVus.delete(y.u); if (S.cur === s) chercherApercus(); }, 9000);
+      }
+      if (neuf && !prete()) try { localStorage.setItem("gstf-msg-liens", JSON.stringify(Object.fromEntries(Object.entries(S.apercus).slice(-150)))); } catch { }
+    } catch { } finally { S.apercusEn = 0; if (neuf && S.cur === s) dessinerFlux(false); }
+  }
   function avecMentions(t) {
-    if (!t.includes("@") || !S.cur || S.cur.kind === "prive") return [t];
-    const noms = Object.values(S.profils).filter(x => t.includes("@" + x.nom)).sort((a, b) => b.nom.length - a.nom.length); if (!noms.length) return [t];
+    if (!t.includes("@") || !S.cur || S.cur.kind === "prive") return avecLiens(t);
+    const noms = Object.values(S.profils).filter(x => t.includes("@" + x.nom)).sort((a, b) => b.nom.length - a.nom.length); if (!noms.length) return avecLiens(t);
     const re = new RegExp("(@(?:" + noms.map(x => x.nom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + "))"), moi = "@" + nomDe(S.moi);
-    return t.split(new RegExp(re.source, "g")).map(x => x[0] === "@" && noms.some(y => "@" + y.nom === x) ? h("b", { class: "msg-at" + (x === moi ? " moi" : "") }, x) : x);
+    return t.split(new RegExp(re.source, "g")).flatMap(x => x[0] === "@" && noms.some(y => "@" + y.nom === x) ? h("b", { class: "msg-at" + (x === moi ? " moi" : "") }, x) : avecLiens(x));
   }
   function reglerRoles(p) {
     S.juge = ["prefet", "recteur"].some(r => r === p.role || (Array.isArray(p.roles) && p.roles.includes(r)));
@@ -550,7 +706,8 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     if (s.kind === "prive") return rond(s.id, initiales(titreDe(s)), S.photoUrl[S.photos[autrePrive(s)]]);
     let n = 0; for (const c of String(s.id)) n = (n * 31 + c.charCodeAt(0)) >>> 0;
     const an = /^\s*(\d+(?:re|e|è?me)?)/i.exec(s.nom || "");
-    return h("div", { class: "msg-av", style: "color:#fff;background:" + (s.cle === "annonces" ? "#8c6a12" : FORTES[n % FORTES.length]) }, s.cle === "annonces" ? ico("annonce") : s.kind === "salon" ? "#" : an ? an[1] : initiales(s.nom));
+    return h("div", { class: "msg-av", style: "color:#fff;background:" + (s.cle === "annonces" ? "#8c6a12" : FORTES[n % FORTES.length]) }, s.cle === "annonces" ? ico("annonce") : s.kind === "salon" ? "#" : an ? an[1] : initiales(s.nom),
+      s.photo && S.photoUrl[s.photo] ? h("img", { src: S.photoUrl[s.photo], alt: "", loading: "lazy", onerror: e => e.target.remove() }) : null);
   };
   /* v1129 : petits dessins (texte fixe, jamais une donnée) */
   const DESSINS = { loupe: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', crayon: '<path d="M4 20l1-4.5L16.500 4a2 2 0 0 1 3 3L8 18.800z"/><path d="M14.500 6l3 3"/>',
@@ -559,6 +716,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     sourire: '<circle cx="12" cy="12" r="9"/><path d="M8.500 14.500a4.500 4.500 0 0 0 7 0M9 9.500v.01M15 9.500v.01"/>', clavier: '<rect x="2.500" y="6" width="19" height="12" rx="2"/><path d="M6.500 10v.01M10 10v.01M14 10v.01M17.500 10v.01M8 14.500h8"/>',
     trombone: '<path d="M20 11.500l-8 8a5 5 0 0 1-7-7l8.500-8.500a3.300 3.300 0 0 1 4.700 4.700l-8.400 8.400a1.700 1.700 0 0 1-2.400-2.400l7.600-7.600"/>',
     camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 20 19H4a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 4 8z"/><circle cx="12" cy="13" r="3.300"/>',
+    telephone: '<path d="M6.500 3.500h3l1.500 4.500-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 4.500 1.500v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/>', video: '<rect x="2.500" y="6" width="13" height="12" rx="2.500"/><path d="M15.500 10.500l6-3.500v10l-6-3.500z"/>',
     micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>' };
   const EMOS = "😀 😃 😄 😁 😆 😅 😂 🤣 😊 🙂 😉 😍 🥰 😘 😇 🤗 🤔 😮 😲 😢 😭 🥹 😔 😟 😴 🤒 😷 😎 🥳 😬 😳 😡 👍 👎 👌 👏 🙌 🙏 🤝 💪 👋 ✌️ 👉 👀 ❤️ 💙 💚 💛 🤍 💔 ⭐ ✨ 🔥 🎉 🎂 🎁 ✅ ❌ ❗ ❓ ✝️ ⛪ 🕊️ 📖 🕯️ 🌹 🌸 🌿 ☀️ 🌧️ 🌙 ⏰ 🍚 ☕ ⚽ 🎵 📚 ✏️ 🚌 🏠".split(" ");
   function ico(n) { const e = h("span", { class: "msg-svg", "aria-hidden": "true" }); e.innerHTML = '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + DESSINS[n] + "</svg>"; return e; }
@@ -582,6 +740,25 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     if (x >= avent || x <= bapteme) return "neige";
     return x >= Date.UTC(a, 9, 1) ? "petales" : "";
   }
+  /* v1135 : couleur des discussions, gardée sur ce téléphone. [bandeau, mes messages, leur texte] puis, si le clair est trop vif la nuit, la même chose en mode sombre */
+  const TEINTE = "gstf-msg-teinte", TEINTES = { clair: ["#13295c", "#cfe0fa", "#14264d", "#27437c", "#ffffff"], marine: ["#13295c", "#1d4e9e", "#ffffff"], verte: ["#12463a", "#1f6b55", "#ffffff"], bordeaux: ["#54182a", "#842c42", "#ffffff"], violette: ["#352358", "#5b3f90", "#ffffff"],
+    rouge: ["#7a1717", "#a32626", "#ffffff"], blanche: ["#7a5a12", "#fbf0cf", "#3d2f0a", "#5e4a1c", "#ffffff"], rose: ["#8a3558", "#f7d3e0", "#4a1a30", "#6e3049", "#ffffff"], vatican: ["#7d5f00", "#ffe07a", "#3a2e00", "#6b5710", "#ffffff"] };
+  const CHOIX_T = [["", "Bleu clair", "Reposant pour les yeux", "clair"], ["liturgie", "⛪ Couleur liturgique du jour", "", ""], ["vatican", "Jaune et blanc du Vatican", "", "vatican"], ["marine", "Bleu GSTF", "La couleur d’avant", "marine"], ["verte", "Vert", "", "verte"], ["bordeaux", "Bordeaux", "", "bordeaux"], ["violette", "Violet", "", "violette"]];
+  const teinteChoisie = () => { let k = ""; try { k = localStorage.getItem(TEINTE) || ""; } catch { } return CHOIX_T.some(x => x[0] === k) ? k : ""; };
+  const jourMg = () => new Date(Date.now() + 108e5).toISOString().slice(0, 10);
+  const liturgie = () => { try { const x = typeof liturgieDuJour === "function" ? liturgieDuJour(jourMg()) : null; return x && TEINTES[x.couleur] ? x : null; } catch { return null; } };
+  const teinteDe = k => k === "liturgie" ? (liturgie() || { couleur: "clair" }).couleur : k || "clair";
+  function teinter(W, k) {
+    W = W || document.getElementById("msgWrap"); if (!W) return; const c = teinteDe(k === undefined ? teinteChoisie() : k), t = TEINTES[c]; if (W.dataset.teinte === c) return;
+    W.dataset.teinte = c; [["tete", t[0]], ["mc", t[1]], ["mct", t[2]], ["ms", t[3] || t[1]], ["mst", t[4] || t[2]]].forEach(([n, v]) => W.style.setProperty("--t-" + n, v));
+  }
+  const panneauTeinte = () => panneauPlus("🎨 Couleur des discussions", async c => {
+    const L = liturgie(), nom = L ? (L.couleur === "blanche" ? "blanc" : L.couleur === "violette" ? "violet" : L.couleur === "verte" ? "vert" : L.couleur) : "";
+    c.replaceChildren(h("p", { class: "msg-vide" }, "Votre choix est gardé sur ce téléphone et ne change rien pour les autres. Les messages urgents restent en rouge."),
+      ...CHOIX_T.map(([k, t, d]) => { const e = h("span", { class: "msg-ech" }, "Bonjour"); teinter(e, k);
+        return h("button", { type: "button", class: "msg-it" + (k === teinteChoisie() ? " on" : ""), "aria-pressed": String(k === teinteChoisie()), "data-choix": k || "clair", onclick: () => { try { k ? localStorage.setItem(TEINTE, k) : localStorage.removeItem(TEINTE); } catch { } teinter(); panneauTeinte(); } },
+          e, h("div", { class: "msg-mi" }, h("b", {}, t), h("small", { style: "white-space:normal" }, k === "liturgie" ? "Elle suit le calendrier de l’Église." + (nom ? " Aujourd’hui : " + nom + "." : "") : d)), k === teinteChoisie() ? h("span", { "aria-hidden": "true" }, "✔") : null); }));
+  });
   const CIEL = "gstf-msg-ciel", CIELS = [["", "🗓 Automatique", "Pluie quand il pleut vraiment au Séminaire, neige à Noël, pétales en octobre et novembre, rien pendant le Carême"], ["neige", "❄️ Neige", "Toute l’année"], ["pluie", "🌧 Pluie", "Toute l’année"], ["petales", "🌸 Pétales de jacaranda", "Toute l’année"], ["0", "🚫 Aucune", "La photo seule"]];
   /* v1132 : la vraie pluie au Séminaire. Service gratuit Open-Meteo (usage non commercial, source à citer) : seule la position du Séminaire est envoyée, jamais celle de la personne.
      Au plus une demande par demi-heure et par téléphone, gardée une heure ; sans réponse : pas de pluie, et rien d’autre ne change. */
@@ -612,22 +789,39 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     const v = cielChoisi(), k = v === "0" ? "" : v || cielAuto();
     try { if (matchMedia("(prefers-reduced-motion:reduce)").matches || (navigator.connection && navigator.connection.saveData)) return null; } catch { }
     if (!v && saison() !== "careme") meteo().then(() => {   // la réponse arrive après l’affichage : le ciel change tout seul
-      const H = document.querySelector("#msgList .msg-haut") || document.querySelector(".msg-haut"); if (cielChoisi() || cielAuto() === k || !H) return;
-      S.cielDebut = 0; const E = ciel(), vieux = H.querySelector(".msg-ciel"); if (vieux) vieux.remove(); if (E) H.prepend(E); });
+      if (cielChoisi() || cielAuto() === k || !document.querySelector(".msg-haut")) return;
+      S.cielDebut = 0; poserCiel(); });
     if (!k) return null;
     if (!S.cielDebut || Date.now() - S.cielDebut > 6e5) S.cielDebut = Date.now();
     const passe = (Date.now() - S.cielDebut) / 1000; if (passe >= 20) return null;
     const E = h("div", { class: "msg-ciel " + k, "aria-hidden": "true" });
-    for (let i = 0; i < (k === "petales" ? 16 : 24); i++) {
-      const z = (i * .618034) % 1, w = (i * .381966 + .13) % 1, d = k === "neige" ? 7 + 6 * w : k === "pluie" ? .8 + .5 * w : 5.5 + 3.500 * w;
+    if (k === "neige") {   /* v1135 : neige fine sur tout l’écran, qui se dépose en bas ; tout est dessiné ici, sans image */
+      const n = h("div", {});
+      for (let i = 0; i < 34; i++) {
+        const g = n => { const x = Math.sin((i + 1) * n) * 43758.5453; return x - Math.floor(x); }, z = (i + g(12.9898)) / 34, d = 11 + 8 * g(78.233);
+        n.append(h("i", { style: "left:" + (z * 98).toFixed(1) + "%;--t:" + (4 + i % 4) + "px;--r:" + (i * 47) % 180 + "deg;--v:" + (i % 2 ? 1 : -1) * (8 + i % 5 * 5) + "px;animation-duration:" + d.toFixed(2) + "s;animation-delay:-" + (passe + d * g(39.425)).toFixed(2) + "s" }));
+      }
+      const tas = h("span", { class: "tas", style: "animation-delay:-" + passe.toFixed(2) + "s" });
+      tas.innerHTML = '<svg viewBox="0 0 400 34" preserveAspectRatio="none" width="100%" height="100%"><path class="f" d="M0 34V17C40 6 78 13 122 11S205 3 252 9s98-5 148 4v21z"/><path d="M0 34V25c52-9 96-2 148-5s92-6 142-1 76-4 110 2v13z"/></svg>';
+      n.append(tas); E.append(n);
+    } else for (let i = 0; i < (k === "petales" ? 16 : 24); i++) {
+      const z = (i * .618034) % 1, w = (i * .381966 + .13) % 1, d = k === "pluie" ? .8 + .5 * w : 5.5 + 3.500 * w;
       E.append(h("i", { style: "left:" + (z * 98).toFixed(1) + "%;--t:" + (4 + i % 4) + "px;animation-duration:" + d.toFixed(2) + "s;animation-delay:-" + (passe + d * ((i * .7548777) % 1)).toFixed(2) + "s" }));
     }
     setTimeout(() => E.classList.add("fin"), (20 - passe) * 1000); setTimeout(() => E.remove(), (22 - passe) * 1000);
     return E;
   }
+  /* la neige couvre toute la liste ; la pluie et les pétales restent dans la photo */
+  function poserCiel() {
+    const H = document.querySelector("#msgList .msg-haut") || document.querySelector(".msg-haut"), P = H && H.parentElement; if (!P) return;
+    P.querySelectorAll(".msg-ciel").forEach(x => x.remove()); const E = ciel(); if (!E) return;
+    if (!E.classList.contains("neige")) return H.prepend(E);
+    const mesurer = () => E.style.setProperty("--H", Math.max(200, Math.min(P.clientHeight || innerHeight, innerHeight)) + "px");
+    mesurer(); P.prepend(E); [100, 500, 1500].forEach(t => setTimeout(mesurer, t));   /* la barre du bas prend sa place un peu après */
+  }
   function haut(...boutons) {
-    const n = nouveaux();
-    return h("div", { class: "msg-haut" }, ciel(), h("div", { class: "msg-tete" }, h("b", {}, "Serasera"), ...boutons),
+    const n = nouveaux(); Promise.resolve().then(poserCiel);
+    return h("div", { class: "msg-haut" }, h("div", { class: "msg-tete" }, h("b", {}, "Serasera"), ...boutons),
       h("div", { class: "msg-devise" }, h("i", {}, "« Vous êtes tous frères »"), h("span", {}, bonjour() + (S.horsLigne ? "" : n ? " " + (n > 99 ? "99+" : n) + (n > 1 ? " nouveaux messages." : " nouveau message.") : " Tout est lu."))));
   }
   function heureListe(t) {
@@ -704,15 +898,16 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     return h("details", { class: "msg-menu", id: "msgMenu", open: !!S.menu, ontoggle: ev => { S.menu = ev.target.open; } }, h("summary", { "aria-label": "Autres fonctions", title: "Autres fonctions" }, "⋮"),
       h("div", {}, e("⛪ Offices", panneauOffices), e("🧹 Services", () => panneauServices(0)), e("🌙 Résumé", panneauResume),
         (S.ens || S.admin) ? e("📋 Demandes de permission", panneauPermissions, { "aria-label": "Demandes de permission" }) : null,
+        S.ens || S.admin ? e("📣 Liste de diffusion", panneauDiffusion, { id: "msgDif" }) : null, S.horsLigne ? null : e("⏰ Messages programmés", panneauProgrammes, { id: "msgProgs" }),
         S.plus ? e("⭐ Messages importants", panneauImportants) : null, S.plus && S.juge ? e("🚩 Signalements" + (S.signal ? " (" + S.signal + ")" : ""), panneauSignalements, { id: "msgSignaux" }) : null,
         S.plus ? e(discret() ? "👁 Montrer que je suis en ligne" : "👁 Ne plus montrer que je suis en ligne", () => { try { discret() ? localStorage.removeItem("gstf-msg-discret") : localStorage.setItem("gstf-msg-discret", "1"); } catch { } dessinerListe(); if (S.cur) { sIci(S.cur); if (discret()) { const x = document.getElementById("msgSous"); if (x && S.cur.kind === "prive") x.textContent = ""; } } }, { title: "Si vous vous cachez, vous ne voyez pas non plus les autres" }) : null,
         e("🎵 Sonnerie des appels", panneauSonnerie, { id: "msgSon" }), e("🔧 Vérifier ce téléphone", panneauDiagnostic, { id: "msgDiag" }),
         S.admin ? e("🚦 Suspendre ou remettre les appels", basculerAppels, { id: "msgInter", title: "Interrupteur d’urgence : pour tout le monde (administration)" }) : null,
-        e("✨ Animation du haut", panneauCiel, { id: "msgCiel" }),
+        e("🎨 Couleur des discussions", panneauTeinte, { id: "msgTeinte" }), e("✨ Animation du haut", panneauCiel, { id: "msgCiel" }),
         S.horsLigne ? null : h("div", { class: "notif-zone text-sm" })));
   }
   function dessinerListe() {
-    const L = document.getElementById("msgList"); if (!L) return;
+    const L = document.getElementById("msgList"); if (!L) return; teinter();
     const y0 = L.scrollTop, cherche = champCherche(dessinerListe);
     const btn = (t, titre, f, id) => h("button", { type: "button", class: "msg-ic", title: titre, "aria-label": titre, onclick: f, id }, t);
     const prevenir = S.horsLigne ? null : bandeauNotif();   /* v1129 : notifications en place : le réglage est dans ⋮ ; le bandeau ne reste que s’il y a quelque chose à activer */
@@ -837,8 +1032,8 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       h("div", { class: "msg-head" }, h("button", { type: "button", class: "btn btn-sm msg-retour", onclick: retour, "aria-label": "Retour" }, "←"),
         rondDe(s),
         h("div", {}, h("b", {}, titreDe(s)), h("div", { class: "text-xs text-muted", id: "msgSous" }, s.kind === "groupe" ? (n => n + (n > 1 ? " membres" : " membre"))(S.membres.filter(x => x.salon_id === s.id).length) : "")),
-        s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVoix", style: "margin-left:auto", title: "Appel vocal", "aria-label": "Appel vocal", onclick: () => appeler(s, false) }, "📞") : null,
-        s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVideo", title: "Appel vidéo", "aria-label": "Appel vidéo", onclick: () => appeler(s, true) }, "🎥") : null,
+        s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVoix", style: "margin-left:auto", title: "Appel vocal", "aria-label": "Appel vocal", onclick: () => appeler(s, false) }, ico("telephone")) : null,
+        s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVideo", title: "Appel vidéo", "aria-label": "Appel vidéo", onclick: () => appeler(s, true) }, ico("video")) : null,
         s.kind === "groupe" ? h("button", { type: "button", class: "btn btn-sm", id: "msgGerer", style: "margin-left:auto", title: "Gérer le groupe", "aria-label": "Gérer le groupe", onclick: () => gererGroupe(s) }, "⚙") : null,
         s.kind === "groupe" && s.cree_par === S.moi ? h("button", { type: "button", class: "btn btn-sm", id: "msgAjout", title: "Ajouter des membres", "aria-label": "Ajouter des membres", onclick: () => formAjout(s) }, "👤+") : null,
         sonne(s) ? h("button", { type: "button", class: "btn btn-sm", id: "msgCloche", style: s.kind === "prive" || s.kind === "groupe" ? "" : "margin-left:auto", onclick: () => basculerSourdine(s),
@@ -943,7 +1138,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     const F = h("form", { class: "msg-form", onkeydown: e => { if (e.key === "Escape") ouvrir(""); }, onsubmit: e => { e.preventDefault(); ouvrir(""); envoyer(); } },
       h("div", { class: "msg-champ" }, emo, ta, joindre, h("button", { type: "button", class: "msg-ic", id: "msgCam", title: "Prendre une photo", "aria-label": "Prendre une photo", onclick: camera }, ico("camera"))), fi, mic,
       h("button", { type: "submit", class: "btn btn-sm msg-rond", "aria-label": "Envoyer" }, "➤"),
-      h("div", { class: "msg-envois" }, choix("🖼️", "Photo ou document", () => fi.click()), choix("📊", "Sondage", formSondage),
+      h("div", { class: "msg-envois" }, choix("🖼️", "Photo ou document", () => fi.click()), choix("📊", "Sondage", formSondage), choix("⏰", "Programmer", formProgramme),
         S.etu && S.cur && S.cur.kind === "prive" && autreEstEns(S.cur) ? choix("📝", "Demande de permission", formDemande) : null,
         S.peutUrgent ? choix("🚨", "Message urgent", basculerUrgent, { id: "msgUrg", title: "Prévient tout le monde, même en sourdine et la nuit", "aria-pressed": "false" }) : null),
       h("div", { class: "msg-emos", role: "group", "aria-label": "Émojis" }, EMOS.map(e => h("button", { type: "button", "aria-label": "Ajouter " + e, onclick: () => poser(e) }, e))));
@@ -1031,7 +1226,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       if (m.urgent && !m.supprime) kids.unshift(h("div", { class: "msg-urg" }, "🚨 URGENT"));
       if (m.supprime) kids.push(h("div", { class: "tx s" }, "🚫 Message supprimé"));
       else if (m.demande) kids.push(blocDemande(m));
-      else if (m.texte) kids.push(h("div", { class: "tx" }, avecMentions(m.texte)));
+      else if (m.texte) { kids.push(h("div", { class: "tx" }, avecMentions(m.texte))); const l = blocLien(m); if (l) kids.push(l); }
       if (m.sondage && !m.supprime) kids.push(blocSondage(m));
       const re = !m.supprime && S.reac[m.id];
       if (re && re.length) {
@@ -1052,7 +1247,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
         h("div", { class: "h" }, "⏳ en attente du réseau ", h("button", { type: "button", class: "msg-lupar", onclick: () => { if (confirm("Ne pas envoyer ce fichier ?")) oublierFichier(x.cle); } }, "Annuler")))));
     attente().filter(x => S.cur && x.salon_id === S.cur.id && !S.msgs.some(m => m.cle && m.cle === x.cle)).forEach(x =>
       poser("a" + x.cle, h("div", { class: "msg-b moi attente" + (x.urgent ? " urg" : "") }, h("div", { class: "tx" }, x.texte), h("div", { class: "h" }, navigator.onLine === false || S.essaisEnvoi ? "⏳ en attente du réseau" : hm(new Date(x.t || Date.now()).toISOString()) + " 🕓"))));
-    accorder(F, suite);
+    accorder(F, suite); chercherApercus();
     if (bas || proche) F.scrollTop = F.scrollHeight;
     dessinerEpingle();
   }

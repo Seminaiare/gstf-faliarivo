@@ -400,4 +400,5 @@ if fautes:
 print("essai_messagerie : tout est en ordre (visiteur, liste, annuaire, non lus, envoi, sans réseau, direct, photo, annonces, notifications, sourdine, réactions, modification, sondage, transfert, recherche, urgent, qui a lu, permissions, lecture sans connexion, gérer un groupe, appui long, supprimer pour moi)")
 # v1114 : vu, coupure, anciens messages, vocal (lancé ici pour que le garde-fou le lance aussi)
 import subprocess
-sys.exit(subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai_messagerie_fiable.py"), R]).returncode)
+# v1135 : photo de groupe, messages programmés, diffusion, liens
+sys.exit(max(subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), e), R]).returncode for e in ("essai_messagerie_fiable.py", "essai_messagerie_plus.py")))
