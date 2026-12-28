@@ -306,8 +306,10 @@ with sync_playwright() as p:
         verifier(pg.evaluate("(() => { const f = document.querySelector('.msg-form'); return f.scrollWidth <= f.clientWidth && document.querySelector('#msgTxt').clientWidth >= 100 && document.querySelector('#msgMic').getBoundingClientRect().top < document.querySelector('.msg-champ').getBoundingClientRect().bottom; })()"), "18. la barre déborde ou le champ est trop étroit à 320 px")
         verifier(not pg.is_visible(".msg-envois") and not pg.is_visible(".msg-emos"), "18. un panneau est ouvert sans être demandé")
         pg.fill("#msgTxt", "ab"); pg.evaluate("document.querySelector('#msgTxt').setSelectionRange(1, 1)")
-        pg.click("#msgEmo"); pg.click("[aria-label='Ajouter 🙏']"); pg.click("[aria-label='Ajouter 😀']")
+        pg.click("#msgEmo"); pg.click("[aria-label='Ajouter 🙏']"); pg.evaluate("document.querySelector('#msgTxt').setSelectionRange(0, 0)")   # certains navigateurs oublient le curseur
+        pg.click("[aria-label='Ajouter 😀']")
         verifier(pg.input_value("#msgTxt") == "a🙏😀b", "18. émojis mal placés : " + pg.input_value("#msgTxt"))
+        pg.click("#msgEmo"); pg.keyboard.type("c"); verifier(pg.input_value("#msgTxt") == "a🙏😀cb", "18. le curseur n'est pas gardé en revenant au clavier : " + pg.input_value("#msgTxt")); pg.fill("#msgTxt", "a🙏😀b")
         pg.click("#msgJoindre"); verifier(pg.is_visible(".msg-envois") and not pg.is_visible(".msg-emos"), "18. le trombone ne remplace pas les émojis")
         verifier("Photo ou document" in pg.inner_text(".msg-envois") and "Sondage" in pg.inner_text(".msg-envois"), "18. envois sans leur nom")
         with pg.expect_file_chooser() as fc: pg.click("button[aria-label='Photo ou document']")

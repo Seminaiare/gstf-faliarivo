@@ -926,11 +926,19 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     const mic = h("button", { type: "button", class: "btn btn-sm msg-rond", id: "msgMic", title: "Message vocal", "aria-label": "Message vocal", onclick: voix }, ico("micro"));
     if (!(navigator.mediaDevices && window.MediaRecorder)) mic.hidden = true;
     /* v1134 : comme sur WhatsApp : émojis, texte, trombone et appareil photo dans un seul champ ; le trombone ouvre les envois, avec leur nom */
-    const emo = h("button", { type: "button", class: "msg-ic", id: "msgEmo", title: "Émojis", "aria-label": "Émojis", "aria-expanded": "false", onclick: () => { if (F.classList.contains("emos")) { ouvrir(""); ta.focus(); } else { ta.blur(); ouvrir("emos"); } } }, ico("sourire"));
+    const emo = h("button", { type: "button", class: "msg-ic", id: "msgEmo", title: "Émojis", "aria-label": "Émojis", "aria-expanded": "false", onclick: () => { if (F.classList.contains("emos")) { const p = place; ouvrir(""); ta.focus(); if (p && p.v === ta.value) ta.setSelectionRange(p.a, p.b); } else { ta.blur(); ouvrir("emos"); } } }, ico("sourire"));
     const joindre = h("button", { type: "button", class: "msg-ic", id: "msgJoindre", title: "Joindre", "aria-label": "Joindre", "aria-expanded": "false", onclick: () => ouvrir(F.classList.contains("plus") ? "" : "plus") }, ico("trombone"));
     const ouvrir = q => { F.classList.toggle("plus", q === "plus"); F.classList.toggle("emos", q === "emos"); joindre.setAttribute("aria-expanded", String(q === "plus")); emo.setAttribute("aria-expanded", String(q === "emos")); emo.replaceChildren(ico(q === "emos" ? "clavier" : "sourire")); };
     const choix = (dessin, nom, faire, plus) => h("button", Object.assign({ type: "button", class: "msg-choix", "aria-label": nom, onclick: () => { ouvrir(""); faire(); } }, plus), h("span", { "aria-hidden": "true" }, dessin), nom);
-    const poser = e => { if (ta.value.length + e.length > 2000) return; ta.setRangeText(e, ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); };
+    /* la place du curseur est retenue ici : certains navigateurs l’oublient quand le champ n’est plus actif */
+    let place = null; const retenir = () => { place = { v: ta.value, a: ta.selectionStart, b: ta.selectionEnd }; };
+    ta.addEventListener("blur", retenir);
+    const poser = e => {
+      if (ta.value.length + e.length > 2000) return;
+      if (document.activeElement === ta) retenir();
+      const v = ta.value, p = place && place.v === v ? place : { a: v.length, b: v.length }, n = p.a + e.length;
+      ta.value = v.slice(0, p.a) + e + v.slice(p.b); place = { v: ta.value, a: n, b: n }; ta.dispatchEvent(new Event("input"));
+    };
     ta.addEventListener("pointerdown", () => ouvrir(""));
     const F = h("form", { class: "msg-form", onkeydown: e => { if (e.key === "Escape") ouvrir(""); }, onsubmit: e => { e.preventDefault(); ouvrir(""); envoyer(); } },
       h("div", { class: "msg-champ" }, emo, ta, joindre, h("button", { type: "button", class: "msg-ic", id: "msgCam", title: "Prendre une photo", "aria-label": "Prendre une photo", onclick: camera }, ico("camera"))), fi, mic,
