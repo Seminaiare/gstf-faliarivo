@@ -15,13 +15,18 @@ FAUX = os.environ.get("LIVRES_FAUX")
 QUOTA = {"dogme": 30, "bible": 30, "morale": 20, "pastorale": 20}
 DEWEY = {"dogme": ["230", "231", "232", "233", "234", "236", "262", "264", "265"], "bible": ["220", "221", "222", "223", "224", "225", "226", "227", "228"],
          "morale": ["241"], "pastorale": ["250", "251", "253", "254", "259", "266", "268"]}
-SEMAINES, ANNEES, DEMANDES_MAX, SECONDES = 8, 15, 120, 100   # SECONDES : par matière, pour la BnF (l'étape a 9 minutes en tout)
+SEMAINES, ANNEES, DEMANDES_MAX, SECONDES = 8, 15, 120, 110   # SECONDES : par matière, pour la BnF (l'étape a 9 minutes en tout)
 sans = lambda t: "".join(c for c in unicodedata.normalize("NFD", str(t or "").lower()) if not unicodedata.combining(c)).replace("œ", "oe")
 # éditeurs de théologie reconnus (A) et autres éditeurs religieux ou universitaires (B) ; les autres ne servent qu'à compléter, avec la mention « éditeur à vérifier »
-EDIT_A = r"\bcerf\b|parole et silence|lessius|facultes jesuites|artege|lethielleux|desclee|\bddb\b|salvator|ad solem|beauchesne|peeters|brepols|\bvrin\b|ecole biblique|gabalda|academic press|institut catholique|presses universitaires|universite catholique|mediaspaul|bellarmin|novalis|libreria editrice vaticana|domuni|nouvelle theologie|\bcld\b|editions jesuites|karthala"
+EDIT_A = r"\bcerf\b|\bloyola\b|parole et silence|lessius|facultes jesuites|artege|lethielleux|desclee|\bddb\b|salvator|ad solem|beauchesne|peeters|brepols|\bvrin\b|ecole biblique|gabalda|academic press|institut catholique|presses universitaires|universite catholique|mediaspaul|bellarmin|novalis|libreria editrice vaticana|domuni|nouvelle theologie|\bcld\b|editions jesuites|karthala"
 EDIT_B = r"bayard|\bmame\b|tequi|\bemmanuel\b|carmel|\bedb\b|nouvelle cite|saint-paul|paulines|harmattan|labor et fides|olivetan|belles lettres|gallimard|\bseuil\b|albin michel|\bpuf\b|droz|classiques garnier|beatitudes|verbe et vie"
 SERIEUX = r"theolog|exeges|commentaire|introduction|traite|manuel|sacrement|eucharist|bapt|liturg|christolog|trinit|ecclesi|bibl|testament|evangile|epitre|psaume|proph|moral|ethique|bioeth|pastoral|catech|homilet|mission|patrist|concile|magistere|doctrine|dogm|histoire|etude"
 ECARTER = r"jeunesse|coloriage|albums? |bandes? dessinee|romans?\b|agenda|calendrier|enfants|pour les petits|cahier d'activites|voyance|astrolog|tarot|occult|mediumn|channel|ufolog|temoins de jehovah|mormon|scientolog|prophetie.* fin du monde|livres? audio"
+FRANC = r"franc-macon|macon+ique|esoter|kabbal|chamanis|reincarn|police|policier|faits divers|criminel|tourisme|guides? de voyage|cuisine|rhum"   # hors sujet
+PIETE = r"chemins? de croix|neuvaine|prieres?\b|miracle|apparition|pelerin|sanctuaire|du ciel|quiz|temoignage|livret|carnet|petit guide|meditations?\b|belles? histoires?|biograph|entretiens"   # bon, mais après les ouvrages d'étude
+RELIG = r"theolog|bibl|chret|christ|eglise|catholi|evang|\bdieu\b|jesus|sacrement|eucharist|bapt|liturg|\bsaints?\b|pretre|pastoral|catech|apotre|testament|psaume|prophet|\bfoi\b|genese|exode|pentateuque|epitre|trinit|vatican|concile|\bpape|jesuit|patrist|homel|diacon|paroiss|missionnaire|peche|vertu|spiritual|careme|salut|resurrection|messe|priere|religi"
+# mots envoyés au catalogue : seulement des éditeurs de théologie (le numéro « 259 » rend aussi « 641.259 », un livre sur les rhums, vu le 29/12/2026)
+MAISONS = "cerf salvator artege lessius loyola lethielleux desclee beauchesne peeters brepols karthala mediaspaul novalis bellarmin domuni gabalda tequi emmanuel bayard olivetan fides carmel vaticana silence jesuites beatitudes harmattan"
 nb, muets = 0, {}   # muets : catalogue qui ne répond pas (2 demandes de suite perdues) ; on ne l'attend plus
 def lire(url, nom, essais=3, attente=30):
     global nb
@@ -51,31 +56,32 @@ def notice(rec, annee_min):
     if not isbn or not ark or not an or int(an.group(0)) < annee_min: return None
     brut = (v("title") or [""])[0]; titre = net(brut.split(" / ")[0], 220); sujets = [net(x.replace(" -- ", ", "), 80) for x in v("subject")][:4]
     tout = sans(" ".join([brut, *v("subject"), *v("description"), *v("publisher")]))
-    if len(titre) < 4 or re.search(ECARTER, tout) or (pages and int(pages.group(1)) < 90): return None
+    quoi = sans(" ".join([brut, *v("subject"), *v("description")]))
+    if len(titre) < 4 or re.search(ECARTER, tout) or re.search(FRANC, tout) or not re.search(RELIG, quoi) or (pages and int(pages.group(1)) < 90): return None
     auteurs = [net(re.sub(r"\s*\((?:\d{4}|[^)]*\.\.\.)[^)]*\)", "", re.split(r"\.\s+(?:Auteur|Traduct|Directeur|Éditeur|Préfac|Collab)", a)[0]), 80) for a in v("creator")][:3]
     ed = net(re.sub(r"\s*\([^)]*\)\s*$", "", (v("publisher") or [""])[0]), 80); e = sans(ed)
-    note = (6 if re.search(EDIT_A, e) else 3 if re.search(EDIT_B, e) else 0) + min(3, len(set(re.findall(SERIEUX, sans(titre + " " + " ".join(sujets)))))) + (int(an.group(0)) - annee_min) / 5
+    note = (6 if re.search(EDIT_A, e) else 3 if re.search(EDIT_B, e) else 0) + 2 * min(4, len(set(re.findall(SERIEUX, sans(titre + " " + " ".join(sujets)))))) - (6 if re.search(PIETE, sans(titre)) else 0) + (int(an.group(0)) - annee_min) / 5
     return dict(cle="isbn:" + isbn, titre=titre, auteur=" ; ".join(a for a in auteurs if a), editeur=ed, annee=int(an.group(0)), pages=int(pages.group(1)) if pages else None, isbn=isbn,
                 url=re.sub(r"^http:", "https:", ark), sujets=sujets, acces="achat", verifier=not (re.search(EDIT_A, e) or re.search(EDIT_B, e)), _n=note)
 def bnf(mat, deja, voulu):
     an, vus, fin = datetime.date.today().year, {}, time.time() + SECONDES
-    for y in range(an, an - ANNEES, -1):
-        for d in DEWEY[mat]:
-            debut = 1
-            while debut <= 301 and time.time() < fin:
-                q = f'bib.dewey any "{d}" and bib.publicationdate = "{y}" and bib.language any "fre"'
-                t = lire("https://catalogue.bnf.fr/api/SRU?" + urllib.parse.urlencode(dict(version="1.2", operation="searchRetrieve", query=q, recordSchema="dublincore", maximumRecords="100", startRecord=str(debut))), f"bnf_{d}_{y}_{debut}.xml")
-                try: x = ET.fromstring(t.encode("utf-8")) if t else None
-                except ET.ParseError: x = None
-                if x is None: break
-                for rec in x.iter("{http://www.loc.gov/zing/srw/}record"):
-                    n = notice(rec, an - ANNEES)
-                    if n and n["cle"] not in deja and n["cle"] not in vus: vus[n["cle"]] = n
-                total = next((int(e.text) for e in x.iter("{http://www.loc.gov/zing/srw/}numberOfRecords") if (e.text or "").isdigit()), 0)
-                debut += 100
-                if debut > total: break
-        if sum(not n["verifier"] for n in vus.values()) >= voulu * 2 or time.time() > fin: break
-    return sorted(vus.values(), key=lambda n: (n["verifier"], -n["_n"], n["titre"]))
+    for haut, bas in ((an + 1, an - 3), (an - 4, an - 8), (an - 9, an - ANNEES)):   # d'abord les plus récents
+        debut = 1
+        while debut <= 901 and time.time() < fin:
+            q = f'bib.dewey any "{" ".join(DEWEY[mat])}" and bib.publisher any "{MAISONS}" and bib.publicationdate >= "{bas}" and bib.publicationdate <= "{haut}" and bib.language any "fre"'
+            t = lire("https://catalogue.bnf.fr/api/SRU?" + urllib.parse.urlencode(dict(version="1.2", operation="searchRetrieve", query=q, recordSchema="dublincore", maximumRecords="100", startRecord=str(debut))), f"bnf_{mat}_{haut}_{debut}.xml", 2)
+            try: x = ET.fromstring(t.encode("utf-8")) if t else None
+            except ET.ParseError: x = None
+            if x is None: break
+            for rec in x.iter("{http://www.loc.gov/zing/srw/}record"):
+                n = notice(rec, an - ANNEES)
+                if n and not n["verifier"] and n["cle"] not in deja: vus.setdefault(n["cle"], n)
+            total = next((int(e.text) for e in x.iter("{http://www.loc.gov/zing/srw/}numberOfRecords") if (e.text or "").isdigit()), 0)
+            if not FAUX: print(f"  {mat} {bas}-{haut} : {min(debut + 99, total)} notices lues sur {total}, {len(vus)} gardées", flush=True)
+            debut += 100
+            if debut > total: break
+        if len(vus) >= voulu * 4 or time.time() > fin: break
+    return sorted(vus.values(), key=lambda n: (-n["_n"], n["titre"]))
 def doab(mat, deja):
     mot = {"dogme": "théologie", "bible": "Bible", "morale": "éthique chrétienne", "pastorale": "Église catholique"}[mat]
     try: l = json.loads(lire("https://directory.doabooks.org/rest/search?" + urllib.parse.urlencode(dict(query=f'dc.language:"French" AND "{mot}"', expand="metadata", limit="60")), f"doab_{mat}.json", 1, 20) or "[]")

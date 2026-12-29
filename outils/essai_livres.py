@@ -73,15 +73,16 @@ with tempfile.TemporaryDirectory() as f, tempfile.TemporaryDirectory() as d:
     os.mkdir(d + "/outils"); k = 0
     rec = lambda t, e, i, ty="texte imprimé", pp=250: f'<srw:record><srw:recordData><d xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier>http://catalogue.bnf.fr/ark:/12148/cb{i[-9:]}</dc:identifier><dc:title>{t} / X</dc:title><dc:creator>Essai, Jean (1961-....). Auteur du texte</dc:creator><dc:publisher>{e} (Paris)</dc:publisher><dc:date>ANNEE</dc:date><dc:identifier>ISBN {i}</dc:identifier><dc:format>1 vol. ({pp} p.)</dc:format><dc:language>fre</dc:language><dc:type>{ty}</dc:type></d></srw:recordData></srw:record>'
     y = LS.datetime.date.today().year
-    for m, ds in LS.DEWEY.items():
-        for an in range(y, y - 4, -1):
-            for w in ds:
-                x = ""
-                for _ in range(9): k += 1; x += rec(f"Théologie {k}", "Cerf", f"97822{k:08d}")
-                k += 1; x += rec("Revue X", "Cerf", f"97822{k:08d}", "publication en série imprimée") + rec("Coloriage X", "Mame", f"97833{k:08d}") + rec("Plaquette X", "Cerf", f"97844{k:08d}", pp=32)
-                open(f"{f}/bnf_{w}_{an}_1.xml", "w", encoding="utf-8").write(f'<srw:r xmlns:srw="http://www.loc.gov/zing/srw/"><srw:numberOfRecords>12</srw:numberOfRecords>{x.replace("ANNEE", str(an))}</srw:r>')
+    for m in LS.DEWEY:
+        for haut, nbre in ((y + 1, 40), (y - 4, 40)):
+            x = ""
+            for _ in range(nbre): k += 1; x += rec(f"Théologie {k}", "Cerf", f"97822{k:08d}")
+            for t, e, ty, pp in (("Revue de théologie X", "Cerf", "publication en série imprimée", 200), ("Coloriage de la Bible X", "Mame", "texte imprimé", 200), ("Théologie plaquette X", "Cerf", "texte imprimé", 32),
+                                 ("100 rhums X", "Cerf", "texte imprimé", 200), ("La Bible et la franc-maçonnerie X", "Cerf", "texte imprimé", 200), ("La foi inconnue X", "Éditeur Inconnu", "texte imprimé", 200)):
+                k += 1; x += rec(t, e, f"97833{k:08d}", ty, pp)
+            open(f"{f}/bnf_{m}_{haut}_1.xml", "w", encoding="utf-8").write(f'<srw:r xmlns:srw="http://www.loc.gov/zing/srw/"><srw:numberOfRecords>46</srw:numberOfRecords>{x.replace("ANNEE", str(haut - 1))}</srw:r>')
     env = dict(os.environ, LIVRES_FAUX=f, PYTHONDONTWRITEBYTECODE="1"); go = lambda **e: subprocess.run([sys.executable, ICI + "/livres_semaine.py", d], env=dict(env, **e), capture_output=True, text=True); l = lambda: json.load(open(d + "/livres-a-valider.json", encoding="utf-8"))["semaines"][0]["livres"]
-    r1 = go(); a = l(); verifier(r1.returncode == 0 and len(a) == 100, f"6. {len(a)} livres au lieu de 100"); verifier(not [x for x in a if " X" in x["titre"]], "6. revue, coloriage ou plaquette proposés"); verifier("déjà faite" in go().stdout, "6. la semaine est refaite")
+    r1 = go(); a = l(); verifier(r1.returncode == 0 and len(a) == 100, f"6. {len(a)} livres au lieu de 100"); verifier(not [x for x in a if " X" in x["titre"]], "6. revue, coloriage, plaquette, hors sujet ou éditeur inconnu proposés"); verifier("déjà faite" in go().stdout, "6. la semaine est refaite")
     go(LIVRES_FORCER="oui"); verifier(not {x["cle"] for x in a} & {x["cle"] for x in l()}, "6. un livre est proposé deux fois")
 if err: fautes.append("erreurs dans la page : " + " | ".join(sorted(set(err))[:3]))
 if fautes: print("ÉCHEC essai_livres :\n  - " + "\n  - ".join(fautes)); sys.exit(1)
