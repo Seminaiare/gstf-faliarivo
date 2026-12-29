@@ -391,6 +391,11 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_souhait.py .
 
+      - name: Connexion depuis un appareil déjà utilisé (v1154)
+        id: appareils
+        continue-on-error: true
+        run: python3 outils/essai_appareils.py .
+
       - name: Portails étudiant et professeur (cadre « À faire », cloche, dates passées, v1141)
         id: portails
         continue-on-error: true
