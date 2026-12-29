@@ -15,26 +15,31 @@ FAUX = os.environ.get("LIVRES_FAUX")
 QUOTA = {"dogme": 30, "bible": 30, "morale": 20, "pastorale": 20}
 DEWEY = {"dogme": ["230", "231", "232", "233", "234", "236", "262", "264", "265"], "bible": ["220", "221", "222", "223", "224", "225", "226", "227", "228"],
          "morale": ["241"], "pastorale": ["250", "251", "253", "254", "259", "266", "268"]}
-SEMAINES, ANNEES, DEMANDES_MAX = 8, 15, 120
+SEMAINES, ANNEES, DEMANDES_MAX, SECONDES = 8, 15, 120, 100   # SECONDES : par matière, pour la BnF (l'étape a 9 minutes en tout)
 sans = lambda t: "".join(c for c in unicodedata.normalize("NFD", str(t or "").lower()) if not unicodedata.combining(c)).replace("œ", "oe")
 # éditeurs de théologie reconnus (A) et autres éditeurs religieux ou universitaires (B) ; les autres ne servent qu'à compléter, avec la mention « éditeur à vérifier »
 EDIT_A = r"\bcerf\b|parole et silence|lessius|facultes jesuites|artege|lethielleux|desclee|\bddb\b|salvator|ad solem|beauchesne|peeters|brepols|\bvrin\b|ecole biblique|gabalda|academic press|institut catholique|presses universitaires|universite catholique|mediaspaul|bellarmin|novalis|libreria editrice vaticana|domuni|nouvelle theologie|\bcld\b|editions jesuites|karthala"
 EDIT_B = r"bayard|\bmame\b|tequi|\bemmanuel\b|carmel|\bedb\b|nouvelle cite|saint-paul|paulines|harmattan|labor et fides|olivetan|belles lettres|gallimard|\bseuil\b|albin michel|\bpuf\b|droz|classiques garnier|beatitudes|verbe et vie"
 SERIEUX = r"theolog|exeges|commentaire|introduction|traite|manuel|sacrement|eucharist|bapt|liturg|christolog|trinit|ecclesi|bibl|testament|evangile|epitre|psaume|proph|moral|ethique|bioeth|pastoral|catech|homilet|mission|patrist|concile|magistere|doctrine|dogm|histoire|etude"
 ECARTER = r"jeunesse|coloriage|albums? |bandes? dessinee|romans?\b|agenda|calendrier|enfants|pour les petits|cahier d'activites|voyance|astrolog|tarot|occult|mediumn|channel|ufolog|temoins de jehovah|mormon|scientolog|prophetie.* fin du monde|livres? audio"
-nb = 0
-def lire(url, nom):
+nb, muets = 0, {}   # muets : catalogue qui ne répond pas (2 demandes de suite perdues) ; on ne l'attend plus
+def lire(url, nom, essais=3, attente=30):
     global nb
+    cat = nom.split("_")[0]
     if FAUX:
         p = os.path.join(FAUX, nom); return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
     nb += 1
-    if nb > DEMANDES_MAX: return ""
-    for essai in range(3):
+    if nb > DEMANDES_MAX or muets.get(cat, 0) >= 2: return ""
+    t0 = time.time()
+    for essai in range(essais):
         try:
             time.sleep(1.2)
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "GSTF-bibliotheque (gstf-faliarivo.ovh)"}), timeout=45) as r: return r.read().decode("utf-8", "replace")
-        except Exception as e: print(f"  {nom} : {e}"); time.sleep(4 * (essai + 1))
-    return ""
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "GSTF-bibliotheque (gstf-faliarivo.ovh)"}), timeout=attente) as r: t = r.read().decode("utf-8", "replace")
+            muets[cat] = 0; return t
+        except Exception as e:
+            print(f"  {nom} : {e} ({time.time() - t0:.0f} s)", flush=True)
+            if essai < essais - 1: time.sleep(3)
+    muets[cat] = muets.get(cat, 0) + 1; return ""
 net = lambda t, n: re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f\u200b-\u200f\u202a-\u202e<>]", " ", html.unescape(str(t or "")))).strip()[:n].strip()
 def isbn13(t):
     m = re.search(r"97[89][0-9]{10}", re.sub(r"[ -]", "", t)); return m.group(0) if m else ""
@@ -53,11 +58,11 @@ def notice(rec, annee_min):
     return dict(cle="isbn:" + isbn, titre=titre, auteur=" ; ".join(a for a in auteurs if a), editeur=ed, annee=int(an.group(0)), pages=int(pages.group(1)) if pages else None, isbn=isbn,
                 url=re.sub(r"^http:", "https:", ark), sujets=sujets, acces="achat", verifier=not (re.search(EDIT_A, e) or re.search(EDIT_B, e)), _n=note)
 def bnf(mat, deja, voulu):
-    an, vus = datetime.date.today().year, {}
+    an, vus, fin = datetime.date.today().year, {}, time.time() + SECONDES
     for y in range(an, an - ANNEES, -1):
         for d in DEWEY[mat]:
             debut = 1
-            while debut <= 301:
+            while debut <= 301 and time.time() < fin:
                 q = f'bib.dewey any "{d}" and bib.publicationdate = "{y}" and bib.language any "fre"'
                 t = lire("https://catalogue.bnf.fr/api/SRU?" + urllib.parse.urlencode(dict(version="1.2", operation="searchRetrieve", query=q, recordSchema="dublincore", maximumRecords="100", startRecord=str(debut))), f"bnf_{d}_{y}_{debut}.xml")
                 try: x = ET.fromstring(t.encode("utf-8")) if t else None
@@ -69,11 +74,11 @@ def bnf(mat, deja, voulu):
                 total = next((int(e.text) for e in x.iter("{http://www.loc.gov/zing/srw/}numberOfRecords") if (e.text or "").isdigit()), 0)
                 debut += 100
                 if debut > total: break
-        if sum(not n["verifier"] for n in vus.values()) >= voulu * 2: break
+        if sum(not n["verifier"] for n in vus.values()) >= voulu * 2 or time.time() > fin: break
     return sorted(vus.values(), key=lambda n: (n["verifier"], -n["_n"], n["titre"]))
 def doab(mat, deja):
     mot = {"dogme": "théologie", "bible": "Bible", "morale": "éthique chrétienne", "pastorale": "Église catholique"}[mat]
-    try: l = json.loads(lire("https://directory.doabooks.org/rest/search?" + urllib.parse.urlencode(dict(query=f'dc.language:"French" AND "{mot}"', expand="metadata", limit="60")), f"doab_{mat}.json") or "[]")
+    try: l = json.loads(lire("https://directory.doabooks.org/rest/search?" + urllib.parse.urlencode(dict(query=f'dc.language:"French" AND "{mot}"', expand="metadata", limit="60")), f"doab_{mat}.json", 1, 20) or "[]")
     except ValueError: return []
     s = []
     for x in l if isinstance(l, list) else []:
@@ -100,7 +105,7 @@ def main():
             k = sans(n["titre"])[:60]
             if n["cle"] in deja or k in vus or len(choix) >= q: continue
             vus.add(k); deja.add(n["cle"]); n.pop("_n", None); choix.append({**n, "matiere": mat})
-        print(f"{mat} : {len(choix)} sur {q} ({sum(c['acces'] == 'libre' for c in choix)} gratuits, {sum(c['verifier'] for c in choix)} éditeurs à vérifier)"); livres += choix
+        print(f"{mat} : {len(choix)} sur {q} ({sum(c['acces'] == 'libre' for c in choix)} gratuits, {sum(c['verifier'] for c in choix)} éditeurs à vérifier)", flush=True); livres += choix
     if len(livres) < 40: print("❌ Moins de 40 livres trouvés : rien n'est écrit (catalogue en panne ?)."); return 1
     avant["semaines"] = ([{"le": lundi.isoformat(), "livres": livres}] + [s for s in avant["semaines"] if s["le"] != lundi.isoformat()])[:SEMAINES]
     json.dump(avant, open(SORTIE, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); open(DEJA, "w", encoding="utf-8").write("\n".join(sorted(x for x in deja if x)))
