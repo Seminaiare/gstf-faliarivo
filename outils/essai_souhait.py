@@ -47,5 +47,6 @@ with sync_playwright() as p:
     q.click("#souhaitOk"); q.wait_for_timeout(200); verifier(q.evaluate("window.__maj") == [{"data": {"gstf_fetes": {"n": "02-14", "f": "07-03"}}}] and q.locator("#souhaitD").count() == 0, "dates mal enregistrées " + str(q.evaluate("window.__maj")))
     b.close()
 for t, a in (("app.js n’ouvre plus le souhait", "souhaitOuvrir(e)"), ("signal « site prêt » absent", "window.GSTF_SITE_PRET=1")): verifier(a in app, t)
+verifier('"dialog[open],.souhait"' in open(os.path.join(R, "m-membre.js"), encoding="utf-8").read(), "la fenêtre du saint du jour peut couvrir le souhait")
 if fautes: print("essai_souhait : ÉCHEC"); [print("  ❌", x) for x in dict.fromkeys(fautes)]; sys.exit(1)
 print("essai_souhait : tout est en ordre (textes, trois animations, 4 secondes, toucher, appel, notification, anniversaire, fête patronale, réglage)")

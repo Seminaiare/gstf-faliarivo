@@ -79,3 +79,5 @@ Pas de restrictions
 Économiseur de batterie
 # réglage d’Android (batterie), pas un bouton de GSTF
 Suspendre l’activité si inutilisée
+# v1142 : titre de la notification d’appel en absence, assemblé en morceaux dans sw.js
+📵 Appel en absence
