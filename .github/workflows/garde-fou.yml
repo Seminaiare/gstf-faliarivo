@@ -26,7 +26,7 @@ on:
   push:
     branches: [main, master]
   workflow_run:               # après chaque passage du robot « Pages des articles »
-    workflows: ["Pages des articles"]
+    workflows: ["Pages des articles", "Livres de la semaine"]
     types: [completed]
   workflow_dispatch:
 
