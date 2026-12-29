@@ -1,0 +1,45 @@
+# GSTF · 100 livres à valider chaque semaine, 2 par sujet du programme (outils/livres_semaine.py, outils/livres_cours.json).
+# Le lundi vers 4 h 20 à Madagascar ; mardi et mercredi : seulement si le lundi a manqué (« Semaine déjà faite » sinon).
+# Aucun secret, rien dans Supabase. Aperçu sans rien écrire : onglet « Actions » › « Livres de la semaine » › « Run workflow » › aperçu.
+name: Livres de la semaine
+on:
+  schedule:
+    - cron: '20 1 * * 1,2,3'
+  workflow_dispatch:
+    inputs:
+      apercu:
+        description: 'Aperçu seulement : montre la liste, n’écrit rien'
+        type: boolean
+        default: true
+      nouvelle:
+        description: 'Nouvelle liste même si celle de la semaine existe (elle la remplace ; les décisions restent)'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: livres-semaine
+  cancel-in-progress: false
+jobs:
+  livres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Chercher les livres
+        env:
+          LIVRES_APERCU: ${{ github.event_name == 'workflow_dispatch' && inputs.apercu && 'oui' || 'non' }}
+          LIVRES_FORCER: ${{ github.event_name == 'workflow_dispatch' && inputs.nouvelle && 'oui' || 'non' }}
+        run: python3 outils/livres_semaine.py .
+      - name: Enregistrer s’il y a du nouveau
+        run: |
+          git config user.name "Livres de la semaine"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A livres-a-valider.json outils/livres_deja.txt
+          if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
+          git commit -m "Livres à valider de la semaine"
+          # le site a pu changer pendant la recherche : on se remet au-dessus, trois essais
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done; exit 1

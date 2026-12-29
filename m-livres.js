@@ -3,18 +3,25 @@
    Seules les décisions sont dans la base (SQL 369). Première décision = le livre disparaît de tous les portails. */
 (() => {
   "use strict";
-  const MAT = { dogme: ["Dogmatique et sacrements", /dogm|christolog|trinit|ecclesiolog|mariolog|pneumatolog|sacrement|eucharist|baptem|grace|eschatolog|theologie fondamentale|theologie (de|du) |patrolog|patrist|liturg|revelation/],
-    bible: ["Écriture sainte", /ecriture|bibl|testament|exeges|pentateuque|prophet|psaum|sapient|evangile|synopt|paul|johann|hebreu|grec|apocalyp|actes des/], morale: ["Morale", /moral|ethique|bioeth|doctrine sociale|vertu/], pastorale: ["Pastorale", /pastoral|catech|homilet|missiolog|mission|inculturation/] };
+  const MAT = { dogme: ["Dogmatique et sacrements", /dogm|christolog|trinit|ecclesiolog|mariolog|pneumatolog|sacrement|eucharist|baptem|grace|eschatolog|theologie fondamentale|theologie (de|du) |revelation|onction/],
+    bible: ["Écriture sainte", /ecriture|bibl|testament|exeges|pentateuque|prophet|psaum|sapient|evangile|synopt|paul|johann|hebreu|grec|apocalyp|actes des/], morale: ["Morale", /moral|ethique|bioeth|doctrine sociale|vertu/], pastorale: ["Pastorale et mission", /pastoral|catech|homilet|missiolog|mission|inculturation|anthropologie|encyclique/],
+    droit: ["Droit canonique", /droit|canon/], histoire: ["Histoire de l’Église", /histoire|concile/], patrologie: ["Patrologie", /patrolog|patrist|peres de l/], liturgie: ["Liturgie et musique", /liturg|musique|chant/],
+    spiritualite: ["Spiritualité", /spiritu/], oecumenisme: ["Œcuménisme et religions", /oecumen|religions|islam/], outils: ["Langues et méthode", /latin|grec|hebra|hebreu|francais|methodolog/] };
   const $$ = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) v == null || v === false ? 0 : n.startsWith("on") ? e.addEventListener(n.slice(2), v) : n === "hidden" ? e.hidden = !!v : e.setAttribute(n, v === true ? "" : v); e.append(...k.flat().filter(x => x != null && x !== false)); return e; };
-  const S = { livres: null, faits: null, mat: "", n: 20, tout: false };
+  const S = { livres: null, sujets: {}, faits: null, mat: "", n: 20, tout: false };
   const absent = e => /livres_choix|livre_decider|schema cache|Could not find|does not exist|PGRST20/i.test(String(e && (e.message || "") + (e.code || "")));
   const dire = (t, d, k) => { try { toast(t, d || "", k); } catch { } };
   const lienSur = u => /^https:\/\//i.test(String(u || "")) ? u : null;
   const infos = l => [l.auteur, [l.editeur, l.annee, l.pages ? l.pages + " p." : ""].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
   const prix = l => l.isbn ? "https://www.google.com/search?tbm=bks&q=isbn:" + l.isbn : "https://www.google.com/search?tbm=bks&q=" + encodeURIComponent(l.titre);
-  const mesMatieres = () => {   /* le professeur voit d'abord les livres de ses cours ; l'administration voit tout */
-    if (isAdmin()) return Object.keys(MAT);
-    const l = COURS.filter(c => c.prof === state.profil.id).map(c => sans(c.nom)); return Object.keys(MAT).filter(k => l.some(n => MAT[k][1].test(n)));
+  const net = t => sans(t).replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim();
+  /* le professeur voit d'abord les livres de SES cours (nom du cours dans la liste) ; un cours inconnu de la liste : ceux de sa matière ; l'administration voit tout */
+  const mien = () => {
+    if (isAdmin()) return null;
+    const l = COURS.filter(c => c.prof === state.profil.id).map(c => net(c.nom)); if (!l.length) return null;
+    const sujets = Object.keys(S.sujets).filter(k => (S.sujets[k].cours || []).some(c => l.includes(net(c)))), connus = new Set(sujets.flatMap(k => S.sujets[k].cours.map(net)));
+    const large = Object.keys(MAT).filter(k => l.some(n => !connus.has(n) && MAT[k][1].test(n))), mats = Object.keys(MAT).filter(k => l.some(n => MAT[k][1].test(n)));
+    return sujets.length || mats.length ? x => x.sujet ? sujets.includes(x.sujet) || large.includes(x.matiere) : mats.includes(x.matiere) : null;
   };
   async function charger() {
     const r = await fetch("/livres-a-valider.json", { cache: "no-cache" }); if (!r.ok) throw new Error("liste de la semaine introuvable");
@@ -24,7 +31,7 @@
       const x = await sb.from("livres_choix").select("cle").gte("le", depuis).order("cle").range(i, i + 999); if (x.error) throw x.error;
       x.data.forEach(y => faits.add(y.cle)); if (x.data.length < 1000) break;
     }
-    S.livres = tous; S.faits = faits;
+    S.livres = tous; S.faits = faits; S.sujets = j.sujets && typeof j.sujets === "object" ? j.sujets : {};
   }
   async function decider(l, d, carte, E) {
     carte.querySelectorAll("button").forEach(b => { b.disabled = true; });
@@ -36,22 +43,22 @@
   }
   function carte(l, E) {
     const c = $$("article", { class: "bg-surface border border-line rounded-lg p-4", "data-livre": l.cle });
-    c.append(...[$$("p", { class: "text-xs text-muted" }, MAT[l.matiere][0] + " · ", l.acces === "libre" ? $$("b", { style: "color:var(--good)" }, "Gratuit à lire") : "À acheter ou à emprunter", l.verifier ? $$("span", { class: "text-warn" }, " · éditeur à vérifier") : null),
+    c.append(...[$$("p", { class: "text-xs text-muted" }, ((S.sujets[l.sujet] || {}).nom || MAT[l.matiere][0]) + " · ", l.acces === "libre" ? $$("b", { style: "color:var(--good)" }, "Gratuit à lire") : "À acheter ou à emprunter", l.verifier ? $$("span", { class: "text-warn" }, " · éditeur à vérifier") : null),
       $$("h3", { class: "font-semibold mt-1", style: "overflow-wrap:anywhere" }, l.titre), $$("p", { class: "text-sm" }, infos(l)), (l.sujets || []).length ? $$("p", { class: "text-xs text-muted mt-1" }, "Sujets : " + l.sujets.join(" ; ")) : null,
       $$("p", { class: "text-sm mt-2 flex flex-wrap gap-3" }, $$("a", { class: "linkbtn", href: l.url, target: "_blank", rel: "noopener noreferrer" }, l.acces === "libre" ? "Lire ↗" : "Voir la notice ↗"), l.acces === "libre" ? null : $$("a", { class: "linkbtn", href: prix(l), target: "_blank", rel: "noopener noreferrer" }, "Extrait et prix ↗")),
       $$("div", { class: "flex flex-wrap gap-2 mt-3" }, $$("button", { type: "button", class: "btn btn-sm", "data-valider": true, onclick: () => decider(l, "valide", c, E) }, "✓ Valider"), $$("button", { type: "button", class: "btn btn-ghost btn-sm", "data-ecarter": true, onclick: () => decider(l, "ecarte", c, E) }, "✗ Écarter"))].filter(Boolean));
     return c;
   }
   function dessiner(E) {
-    const miennes = mesMatieres(), vues = S.tout || !miennes.length ? Object.keys(MAT) : miennes, reste = S.livres.filter(l => !S.faits.has(l.cle)), dans = reste.filter(l => vues.includes(l.matiere)), choisi = vues.includes(S.mat) ? S.mat : "";
+    const mes = mien(), reste = S.livres.filter(l => !S.faits.has(l.cle)), dans = S.tout || !mes ? reste : reste.filter(mes), vues = Object.keys(MAT).filter(k => k === S.mat || dans.some(l => l.matiere === k)), choisi = vues.includes(S.mat) ? S.mat : "";
     const l = dans.filter(x => !choisi || x.matiere === choisi), puce = (k, t, n) => $$("button", { type: "button", class: "btn btn-sm" + (choisi === k ? "" : " btn-ghost"), "aria-pressed": String(choisi === k), "data-mat": k || "tout", onclick: () => { S.mat = k; S.n = 20; S.place = 0; dessiner(E); } }, t + " (" + n + ")");
     const cartes = l.slice(0, S.n).map(x => carte(x, E)), ligne = S.dernier ? $$("p", { class: "text-sm", role: "status", style: "grid-column:1/-1;overflow-wrap:anywhere" }, (S.decision === "valide" ? "✓ Validé" : "✗ Écarté") + " : « " + S.dernier.titre + " ». ", $$("button", { type: "button", class: "linkbtn", "data-annuler": true, onclick: async () => { const d = S.dernier, x = await sb.rpc("livre_annuler", { p_cle: d.cle }); if (x.error || !x.data) return dire("Non annulé", x.error ? errText(x.error) : "Ce livre a été décidé par une autre personne.", "bad"); S.faits.delete(d.cle); S.dernier = null; dessiner(E); } }, "Annuler")) : null;   /* à la place du livre décidé : pas de message qui couvre les boutons */
     if (ligne) cartes.splice(Math.min(S.place || 0, cartes.length), 0, ligne);
     E.replaceChildren($$("h2", { class: "h2" }, "Livres à valider"),
-      $$("p", { class: "text-sm text-muted mb-3" }, "Chaque lundi, le site propose environ 100 livres. Un programme les trie par matière, il ne juge pas la doctrine : ouvrez la notice avant de valider. Dès qu’un professeur ou le Préfet a décidé, le livre disparaît de tous les portails. Un livre validé apparaît dans la Bibliothèque."),
+      $$("p", { class: "text-sm text-muted mb-3" }, "Chaque lundi, le site propose environ 100 livres pour les cours du Séminaire. Un programme les trie par cours, il ne juge pas la doctrine : ouvrez la notice avant de valider. Dès qu’un professeur ou le Préfet a décidé, le livre disparaît de tous les portails. Un livre validé apparaît dans la Bibliothèque."),
       $$("div", { class: "flex flex-wrap gap-2 mb-3" }, vues.length > 1 ? puce("", "Tout", dans.length) : null, vues.map(k => puce(k, MAT[k][0], dans.filter(x => x.matiere === k).length))),
-      !isAdmin() && miennes.length && miennes.length < 4 ? $$("p", { class: "text-sm mb-3" }, $$("button", { type: "button", class: "linkbtn", "data-tout": true, onclick: () => { S.tout = !S.tout; S.mat = ""; S.n = 20; dessiner(E); } }, S.tout ? "Voir seulement mes matières" : "Voir aussi les autres matières")) : "",
-      cartes.length ? $$("div", { class: "grid md:grid-cols-2 gap-3" }, cartes) : "", l.length ? "" : $$("p", { class: "text-muted" }, reste.length ? "Tout est décidé ici. Merci !" : "Aucun livre à valider pour l’instant. La prochaine liste arrive lundi."),
+      mes ? $$("p", { class: "text-sm mb-3" }, $$("button", { type: "button", class: "linkbtn", "data-tout": true, onclick: () => { S.tout = !S.tout; S.mat = ""; S.n = 20; dessiner(E); } }, S.tout ? "Voir seulement mes cours" : "Voir aussi les autres cours")) : "",
+      cartes.length ? $$("div", { class: "grid md:grid-cols-2 gap-3" }, cartes) : "", l.length ? "" : $$("p", { class: "text-muted" }, S.livres.length ? "Tout est décidé ici. Merci ! La prochaine liste arrive lundi." : "Aucun livre à valider pour l’instant. La prochaine liste arrive lundi."),
       l.length > S.n ? $$("p", { class: "mt-3" }, $$("button", { type: "button", class: "btn btn-ghost btn-sm", "data-plus": true, onclick: () => { S.n += 20; dessiner(E); } }, "Voir plus (" + (l.length - S.n) + ")")) : "");
   }
   window.livresAValider = async E => {
