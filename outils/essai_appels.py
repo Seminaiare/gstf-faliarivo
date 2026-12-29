@@ -301,13 +301,15 @@ with sync_playwright() as p:
     pos = A.evaluate("getComputedStyle(document.getElementById('msgWrap')).position")
     verifier(pos == "fixed" and bx and bx["y"] + bx["height"] <= 740 and A.evaluate("(()=>{const r=document.getElementById('msgTxt').getBoundingClientRect();const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&e.id==='msgTxt'})()"), f"v1079 : téléphone, zone d’écriture cachée ou hors de l’écran ({pos}, {bx})")
     # v1081 : 🔧 Vérifier ce téléphone
-    B.set_viewport_size({"width": 360, "height": 740}); B.evaluate("localStorage.setItem('gstf_fcm','jeton-essai-1234567890abcdef')")
+    B.set_viewport_size({"width": 360, "height": 740}); B.evaluate("localStorage.setItem('gstf_fcm','jeton-essai-1234567890abcdef');sessionStorage.setItem('gstf_fcm_vu','jeton-essai-1234567890abcdef')")
     # v1082 : profil d’enseignant SANS email (comme dans la base) : le compte est reconnu par la connexion
     try:
         B.evaluate("MESSAGERIE.ouvrir()"); B.wait_for_timeout(400); B.evaluate("document.getElementById('msgMenu').open=true"); B.click("#msgDiag"); B.wait_for_function("window.__GSTF_DIAG && window.__GSTF_DIAG.length >= 8", timeout=15000)
         dg = B.evaluate("window.__GSTF_DIAG")
         verifier(any("Téléphone inscrit pour la vraie sonnerie" in x and x.startswith("✅") for x in dg) and any("Compte connecté" in x and x.startswith("✅") for x in dg) and any("Réseau" in x for x in dg) and any("Micro" in x for x in dg), f"v1081 : diagnostic incomplet ({dg})")
         verifier(any(x.get("action") == "etat" for x in B.evaluate("window.__invocations") if x), "v1081 : le diagnostic n’interroge pas « inviter »")
+        B.evaluate("()=>{sessionStorage.removeItem('gstf_fcm_vu');window.__GSTF_DIAG=null}"); B.evaluate("MESSAGERIE.ouvrir()"); B.wait_for_timeout(400); B.evaluate("document.getElementById('msgMenu').open=true"); B.click("#msgDiag"); B.wait_for_function("window.__GSTF_DIAG && window.__GSTF_DIAG.length >= 8", timeout=20000)
+        dg = B.evaluate("window.__GSTF_DIAG"); verifier(any("Application GSTF non vérifiée" in x for x in dg) and not any(x.startswith("✅") and "sonnerie" in x for x in dg), f"v1139 : ligne verte venue d’une ancienne installation {dg}")
         verifier("📋 Copier le rapport" in B.inner_text("#msgDiagF") or "📋 Copier le rapport" in B.inner_text("#msgChat"), "v1081 : bouton « Copier le rapport » absent")
     except Exception as e:
         fautes.append("v1081 : diagnostic impossible (" + str(e)[:120] + ")")
@@ -323,6 +325,3 @@ srv.shutdown()
 if fautes:
     print("ÉCHEC essai_appels :"); [print("  -", x) for x in fautes]; sys.exit(1)
 print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir Serasera, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence ; 5 appels par heure au plus ; appels regroupés, zone d’écriture fixe avec 80 messages ; appel vocal décroché, micro ouvert au décroché ; Retour par étapes ; voix 16 kbit/s en paquets de 60 ms ; bulle 💬 ; vidéo plein écran)")
-# v1138 : occupé, micro refusé, appels croisés, écran allumé, notifications, application 2.0.6
-import subprocess
-sys.exit(subprocess.run([sys.executable, os.path.join(R, "outils", "essai_appels_v1138.py"), R]).returncode)

@@ -234,6 +234,9 @@ with sync_playwright() as p:
     pg.wait_for_timeout(150)
     badge = pg.eval_on_selector_all(".msg-it", "l=>l.filter(x=>x.textContent.includes('Révision')).map(x=>(x.querySelector('.msg-n')||{}).textContent||'')")
     verifier(badge == ["1"], f"direct : compteur des Étudiants {badge}")
+    for k, f in enumerate(("refusé", "0 min 25 s · 0,8 Mo")): pg.evaluate("([i,f])=>window.__direct({eventType:'INSERT',new:{id:i,salon_id:'s-etu',user_id:'u-etu2',texte:'📞 Appel vocal · '+f,fichier:null,supprime:false,cree_le:new Date().toISOString()}})", [901 + k, f])
+    pg.wait_for_timeout(150); badge2 = pg.evaluate("[...document.querySelectorAll('#msgList .msg-it')].filter(x=>x.textContent.includes('Étudiants')).map(x=>(x.querySelector('.n,.msg-n,.nb')||{}).textContent)")
+    verifier(badge2 == ["1"], f"v1139 : un appel refusé ou abouti compte comme non lu {badge2}")
 
     # 7. Photo réduite + vignette
     png = os.path.join(d, "grande.png")

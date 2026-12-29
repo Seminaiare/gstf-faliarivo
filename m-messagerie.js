@@ -228,6 +228,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
 @media (max-width:760px){.msg-chl:not(.vu){display:none}.msg-haut{height:calc(192px + env(safe-area-inset-top))}.msg-wrap:not(.ouvert) .msg-haut .msg-tete{height:calc(60px + env(safe-area-inset-top));padding-top:calc(.3rem + env(safe-area-inset-top));margin:0;background:#0e204e;border:0}}
 @media (min-width:761px){#msgLoupe{display:none}}
 @media (max-height:560px){.msg-haut{height:140px;top:-80px}}
+@media (min-width:761px){.msg-haut{height:138px;top:-78px}.msg-haut .msg-devise{padding-top:0}.msg-haut .msg-devise i{font-size:1.15rem}.msg-haut .msg-devise span{font-size:.88rem;line-height:1.2}.msg-wrap{min-height:560px}.msg-list .msg-it{min-height:60px;padding:.4rem 1rem}.msg-list .msg-av{width:46px;height:46px}.msg-list::after{height:1rem}.msg-chl .msg-neuve{flex:none;width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--accent);color:var(--accent-ink,#fff);cursor:pointer}}   /* v1139 : plus de discussions visibles ; ✎ près de la recherche, il ne cache plus rien */
 .msg-ciel{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity 1.800s}.msg-ciel.fin{opacity:0}.msg-ciel i{position:absolute;top:0;animation:msgneige 9s linear infinite}
 .msg-list{isolation:isolate}.msg-ciel.neige{inset:auto;position:sticky;top:0;height:0;overflow:visible;z-index:-1}   /* v1139 : la neige passe derrière les textes, les boutons et les photos */
 .msg-haut .msg-ciel.neige{position:absolute;inset:0;height:auto;overflow:hidden;z-index:0}.msg-haut .msg-ciel.neige .tas{display:none}.msg-haut .msg-devise{z-index:1}.msg-haut.libre .msg-ciel.neige~.msg-tete{background:none!important}
@@ -913,12 +914,14 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
         e("🎨 Couleur des discussions", panneauTeinte, { id: "msgTeinte" }), e("✨ Animation du haut", panneauCiel, { id: "msgCiel" }),
         S.horsLigne ? null : h("div", { class: "notif-zone text-sm" })));
   }
+  const LARGE = matchMedia("(min-width:761px)"); try { LARGE.addEventListener("change", () => { if (S.moi && document.querySelector("#msgList .msg-haut")) dessinerListe(); }); } catch { }
   function dessinerListe() {
     const L = document.getElementById("msgList"); if (!L) return; teinter();
     const y0 = L.scrollTop, cherche = champCherche(dessinerListe);
     const btn = (t, titre, f, id) => h("button", { type: "button", class: "msg-ic", title: titre, "aria-label": titre, onclick: f, id }, t);
     const prevenir = S.horsLigne ? null : bandeauNotif();   /* v1129 : notifications en place : le réglage est dans ⋮ ; le bandeau ne reste que s’il y a quelque chose à activer */
-    const chercher = h("div", { class: "msg-chl" + (S.loupe || S.filtre ? " vu" : "") }, cherche, btn("💬", "Chercher dans les messages", panneauRecherche));
+    const large = LARGE.matches, neuve = () => h("button", { type: "button", id: "msgNouveau", class: large ? "msg-neuve" : "", title: "Nouvelle discussion", "aria-label": "Nouvelle discussion", onclick: () => { S.nouveau = true; S.filtre = ""; dessinerListe(); L.scrollTop = 0; } }, ico("crayon"));
+    const chercher = h("div", { class: "msg-chl" + (S.loupe || S.filtre ? " vu" : "") }, cherche, btn("💬", "Chercher dans les messages", panneauRecherche), large ? neuve() : null);
     setTimeout(() => { try { if (typeof majBoutonsNotif === "function") majBoutonsNotif(); } catch { } }, 0);
     if (S.nouveau) {   /* « Nouvelle discussion » : créer un groupe ou choisir une personne */
       remplir(L, h("div", { class: "msg-tete" }, btn("←", "Revenir aux discussions", () => { S.nouveau = false; S.filtre = ""; dessinerListe(); }), h("b", {}, "Nouvelle discussion")), cherche,
@@ -935,7 +938,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       S.horsLigne ? h("p", { class: "msg-hl" }, "Hors connexion : discussions gardées sur ce téléphone. Tout se met à jour au retour du réseau.") : prevenir, bandeauSignal(), bandeauPartage(), bandeauVie(),
       ...(S.tri === "appels" && !v ? listeAppels() : vues.map(ligne)), S.tri === "appels" && !v || vues.length || gens.length ? null : h("p", { class: "msg-vide" }, v ? "Personne et aucune discussion à ce nom." : S.tri === "nl" ? "Tout est lu." : "Aucune discussion ici."),
       gens.length ? h("div", { class: "msg-sec" }, h("span", {}, "Personnes")) : null, ...gens.map(lignePersonne),
-      h("div", { class: "msg-fab" }, h("button", { type: "button", id: "msgNouveau", title: "Nouvelle discussion", "aria-label": "Nouvelle discussion", onclick: () => { S.nouveau = true; S.filtre = ""; dessinerListe(); L.scrollTop = 0; } }, ico("crayon"))));
+      large ? null : h("div", { class: "msg-fab" }, neuve()));
     L.scrollTop = y0;
   }
   const sansAccent = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -1215,9 +1218,10 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
         const g = [m];
         for (let k = i + 1; k < S.msgs.length && estAppel(S.msgs[k]) && S.msgs[k].user_id === m.user_id && jourDe(S.msgs[k]) === j; k++) { g.push(S.msgs[k]); sauter.add(k); }
         if (g.length > 1) {
-          const sans = g.every(x => / · sans réponse$/.test(x.texte)), moiG = m.user_id === S.moi;
+          const moiG = m.user_id === S.moi, nb = f => g.filter(x => f.test(x.texte)).length, n1 = nb(/ · sans réponse$/), n2 = nb(/ · refusé$/), n3 = g.length - n1 - n2, pl = (n, t) => n ? n + " " + t + (n > 1 ? "s" : "") : "";
+          const detail = [n1 ? moiG ? n1 + " sans réponse" : pl(n1, "manqué") : "", pl(n2, "refusé"), pl(n3, "abouti")].filter(Boolean).join(", ");   /* v1139 */
           poser("g" + m.id, h("div", { class: "msg-b" + (moiG ? " moi" : "") + " msg-appels" },
-            h("details", {}, h("summary", { class: "tx" }, "📞 " + g.length + " appels" + (sans ? " sans réponse" : "") + " · " + hm(g[0].cree_le) + " – " + hm(g[g.length - 1].cree_le)),
+            h("details", {}, h("summary", { class: "tx" }, "📞 " + g.length + " appels · " + detail + " · " + hm(g[0].cree_le) + " – " + hm(g[g.length - 1].cree_le)),
               h("div", { class: "text-sm" }, g.map(x => h("div", {}, x.texte + " · " + hm(x.cree_le)))))));
           return;
         }
@@ -1853,8 +1857,8 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   function ajouter(m) {
     const d = S.dernier[m.salon_id];
     if (!d || new Date(m.cree_le) >= new Date(d.cree_le)) S.dernier[m.salon_id] = m;
-    if (S.cur && m.salon_id === S.cur.id) { if (!S.msgs.some(x => x.id === m.id)) { S.msgs.push(m); dessinerFlux(false); if (m.user_id !== S.moi && !m.supprime && !sousLesYeux()) S.nl[m.salon_id] = (S.nl[m.salon_id] || 0) + 1; } marquerLu(); if (S.cur.kind === "prive" && m.user_id !== S.moi) rafraichirExtras(); }
-    else if (m.user_id !== S.moi && !m.supprime) S.nl[m.salon_id] = (S.nl[m.salon_id] || 0) + 1;
+    if (S.cur && m.salon_id === S.cur.id) { if (!S.msgs.some(x => x.id === m.id)) { S.msgs.push(m); dessinerFlux(false); if (m.user_id !== S.moi && !m.supprime && !appelFini(m) && !sousLesYeux()) S.nl[m.salon_id] = (S.nl[m.salon_id] || 0) + 1; } marquerLu(); if (S.cur.kind === "prive" && m.user_id !== S.moi) rafraichirExtras(); }
+    else if (m.user_id !== S.moi && !m.supprime && !appelFini(m)) S.nl[m.salon_id] = (S.nl[m.salon_id] || 0) + 1;
     dessinerListe();
   }
   function abonner() {
@@ -1898,7 +1902,10 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       dessinerListe(); compterSignaux();
     } catch { } finally { S.rattrape = 0; }
   }
+  /* v1139 : un appel refusé ou abouti n’est pas un message à lire : on y a déjà répondu (SQL 366 : même règle dans la base) */
+  const appelFini = m => !!m && !m.fichier && /^(📞 Appel vocal|🎥 Appel vidéo) · (refusé|\d)/.test(m.texte || "");
   function alerte(m) {
+    if (appelFini(m)) return;
     if (enSilence() && !m.urgent) return;   /* v1071 : silence pendant les offices */
     try { const A = new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), g = A.createGain(); o.connect(g); g.connect(A.destination); o.frequency.value = 880; g.gain.value = .06; o.start(); o.stop(A.currentTime + .12); } catch { }
     try { if (window.Notification && Notification.permission === "granted" && document.hidden) new Notification("GSTF · " + nomDe(m.user_id), { body: resume(m) }); } catch { }
@@ -2094,6 +2101,8 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
         const n = F.querySelector("#msgSonNom"); if (n) n.textContent = musiqueNom();
         F.querySelectorAll("[data-son]").forEach(b => { const oui = b.dataset.son === "musique"; b.setAttribute("aria-pressed", String(oui)); b.querySelector(".msg-av").textContent = oui ? "✅" : "🎵"; });
       }); } })]),
+      ...(/Android/i.test(navigator.userAgent) && (() => { try { return !!sessionStorage.getItem("gstf_app_v"); } catch { return false; } })() ? [h("a", { class: "msg-it", id: "msgSonTel", href: "intent://sonnerie#Intent;scheme=gstfapp;package=ovh.gstf_faliarivo.app;end" },
+        h("div", { class: "msg-av" }, "📱"), h("div", {}, h("b", {}, "Sonneries du téléphone"), h("small", {}, "pour le téléphone verrouillé")))] : []),
       h("p", { class: "text-sm text-muted" }, "Ce choix vaut quand GSTF est ouvert. Téléphone verrouillé, avec l’application Android : Paramètres › Applications › GSTF › Notifications › « Appels GSTF » › Son. Pendant un office, rien ne sonne."));
   }
   function finSonnerie() { sonnerie(false); clearInterval(A.sonnerie); A.sonnerie = 0; tonalite(false); }
@@ -2595,7 +2604,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */
     if (appelant && salon && motif !== "erreur") {
       const t = (video ? "🎥 Appel vidéo" : "📞 Appel vocal") + (fut ? " · " + fut + (octets ? " · " + mo(octets) : "") : motif === "refuse" ? " · refusé" : " · sans réponse");
-      inserer({ cle: nouvelleCle(), salon_id: salon.id, texte: t }).then(r => { if (r && r.data) { ajouter(r.data); if (!fut) annoncer(r.data); } }, () => { });
+      inserer({ cle: nouvelleCle(), salon_id: salon.id, texte: t }).then(r => { if (r && r.data) { ajouter(r.data); if (!fut && motif !== "refuse") annoncer(r.data); } }, () => { });
     }
   }
   window.__APPEL = A;
@@ -2662,14 +2671,19 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     const appli = (() => { try { return sessionStorage.getItem("gstf_appli") === "1" || /android-app:\/\/ovh\.gstf_faliarivo\.app/.test(document.referrer); } catch { return false; } })();
     const fcm = ls("gstf_fcm"), fcmOk = ls("gstf_fcm_ok");
     const android = /Android/i.test(navigator.userAgent), autonome = (() => { try { return matchMedia("(display-mode: standalone)").matches; } catch { return false; } })();
-    if (appli || fcm) ligne("ok", "Application GSTF 2", fcm ? "ce téléphone a reçu son identifiant de sonnerie" : "ouverte par l’application");
+    /* v1139 : l’identifiant gardé survit à une désinstallation : il n’est « vert » que si l’application vient de le donner à cette page */
+    const vu = (() => { try { return sessionStorage.getItem("gstf_fcm_vu"); } catch { return null; } })(), appV = (() => { try { return sessionStorage.getItem("gstf_app_v") || ""; } catch { return ""; } })(), sur = !!fcm && vu === fcm;
+    if (sur) ligne("ok", "Application GSTF " + (appV || "2"), "elle vient de donner son identifiant de sonnerie à cette page");
+    else if (appli) ligne("bad", "Application GSTF ancienne, ou sans identifiant", "elle n’a pas donné d’identifiant de sonnerie : installez la dernière version (« 📲 Installer l’application »), fermez GSTF complètement, puis rouvrez-le par son icône.");
+    else if (fcm) ligne("warn", "Application GSTF non vérifiée", "cette page n’a pas été ouverte par l’application. Fermez-la, ouvrez GSTF par son icône, puis relancez cette vérification.");
     else if (android) ligne("warn", "Application GSTF 2 non utilisée", autonome ? "GSTF est ouvert comme l’ancienne application : installez la version 2 (vraie sonnerie, écran plein)." : "GSTF est ouvert dans un navigateur : installez l’application GSTF 2 pour que le téléphone sonne même verrouillé.");
     else ligne("info", "Appareil", "ordinateur ou iPhone : les appels sonnent quand GSTF est ouvert ; notifications seulement sinon.");
     if (android) ligne("info", "Batterie", "si le téléphone ne sonne pas écran éteint (Tecno, Infinix, Xiaomi…) : Paramètres › Applications › GSTF › Batterie › « Sans restriction ». Détails : Aide, « Mon téléphone ne sonne pas pour les appels GSTF ».");   /* v1087 */
     // 2. compte
     ligne(S.moi && email ? "ok" : "bad", "Compte connecté", S.moi && email ? email.replace(/^(.{2}).*(@.*)$/, "$1…$2") : "connectez-vous dans GSTF (dans l’application si vous l’utilisez : elle n’a pas la connexion du navigateur).");
     // 3. inscription du téléphone pour la vraie sonnerie
-    if (fcm) {
+    if (fcm && !sur) ligne("info", "Vraie sonnerie : non vérifiée", "un identifiant plus ancien est gardé (" + fcm.slice(0, 8) + "…) ; il ne prouve pas que l’application est encore installée.");
+    else if (fcm) {
       if (email && fcmOk === email + "|" + fcm) ligne("ok", "Téléphone inscrit pour la vraie sonnerie", "identifiant " + fcm.slice(0, 8) + "…");
       else if (!email) ligne("bad", "Téléphone pas encore inscrit", "il faut être connecté pour l’inscrire.");
       else {
@@ -2677,7 +2691,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
         if (r && !r.error) { try { localStorage.setItem("gstf_fcm_ok", email + "|" + fcm); } catch { } ligne("ok", "Téléphone inscrit pour la vraie sonnerie", "inscrit à l’instant (identifiant " + fcm.slice(0, 8) + "…)"); }
         else ligne("bad", "Inscription du téléphone refusée", (/push_fcm|schema cache|Could not find/i.test(String(r && r.error && r.error.message || "")) ? "SQL 353 à exécuter. " : "") + String(r && r.error && (r.error.message || r.error) || "erreur inconnue").slice(0, 160));
       }
-    } else if (appli) ligne("bad", "Identifiant de sonnerie absent", "fermez GSTF complètement (balayage dans les applications récentes) puis rouvrez-le : le téléphone le reçoit au premier lancement et le donne au suivant.");
+    } else if (appli) ligne("info", "Identifiant de sonnerie absent", "fermez GSTF complètement (balayage dans les applications récentes) puis rouvrez-le : le téléphone le reçoit au premier lancement et le donne au suivant.");
     // 4. notifications du site
     let perm = "absent", abo = false;
     try { perm = typeof Notification === "undefined" ? "absent" : Notification.permission; } catch { }

@@ -6,7 +6,7 @@
   - deux personnes s'appellent en même temps : un seul appel, la communication s'établit (voix, vidéo) ;
   - écran gardé allumé pendant l'appel, rendu ensuite ; en voix, écran noir protégé contre la joue ;
   - notification « Appel de… » fermée (décroché, refusé, terminé) ; les autres appareils se taisent ;
-  - décroché dans l'application 2.0.6 : pas de second toucher, seulement avec l'identifiant de CE téléphone ;
+  - décroché dans l'application 2.0.7 : pas de second toucher, seulement avec l'identifiant de CE téléphone ;
   - appels suspendus : le serveur le dit, l'appel s'arrête.
 Usage : python3 outils/essai_appels_v1138.py [dossier du dépôt]
 """
@@ -101,16 +101,34 @@ with sync_playwright() as p:
     ctx.close()
 
     # 6. décroché dans l’application : le vrai morceau d’app.js
-    app = open(os.path.join(R, "app.js"), encoding="utf-8").read(); i = app.index("{const lireJeton="); morceau = app[i:app.index("\n", i)]
+    app = open(os.path.join(R, "app.js"), encoding="utf-8").read(); i = app.index("{const lireJeton="); morceau = app[i:app.index("lireJeton)}", i) + 11]
     for connu, attendu in (("tel-de-B", True), ("autre-telephone", False), (None, False)):
         ctx, A, B = paire()
         B.evaluate("t=>{localStorage.clear();if(t)localStorage.setItem('gstf_fcm',t)}", connu); B.add_script_tag(content=morceau)
         disc(A, "Père Professeur"); A.click("#msgAppelVoix"); sonne(B)
-        B.evaluate("i=>{location.hash='#messagerie=s-prive&decrocher='+i+'&fcm=tel-de-B'}", A.evaluate("window.__APPEL.id"))
-        if attendu: attendre(A, "window.__APPEL.debut>0", "2.0.6 : l’appel n’est pas décroché tout seul", 12000)
+        B.evaluate("i=>{location.hash='#fcm=tel-de-B&app=2.0.7&decrocher='+i+'&messagerie=s-prive'}", A.evaluate("window.__APPEL.id"))
+        if attendu: attendre(A, "window.__APPEL.debut>0", "2.0.7 : l’appel n’est pas décroché tout seul", 12000)
         else: A.wait_for_timeout(2500); verifier(not A.evaluate("window.__APPEL.accepte"), "un lien reçu décroche à la place de la personne")
-        verifier(B.evaluate("location.hash") == "#messagerie=s-prive", "2.0.6 : l’adresse garde l’identifiant du téléphone")
+        verifier(B.evaluate("location.hash") == "#messagerie=s-prive", "2.0.7 : l’adresse garde l’identifiant du téléphone")
         ctx.close()
+    # v1139 : liens piégés. Identifiant gardé avant, adresse, réponse à la question, identifiant attendu ensuite, décroché ?
+    REF = "Object.defineProperty(document,'referrer',{value:'android-app://ovh.gstf_faliarivo.app/',configurable:true});"
+    for titre, avant, adresse, oui, appli, attendu, dec in (
+        ("lien direct, personne dit non", "moi", "#fcm=PIRATE", False, False, "moi", False),
+        ("lien direct qui veut décrocher", "moi", "#fcm=PIRATE&decrocher=appel-12345678", False, False, "moi", False),
+        ("lien par une ancienne application : le vrai identifiant est à la fin", "moi", "#fcm=PIRATE&decrocher=appel-12345678&fcm=moi", False, True, "moi", False),
+        ("lien « décrocher » par l’application 2.0.6", "moi", "#messagerie=s&decrocher=appel-12345678&fcm=moi", False, True, "moi", False),
+        ("lien qui imite la 2.0.7 par une ancienne application", "moi", "#fcm=moi2&app=2.0.7&decrocher=appel-12345678&fcm=moi", False, True, "moi", False),
+        ("application 2.0.4, premier identifiant", None, "#messagerie&fcm=neuf", False, True, "neuf", False),
+        ("application ouverte sans origine connue, personne dit oui", None, "#fcm=neuf&app=2.0.7", True, False, "neuf", False),
+        ("application 2.0.7 décroche", "moi", "#fcm=moi&app=2.0.7&decrocher=appel-12345678&messagerie=s", False, True, "moi", True)):
+        ctx = b.new_context(user_agent="Mozilla/5.0 (Linux; Android 10; K) Chrome/159"); pg = ctx.new_page(); pg.goto(url(ETU, "etudiant"))
+        pg.evaluate("([a,h,o,r])=>{localStorage.clear();sessionStorage.clear();if(a)localStorage.setItem('gstf_fcm',a);window.__q=0;window.confirm=()=>{window.__q++;return o};if(r)eval(r);history.replaceState(null,'',h)}", [avant, adresse, oui, REF if appli else ""])
+        pg.add_script_tag(content=morceau); v = pg.evaluate("[localStorage.getItem('gstf_fcm'),!!window.GSTF_DECROCHER,location.hash,window.__q]")
+        verifier(v[0] == attendu and v[1] == dec and "fcm" not in v[2] and "decrocher" not in v[2], f"v1139, {titre} : {v}"); ctx.close()
+    ctx = b.new_context(); pg = ctx.new_page(); pg.goto(url(ETU, "etudiant")); pg.evaluate("()=>{window.confirm=()=>true;history.replaceState(null,'','#fcm=PIRATE')}"); pg.add_script_tag(content=morceau)
+    verifier(pg.evaluate("localStorage.getItem('gstf_fcm')") is None, "v1139 : un ordinateur accepte un identifiant de téléphone"); ctx.close()
+
     # page ouverte APRÈS le toucher, l’appel arrive ensuite
     ctx, A, B = paire(); disc(A, "Père Professeur"); B.evaluate("window.GSTF_DECROCHER=null"); A.evaluate("crypto.randomUUID=()=>'00000000-aaaa-4aaa-8aaa-000000000001'")
     B.evaluate("window.GSTF_DECROCHER={id:'00000000-aaaa-4aaa-8aaa-000000000001',t:Date.now()}"); A.click("#msgAppelVoix")
