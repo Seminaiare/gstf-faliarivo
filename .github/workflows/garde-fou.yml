@@ -152,6 +152,11 @@ jobs:
         continue-on-error: true
         run: set -o pipefail; python3 outils/essai_edt.py . | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Livres à valider (professeur, Préfet, étudiant, programme de la semaine)
+        id: livres
+        continue-on-error: true
+        run: set -o pipefail; python3 outils/essai_livres.py . | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: 5. Aide (questions écrites comme les vraies, détresse)
         id: aide
         continue-on-error: true

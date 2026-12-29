@@ -72,6 +72,8 @@ m-references.js
 m-membre.js
 m-visiteur.js
 m-transcription.js
+m-livres.js
+livres-a-valider.json
 m-messagerie.js
 m-souhait.js
 transcription-ouvrier.js

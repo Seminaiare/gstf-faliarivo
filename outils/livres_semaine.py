@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""GSTF · 100 livres à valider chaque semaine (lancé le lundi par « Pages des articles », gratuit, aucun secret, rien dans Supabase).
+
+Sources : catalogue de la Bibliothèque nationale de France (notices sous Licence ouverte) ; DOAB (livres en libre accès, notices CC0) ;
+          outils/livres_depart.json (textes de l'Église sur vatican.va, liens relevés le 29/12/2026).
+Écrit : livres-a-valider.json (les 8 dernières semaines, lu par le portail des professeurs) et outils/livres_deja.txt (tout ce qui a
+été proposé : un livre n'est jamais proposé deux fois). Les validations sont dans la base (SQL « livres_choix »).
+Le programme trie par matière et par éditeur ; il NE JUGE PAS le contenu : c'est le travail du professeur ou du Préfet.
+Usage : python3 outils/livres_semaine.py [dossier]   (LIVRES_FORCER=oui : même si la semaine est déjà faite ; LIVRES_FAUX=dossier : réponses d'essai)"""
+import datetime, html, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
+R = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+SORTIE, DEJA = os.path.join(R, "livres-a-valider.json"), os.path.join(R, "outils", "livres_deja.txt")
+FAUX = os.environ.get("LIVRES_FAUX")
+QUOTA = {"dogme": 30, "bible": 30, "morale": 20, "pastorale": 20}
+DEWEY = {"dogme": ["230", "231", "232", "233", "234", "236", "262", "264", "265"], "bible": ["220", "221", "222", "223", "224", "225", "226", "227", "228"],
+         "morale": ["241"], "pastorale": ["250", "251", "253", "254", "259", "266", "268"]}
+SEMAINES, ANNEES, DEMANDES_MAX = 8, 15, 120
+sans = lambda t: "".join(c for c in unicodedata.normalize("NFD", str(t or "").lower()) if not unicodedata.combining(c)).replace("œ", "oe")
+# éditeurs de théologie reconnus (A) et autres éditeurs religieux ou universitaires (B) ; les autres ne servent qu'à compléter, avec la mention « éditeur à vérifier »
+EDIT_A = r"\bcerf\b|parole et silence|lessius|facultes jesuites|artege|lethielleux|desclee|\bddb\b|salvator|ad solem|beauchesne|peeters|brepols|\bvrin\b|ecole biblique|gabalda|academic press|institut catholique|presses universitaires|universite catholique|mediaspaul|bellarmin|novalis|libreria editrice vaticana|domuni|nouvelle theologie|\bcld\b|editions jesuites|karthala"
+EDIT_B = r"bayard|\bmame\b|tequi|\bemmanuel\b|carmel|\bedb\b|nouvelle cite|saint-paul|paulines|harmattan|labor et fides|olivetan|belles lettres|gallimard|\bseuil\b|albin michel|\bpuf\b|droz|classiques garnier|beatitudes|verbe et vie"
+SERIEUX = r"theolog|exeges|commentaire|introduction|traite|manuel|sacrement|eucharist|bapt|liturg|christolog|trinit|ecclesi|bibl|testament|evangile|epitre|psaume|proph|moral|ethique|bioeth|pastoral|catech|homilet|mission|patrist|concile|magistere|doctrine|dogm|histoire|etude"
+ECARTER = r"jeunesse|coloriage|albums? |bandes? dessinee|romans?\b|agenda|calendrier|enfants|pour les petits|cahier d'activites|voyance|astrolog|tarot|occult|mediumn|channel|ufolog|temoins de jehovah|mormon|scientolog|prophetie.* fin du monde|livres? audio"
+nb = 0
+def lire(url, nom):
+    global nb
+    if FAUX:
+        p = os.path.join(FAUX, nom); return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+    nb += 1
+    if nb > DEMANDES_MAX: return ""
+    for essai in range(3):
+        try:
+            time.sleep(1.2)
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "GSTF-bibliotheque (gstf-faliarivo.ovh)"}), timeout=45) as r: return r.read().decode("utf-8", "replace")
+        except Exception as e: print(f"  {nom} : {e}"); time.sleep(4 * (essai + 1))
+    return ""
+net = lambda t, n: re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f\u200b-\u200f\u202a-\u202e<>]", " ", html.unescape(str(t or "")))).strip()[:n].strip()
+def isbn13(t):
+    m = re.search(r"97[89][0-9]{10}", re.sub(r"[ -]", "", t)); return m.group(0) if m else ""
+def notice(rec, annee_min):
+    dc = "{http://purl.org/dc/elements/1.1/}"; v = lambda k: [x.text or "" for x in rec.iter(dc + k)]
+    if not any("texte imprime" in sans(t) for t in v("type")) or [x for x in v("language") if x][:1] != ["fre"]: return None   # ni revue, ni site, ni disque
+    isbn = next((isbn13(x) for x in v("identifier") if "ISBN" in x and isbn13(x)), ""); ark = next((x for x in v("identifier") if "/ark:/" in x), "")
+    an = re.search(r"(19|20)\d\d", " ".join(v("date"))); pages = re.search(r"(\d+)\s*(?:-\s*\d+\s*)?p\.", " ".join(v("format")))
+    if not isbn or not ark or not an or int(an.group(0)) < annee_min: return None
+    brut = (v("title") or [""])[0]; titre = net(brut.split(" / ")[0], 220); sujets = [net(x.replace(" -- ", ", "), 80) for x in v("subject")][:4]
+    tout = sans(" ".join([brut, *v("subject"), *v("description"), *v("publisher")]))
+    if len(titre) < 4 or re.search(ECARTER, tout) or (pages and int(pages.group(1)) < 90): return None
+    auteurs = [net(re.sub(r"\s*\((?:\d{4}|[^)]*\.\.\.)[^)]*\)", "", re.split(r"\.\s+(?:Auteur|Traduct|Directeur|Éditeur|Préfac|Collab)", a)[0]), 80) for a in v("creator")][:3]
+    ed = net(re.sub(r"\s*\([^)]*\)\s*$", "", (v("publisher") or [""])[0]), 80); e = sans(ed)
+    note = (6 if re.search(EDIT_A, e) else 3 if re.search(EDIT_B, e) else 0) + min(3, len(set(re.findall(SERIEUX, sans(titre + " " + " ".join(sujets)))))) + (int(an.group(0)) - annee_min) / 5
+    return dict(cle="isbn:" + isbn, titre=titre, auteur=" ; ".join(a for a in auteurs if a), editeur=ed, annee=int(an.group(0)), pages=int(pages.group(1)) if pages else None, isbn=isbn,
+                url=re.sub(r"^http:", "https:", ark), sujets=sujets, acces="achat", verifier=not (re.search(EDIT_A, e) or re.search(EDIT_B, e)), _n=note)
+def bnf(mat, deja, voulu):
+    an, vus = datetime.date.today().year, {}
+    for y in range(an, an - ANNEES, -1):
+        for d in DEWEY[mat]:
+            debut = 1
+            while debut <= 301:
+                q = f'bib.dewey any "{d}" and bib.publicationdate = "{y}" and bib.language any "fre"'
+                t = lire("https://catalogue.bnf.fr/api/SRU?" + urllib.parse.urlencode(dict(version="1.2", operation="searchRetrieve", query=q, recordSchema="dublincore", maximumRecords="100", startRecord=str(debut))), f"bnf_{d}_{y}_{debut}.xml")
+                try: x = ET.fromstring(t.encode("utf-8")) if t else None
+                except ET.ParseError: x = None
+                if x is None: break
+                for rec in x.iter("{http://www.loc.gov/zing/srw/}record"):
+                    n = notice(rec, an - ANNEES)
+                    if n and n["cle"] not in deja and n["cle"] not in vus: vus[n["cle"]] = n
+                total = next((int(e.text) for e in x.iter("{http://www.loc.gov/zing/srw/}numberOfRecords") if (e.text or "").isdigit()), 0)
+                debut += 100
+                if debut > total: break
+        if sum(not n["verifier"] for n in vus.values()) >= voulu * 2: break
+    return sorted(vus.values(), key=lambda n: (n["verifier"], -n["_n"], n["titre"]))
+def doab(mat, deja):
+    mot = {"dogme": "théologie", "bible": "Bible", "morale": "éthique chrétienne", "pastorale": "Église catholique"}[mat]
+    try: l = json.loads(lire("https://directory.doabooks.org/rest/search?" + urllib.parse.urlencode(dict(query=f'dc.language:"French" AND "{mot}"', expand="metadata", limit="60")), f"doab_{mat}.json") or "[]")
+    except ValueError: return []
+    s = []
+    for x in l if isinstance(l, list) else []:
+        m = {}; [m.setdefault(y.get("key"), str(y.get("value") or "")) for y in x.get("metadata") or [] if isinstance(y, dict)]
+        titre, h = net(m.get("dc.title") or x.get("name"), 220), str(x.get("handle") or ""); sujets = sans(" ".join(str(y.get("value")) for y in x.get("metadata") or [] if "subject" in str(y.get("key"))))
+        an = re.search(r"(19|20)\d\d", m.get("dc.date.issued", "") or m.get("oapen.date.issued", ""))
+        if not titre or not re.fullmatch(r"[\w.]+/[\w./-]+", h) or not re.search(r"christian|theolog|bible|church|religio", sujets) or re.search(ECARTER, sans(titre)): continue
+        cle = "doab:" + h
+        if cle not in deja: s.append(dict(cle=cle, titre=titre, auteur=net(m.get("dc.contributor.author") or m.get("dc.contributor.editor"), 120), editeur=net(m.get("publisher.name") or m.get("dc.publisher"), 80), annee=int(an.group(0)) if an else None, pages=None, isbn="", url="https://directory.doabooks.org/handle/" + h, sujets=[], acces="libre", verifier=False))
+    return s
+def depart(mat, deja):
+    l = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "livres_depart.json"), encoding="utf-8")).get(mat, [])
+    return [dict(cle="url:" + u.split("//", 1)[1][-150:], titre=t, auteur=a, editeur="Saint-Siège", annee=y, pages=None, isbn="", url=u, sujets=[], acces="libre", verifier=False) for t, a, y, u in l if "url:" + u.split("//", 1)[1][-150:] not in deja]
+def main():
+    lundi = datetime.date.today() - datetime.timedelta(days=datetime.date.today().weekday())
+    try: avant = json.load(open(SORTIE, encoding="utf-8"))
+    except (OSError, ValueError): avant = {"semaines": []}
+    if any(s["le"] == lundi.isoformat() for s in avant["semaines"]) and os.environ.get("LIVRES_FORCER") != "oui": print("Semaine déjà faite."); return 0
+    deja = set(open(DEJA, encoding="utf-8").read().split("\n")) if os.path.exists(DEJA) else set()
+    livres = []
+    for mat, q in QUOTA.items():
+        libres = depart(mat, deja)[:q // 3] + doab(mat, deja)[:q // 5]; choix, vus, cat = [], set(), bnf(mat, deja, q)
+        for n in libres + cat:
+            k = sans(n["titre"])[:60]
+            if n["cle"] in deja or k in vus or len(choix) >= q: continue
+            vus.add(k); deja.add(n["cle"]); n.pop("_n", None); choix.append({**n, "matiere": mat})
+        print(f"{mat} : {len(choix)} sur {q} ({sum(c['acces'] == 'libre' for c in choix)} gratuits, {sum(c['verifier'] for c in choix)} éditeurs à vérifier)"); livres += choix
+    if len(livres) < 40: print("❌ Moins de 40 livres trouvés : rien n'est écrit (catalogue en panne ?)."); return 1
+    avant["semaines"] = ([{"le": lundi.isoformat(), "livres": livres}] + [s for s in avant["semaines"] if s["le"] != lundi.isoformat()])[:SEMAINES]
+    json.dump(avant, open(SORTIE, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); open(DEJA, "w", encoding="utf-8").write("\n".join(sorted(x for x in deja if x)))
+    print(f"✅ {len(livres)} livres proposés, {os.path.getsize(SORTIE) // 1024} Ko, {nb} demandes"); return 0
+if __name__ == "__main__": sys.exit(main())

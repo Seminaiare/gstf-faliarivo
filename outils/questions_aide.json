@@ -8481,6 +8481,38 @@
     "Partager vers GSTF un lien ou un texte (depuis Facebook, WhatsApp, Chrome…)"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "Comment valider les livres proposés chaque semaine ?",
+   "attendu": [
+    "Valider les livres proposés chaque semaine (professeurs et Préfet)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "Où est la liste des livres à valider ?",
+   "attendu": [
+    "Valider les livres proposés chaque semaine (professeurs et Préfet)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Comment écarter un livre proposé cette semaine ?",
+   "attendu": [
+    "Valider les livres proposés chaque semaine (professeurs et Préfet)"
+   ],
+   "ref": "juste"
+  },
+  {
+   "role": "p",
+   "q": "Où valider les livres de ma matière ?",
+   "attendu": [
+    "Valider les livres proposés chaque semaine (professeurs et Préfet)"
+   ],
+   "ref": "juste"
   }
  ],
  "detresse": [
