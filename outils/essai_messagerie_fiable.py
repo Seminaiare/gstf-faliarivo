@@ -340,7 +340,8 @@ with sync_playwright() as p:
         for jour, attendu in {"2026-11-28": "petales", "2026-11-29": "neige", "2026-12-25": "neige", "2027-01-10": "neige", "2027-01-11": "", "2027-02-09": "", "2027-02-10": "careme", "2027-03-27": "careme", "2027-03-30": "", "2027-04-01": "", "2027-07-15": "", "2027-10-01": "petales", "2027-11-27": "petales", "2027-11-28": "neige", "2028-01-09": "neige", "2028-01-10": "", "2028-03-01": "careme", "2029-01-08": "neige", "2029-01-09": ""}.items():
             r = pg.evaluate("j => MESSAGERIE.saison(Date.parse(j + 'T09:00:00Z'))", jour); verifier(r == attendu, f"17. saison du {jour} : « {r} » au lieu de « {attendu} »")
         pg.evaluate("window.__vrai = Date.now; const de = Date.parse('2026-12-28T09:00:00Z') - Date.now(); Date.now = () => __vrai() + de; MESSAGERIE.ouvrir()"); pg.wait_for_timeout(400)
-        verifier(pg.locator(".msg-ciel.neige i").count() == 34, "17. pas de neige au temps de Noël")
+        verifier(pg.locator("#msgList>.msg-ciel.neige i").count() == 34 and pg.locator(".msg-haut>.msg-ciel.neige i").count() == 34, "17. pas de neige au temps de Noël")
+        verifier(pg.evaluate("getComputedStyle(document.querySelector('#msgList>.msg-ciel')).zIndex") == "-1" and pg.evaluate("getComputedStyle(document.querySelector('.msg-haut>.msg-ciel')).zIndex") == "0", "17. v1139 : la neige passe devant les textes")
         pg.wait_for_timeout(1300); verifier(pg.evaluate("(() => { const n = document.querySelector('.msg-ciel.neige>div').getBoundingClientRect(), L = document.querySelector('#msgList').getBoundingClientRect(); return Math.abs(n.height - L.height) < 3 && Math.abs(n.top - L.top) < 3; })()"), "17. la neige ne couvre pas toute la liste")
         verifier(pg.evaluate("(() => { const L = document.querySelector('#msgList'), a = L.scrollHeight; document.querySelectorAll('.msg-ciel').forEach(x => x.style.display = 'none'); const b = L.scrollHeight; document.querySelectorAll('.msg-ciel').forEach(x => x.style.display = ''); return a === b; })()"), "17. la neige allonge la liste")
         verifier(pg.evaluate("getComputedStyle(document.querySelector('.msg-ciel')).pointerEvents") == "none", "17. la neige empêche de toucher les boutons")
@@ -366,7 +367,7 @@ with sync_playwright() as p:
         verifier("latitude=-18.92&longitude=47.54" in etat["url"], "17. la position demandée n'est pas celle du Séminaire")
         ouvrir("2027-07-01T09:20:00Z", 0, True); verifier(etat["n"] == 1 and nb("pluie") == 1, "17. météo redemandée avant une demi-heure")
         ouvrir("2027-07-01T09:45:00Z", 0, True); verifier(etat["n"] == 2 and pg.locator(".msg-ciel").count() == 0, "17. la pluie finie reste affichée")
-        ouvrir("2027-12-20T09:00:00Z", 0); verifier(nb("neige") == 1, "17. pas de pluie à Noël : la neige doit rester")
+        ouvrir("2027-12-20T09:00:00Z", 0); verifier(nb("neige") == 2, "17. pas de pluie à Noël : la neige doit rester")
         ouvrir("2027-12-22T09:00:00Z", 2); verifier(nb("pluie") == 1 and nb("neige") == 0, "17. la vraie pluie doit remplacer la neige")
         ouvrir("2028-03-01T09:00:00Z", 2); verifier(etat["n"] == 0 and pg.locator(".msg-ciel").count() == 0, "17. rien pendant le Carême, même s'il pleut")
         ouvrir("2028-07-01T09:00:00Z", None); verifier(pg.locator(".msg-ciel").count() == 0 and pg.locator(".msg-haut").count() == 1, "17. la météo ne répond pas : Serasera doit rester comme d'habitude")

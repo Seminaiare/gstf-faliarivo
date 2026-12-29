@@ -229,7 +229,9 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
 @media (min-width:761px){#msgLoupe{display:none}}
 @media (max-height:560px){.msg-haut{height:140px;top:-80px}}
 .msg-ciel{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity 1.800s}.msg-ciel.fin{opacity:0}.msg-ciel i{position:absolute;top:0;animation:msgneige 9s linear infinite}
-.msg-ciel.neige{inset:auto;position:sticky;top:0;height:0;overflow:visible;z-index:7}.msg-ciel.neige>div{position:absolute;top:0;left:0;right:0;height:var(--H,100vh);overflow:hidden}.msg-ciel.neige i{width:var(--t);height:calc(var(--t)*.72);border-radius:62% 38% 55% 45%/50% 60% 40% 50%;background:#a5c5ea;animation-name:msgflocon}
+.msg-list{isolation:isolate}.msg-ciel.neige{inset:auto;position:sticky;top:0;height:0;overflow:visible;z-index:-1}   /* v1139 : la neige passe derrière les textes, les boutons et les photos */
+.msg-haut .msg-ciel.neige{position:absolute;inset:0;height:auto;overflow:hidden;z-index:0}.msg-haut .msg-ciel.neige .tas{display:none}.msg-haut .msg-devise{z-index:1}.msg-haut.libre .msg-ciel.neige~.msg-tete{background:none!important}
+.msg-ciel.neige>div{position:absolute;top:0;left:0;right:0;height:var(--H,100vh);overflow:hidden}.msg-ciel.neige i{width:var(--t);height:calc(var(--t)*.72);border-radius:62% 38% 55% 45%/50% 60% 40% 50%;background:#a5c5ea;animation-name:msgflocon}
 .msg-list:not(:has(.msg-menu[open])) .msg-fab{z-index:8}.msg-ciel .tas{position:absolute;left:0;right:0;bottom:-1px;height:30px;transform-origin:bottom;animation:msgtas 18s ease-out both}.msg-ciel .tas path{fill:#e6f0fc}.msg-ciel .tas .f{fill:#c3daf5}html.mar-sombre .msg-ciel .tas{opacity:.55}@media (prefers-color-scheme:dark){html:not(.mar-sombre) body:not(.th-marial) .msg-ciel .tas{opacity:.55}}
 @keyframes msgflocon{from{transform:translate(0,-12px) rotate(var(--r))}50%{transform:translate(var(--v),calc(var(--H,100vh)/2)) rotate(calc(var(--r) + 60deg))}to{transform:translate(0,var(--H,100vh)) rotate(calc(var(--r) + 140deg))}}@keyframes msgtas{from{transform:scaleY(0)}}
 .msg-ciel.petales i{width:calc(var(--t) + 5px);height:calc(var(--t) + 1px);border-radius:70% 20%;background:#c9a8ef;animation-name:msgpetale}.msg-ciel.pluie i{width:1.500px;height:15px;border-radius:2px;background:#dceaffbf;animation-name:msgpluie}
@@ -817,7 +819,11 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     const H = document.querySelector("#msgList .msg-haut") || document.querySelector(".msg-haut"), P = H && H.parentElement; if (!P) return;
     P.querySelectorAll(".msg-ciel").forEach(x => x.remove()); const E = ciel(); if (!E) return;
     if (!E.classList.contains("neige")) return H.prepend(E);
-    const mesurer = () => E.style.setProperty("--H", Math.max(200, Math.min(P.clientHeight || innerHeight, innerHeight)) + "px");
+    const mesurer = () => { const v = Math.max(200, Math.min(P.clientHeight || innerHeight, innerHeight)) + "px"; E.style.setProperty("--H", v); D.style.setProperty("--H", v); };
+    /* v1139 : les mêmes flocons, une fois derrière la liste et une fois dans la photo, derrière le titre ; en haut de liste, le bandeau du titre les laisse voir */
+    const D = E.cloneNode(true), libre = () => H.classList.toggle("libre", P.scrollTop < 8); H.prepend(D); libre();
+    if (!P.__libre) { P.__libre = 1; P.addEventListener("scroll", () => { const x = P.querySelector(".msg-haut"); if (x) x.classList.toggle("libre", P.scrollTop < 8); }, { passive: true }); }
+    const suivre = setInterval(() => { if (!E.isConnected) { clearInterval(suivre); D.remove(); } else if (E.classList.contains("fin")) D.classList.add("fin"); }, 500);
     mesurer(); P.prepend(E); [100, 500, 1500].forEach(t => setTimeout(mesurer, t));   /* la barre du bas prend sa place un peu après */
   }
   function haut(...boutons) {
