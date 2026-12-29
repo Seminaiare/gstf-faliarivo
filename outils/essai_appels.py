@@ -323,3 +323,6 @@ srv.shutdown()
 if fautes:
     print("ÉCHEC essai_appels :"); [print("  -", x) for x in fautes]; sys.exit(1)
 print("essai_appels : tout est en ordre (sonnerie, notification, WebRTC vidéo dans les deux sens, micro, raccrocher, trace, refus, réseau faible, appel reçu sans ouvrir Serasera, économie de données : voix légère, petite image alignée sur celui qui paie, consommation mesurée ; téléphone : discussion plein écran, zone d’écriture visible ; 🔧 vérifier ce téléphone ; tonalité d’attente ; 🚦 interrupteur d’urgence ; 5 appels par heure au plus ; appels regroupés, zone d’écriture fixe avec 80 messages ; appel vocal décroché, micro ouvert au décroché ; Retour par étapes ; voix 16 kbit/s en paquets de 60 ms ; bulle 💬 ; vidéo plein écran)")
+# v1138 : occupé, micro refusé, appels croisés, écran allumé, notifications, application 2.0.6
+import subprocess
+sys.exit(subprocess.run([sys.executable, os.path.join(R, "outils", "essai_appels_v1138.py"), R]).returncode)

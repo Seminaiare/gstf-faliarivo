@@ -206,10 +206,11 @@ function sorteDe(m) {
 const MANQUE = /(📞|🎥) Appel (vidéo|vocal) · sans réponse/;
 function signalMessage(m, deja) {
   const t = /^msg-(.+)$/.exec(String(m.tag || '')); if (!t) return null;
-  const x = MANQUE.exec(String(m.body || '')), tag = x ? 'manque-' + t[1] : m.tag, avant = deja.find(n => n.tag === tag);
+  const x = MANQUE.exec(String(m.body || '')), appel = /^(📞|🎥) Appel (vidéo|vocal) · /.test(String(m.body || '')),   /* v1138 : appel refusé : « Appel de… » se ferme aussi */
+    tag = x ? 'manque-' + t[1] : m.tag, avant = deja.find(n => n.tag === tag);
   const n = ((avant && avant.data && avant.data.n) || (avant ? 1 : 0)) + 1, nom = String(m.title || 'GSTF');
   return x ? { n, tag, genre: 'appel', manque: true, title: '📵 ' + (n > 1 ? n + ' appels' : 'Appel') + ' en absence · ' + nom, body: (x[2] === 'vidéo' ? 'Appel vidéo' : 'Appel vocal') + ' sans réponse. Touchez pour ouvrir la discussion et rappeler.', fermer: 'appel-' + t[1] }
-    : { n, tag, title: n > 1 ? nom + ' (' + n + ' messages)' : nom };
+    : { n, tag, title: n > 1 ? nom + ' (' + n + ' messages)' : nom, fermer: appel ? 'appel-' + t[1] : undefined };
 }
 async function pastille() {
   try {

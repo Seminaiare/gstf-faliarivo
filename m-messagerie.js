@@ -160,6 +160,7 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-appel .bts{position:absolute;bottom:2rem;display:flex;gap:clamp(.4rem,3vw,1rem);max-width:100%;padding:0 .5rem;box-sizing:border-box;z-index:2}
 .msg-appel .bts button{width:min(60px,15vw);height:min(60px,15vw);flex:none;padding:0;border-radius:50%;border:0;font-size:1.5rem;cursor:pointer;background:#ffffff33;color:#fff}
 .msg-appel .bts button.rouge{background:#d93025}.msg-appel .bts button.vert{background:#1e8e3e}.msg-appel .bts button.off{background:#fff;color:#0b1530}
+.msg-appel .voile{position:absolute;inset:0;z-index:5;background:#000;color:#8a8f9c;display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem;font-size:1rem;user-select:none}
 .msg-appel.plein .qui,.msg-appel.plein .av{display:none}
 .msg-appel .bts,.msg-appel .infos{transition:opacity .3s}
 .msg-appel.plein.calme .bts{opacity:0;pointer-events:none}
@@ -375,7 +376,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     const I = S.ici = { c, vu: 0, ecrit: 0, dit: 0 }, dire = (t, rep) => { try { c.send({ type: "broadcast", event: "ici", payload: { t, rep: !!rep } }); } catch { } };
     I.dire = dire;
     c.on("broadcast", { event: "ici" }, ({ payload: x }) => {
-      if (!x) return; if (x.t === "sonne") return caSonne(x.id); if (x.t === "parti") I.vu = I.ecrit = 0; else { I.vu = Date.now(); I.ecrit = x.t === "ecrit" ? Date.now() : 0; }
+      if (!x) return; if (x.t === "sonne") return caSonne(x.id); if (x.t === "occupe") return estOccupe(x.id); if (x.t === "parti") I.vu = I.ecrit = 0; else { I.vu = Date.now(); I.ecrit = x.t === "ecrit" ? Date.now() : 0; }
       if (x.rep && sousLesYeux()) dire("ici"); montrerIci();
     }).subscribe(st => { if (st === "SUBSCRIBED" && sousLesYeux()) dire("ici", true); });
     let n = 0; I.h = setInterval(() => { if (++n % 6 === 0 && sousLesYeux()) dire("ici"); montrerIci(); }, 5000);
@@ -1898,7 +1899,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   }
   /* v1112 : discussion lue : sa notification (message, appel en absence) disparaît, et la pastille de l’icône avec elle */
   function effacerSignal(id) {
-    try { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(r => r && r.getNotifications && r.getNotifications().then(l => l.forEach(n => { if (n.tag === "msg-" + id || n.tag === "manque-" + id) n.close(); }))).catch(() => { }); } catch { }
+    try { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(r => r && r.getNotifications && r.getNotifications().then(l => l.forEach(n => { if (n.tag === "msg-" + id || n.tag === "manque-" + id || (n.tag === "appel-" + id && !A.entrant)) n.close(); }))).catch(() => { }); } catch { }
   }
   function pastille(n) {
     if (S.pastille === n) return; S.pastille = n;
@@ -2000,7 +2001,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     try {
       A.ecoute = sb.channel("appels:" + S.moi, { config: { private: true } })
         .on("broadcast", { event: "sonne" }, ({ payload: p }) => appelEntrant(p))
-        .on("broadcast", { event: "annule" }, ({ payload: p }) => { if (A.entrant && A.entrant.id === p.id) { finSonnerie(); fermerEcran(); A.entrant = null; try { toast("📞 Appel manqué", nomDe(p.de)); } catch { } } })
+        .on("broadcast", { event: "annule" }, ({ payload: p }) => { if (A.entrant && A.entrant.id === p.id) { fermerNotifAppel(A.entrant.salon); finSonnerie(); fermerEcran(); A.entrant = null; if (!p.motif) try { toast("📞 Appel manqué", nomDe(p.de)); } catch { } } })
         .subscribe();
     } catch { A.ecoute = null; }
   }
@@ -2192,7 +2193,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       const c = pc.connectionState;
       if (c === "connected") {
         if (A.perdu) { A.perdu = 0; clearTimeout(A.tRelance); clearTimeout(A.tAbandon); A.sansImage = 0; bandeauPause(); }
-        if (!A.debut) { A.debut = Date.now(); A.minuterie = setInterval(() => { etat("En communication", duree()); const d = document.getElementById("msgAppelDuree"); if (d) d.textContent = duree(); }, 1000); pleinEcran(); }
+        if (!A.debut) { A.debut = Date.now(); A.minuterie = setInterval(() => { etat("En communication", duree()); const d = document.getElementById("msgAppelDuree"); if (d) d.textContent = duree(); }, 1000); pleinEcran(); garderEcran().then(voile); }
         if (!A.qualite) { A.qualite = setInterval(mesurer, 4000); A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); prioriteVoix(); if (A.video) { try { const t = A.flux && A.flux.getVideoTracks()[0]; if (t) t.contentHint = "";   /* v1111 : « motion » sacrifiait la netteté */ } catch { } try { const v = (navigator.connection && navigator.connection.effectiveType) || ""; if (/2g/.test(v) || (/3g/.test(v) && !ecoAppel())) regler(1); else appliquer();   /* v1111 : en 3G, l’économie de données plafonne déjà : commencer par la meilleure petite image */ } catch { } } }
         etat("En communication", duree());
       }
@@ -2339,12 +2340,16 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   window.__APPEL_RESEAU = { regler, mesurer, relancer, eco: v => { if (!!v !== moiEco()) ecoBasculer(); return A.moiEco; }, sdpEco };
   const duree = () => { const s = Math.round((Date.now() - (A.debut || Date.now())) / 1000); return Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s"; };
   function signal(ev, p) { try { A.canal && A.canal.send({ type: "broadcast", event: ev, payload: Object.assign({ id: A.id, de: S.moi }, p || {}) }); } catch { } }
+  /* v1138 : décroché ou refusé sur un appareil : les autres appareils de la personne cessent de sonner (sans « Appel manqué ») */
+  function taireAilleurs(motif) { try { A.canalSonne && A.canalSonne.send({ type: "broadcast", event: "annule", payload: { id: A.id, de: S.moi, motif } }); } catch { } }
   function rejoindre(salonId) {
     return new Promise(ok => {
       let fini = false; const fin = v => { if (!fini) { fini = true; ok(v); } };
       A.canal = sb.channel("appel:" + salonId, { config: { private: true, broadcast: { self: false, ack: false } } })
         .on("broadcast", { event: "accepte" }, ({ payload: p }) => p.id === A.id && A.role === "appelant" && accepteRecu(p))
-        .on("broadcast", { event: "refuse" }, ({ payload: p }) => { if (p.id === A.id && A.role === "appelant") { tonalite(false); etat("Appel refusé"); setTimeout(() => raccrocher(false, "refuse"), 1500); } })
+        .on("broadcast", { event: "refuse" }, ({ payload: p }) => { if (p.id === A.id && A.role === "appelant" && !A.debut && !A.refuse) {
+          const id = A.id, micro = p.motif === "micro"; A.refuse = true; clearInterval(A.sonnerie); tonalite(false); taireAilleurs(micro ? "micro" : "refuse"); clearTimeout(A.absT); { const x = document.getElementById("msgAppelAbs"); if (x) x.hidden = true; }
+          etat(micro ? "Appel impossible" : "Appel refusé", micro ? "Votre correspondant n’a pas autorisé son micro." : undefined); setTimeout(() => { if (A.id === id) raccrocher(false, micro ? "manque" : "refuse"); }, micro ? 3500 : 1500); } })
         .on("broadcast", { event: "offre" }, ({ payload: p }) => p.id === A.id && A.role === "appele" && offreRecue(p))
         .on("broadcast", { event: "reponse" }, ({ payload: p }) => p.id === A.id && A.pc && A.pc.setRemoteDescription(p.sdp).then(viderFile).catch(() => { }))
         .on("broadcast", { event: "ice" }, ({ payload: p }) => { if (p.id !== A.id) return; if (A.pc && A.pc.remoteDescription) A.pc.addIceCandidate(p.c).catch(() => { }); else A.file.push(p.c); })
@@ -2415,7 +2420,9 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       const tic = () => { if (!A.id || A.role !== "appelant" || A.debut || A.accepte) return clearInterval(A.sonnerie); if (Date.now() - t0 > SONNE_MS) { etat("Pas de réponse"); clearInterval(A.sonnerie); try { toast("Pas de réponse", "Laissez un message dans la discussion : il sera vu à la prochaine connexion."); } catch { } setTimeout(() => raccrocher(true, "manque"), 1500); return; } { const r = Date.now() - t0 >= 40000 ? 2 : Date.now() - t0 >= 20000 ? 1 : 0; if (r > (A.rang || 0)) { A.rang = r; try { sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id, rang: r } }).catch(() => { }); } catch { } } } /* v1078 : notification renvoyée à 20 s et 40 s */ try { sonneA.send({ type: "broadcast", event: "sonne", payload: p }); } catch { } };
       tic(); A.sonnerie = setInterval(tic, 3000);
     });
-    try { sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id } }).then(r => {
+    try { const id1 = A.id; sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id } }).then(r => {
+        if (A.id !== id1 || A.role !== "appelant") return;   /* v1138 : appels croisés */
+        if (r && r.data && r.data.coupe) { INTER.t = 0; raccrocher(true, "erreur"); return bad("Appels suspendus", r.data.erreur || "L’administration a suspendu les appels pour le moment. Écrivez plutôt un message."); }
         /* v1074 : dire à l’appelant si la personne a pu être prévenue sur son téléphone */
         const d = (r && r.data) || {}, x = document.getElementById("msgAppelReseau"); if (!x || A.debut) return;
         if (d.trop) { raccrocher(true, "annule"); return bad("Trop d’appels", d.erreur || "5 appels en une heure vers cette personne : réessayez plus tard."); }   /* v1086 */
@@ -2428,7 +2435,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   }
   async function accepteRecu(p) {
     tonalite(false);   /* v1083 */
-    if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie); appelFin(A.salon && A.salon.id, A.id);
+    if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie); taireAilleurs("decroche"); appelFin(A.salon && A.salon.id, A.id);
     const ice = serveursIce().catch(() => STUN);   /* v1094 : en même temps que le micro (déjà prêt d’ordinaire : demandé pendant la sonnerie) */
     if (!A.flux) { try { A.flux = await media(false); } catch (e) { raccrocher(true, "erreur"); return bad("Micro refusé", "Autorisez le micro pour ce site, puis rappelez."); } }   /* v1089 */
     await ice;
@@ -2441,27 +2448,83 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   function surIci(salonId, pret, recu) {
     if (S.ici && S.cur && S.cur.id === salonId) { pret(S.ici.c); return null; }
     try { const c = sb.channel("ici:" + salonId, { config: { private: true, broadcast: { self: false } } }); if (!c || !c.send) return null;
-      c.on("broadcast", { event: "ici" }, ({ payload: x }) => recu && x && x.t === "sonne" && recu(x.id)).subscribe(st => { if (st === "SUBSCRIBED") pret(c); }); return c; } catch { return null; }
+      c.on("broadcast", { event: "ici" }, ({ payload: x }) => recu && x && (x.t === "occupe" ? estOccupe(x.id) : x.t === "sonne" && recu(x.id))).subscribe(st => { if (st === "SUBSCRIBED") pret(c); }); return c; } catch { return null; }
   }
   const lacher = c => { if (c) setTimeout(() => { try { sb.removeChannel(c); } catch { } }, 1500); };
-  function direSonne(p) { let c = null; c = surIci(p.salon, k => { try { k.send({ type: "broadcast", event: "ici", payload: { t: "sonne", id: p.id } }); } catch { } setTimeout(() => lacher(c), 0); }); }
+  function direSonne(p, t) { let c = null; c = surIci(p.salon, k => { try { k.send({ type: "broadcast", event: "ici", payload: { t: t || "sonne", id: p.id } }); } catch { } setTimeout(() => lacher(c), 0); }); }
+  /* v1138 : l’autre personne est déjà en appel : on le dit (avant : « ne semble pas en ligne ») */
+  function estOccupe(id) {
+    if (!A.id || A.id !== id || A.role !== "appelant" || A.debut || A.accepte || A.occupe) return;
+    A.occupe = true; clearInterval(A.sonnerie); tonalite(false); clearTimeout(A.absT); const x = document.getElementById("msgAppelAbs"); if (x) x.hidden = true;
+    etat("Déjà en communication", "Votre correspondant verra que vous avez appelé.");
+    setTimeout(() => { if (A.id === id) raccrocher(true, "manque"); }, 3000);
+  }
   function caSonne(id) {
-    if (!A.id || A.id !== id || A.role !== "appelant" || A.debut || A.accepte) return;
+    if (!A.id || A.id !== id || A.role !== "appelant" || A.debut || A.accepte || A.occupe) return;
     A.sonneLa = true; etat("Ça sonne…"); tonalite(true); const x = document.getElementById("msgAppelAbs"); if (x) x.hidden = true;
   }
   function pasLa() {
-    const x = document.getElementById("msgAppelAbs"); if (!x || !A.id || A.role !== "appelant" || A.debut || A.accepte || A.sonneLa) return;
+    const x = document.getElementById("msgAppelAbs"); if (!x || !A.id || A.role !== "appelant" || A.debut || A.accepte || A.sonneLa || A.occupe) return;
     const s = A.salon, laisser = f => { raccrocher(true, "manque"); setTimeout(() => { const fin = () => f(); if (S.cur && S.cur.id === s.id) fin(); else ouvrirSalon(s).then(fin, () => { }); }, 300); };
     etat("Votre correspondant ne semble pas en ligne"); if (!A.notifie) tonalite(false);
     x.replaceChildren(h("p", {}, A.notifie ? "Son téléphone a reçu une notification : il peut encore répondre. Vous pouvez aussi laisser un message." : "Laissez un message : il le verra dès sa prochaine connexion."),
       h("button", { type: "button", onclick: () => laisser(voix) }, "🎤 Message vocal"), h("button", { type: "button", onclick: () => laisser(() => { const t = document.getElementById("msgTxt"); if (t) t.focus(); }) }, "✍️ Écrire"));
     x.hidden = false;
   }
+  /* v1138 : les deux personnes s’appellent en même temps : l’appel au plus petit numéro reste, l’autre devient la réponse.
+     Le canal « appel:… » est déjà ouvert des deux côtés : il sert tel quel. */
+  async function croiser(p) {
+    const mien = A.id, video = !!(A.video && p.video);
+    clearInterval(A.sonnerie); tonalite(false); clearTimeout(A.absT); lacher(A.canalIci); lacher(A.canalSonne);
+    Object.assign(A, { id: p.id, role: "appele", canalIci: null, canalSonne: null, file: [], loin: null });
+    appelFin(p.salon, mien); appelFin(p.salon, p.id); fermerNotifAppel(p.salon);
+    if (A.video && !video) { try { A.flux && A.flux.getTracks().forEach(t => t.stop()); } catch { } A.flux = null; }
+    A.video = video; ecran("Connexion…", "", [], video);
+    if (!A.flux) { try { const f = await media(video); if (A.id !== p.id) { f.getTracks().forEach(t => t.stop()); return; } A.flux = f; } catch { return sansMicro(p); } }
+    ecran("Connexion…", "", boutonsEnCours(), A.video); signal("accepte", { video: A.video }); veillerConnexion();
+  }
+  /* v1138 : micro refusé au moment de décrocher : l’appelant est prévenu et l’appel s’arrête des deux côtés */
+  function sansMicro(p) {
+    A.clos = p.id; signal("refuse", { motif: "micro" }); raccrocher(false, "erreur");
+    bad("Micro ou caméra refusés", "Autorisez le micro (et la caméra) pour ce site, puis rappelez.");
+  }
+  /* v1138 : décroché dans l’application Android 2.0.6 (app.js a vérifié que l’adresse vient de ce téléphone) */
+  function decrocheDansAppli(p) {
+    const d = window.GSTF_DECROCHER; if (!d || !p || d.id !== p.id || Date.now() - d.t > 60000) return false;
+    window.GSTF_DECROCHER = null; decrocher(p, !!p.video && !moiEco()); return true;
+  }
+  addEventListener("hashchange", () => setTimeout(() => { if (A.entrant && !A.id) decrocheDansAppli(A.entrant); }, 0));   // après app.js, qui lit l’adresse
+  function fermerNotifAppel(salon) {
+    if (salon) try { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(r => r && r.getNotifications && r.getNotifications({ tag: "appel-" + salon }).then(l => l.forEach(n => n.close()))).catch(() => { }); } catch { }
+  }
+  /* v1138 : écran gardé allumé pendant l’appel. En voix, l’écran devient noir après 10 s et ses boutons sont protégés
+     (joue contre le téléphone) : deux touchers rapprochés les ramènent. */
+  async function garderEcran() {
+    if (!A.id || !A.debut || document.hidden) return;
+    try { if (navigator.wakeLock && !(A.verrou && !A.verrou.released)) { const id = A.id, v = await navigator.wakeLock.request("screen"); if (A.id !== id) v.release(); else A.verrou = v; } } catch { }
+  }
+  function lacherEcran() { try { A.verrou && A.verrou.release(); } catch { } A.verrou = null; clearTimeout(A.voileT); }
+  function voile() {
+    clearTimeout(A.voileT); if (A.video || !A.verrou || !navigator.maxTouchPoints) return;
+    A.voileT = setTimeout(() => {
+      const E = document.getElementById("msgAppel"); if (!E || !A.debut || A.video || document.getElementById("msgVoile")) return;
+      let avant = 0; const V = h("div", { class: "voile", id: "msgVoile", role: "button", "aria-label": "Afficher les boutons de l’appel", onclick: ev => { ev.stopPropagation(); if (Date.now() - avant < 700) { V.remove(); voile(); } avant = Date.now(); } }, "En communication · touchez deux fois pour les boutons");
+      E.append(V);
+    }, 10000);
+  }
+  document.addEventListener("visibilitychange", () => { garderEcran().then(voile); });
   function appelEntrant(p) {
     if (!p || !p.id || p.de === S.moi) return;
+    if (p.id === A.clos) return;                               /* v1138 : appel déjà refusé ou abandonné ici : il ne revient pas à l’écran */
+    if (A.id && A.id !== p.id) {
+      if (A.role === "appelant" && !A.debut && !A.accepte && !A.occupe && A.salon && A.salon.id === p.salon) { if (A.canalSonne && p.id < A.id) croiser(p); return; }
+      const o = A.occupes = A.occupes || {}, n = o[p.id] = (o[p.id] || 0) + 1;   /* v1138 : répondre « occupé » (deux fois, si le premier message se perd) */
+      if (n < 3) direSonne(p, "occupe"); if (n === 1) try { toast("📵 " + nomDe(p.de) + " vous appelle", "Vous êtes déjà en appel : cette personne en est prévenue."); } catch { }
+      return;
+    }
     if (A.id) return;                                          /* déjà en ligne, ou déjà décroché (v1111) : sinon l’écran « appel entrant » revenait par-dessus l’appel */
     if (A.entrant && A.entrant.id === p.id) { if ((A.entrant.redits = (A.entrant.redits || 0) + 1) === 1) direSonne(p); return; }           /* même appel : déjà affiché */
-    A.entrant = p; A.entrantT = Date.now(); direSonne(p);
+    A.entrant = p; A.entrantT = Date.now(); if (decrocheDansAppli(p)) return; direSonne(p);
     serveursIce().catch(() => { });   /* v1094 : relais demandé pendant la sonnerie, prêt au décroché */
     const s = S.salons.find(x => x.id === p.salon);
     ecran("📞 " + (p.video ? "Appel vidéo" : "Appel vocal"), "", [
@@ -2473,20 +2536,20 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     if (!s) charger().then(() => dessinerListe());
   }
   async function refuser(p) {
-    finSonnerie(); fermerEcran(); A.entrant = null; appelFin(p.salon, p.id);
+    finSonnerie(); fermerEcran(); A.entrant = null; A.clos = p.id; fermerNotifAppel(p.salon); appelFin(p.salon, p.id);
     Object.assign(A, { id: p.id, role: "appele" });
     if (await rejoindre(p.salon)) signal("refuse", {});
     raccrocher(false);
   }
   async function decrocher(p, video) {
     if (video && moiEco() && !confirm(AVERT_VIDEO)) video = false;   /* v1080 */
-    finSonnerie(); appelFin(p.salon, p.id);
+    finSonnerie(); fermerNotifAppel(p.salon); appelFin(p.salon, p.id);
     Object.assign(A, { id: p.id, salon: S.salons.find(x => x.id === p.salon) || { id: p.salon, kind: "prive" }, video: !!video, role: "appele", debut: 0, file: [], loin: null });
     A.entrant = null;
     ecran("Connexion…", "", [], A.video);
     /* v1094 : caméra/micro et canal d’appel en même temps (avant : l’un après l’autre) */
     const canal = rejoindre(p.salon);
-    try { A.flux = await media(A.video); } catch { fermerEcran(); A.id = null; return bad("Micro ou caméra refusés", "Autorisez le micro (et la caméra) pour ce site, puis réessayez."); }
+    try { A.flux = await media(A.video); } catch { await canal; return sansMicro(p); }   /* v1138 */
     ecran("Connexion…", "", boutonsEnCours(), A.video);
     if (!(await canal)) { raccrocher(false); return bad("Appel impossible", "Le canal d’appel est fermé."); }
     signal("accepte", { video: A.video }); veillerConnexion();
@@ -2509,6 +2572,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   }
   function raccrocher(prevenir, motif) {
     if (!A.id) { fermerEcran(); return; }
+    lacherEcran(); fermerNotifAppel(A.salon && A.salon.id);   /* v1138 */
     if (A.role === "appelant" && !A.debut && !A.accepte && A.salon) appelFin(A.salon.id, A.id);
     if (prevenir) { signal("raccroche", {}); if (A.canalSonne && A.role === "appelant" && !A.debut) { try { A.canalSonne.send({ type: "broadcast", event: "annule", payload: { id: A.id, de: S.moi } }); } catch { } } }
     const fut = A.debut ? duree() : "", salon = A.salon, appelant = A.role === "appelant", video = A.video, octets = A.octets || 0;
@@ -2520,8 +2584,8 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     const c1 = A.canal, c2 = A.canalSonne; clearTimeout(A.absT); lacher(A.canalIci); A.canalIci = null;
     setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } }, 800);
     clearInterval(A.veille); clearTimeout(A.netAttente); Object.assign(A, { moiNet: false, autreNet: false, netAttente: 0, netT: 0, netRates: 0, plus: false, plusRates: 0, modeEco: null });
-    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false, parRelais: false, env: 0, rec: 0, perdu: 0, vid: 0, budget: 0, demandeT: 0, ditPause: null, autrePause: null, autrePauseT: 0, images: 0, sansImage: 0, mauvais: 0, pauseT: 0, attente: 0, essaiT: 0 }); clearTimeout(A.tRelance); clearTimeout(A.tAbandon);
-    setTimeout(fermerEcran, motif === "fini" || motif === "echec" ? 1200 : 0);
+    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, occupe: false, refuse: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false, parRelais: false, env: 0, rec: 0, perdu: 0, vid: 0, budget: 0, demandeT: 0, ditPause: null, autrePause: null, autrePauseT: 0, images: 0, sansImage: 0, mauvais: 0, pauseT: 0, attente: 0, essaiT: 0 }); clearTimeout(A.tRelance); clearTimeout(A.tAbandon);
+    { const E = document.getElementById("msgAppel"); if (E) setTimeout(() => { if (document.getElementById("msgAppel") === E) fermerEcran(); },  motif === "fini" || motif === "echec" ? 1200 : 0); }
     /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */
     if (appelant && salon && motif !== "erreur") {
       const t = (video ? "🎥 Appel vidéo" : "📞 Appel vocal") + (fut ? " · " + fut + (octets ? " · " + mo(octets) : "") : motif === "refuse" ? " · refusé" : " · sans réponse");
