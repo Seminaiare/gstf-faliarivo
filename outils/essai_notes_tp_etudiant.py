@@ -74,3 +74,6 @@ if pb:
     for x in pb:
         print("  - " + x)
     sys.exit(1)
+# v1141 : les deux portails (séance proposée, « À faire », cloche, « Aller à »), dans la même étape du garde-fou
+import subprocess
+sys.exit(subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai_portails.py"), RACINE]).returncode)
