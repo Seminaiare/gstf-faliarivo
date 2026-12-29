@@ -912,7 +912,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
         S.plus ? e(discret() ? "👁 Montrer que je suis en ligne" : "👁 Ne plus montrer que je suis en ligne", () => { try { discret() ? localStorage.removeItem("gstf-msg-discret") : localStorage.setItem("gstf-msg-discret", "1"); } catch { } dessinerListe(); if (S.cur) { sIci(S.cur); if (discret()) { const x = document.getElementById("msgSous"); if (x && S.cur.kind === "prive") x.textContent = ""; } } }, { title: "Si vous vous cachez, vous ne voyez pas non plus les autres" }) : null,
         e("🎵 Sonnerie des appels", panneauSonnerie, { id: "msgSon" }), e("🔧 Vérifier ce téléphone", panneauDiagnostic, { id: "msgDiag" }),
         S.admin ? e("🚦 Suspendre ou remettre les appels", basculerAppels, { id: "msgInter", title: "Interrupteur d’urgence : pour tout le monde (administration)" }) : null,
-        e("🎨 Couleur des discussions", panneauTeinte, { id: "msgTeinte" }), e("✨ Animation du haut", panneauCiel, { id: "msgCiel" }),
+        e("🎨 Couleur des discussions", panneauTeinte, { id: "msgTeinte" }), e("✨ Animation du haut", panneauCiel, { id: "msgCiel" }), S.horsLigne ? null : e("🎂 Ma fête et mon anniversaire", () => { try { chargerMorceau("souhait").then(o => o && SOUHAIT.reglage()); } catch { } }, { id: "msgSouhait" }),
         S.horsLigne ? null : h("div", { class: "notif-zone text-sm" })));
   }
   const LARGE = matchMedia("(min-width:761px)"); try { LARGE.addEventListener("change", () => { if (S.moi && document.querySelector("#msgList .msg-haut")) dessinerListe(); }); } catch { }
