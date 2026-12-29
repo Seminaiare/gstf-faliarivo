@@ -11,7 +11,7 @@ app = open(os.path.join(R, "app.js"), encoding="utf-8").read(); d = tempfile.mkd
 for f in ("m-souhait.js", "site.css", "serasera-entete.webp"): shutil.copy(os.path.join(R, f), d)
 PAGE = """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=site.css><body><header style="height:64px;background:#fff">GSTF</header>
 <div id=msgWrap class=msg-wrap><div id=msgList><div class=msg-haut style="height:192px;background:url(serasera-entete.webp) center/cover">Serasera</div><p>Discussion</p></div></div>
-<script>window.__maj=[];window.__meta={};window.GSTF_SITE_PRET=1;var currentTab="accueil",state={profil:{type:"etudiant",id:3,prenoms:"Jean Marie",nom:"RAKOTO"}},CAL_ROMAIN={"07-03":[{nom:"Saint Thomas, apôtre"}],"12-29":[{nom:"Saint Thomas Becket, évêque et martyr"}]};
+<script>window.__h=10;Date.prototype.getHours=function(){return window.__h};window.__maj=[];window.__meta={};window.GSTF_SITE_PRET=1;var currentTab="accueil",state={profil:{type:"etudiant",id:3,prenoms:"Jean Marie",nom:"RAKOTO"}},CAL_ROMAIN={"07-03":[{nom:"Saint Thomas, apôtre"}],"12-29":[{nom:"Saint Thomas Becket, évêque et martyr"}]};
 window.__L={temps:"Temps de Noël",libelle:"Mardi du temps de Noël",facult:["Saint Thomas Becket, évêque et martyr"]};function liturgieDuJour(){return window.__L}function jourMg(){return "2026-12-29"}function toast(){}
 var sb={auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{user:{id:"u1",user_metadata:window.__meta}}}}),updateUser:async x=>{window.__maj.push(x);window.__meta=x.data;return{data:{}}}},from:()=>({select(c){window.__col=c;return this},eq(){return this},maybeSingle:async()=>({data:{date_naissance:window.__ne||null}})})};</script><script src=m-souhait.js></script>"""
 open(os.path.join(d, "p.html"), "w", encoding="utf-8").write(PAGE); fautes = []
@@ -32,6 +32,7 @@ with sync_playwright() as p:
         elif v: pg.click(".souhait"); verifier(vu(pg) is None, "un toucher ne ferme pas le souhait")
     verifier(all(L) and "GSTF vous souhaite" in L[0][1] and "saint Thomas Becket" in L[1][1] and "Noël" in L[2][1], f"textes en alternance : {L}")
     verifier(all(L) and "doux" in L[0][0] and "ruban" in L[1][0], f"animations en alternance : {L}")
+    q = page("window.__h=20"); ouvrir(q); v = vu(q); verifier(v and v[1].startswith("Bonne soirée, Jean"), f"le soir : {v}")   # v1147 : l'heure de l'essai est fixée (10 h, puis 20 h) ; avant, il échouait chaque soir
     ouvrir(pg, "messagerie"); r = pg.evaluate("(()=>{const a=document.querySelector('.souhait'),h=document.querySelector('.msg-haut');if(!a)return null;const x=a.getBoundingClientRect(),y=h.getBoundingClientRect();return [x.top-y.top,x.height-y.height,x.right<=innerWidth]})()"); verifier(r and abs(r[0]) < 2 and abs(r[1]) < 2 and r[2], f"Serasera : le souhait n’est pas dans la photo {r}")
     if CAP: pg.screenshot(path=f"{CAP}/souhait-serasera.png")
     for titre, js in (("appel", "const x=document.createElement('div');x.id='msgAppel';document.body.append(x)"), ("discussion ouverte", "msgWrap.classList.add('ouvert')"), ("notification", "window.GSTF_SALON='s1'"), ("coupé", "localStorage.setItem('gstf-souhait-non','1')"), ("autre page", "setTimeout(()=>{currentTab='agenda'},50);window.GSTF_SITE_PRET=0;setTimeout(()=>{window.GSTF_SITE_PRET=1},300)")):
