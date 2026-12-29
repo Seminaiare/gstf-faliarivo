@@ -46,7 +46,7 @@ with sync_playwright() as p:
     disc(A, "Père Professeur"); A.click("#msgAppelVoix")
     attendre(A, ETAT + "==='Déjà en communication'", "occupé : l’appelant n’est pas prévenu", 5000)
     verifier(B.evaluate("window.__APPEL.id") == "autre-appel" and B.locator("#msgAppel").count() == 0, "occupé : l’appel en cours est touché")
-    verifier(B.evaluate(TOASTS).count("vous appelle") == 1, "occupé : la personne ne voit pas (une fois) qui appelle")
+    verifier(B.evaluate(TOASTS).count("vous appelle") == 1, "occupé : la personne ne voit pas (une fois) qui appelle " + str(B.evaluate("[window.__toasts,window.__APPEL.occupes]")))
     attendre(A, "!document.getElementById('msgAppel')", "occupé : l’appelant n’est pas libéré", 5000)
     verifier(any("sans réponse" in x["texte"] for x in A.evaluate("window.__envoyes")), "occupé : pas de trace d’appel manqué")
     ctx.close()
