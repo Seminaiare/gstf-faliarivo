@@ -137,6 +137,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 #msgUrg.msg-on{background:#dc2626;color:#fff}
 .msg-lus{display:block;margin-top:.25rem;font-size:.72rem;text-decoration:underline;background:none;border:0;padding:0;color:inherit;cursor:pointer}
 .msg-lect{flex-basis:100%;max-height:38vh;overflow:auto;font-size:.85rem}
+.msg-lutous{flex-basis:100%;font-size:.85rem;columns:13rem 3}.msg-lutous>div{break-inside:avoid;overflow-wrap:anywhere}
+.msg-bar:has(.msg-lutous){flex:0 1 auto;min-height:0;max-height:65vh;overflow-y:auto}.msg-bar:has(.msg-lutous)>[aria-label="Fermer"]{position:sticky;bottom:0;background:var(--surface,#fff)}
 .msg-dem{border:1px dashed var(--line);border-radius:8px;padding:.35rem .5rem;margin-top:.2rem}
 .msg-dem .et{font-weight:700;font-size:.8rem;margin-top:.15rem}
 .msg-dem.accorde .et{color:#15803d}.msg-dem.refuse .et{color:#b91c1c}
@@ -1601,15 +1603,17 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     B.hidden = false; B.style.flexWrap = "wrap"; B.replaceChildren(h("span", {}, "Chargement…"));
     const { data, error } = await sb.rpc("msg_lecteurs", { p_message: m.id });
     if (error) { B.hidden = true; return bad("Liste non disponible", /msg_lecteurs|schema cache|Could not find/i.test(String(error.message || "")) ? "Pas encore activé : SQL 349 à exécuter." : error); }
-    const l = data || [], pas = l.filter(x => !x.lu), lu = l.filter(x => x.lu);
+    const l = data || [], lu = l.filter(x => x.lu);
+    /* v1149 : seuls ceux qui ont lu, tous visibles ; ceux qui n’ont pas lu restent pour un message urgent et les Annonces (téléphone, SMS) */
+    const relance = m.urgent || (S.cur && S.cur.cle === "annonces"), pas = relance ? l.filter(x => !x.lu) : [];
     const tels = [...new Set(pas.map(x => telNet(x.telephone)).filter(Boolean))];
     const corps = ("GSTF" + (m.urgent ? " URGENT" : "") + " : " + (m.texte || "message important") + " (ouvrez la messagerie du site)").slice(0, 300);
     remplir(B,
-      h("div", { style: "flex-basis:100%" }, h("b", {}, "👁 Lu par " + lu.length + " sur " + l.length), pas.length ? " · pas encore lu : " + pas.length : " · tout le monde a lu"),
+      h("div", { style: "flex-basis:100%" }, h("b", {}, "👁 Lu par " + lu.length + " sur " + l.length), lu.length < l.length ? (relance ? " · pas encore lu : " + pas.length : "") : " · tout le monde a lu"),
       pas.length && !m.urgent ? h("b", { style: "flex-basis:100%" }, "⏳ N’ont pas encore lu (" + pas.length + ")") : null,
       pas.length ? h("div", { class: "msg-lect", id: "msgPasLu" }, pas.map(x => h("div", {}, "⏳ " + x.nom + " ",
-        x.telephone ? h("a", { href: "tel:" + telNet(x.telephone), class: "underline" }, "📞 " + x.telephone) : m.urgent || (S.cur && S.cur.cle === "annonces") ? h("span", { class: "text-muted" }, "(pas de téléphone enregistré)") : null))) : null,
-      lu.length ? h("details", { class: "msg-lect", open: !m.urgent }, h("summary", {}, "✓ Ont lu (" + lu.length + ")"), lu.map(x => h("div", {}, "✓ " + x.nom))) : null,
+        x.telephone ? h("a", { href: "tel:" + telNet(x.telephone), class: "underline" }, "📞 " + x.telephone) : relance ? h("span", { class: "text-muted" }, "(pas de téléphone enregistré)") : null))) : null,
+      !relance ? h("div", { class: "msg-lutous", id: "msgOntLu" }, lu.length ? lu.map(x => h("div", {}, "✓ " + x.nom)) : "Personne ne l’a encore lu.") : lu.length ? h("details", { class: "msg-lect", open: !m.urgent }, h("summary", {}, "✓ Ont lu (" + lu.length + ")"), lu.map(x => h("div", {}, "✓ " + x.nom))) : null,
       tels.length ? h("a", { class: "btn btn-sm", id: "msgSms", href: "sms:" + tels.join(",") + "?body=" + encodeURIComponent(corps), title: "Ouvre les SMS de votre téléphone, message et numéros déjà écrits ; le coût est celui de votre forfait" }, "✉ SMS à ceux qui n’ont pas lu (" + tels.length + ")") : null,
       h("button", { type: "button", class: "btn btn-sm", onclick: annuler, "aria-label": "Fermer" }, "✕"));
   }

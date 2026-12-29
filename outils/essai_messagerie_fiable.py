@@ -231,8 +231,16 @@ with sync_playwright() as p:
         pg.click(".msg-head .msg-retour"); pg.wait_for_timeout(200); pg.click(".msg-it:has-text('Général')"); pg.wait_for_timeout(500)
         verifier("Lu par 3 sur 7" in pg.inner_text("[data-id='348']") and "Lu par 4 sur 7" in pg.inner_text("[data-id='339']") and "Lu par" not in pg.inner_text("[data-id='350']"), "10. « Lu par » faux ou montré sur le message d'un autre")
         pg.click("[data-id='348'] .msg-lupar"); pg.wait_for_timeout(300); t = pg.inner_text("#msgBar")
-        verifier("N’ont pas encore lu (1)" in t and "Rabe" in t and "Koto" in t and "téléphone enregistré" not in t, "10. liste de ceux qui ont lu ou non")
+        verifier("Koto" in t and "Rabe" not in t and "pas encore lu" not in t and "Lu par 1 sur 2" in t, "10. seuls ceux qui ont lu doivent être montrés, tous")
         if CAPTURES: pg.screenshot(path=CAPTURES + "/9-lupar.png")
+        # v1149 : beaucoup de lecteurs : la liste défile, le dernier nom, « Fermer » et le champ « Message » restent accessibles
+        pg.click("#msgBar [aria-label='Fermer']")
+        pg.evaluate("""() => { const r1 = sb.rpc; window.__r1 = r1; sb.rpc = async (n, a) => n === "msg_lecteurs" ? { data: Array.from({ length: 300 }, (_, i) => ({ nom: "Lecteur numéro " + i, lu: i < 200, telephone: null })), error: null } : r1(n, a); }""")
+        pg.click("[data-id='348'] .msg-lupar"); pg.wait_for_timeout(300)
+        verifier(pg.locator("#msgOntLu > div").count() == 200, "10. tous les lecteurs ne sont pas dans la liste")
+        verifier(pg.evaluate("""() => { const B = document.getElementById("msgBar"), dans = x => { const r = x.getBoundingClientRect(), c = document.querySelector(".msg-wrap").getBoundingClientRect(); return r.top >= c.top && r.bottom <= Math.min(c.bottom, innerHeight) + 1; };
+          const ok = dans(B.querySelector("[aria-label='Fermer']")) && dans(document.getElementById("msgTxt")); B.scrollTop = B.scrollHeight; return ok && dans(document.querySelector("#msgOntLu > div:last-child")); }"""), "10. longue liste de lecteurs coupée")
+        pg.evaluate("sb.rpc = window.__r1")
         pg.click("#msgBar [aria-label='Fermer']"); pg.click("[data-id='350'] .tx"); pg.click("#msgBar button:has-text('Signaler')"); pg.click("#msgSignalOk"); pg.wait_for_timeout(200)
         verifier(pg.evaluate("__pousse.some(x => x.action === 'msg_push' && x.id === 9000000000000005)"), "10. le téléphone du Père Préfet n'est pas prévenu")
     essai("10", lupar)
