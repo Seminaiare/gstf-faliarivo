@@ -31,7 +31,7 @@
     const x = await sb.rpc("livre_decider", { p_cle: l.cle, p_decision: d, p_fiche: { matiere: l.matiere, titre: l.titre, auteur: l.auteur || "", editeur: l.editeur || "", annee: l.annee || null, isbn: l.isbn || "", url: l.url, acces: l.acces } }).then(y => y, y => ({ error: y }));
     if (x.error) { carte.querySelectorAll("button").forEach(b => { b.disabled = false; }); return dire("Décision non enregistrée", absent(x.error) ? "Le fichier SQL 369 n’est pas encore exécuté." : errText(x.error), "bad"); }
     S.faits.add(l.cle); S.dernier = x.data.nouveau ? l : null;
-    x.data.nouveau ? dire(d === "valide" ? "✓ Livre validé" : "Livre écarté", l.titre) : dire("Déjà décidé", (x.data.decision === "valide" ? "Validé par " : "Écarté par ") + x.data.par + ".", "warn");
+    S.decision = d; S.place = [...E.querySelectorAll("[data-livre]")].indexOf(carte); if (!x.data.nouveau) dire("Déjà décidé", (x.data.decision === "valide" ? "Validé par " : "Écarté par ") + x.data.par + ".", "warn");
     dessiner(E);
   }
   function carte(l, E) {
@@ -44,13 +44,14 @@
   }
   function dessiner(E) {
     const miennes = mesMatieres(), vues = S.tout || !miennes.length ? Object.keys(MAT) : miennes, reste = S.livres.filter(l => !S.faits.has(l.cle)), dans = reste.filter(l => vues.includes(l.matiere)), choisi = vues.includes(S.mat) ? S.mat : "";
-    const l = dans.filter(x => !choisi || x.matiere === choisi), puce = (k, t, n) => $$("button", { type: "button", class: "btn btn-sm" + (choisi === k ? "" : " btn-ghost"), "aria-pressed": String(choisi === k), "data-mat": k || "tout", onclick: () => { S.mat = k; S.n = 20; dessiner(E); } }, t + " (" + n + ")");
+    const l = dans.filter(x => !choisi || x.matiere === choisi), puce = (k, t, n) => $$("button", { type: "button", class: "btn btn-sm" + (choisi === k ? "" : " btn-ghost"), "aria-pressed": String(choisi === k), "data-mat": k || "tout", onclick: () => { S.mat = k; S.n = 20; S.place = 0; dessiner(E); } }, t + " (" + n + ")");
+    const cartes = l.slice(0, S.n).map(x => carte(x, E)), ligne = S.dernier ? $$("p", { class: "text-sm", role: "status", style: "grid-column:1/-1;overflow-wrap:anywhere" }, (S.decision === "valide" ? "✓ Validé" : "✗ Écarté") + " : « " + S.dernier.titre + " ». ", $$("button", { type: "button", class: "linkbtn", "data-annuler": true, onclick: async () => { const d = S.dernier, x = await sb.rpc("livre_annuler", { p_cle: d.cle }); if (x.error || !x.data) return dire("Non annulé", x.error ? errText(x.error) : "Ce livre a été décidé par une autre personne.", "bad"); S.faits.delete(d.cle); S.dernier = null; dessiner(E); } }, "Annuler")) : null;   /* à la place du livre décidé : pas de message qui couvre les boutons */
+    if (ligne) cartes.splice(Math.min(S.place || 0, cartes.length), 0, ligne);
     E.replaceChildren($$("h2", { class: "h2" }, "Livres à valider"),
       $$("p", { class: "text-sm text-muted mb-3" }, "Chaque lundi, le site propose environ 100 livres. Un programme les trie par matière, il ne juge pas la doctrine : ouvrez la notice avant de valider. Dès qu’un professeur ou le Préfet a décidé, le livre disparaît de tous les portails. Un livre validé apparaît dans la Bibliothèque."),
       $$("div", { class: "flex flex-wrap gap-2 mb-3" }, vues.length > 1 ? puce("", "Tout", dans.length) : null, vues.map(k => puce(k, MAT[k][0], dans.filter(x => x.matiere === k).length))),
       !isAdmin() && miennes.length && miennes.length < 4 ? $$("p", { class: "text-sm mb-3" }, $$("button", { type: "button", class: "linkbtn", "data-tout": true, onclick: () => { S.tout = !S.tout; S.mat = ""; S.n = 20; dessiner(E); } }, S.tout ? "Voir seulement mes matières" : "Voir aussi les autres matières")) : "",
-      S.dernier ? $$("p", { class: "text-sm mb-3", role: "status" }, "Décidé : « " + S.dernier.titre + " ». ", $$("button", { type: "button", class: "linkbtn", "data-annuler": true, onclick: async () => { const d = S.dernier, x = await sb.rpc("livre_annuler", { p_cle: d.cle }); if (x.error || !x.data) return dire("Non annulé", x.error ? errText(x.error) : "Ce livre a été décidé par une autre personne.", "bad"); S.faits.delete(d.cle); S.dernier = null; dessiner(E); } }, "Annuler")) : "",
-      l.length ? $$("div", { class: "grid md:grid-cols-2 gap-3" }, l.slice(0, S.n).map(x => carte(x, E))) : $$("p", { class: "text-muted" }, reste.length ? "Tout est décidé ici. Merci !" : "Aucun livre à valider pour l’instant. La prochaine liste arrive lundi."),
+      cartes.length ? $$("div", { class: "grid md:grid-cols-2 gap-3" }, cartes) : "", l.length ? "" : $$("p", { class: "text-muted" }, reste.length ? "Tout est décidé ici. Merci !" : "Aucun livre à valider pour l’instant. La prochaine liste arrive lundi."),
       l.length > S.n ? $$("p", { class: "mt-3" }, $$("button", { type: "button", class: "btn btn-ghost btn-sm", "data-plus": true, onclick: () => { S.n += 20; dessiner(E); } }, "Voir plus (" + (l.length - S.n) + ")")) : "");
   }
   window.livresAValider = async E => {

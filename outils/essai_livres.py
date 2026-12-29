@@ -51,8 +51,12 @@ with sync_playwright() as p:
         if CAP: pg.evaluate("document.querySelector('#profLivres').scrollIntoView()"); pg.wait_for_timeout(300); pg.screenshot(path=CAP + "/livres_prof.png")
         toucher(pg, "[data-tout]"); verifier(len(puces(pg)) == 5, "1. les autres matières ne s'ouvrent pas"); toucher(pg, "[data-mat='bible']"); toucher(pg, "[data-livre='isbn:9782204000001'] [data-valider]"); pg.wait_for_timeout(200)
         a = pg.evaluate("__R[0]"); verifier(a[0] == "livre_decider" and a[1]["p_decision"] == "valide" and a[1]["p_cle"] == "isbn:9782204000001" and a[1]["p_fiche"]["matiere"] == "bible" and "sujets" not in a[1]["p_fiche"], f"2. décision mal envoyée : {a}")
-        verifier(pg.locator("[data-livre='isbn:9782204000001']").count() == 0, "2. le livre validé reste affiché"); toucher(pg, "[data-annuler]"); pg.wait_for_timeout(200); verifier(pg.locator("[data-livre='isbn:9782204000001']").count() == 1, "2. « Annuler » ne remet pas le livre")
+        verifier(pg.locator("[data-livre='isbn:9782204000001']").count() == 0, "2. le livre validé reste affiché"); verifier("✓ Validé" in pg.inner_text("#profLivres") and "Livre validé" not in pg.inner_text("body"), "2. v1146 : un message couvre encore les boutons, ou la ligne « Validé » manque"); toucher(pg, "[data-annuler]"); pg.wait_for_timeout(200); verifier(pg.locator("[data-livre='isbn:9782204000001']").count() == 1, "2. « Annuler » ne remet pas le livre")
         pg.evaluate("window.__deja = 1"); toucher(pg, "[data-livre='isbn:9782204000001'] [data-ecarter]"); pg.wait_for_timeout(200); verifier(pg.locator("[data-livre='isbn:9782204000001']").count() == 0 and pg.locator("[data-annuler]").count() == 0, "2. livre décidé par un autre : encore affiché, ou « Annuler » proposé")
+        pg.evaluate("window.__deja = 0"); k = pg.locator("#profLivres [data-livre]").nth(5).get_attribute("data-livre"); toucher(pg, f"[data-livre='{k}'] [data-ecarter]"); pg.wait_for_timeout(200)
+        verifier(pg.evaluate("[...document.querySelector('#profLivres [data-annuler]').closest('.grid').children].indexOf(document.querySelector('#profLivres [data-annuler]').parentElement)") == 5 and "✗ Écarté" in pg.inner_text("#profLivres"), "2. v1146 : « Annuler » n'est pas à la place du livre")
+        if CAP: pg.screenshot(path=CAP + "/livres_annuler.png")
+        toucher(pg, "[data-annuler]"); pg.wait_for_timeout(200)
         toucher(pg, "[data-plus]"); verifier(n(pg) == 30, f"1. « Voir plus » : {n(pg)}")
     essai("prof", prof)
     def prefet():
