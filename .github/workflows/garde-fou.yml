@@ -371,6 +371,11 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_appels_v1138.py .
 
+      - name: Appel vocal décroché dans l'application Android 2.1 (canal secret, vrai WebRTC, application imitée)
+        id: appels_appli21
+        continue-on-error: true
+        run: python3 outils/essai_appels_appli21.py .
+
       - name: Souhait de 4 secondes à l'ouverture de l'accueil et de Serasera (v1142)
         id: souhait
         continue-on-error: true

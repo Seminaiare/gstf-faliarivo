@@ -2355,7 +2355,8 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   }
   window.__APPEL_RESEAU = { regler, mesurer, relancer, eco: v => { if (!!v !== moiEco()) ecoBasculer(); return A.moiEco; }, sdpEco };
   const duree = () => { const s = Math.round((Date.now() - (A.debut || Date.now())) / 1000); return Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s"; };
-  function signal(ev, p) { try { A.canal && A.canal.send({ type: "broadcast", event: ev, payload: Object.assign({ id: A.id, de: S.moi }, p || {}) }); } catch { } }
+  /* Application Android 2.1 : l’appelé a décroché dans l’application ; la suite passe par son canal secret (« pont »), pas par celui de la discussion */
+  function signal(ev, p) { try { const c = A.pont || A.canal; c && c.send({ type: "broadcast", event: ev, payload: Object.assign({ id: A.id, de: S.moi }, p || {}) }); } catch { } }
   /* v1138 : décroché ou refusé sur un appareil : les autres appareils de la personne cessent de sonner (sans « Appel manqué ») */
   function taireAilleurs(motif) { try { A.canalSonne && A.canalSonne.send({ type: "broadcast", event: "annule", payload: { id: A.id, de: S.moi, motif } }); } catch { } }
   function rejoindre(salonId) {
@@ -2374,6 +2375,18 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
         .on("broadcast", { event: "voir" }, ({ payload: p }) => { if (p.id === A.id) { A.cache = !p.on; appliquer(); } })
         .on("broadcast", { event: "pausevideo" }, ({ payload: p }) => { if (p.id === A.id) { A.autrePause = p.r || null; A.autrePauseT = Date.now(); bandeauPause(); } })
         .on("broadcast", { event: "raccroche" }, ({ payload: p }) => { if (p.id === A.id) { etat("Appel terminé"); raccrocher(false, "fini"); } })
+        .subscribe(st => { if (st === "SUBSCRIBED") fin(true); else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") fin(false); });
+      setTimeout(() => fin(false), 10000);
+    });
+  }
+  /* 2.1 : le nom du pont arrive par le canal privé de la discussion (seuls ses deux membres et « inviter » y écrivent) */
+  function ouvrirPont(nom) {
+    return new Promise(ok => {
+      let fini = false; const fin = v => { if (!fini) { fini = true; ok(v); } }, id = A.id, mien = f => ({ payload: p }) => { if (p && p.id === id && A.id === id) f(p); };
+      A.pont = sb.channel(nom, { config: { broadcast: { self: false, ack: false } } })
+        .on("broadcast", { event: "reponse" }, mien(p => { if (A.pc && A.pc.signalingState === "have-local-offer") A.pc.setRemoteDescription(p.sdp).then(viderFile).catch(() => { }); }))
+        .on("broadcast", { event: "ice" }, mien(p => { if (A.pc && A.pc.remoteDescription) A.pc.addIceCandidate(p.c).catch(() => { }); else A.file.push(p.c); }))
+        .on("broadcast", { event: "raccroche" }, mien(() => { etat("Appel terminé"); raccrocher(false, A.debut ? "fini" : "manque"); }))
         .subscribe(st => { if (st === "SUBSCRIBED") fin(true); else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") fin(false); });
       setTimeout(() => fin(false), 10000);
     });
@@ -2436,7 +2449,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       const tic = () => { if (!A.id || A.role !== "appelant" || A.debut || A.accepte) return clearInterval(A.sonnerie); if (Date.now() - t0 > SONNE_MS) { etat("Pas de réponse"); clearInterval(A.sonnerie); try { toast("Pas de réponse", "Laissez un message dans la discussion : il sera vu à la prochaine connexion."); } catch { } setTimeout(() => raccrocher(true, "manque"), 1500); return; } { const r = Date.now() - t0 >= 40000 ? 2 : Date.now() - t0 >= 20000 ? 1 : 0; if (r > (A.rang || 0)) { A.rang = r; try { sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id, rang: r } }).catch(() => { }); } catch { } } } /* v1078 : notification renvoyée à 20 s et 40 s */ try { sonneA.send({ type: "broadcast", event: "sonne", payload: p }); } catch { } };
       tic(); A.sonnerie = setInterval(tic, 3000);
     });
-    try { const id1 = A.id; sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id } }).then(r => {
+    try { const id1 = A.id; sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id, natif: A.video ? 0 : 1 } }).then(r => {
         if (A.id !== id1 || A.role !== "appelant") return;   /* v1138 : appels croisés */
         if (r && r.data && r.data.coupe) { INTER.t = 0; raccrocher(true, "erreur"); return bad("Appels suspendus", r.data.erreur || "L’administration a suspendu les appels pour le moment. Écrivez plutôt un message."); }
         /* v1074 : dire à l’appelant si la personne a pu être prévenue sur son téléphone */
@@ -2452,9 +2465,12 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   async function accepteRecu(p) {
     tonalite(false);   /* v1083 */
     if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie); taireAilleurs("decroche"); appelFin(A.salon && A.salon.id, A.id);
+    const id0 = A.id, pont = !A.video && /^app-[A-Za-z0-9_-]{43}$/.test(p.pont || "") ? ouvrirPont(p.pont) : null;   /* 2.1 */
     const ice = serveursIce().catch(() => STUN);   /* v1094 : en même temps que le micro (déjà prêt d’ordinaire : demandé pendant la sonnerie) */
     if (!A.flux) { try { A.flux = await media(false); } catch (e) { raccrocher(true, "erreur"); return bad("Micro refusé", "Autorisez le micro pour ce site, puis rappelez."); } }   /* v1089 */
     await ice;
+    if (pont && !(await pont) && A.id === id0) { raccrocher(true, "erreur"); return bad("Connexion impossible", "Le réseau est trop faible. Réessayez, si possible en Wi-Fi."); }
+    if (A.id !== id0) return;   /* raccroché pendant l’attente */
     etat("Connexion…"); ecran("Connexion…", "", boutonsEnCours(), A.video); veillerConnexion();
     const pc = await preparerPc();
     const o = sdpEco(await pc.createOffer()); await pc.setLocalDescription(o);
@@ -2597,10 +2613,10 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     finSonnerie(); clearInterval(A.minuterie); clearInterval(A.qualite);
     try { A.pc && A.pc.close(); } catch { }
     try { A.flux && A.flux.getTracks().forEach(t => t.stop()); } catch { }
-    const c1 = A.canal, c2 = A.canalSonne; clearTimeout(A.absT); lacher(A.canalIci); A.canalIci = null;
-    setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } }, 800);
+    const c1 = A.canal, c2 = A.canalSonne, c3 = A.pont; clearTimeout(A.absT); lacher(A.canalIci); A.canalIci = null;
+    setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } try { c3 && sb.removeChannel(c3); } catch { } }, 800);
     clearInterval(A.veille); clearTimeout(A.netAttente); Object.assign(A, { moiNet: false, autreNet: false, netAttente: 0, netT: 0, netRates: 0, plus: false, plusRates: 0, modeEco: null });
-    Object.assign(A, { pc: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, occupe: false, refuse: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false, parRelais: false, env: 0, rec: 0, perdu: 0, vid: 0, budget: 0, demandeT: 0, ditPause: null, autrePause: null, autrePauseT: 0, images: 0, sansImage: 0, mauvais: 0, pauseT: 0, attente: 0, essaiT: 0 }); clearTimeout(A.tRelance); clearTimeout(A.tAbandon);
+    Object.assign(A, { pc: null, pont: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, occupe: false, refuse: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false, parRelais: false, env: 0, rec: 0, perdu: 0, vid: 0, budget: 0, demandeT: 0, ditPause: null, autrePause: null, autrePauseT: 0, images: 0, sansImage: 0, mauvais: 0, pauseT: 0, attente: 0, essaiT: 0 }); clearTimeout(A.tRelance); clearTimeout(A.tAbandon);
     { const E = document.getElementById("msgAppel"); if (E) setTimeout(() => { if (document.getElementById("msgAppel") === E) fermerEcran(); },  motif === "fini" || motif === "echec" ? 1200 : 0); }
     /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */
     if (appelant && salon && motif !== "erreur") {
