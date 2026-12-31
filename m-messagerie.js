@@ -2687,8 +2687,8 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       sb.from("vie_services").select("*").order("ordre"),
       sb.from("vie_tours").select("*").gte("semaine", plusJours(lundi, -7)).lte("semaine", plusJours(lundi, 7))].map(p => p.then(x => x, e => ({ error: e }))));
     const ko = [a, b, c].find(x => x.error);
-    if (ko) { V.absent = /vie_|relation|does not exist|schema cache/i.test(String((ko.error && ko.error.message) || "")); V.charge = true; return; }
-    Object.assign(V, { offices: a.data || [], services: b.data || [], tours: c.data || [], absent: false, charge: true });
+    if (ko) { V.absent = /vie_|relation|does not exist|schema cache/i.test(String((ko.error && ko.error.message) || "")); V.rate = !V.absent; V.charge = true; return; }
+    Object.assign(V, { rate: false, offices: a.data || [], services: b.data || [], tours: c.data || [], absent: false, charge: true });
     garderHoraire();
   }
   const pasActive = () => h("p", { class: "msg-vide" }, "Pas encore activé : SQL 351 à exécuter.");
@@ -2803,8 +2803,9 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   /* ⛪ Horaire des offices */
   async function panneauOffices() {
     const F = panneau("⛪ Silence pendant les offices", "vieOff"); if (!F) return;
-    if (!V.charge) await chargerVie();
+    if (!V.charge || V.rate) await chargerVie();
     if (V.absent) return F.replaceChildren(pasActive());
+    if (V.rate) return F.replaceChildren(h("p", { class: "msg-vide" }, "L’horaire n’a pas pu être chargé. Vérifiez la connexion, puis rouvrez cette page."));   /* v1156 */
     const aide = h("p", { class: "text-sm text-muted" }, "Pendant ces heures (heure de Madagascar), les notifications de la messagerie arrivent sans son ni vibration, et les appels ne sonnent pas. Les messages 🚨 Urgent sonnent toujours.");
     if (!S.gere) return F.replaceChildren(aide, ...(V.offices.length ? V.offices.filter(o => o.actif !== false).map(o =>
       h("div", { class: "msg-it" }, h("div", { class: "msg-av" }, "⛪"), h("div", {}, h("b", {}, o.nom), h("small", {}, `${hFr(o.debut)} – ${hFr(o.fin)} · ${joursTexte(o.jours)}`))))
@@ -2850,8 +2851,9 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   /* 🧹 Tours de service */
   async function panneauServices(decal) {
     const F = panneau("🧹 Tours de service", "vieServ"); if (!F) return;
-    if (!V.charge) await chargerVie();
+    if (!V.charge || V.rate) await chargerVie();
     if (V.absent) return F.replaceChildren(pasActive());
+    if (V.rate) return F.replaceChildren(h("p", { class: "msg-vide" }, "L’horaire n’a pas pu être chargé. Vérifiez la connexion, puis rouvrez cette page."));   /* v1156 */
     S.vieSem = decal === undefined ? (S.vieSem || 0) : decal;
     const lundi = plusJours(lundiDe(madaMaintenant().jour), 7 * S.vieSem);
     if (S.vieSem < -1 || S.vieSem > 1) { const r = await sb.from("vie_tours").select("*").eq("semaine", lundi); if (!r.error) V.tours = V.tours.filter(t => t.semaine !== lundi).concat(r.data || []); }
@@ -2916,7 +2918,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   /* 🌙 Résumé du soir */
   async function panneauResume() {
     const F = panneau("🌙 Résumé du soir", "vieRes"); if (!F) return;
-    if (!V.charge) await chargerVie();
+    if (!V.charge || V.rate) await chargerVie();
     const n = madaMaintenant(), demain = plusJours(n.jour, 1), dowD = n.dow % 7 + 1, semD = lundiDe(demain);
     try { localStorage.setItem("gstf-vie-resume", n.jour); } catch { }
     const nl = S.salons.filter(s => (S.nl[s.id] || 0) > 0), total = nl.reduce((t, s) => t + S.nl[s.id], 0);
@@ -2929,7 +2931,8 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       if (r && !r.error) parts.push(bloc("📝 Demandes de permission", h("p", {}, att.length ? `${att.length} en attente de réponse.` : "Aucune en attente."),
         att.length ? h("button", { type: "button", class: "btn btn-sm", onclick: panneauPermissions }, "Voir les demandes") : null));
     }
-    if (!V.absent) {
+    if (V.rate) parts.push(bloc("🧹 Offices et services", h("p", {}, "Ils n’ont pas pu être chargés. Fermez le résumé et rouvrez-le quand la connexion est meilleure.")));   /* v1156 */
+    else if (!V.absent) {
       const off = V.offices.filter(o => o.actif !== false && (o.jours || [1, 2, 3, 4, 5, 6, 7]).includes(dowD));
       parts.push(bloc("⛪ Demain, " + JOURS_L[dowD - 1], h("p", {}, off.length ? off.map(o => `${o.nom} à ${hFr(o.debut)}`).join(" · ") : "Pas d’office enregistré.")));
       let tours = V.tours.filter(t => t.semaine === semD);

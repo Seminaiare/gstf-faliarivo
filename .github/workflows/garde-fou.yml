@@ -381,6 +381,14 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_appels_v1138.py .
 
+      - name: Lectures en échec (v1156), relevés des anciens, page de confidentialité à jour
+        id: lectures
+        continue-on-error: true
+        run: |
+          python3 outils/essai_lectures.py .
+          python3 outils/essai_anciens.py .
+          python3 outils/page_confidentialite.py --verifier
+
       - name: Appel vocal décroché dans l'application Android 2.1 (canal secret, vrai WebRTC, application imitée)
         id: appels_appli21
         continue-on-error: true
