@@ -15,7 +15,7 @@ R = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 src = open(os.path.join(R, "outils", "essai_appels.py"), encoding="utf-8").read()
 exec(compile(src[:src.index("with sync_playwright() as p:")], "essai_appels.py", "exec"))   # même fausse base, mêmes pages
 
-ETAT = "(document.getElementById('msgAppelEtat')||{}).textContent||''"
+ETAT = "((document.getElementById('msgAppelEtat')||{}).textContent||'')"   # les parenthèses comptent : sans elles, « ETAT === … » était vrai dès qu'un texte s'affichait
 TOASTS = "(window.__toasts||[]).join(' // ')"
 def attendre(pg, js, titre, ms=9000):
     try: pg.wait_for_function(js, timeout=ms); return True
