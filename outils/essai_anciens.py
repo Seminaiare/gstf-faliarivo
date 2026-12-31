@@ -9,7 +9,7 @@ def bloc(nom, suivant):
     i = s.index("function " + nom + "("); i = i - 6 if s[i - 6:i] == "async " else i
     j = s.index("function " + suivant + "(", i + 20); j = j - 6 if s[j - 6:j] == "async " else j
     return s[i:j]
-CODE = "const ANC={lus:[],base:null};\n" + re.search(r'const ANC_LISTE="[^"]*";', s).group(0) + bloc("ancToutLire", "ancCompleter") + bloc("ancProche", "ancDoc") + bloc("renderAdminAnciens", "carteDosHtml")
+CODE = "const ANC={lus:[],base:null};\n" + re.search(r'const ANC_LISTE="[^"]*";', s).group(0) + bloc("ancToutLire", "ancCompleter") + bloc("ancManques", "ancControleHtml") + bloc("ancProche", "ancDoc") + bloc("renderAdminAnciens", "carteDosHtml")
 FAUX = """
 const $=x=>document.querySelector(x),esc=x=>String(x).replace(/</g,"&lt;"),errText=e=>e.message,isAdmin=()=>true,estPrefetRole=()=>true,aRole=()=>true,ancBrancher=()=>{},ancControleHtml=()=>"",
 sans=x=>String(x||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase(),ancCle=x=>sans(x).replace(/[^a-z]+/g," ").trim(),anLabel=x=>x+"e année",n2=x=>x.toFixed(2),toast=(a,b)=>{window.__toast=a+" "+b},ancMatricules=()=>{},ancLireFichiers=async()=>{window.__lu=1;return[]};
@@ -33,6 +33,11 @@ with sync_playwright() as p:
     pg.evaluate("window.mode='vide'; renderAdminAnciens()"); pg.wait_for_timeout(200)
     verifier("pas pu être chargés" not in pg.inner_text("#adm-anciens"), "liste vide montrée comme une panne")
     pg.fill("#ancQ", "Rabe"); verifier("n’a renvoyé aucun bulletin" in pg.inner_text("#ancRes"), "message de la liste vide")
+    # v1151 : les relevés qui manquent
+    m = pg.evaluate("""()=>ancManques([['A',1,'2004-2005'],['A',3,'2006-2007'],['B',2,'2005-2006'],['C',1,'2004-2005'],['C',2,'2005-2006'],['D',1,'1999-2000']].map(([n,c,a])=>({cle:n,nom:n,prenoms:'',classe:c,annee_academique:a})))""")
+    verifier([[x["nom"], x["classe"], x["annee"]] for x in m["pers"]] == [["B", 1, 2004], ["A", 2, 2005]], "bulletins manquants : " + str(m["pers"]))
+    verifier(m["annees"][0][0] == 1998 and sum(1 for y, c in m["annees"] if not sum(c)) == 5, "années sans bulletin : " + str(m["annees"]))
+    pg.evaluate("window.mode='ok'; renderAdminAnciens()"); pg.wait_for_timeout(200); verifier(pg.locator("#ancManq").count() == 1, "liste des manquants absente")
     b.close()
 fautes += err
 print("essai_anciens : " + ("tout est en ordre" if not fautes else "❌ " + " ; ".join(fautes))); sys.exit(bool(fautes))

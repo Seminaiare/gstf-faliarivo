@@ -2007,8 +2007,12 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   try { navigator.connection && navigator.connection.addEventListener("change", () => { if (!A.id || !A.debut) return; const e = moiEco(); if (e !== A.moiEco) { A.moiEco = e; signal("eco", { on: e }); appliquer(); } }); } catch { }
   document.addEventListener("visibilitychange", () => { if (A.id && A.debut && A.video) { signal("voir", { on: !document.hidden && !A.budgetAtteint }); direPause(); } });
   const AVERT_VIDEO = "🎥 Vous êtes sur les données mobiles.\n\nUn appel vidéo consomme beaucoup plus de données que la voix seule, même en petite image.\n\nOK : appel vidéo · Annuler : voix seule";
-  async function serveursIce() {
-    if (A.relais && A.relais.t > Date.now() - (A.relais.vide ? 2e4 : 6 * 36e5)) return A.relais.l;
+  /* v1151 : une demande déjà partie est attendue, pas refaite (avant : deux demandes l’une après l’autre au décroché) */
+  function serveursIce() {
+    if (A.relais && A.relais.t > Date.now() - (A.relais.vide ? 2e4 : 6 * 36e5)) return Promise.resolve(A.relais.l);
+    return A.relaisP || (A.relaisP = demanderRelais().finally(() => { A.relaisP = null; }));
+  }
+  async function demanderRelais() {
     let l = [];
     try { const r = await sb.functions.invoke("inviter", { body: { action: "appel_relais" } }); if (r && r.data && Array.isArray(r.data.iceServers)) l = r.data.iceServers; } catch { }
     A.relais = { t: Date.now(), l: STUN.concat(l), vide: !l.length };   /* v1111 : une demande échouée n’est plus gardée 6 heures (appels sans relais, bloqués sur « Connexion… ») */
@@ -2205,7 +2209,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   async function preparerPc() {
     const pc = new RTCPeerConnection({ iceServers: await serveursIce() });
     A.pc = pc; A.loin = new MediaStream();
-    A.flux.getTracks().forEach(t => pc.addTrack(t, A.flux));
+    if (A.flux) A.flux.getTracks().forEach(t => pc.addTrack(t, A.flux)); else pc.addTransceiver("audio", { direction: "sendrecv", streams: [new MediaStream()] });   /* v1151 */
     try { const caps = RTCRtpSender.getCapabilities && RTCRtpSender.getCapabilities("video"), rang = c => /vp9/i.test(c.mimeType) ? 0 : /vp8/i.test(c.mimeType) ? 1 : /h264/i.test(c.mimeType) ? 2 : 3; if (caps) pc.getTransceivers().forEach(t => { if (t.sender.track && t.sender.track.kind === "video" && t.setCodecPreferences) t.setCodecPreferences(caps.codecs.slice().sort((a, b) => rang(a) - rang(b))); }); } catch { }   /* v1080 : VP9, environ 30 % de moins que VP8 */
     pc.ontrack = ev => { ev.streams[0] ? (A.loin = ev.streams[0]) : A.loin.addTrack(ev.track); attacherFlux(); };
     pc.onicecandidate = ev => { if (ev.candidate) signal("ice", { c: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate }); };
@@ -2451,7 +2455,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       const p = { id: A.id, de: S.moi, salon: s.id, video: A.video };
       const t0 = Date.now();
       const tic = () => { if (!A.id || A.role !== "appelant" || A.debut || A.accepte) return clearInterval(A.sonnerie); if (Date.now() - t0 > SONNE_MS) { etat("Pas de réponse"); clearInterval(A.sonnerie); try { toast("Pas de réponse", "Laissez un message dans la discussion : il sera vu à la prochaine connexion."); } catch { } setTimeout(() => raccrocher(true, "manque"), 1500); return; } { const r = Date.now() - t0 >= 40000 ? 2 : Date.now() - t0 >= 20000 ? 1 : 0; if (r > (A.rang || 0)) { A.rang = r; try { sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id, rang: r } }).catch(() => { }); } catch { } } } /* v1078 : notification renvoyée à 20 s et 40 s */ try { sonneA.send({ type: "broadcast", event: "sonne", payload: p }); } catch { } };
-      tic(); A.sonnerie = setInterval(tic, 3000);
+      tic(); A.sonnerie = setInterval(tic, 1500);   /* v1151 : avant 3 s ; GSTF ouvert par la notification attendait ce message */
     });
     try { const id1 = A.id; sb.functions.invoke("inviter", { body: { action: "appel_sonner", salon: s.id, video: A.video, id: A.id, natif: A.video ? 0 : 1 } }).then(r => {
         if (A.id !== id1 || A.role !== "appelant") return;   /* v1138 : appels croisés */
@@ -2471,7 +2475,9 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     if (A.accepte) return; A.accepte = true; clearInterval(A.sonnerie); taireAilleurs("decroche"); appelFin(A.salon && A.salon.id, A.id);
     const id0 = A.id, pont = !A.video && /^app-[A-Za-z0-9_-]{43}$/.test(p.pont || "") ? ouvrirPont(p.pont) : null;   /* 2.1 */
     const ice = serveursIce().catch(() => STUN);   /* v1094 : en même temps que le micro (déjà prêt d’ordinaire : demandé pendant la sonnerie) */
-    if (!A.flux) { try { A.flux = await media(false); } catch (e) { raccrocher(true, "erreur"); return bad("Micro refusé", "Autorisez le micro pour ce site, puis rappelez."); } }   /* v1089 */
+    /* v1151 : voix : l’offre n’attend plus le micro (v1089 : il ne s’ouvre qu’au décroché) ; il rejoint l’appel dès qu’il est prêt */
+    const micro = A.flux ? null : media(false).then(f => { if (A.id !== id0) { f.getTracks().forEach(t => t.stop()); return; } A.flux = f; const t = f.getAudioTracks()[0], x = A.pc && A.pc.getSenders().find(y => !y.track); if (x && t) return x.replaceTrack(t); })
+      .catch(() => { if (A.id !== id0) return; raccrocher(true, "erreur"); bad("Micro refusé", "Autorisez le micro pour ce site, puis rappelez."); });
     await ice;
     if (pont && !(await pont) && A.id === id0) { raccrocher(true, "erreur"); return bad("Connexion impossible", "Le réseau est trop faible. Réessayez, si possible en Wi-Fi."); }
     if (A.id !== id0) return;   /* raccroché pendant l’attente */
@@ -2578,6 +2584,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     raccrocher(false);
   }
   async function decrocher(p, video) {
+    serveursIce().catch(() => { });   /* v1151 : décroché par la notification, le relais n’était demandé qu’à l’arrivée de l’offre : 2 s perdues en 3G */
     if (video && moiEco() && !confirm(AVERT_VIDEO)) video = false;   /* v1080 */
     finSonnerie(); fermerNotifAppel(p.salon); appelFin(p.salon, p.id);
     Object.assign(A, { id: p.id, salon: S.salons.find(x => x.id === p.salon) || { id: p.salon, kind: "prive" }, video: !!video, role: "appele", debut: 0, file: [], loin: null });

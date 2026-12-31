@@ -51,6 +51,17 @@ with sync_playwright() as p:
     verifier(any("sans réponse" in x["texte"] for x in A.evaluate("window.__envoyes")), "occupé : pas de trace d’appel manqué")
     ctx.close()
 
+    # 1 bis. v1151 : l'offre n'attend pas le micro ; la voix passe quand même dans les deux sens, relais demandé une seule fois
+    LENT = "ms=>{const o=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async c=>{await new Promise(r=>setTimeout(r,ms));return o(c)}}"
+    VOIX = """async()=>{const n=async()=>{let r=0,e=0;(await window.__APPEL.pc.getStats()).forEach(x=>{if(x.type==='inbound-rtp'&&x.kind==='audio'){r=x.packetsReceived;e=x.totalAudioEnergy||0}});return [r,e]};const a=await n();await new Promise(r=>setTimeout(r,2500));const b=await n();return b[0]>a[0]+20&&b[1]>a[1]}"""
+    ctx, A, B = paire(); A.evaluate(LENT, 2500); disc(A, "Père Professeur"); A.click("#msgAppelVoix"); sonne(B)
+    B.click("#msgAppel button[aria-label='Décrocher']")
+    attendre(B, "window.__APPEL.debut", "v1151 : l’appel attend le micro de l’appelant", 2300)
+    A.wait_for_function("window.__APPEL.flux", timeout=6000)
+    verifier(B.evaluate(VOIX), "v1151 : la voix de l’appelant n’arrive pas"); verifier(A.evaluate(VOIX), "v1151 : la voix de l’appelé n’arrive pas")
+    for g in (A, B): verifier(sum(1 for x in g.evaluate("window.__invocations") if (x or {}).get("action") == "appel_relais") == 1, "v1151 : relais demandé plusieurs fois")
+    ctx.close()
+
     # 2. micro refusé
     ctx, A, B = paire(); disc(A, "Père Professeur"); A.click("#msgAppelVoix"); sonne(B)
     B.evaluate("()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('x','NotAllowedError')}}"); B.click("#msgAppel button[aria-label='Décrocher']")
