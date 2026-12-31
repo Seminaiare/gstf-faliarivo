@@ -381,11 +381,12 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_appels_v1138.py .
 
-      - name: Lectures en échec (v1156), relevés des anciens, page de confidentialité à jour
+      - name: Lectures en échec (v1156), relevés des anciens, page de confidentialité à jour, appui long dans Serasera (v1157)
         id: lectures
         continue-on-error: true
         run: |
           python3 outils/essai_lectures.py .
+          python3 outils/essai_messagerie_ranger.py .
           python3 outils/essai_anciens.py .
           python3 outils/page_confidentialite.py --verifier
 

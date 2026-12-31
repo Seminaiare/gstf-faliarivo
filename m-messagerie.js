@@ -56,7 +56,7 @@
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg"];
   const ROLES = { prefet: "Préfet des études", recteur: "Recteur", secretariat: "Secrétariat", etudiant: "Étudiant", enseignant: "Enseignant", educateur: "Éducateur", foyer: "Responsable de foyer", vicerecteur: "Vice-recteur", ceremoniaire: "Maître des cérémonies", master: "Étudiant Master II" };
   const ADMIN = ["prefet", "recteur", "secretariat"];
-  const S = { apercus: {}, apercusVus: new Set(), moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), reac: {}, votes: {}, vu: null, edit: null, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "", tri: "", nouveau: false, menu: false, brouillons: {}, vitesse: 1, fich: [], lus: null, plus: false, rang: {}, imp: new Set(), bloq: new Set(), photos: {}, photoUrl: {}, signal: 0, urg: false, horsLigne: 0 };
+  const S = { apercus: {}, apercusVus: new Set(), moi: null, salons: [], membres: [], profils: {}, statuts: {}, nl: {}, dernier: {}, sourdine: new Set(), reac: {}, votes: {}, vu: null, edit: null, cur: null, msgs: [], rep: null, canal: null, rec: null, urls: {}, filtre: "", tri: "", nouveau: false, menu: false, brouillons: {}, vitesse: 1, fich: [], lus: null, plus: false, v374: false, eff: null, finSourd: {}, rang: {}, imp: new Set(), bloq: new Set(), photos: {}, photoUrl: {}, signal: 0, urg: false, horsLigne: 0 };
   const fr = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const hm = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const err = e => (typeof errText === "function" ? errText(e) : String((e && e.message) || e));
@@ -177,7 +177,8 @@ body.avec-bulle footer.gutter{padding-bottom:5.5rem}
 .msg-menu>div{position:absolute;right:.6rem;top:3.2rem;z-index:5;min-width:240px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px #0003;padding:.4rem 0}.msg-menu>div button{display:block;width:100%;min-height:44px;padding:.5rem 1rem;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .msg-list .msg-cherche{border:0;background:var(--accent-soft);border-radius:24px;padding:.65rem 1.1rem;min-height:44px}
 .msg-filtres{display:flex;gap:.3rem;padding:.2rem .7rem .5rem;overflow-x:auto}.msg-filtres button{flex:none;min-height:36px;padding:.2rem .6rem;border:1px solid var(--line);border-radius:18px;background:none;color:var(--muted);font:inherit;font-size:.88rem;cursor:pointer}.msg-filtres [aria-pressed=true]{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:700}
-.msg-list .msg-it{border-bottom:0;min-height:68px}.msg-list .msg-av{width:46px;height:46px}.msg-mi{flex:1;min-width:0}.msg-mi b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg-it .msg-mi small{max-width:none;font-size:.88rem}
+.msg-list .msg-it{border-bottom:0;min-height:68px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.msg-feuille{border:0;border-radius:18px;padding:.8rem;width:min(22rem,calc(100vw - 24px));background:var(--surface,#fff);color:var(--ink);box-shadow:0 12px 40px #0005}.msg-feuille::backdrop{background:#0006}.msg-feuille>b{display:block;padding:.3rem .6rem .5rem;overflow-wrap:anywhere}.msg-feuille>p{padding:0 .6rem .4rem;font-size:.88rem;color:var(--muted)}.msg-feuille .msg-choix{width:100%}.msg-feuille .msg-choix>span{display:inline-block;width:1.7rem;text-align:center}.msg-feuille .rouge{color:var(--bad,#b3261e)}.msg-list .msg-av{width:46px;height:46px}.msg-mi{flex:1;min-width:0}.msg-mi b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg-it .msg-mi small{max-width:none;font-size:.88rem}
 .msg-dr{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem;flex:none;font-size:.75rem;color:var(--muted);min-height:2.4rem}.msg-dr.neuf time{color:var(--accent);font-weight:700}.msg-dr .msg-n{display:inline-block;margin-left:.3rem;background:var(--accent);color:var(--accent-ink,#fff)}
 .msg-fab{order:2;margin-top:auto;position:sticky;bottom:1rem;height:0;display:flex;justify-content:flex-end;align-items:flex-end;padding-right:1rem;z-index:4}.msg-fab button{width:56px;height:56px;border:0;border-radius:17px;background:var(--accent);color:var(--accent-ink,#fff);font-size:1.5rem;box-shadow:0 4px 12px #0004;cursor:pointer;flex:none}.msg-list::after{content:"";order:1;flex:none;height:5rem}
 .msg-chat{position:relative}.msg-flux,.msg-form{background:color-mix(in srgb,var(--gold) 11%,var(--surface,#fff))}.msg-head{background:var(--surface,#fff)}
@@ -308,10 +309,14 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   /* v1118 : ce qui vient du SQL 360 ; une base sans lui ne change rien au reste */
   async function chargerPlus() {
     const vide = () => ({ error: 1 }), q = x => x.then(y => y, vide);
-    const [a, b, c, d] = await Promise.all([q(sb.from("msg_rangement").select("salon_id,epingle,archive")), q(sb.from("msg_importants").select("message_id")), q(sb.from("msg_bloques").select("bloque")), q(sb.rpc("msg_photos"))]);
+    const [a, b, c, d, f] = await Promise.all([q(sb.from("msg_rangement").select("*")), q(sb.from("msg_importants").select("message_id")), q(sb.from("msg_bloques").select("bloque")), q(sb.rpc("msg_photos")), q(sb.from("msg_sourdine").select("salon_id,jusqu_a"))]);
     q(sb.from("msg_suivis").select("salon_id")).then(x => { S.suivis = !x.error && Array.isArray(x.data) ? new Set(x.data.map(y => y.salon_id)) : null; if (S.cur && S.cur.kind === "salon") menuTete(S.cur); });
     if (a.error || !Array.isArray(a.data)) return;
     S.plus = true; S.rang = {}; a.data.forEach(x => { S.rang[x.salon_id] = x; });
+    S.v374 = !f.error && Array.isArray(f.data);   /* v1157 : sans le SQL 374, ni durée, ni « non lu », ni « Supprimer pour moi » */
+    if (S.v374) { S.finSourd = {}; f.data.forEach(x => { if (x.jusqu_a) S.finSourd[x.salon_id] = x.jusqu_a; });
+      S.eff = {}; a.data.forEach(x => { if (x.efface_le) S.eff[x.salon_id] = x.efface_le; }); garderCache({ eff: S.eff });
+      if (S.cur && effaceLe(S.cur)) { S.msgs = S.msgs.filter(m => visible(S.cur, m)); dessinerFlux(false); } }
     S.imp = new Set((b.data || []).map(x => x.message_id)); S.bloq = new Set((c.data || []).map(x => x.bloque));
     S.photos = {}; (Array.isArray(d.data) ? d.data : []).forEach(x => { S.photos[x.user_id] = x.photo; });
     dessinerListe(); if (S.cur && S.cur.kind === "prive") { sIci(S.cur); photoTete(S.cur); }
@@ -391,10 +396,77 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   function montrerIci() { const x = document.getElementById("msgSous"), I = S.ici; if (x && I) x.textContent = Date.now() - I.ecrit < 6000 ? "écrit…" : Date.now() - I.vu < 45000 ? "en ligne" : ""; }
   document.addEventListener("visibilitychange", () => { if (S.ici) S.ici.dire(document.hidden ? "parti" : "ici", !document.hidden); });
 
+  /* ───── v1157 (SQL 374) : appui long sur une discussion ; « Supprimer pour moi », « Marquer comme non lu », sourdine avec une durée ───── */
+  const effaceLe = s => { if (!S.eff) S.eff = (lireCache() || {}).eff || {}; return S.eff[s.id] || ""; };
+  const visible = (s, m) => { const e = effaceLe(s); return !e || !m || !m.cree_le || new Date(m.cree_le) > new Date(e); };
+  const depuis = (q, s) => effaceLe(s) ? q.gt("cree_le", effaceLe(s)) : q;
+  const cachee = s => { const m = S.dernier[s.id]; return s.kind === "prive" && !!effaceLe(s) && !(m && m.cree_le && visible(s, m)); };   /* elle revient au premier nouveau message */
+  function sourdinesFinies() { Object.keys(S.finSourd).forEach(id => { if (new Date(S.finSourd[id]) <= new Date()) { S.sourdine.delete(id); delete S.finSourd[id]; } }); }
+  async function noterRang(s, maj) {
+    const x = Object.assign({ epingle: false, archive: false }, S.rang[s.id], maj), n = { user_id: S.moi, salon_id: s.id, epingle: !!x.epingle, archive: !!x.archive };
+    if (S.v374) n.non_lu = !!x.non_lu;
+    const q = await sb.from("msg_rangement").upsert(n); if (q.error) { bad("Réglage non enregistré", q.error); return false; }
+    S.rang[s.id] = Object.assign({}, S.rang[s.id], n); return true;
+  }
+  function quitterVue(s) { if (!S.cur || S.cur.id !== s.id) return; retour(); finIci(); S.cur = null; chatVide(); }
+  async function marquerNonLu(s, oui) {
+    if (!oui) {
+      const m = S.dernier[s.id], q = m && m.cree_le && S.nl[s.id] ? await sb.from("msg_lus").upsert({ user_id: S.moi, salon_id: s.id, lu_jusque: m.cree_le }) : {};
+      if (q.error) return bad("Réglage non enregistré", q.error);
+      S.nl[s.id] = 0; effacerSignal(s.id);
+    }
+    if (!!(S.rang[s.id] || {}).non_lu !== oui && !(await noterRang(s, { non_lu: oui }))) return;
+    if (oui) quitterVue(s);
+    dessinerListe();
+  }
+  async function supprimerPourMoi(s) {
+    if (!confirm("Supprimer votre discussion avec " + titreDe(s) + " ?\n\nLes messages disparaissent de vos appareils et vous ne pourrez pas les retrouver. L’autre personne garde les siens. Si l’un de vous écrit de nouveau, la discussion revient, sans les anciens messages.")) return;
+    const { data, error } = await sb.rpc("msg_effacer", { p_salon: s.id });
+    if (error || !data) return bad("Discussion non supprimée", error || "Réessayez.");
+    effaceLe(s); S.eff[s.id] = data; S.rang[s.id] = Object.assign({}, S.rang[s.id], { epingle: false, archive: false, non_lu: false, efface_le: data });
+    quitterVue(s); delete S.brouillons[s.id]; S.nl[s.id] = 0; S.appels = null; effacerSignal(s.id);
+    { const c = lireCache(); if (c) { const m = Object.assign({}, c.msgs); delete m[s.id]; garderCache({ msgs: m, ordre: (c.ordre || []).filter(x => x !== s.id), eff: S.eff }); } }
+    dessinerListe(); if (S.tri === "appels") chargerAppels();
+    try { toast("🗑 Discussion supprimée pour vous", "L’autre personne garde ses messages."); } catch { }
+  }
+  function feuille(titre, choix) {
+    const d = h("dialog", { class: "msg-feuille", "aria-label": titre }), fermer = () => { try { d.close(); } catch { } d.remove(); };
+    d.append(h("b", {}, titre), ...choix.filter(Boolean).map(([i, t, f, rouge]) => h("button", { type: "button", class: "msg-choix" + (rouge ? " rouge" : ""), onclick: () => { fermer(); f(); } }, h("span", { "aria-hidden": "true" }, i), t)), h("button", { type: "button", class: "msg-choix", onclick: fermer }, h("span", { "aria-hidden": "true" }, "✕"), "Annuler"));
+    let pret = false; setTimeout(() => { pret = true; }, 350);   /* le doigt qui se lève après l’appui long ne choisit rien */
+    d.addEventListener("click", e => { if (!pret) { e.stopPropagation(); e.preventDefault(); } else if (e.target === d) fermer(); }, true);
+    d.addEventListener("cancel", e => { e.preventDefault(); fermer(); });
+    document.body.append(d); d.showModal();
+  }
+  function choixSourdine(s) {
+    const dans = n => new Date(Date.now() + n * 36e5).toISOString(), f = j => () => basculerSourdine(s, j).then(() => { menuTete(s); dessinerListe(); });
+    feuille("Mettre en sourdine : " + titreDe(s), [["🕗", "Pendant 8 heures", f(dans(8))], ["📅", "Pendant 1 semaine", f(dans(168))], ["🔕", "Toujours", f(null)]]);
+    if (s.kind === "prive") { const b = document.querySelector(".msg-feuille b"); if (b) b.after(h("p", {}, "Ses appels ne sonneront pas non plus.")); }
+  }
+  function menuDiscussion(s) {
+    if (S.horsLigne || !S.plus) { try { toast("Pas de réseau", "Ces réglages demandent une connexion.", "warn"); } catch { } return; }
+    const x = S.rang[s.id] || {}, ann = s.cle === "annonces", n = nonLus(s) || x.non_lu;
+    feuille(titreDe(s), [
+      ann ? null : ["📌", x.epingle ? "Ne plus épingler" : "Épingler", () => ranger(s, "epingle")],
+      S.v374 ? n ? ["✅", "Marquer comme lu", () => marquerNonLu(s, false)] : ["✉️", "Marquer comme non lu", () => marquerNonLu(s, true)] : null,
+      sonne(s) ? S.sourdine.has(s.id) ? ["🔔", "Rétablir les notifications", () => basculerSourdine(s).then(() => { menuTete(s); dessinerListe(); })] : ["🔕", "Mettre en sourdine", () => S.v374 ? choixSourdine(s) : basculerSourdine(s).then(dessinerListe)] : null,
+      ann ? null : ["📦", x.archive ? "Sortir des archives" : "Archiver", () => ranger(s, "archive")],
+      S.v374 && s.kind === "prive" ? ["🗑", "Supprimer pour moi", () => supprimerPourMoi(s), true] : null]);
+  }
+  /* Appui long : « contextmenu » sur Android et ordinateur (clic droit) ; minuterie sur iPhone, qui ne l’envoie pas */
+  function appuiLong(b, f) {
+    let t = 0, x = 0, y = 0, fait = 0; const stop = () => { clearTimeout(t); t = 0; };
+    b.addEventListener("contextmenu", e => { e.preventDefault(); stop(); if (Date.now() - fait > 900) { fait = Date.now(); f(); } });
+    b.addEventListener("touchstart", e => { const p = e.touches[0]; x = p.clientX; y = p.clientY; stop(); t = setTimeout(() => { if (Date.now() - fait > 900) { fait = Date.now(); f(); } }, 600); }, { passive: true });
+    b.addEventListener("touchmove", e => { const p = e.touches[0]; if (Math.abs(p.clientX - x) + Math.abs(p.clientY - y) > 12) stop(); }, { passive: true });
+    ["touchend", "touchcancel"].forEach(k => b.addEventListener(k, stop));
+    b.addEventListener("click", e => { if (Date.now() - fait < 900) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    return b;
+  }
+
   async function ranger(s, quoi) {
-    const x = Object.assign({ epingle: false, archive: false }, S.rang[s.id]), n = { user_id: S.moi, salon_id: s.id, epingle: quoi === "epingle" ? !x.epingle : false, archive: quoi === "archive" ? !x.archive : false };
-    const q = await sb.from("msg_rangement").upsert(n); if (q.error) return bad("Réglage non enregistré", q.error);
-    S.rang[s.id] = n; dessinerListe(); menuTete(s);
+    const x = S.rang[s.id] || {}, n = { epingle: quoi === "epingle" ? !x.epingle : false, archive: quoi === "archive" ? !x.archive : false };
+    if (!(await noterRang(s, n))) return;
+    dessinerListe(); menuTete(s);
     try { toast(quoi === "epingle" ? (n.epingle ? "📌 Discussion épinglée" : "Discussion détachée") : (n.archive ? "📦 Discussion archivée" : "Discussion remise dans la liste"), n.archive ? "Elle reste dans « Archivées »." : ""); } catch { }
   }
   /* v1124 : prévenir pour un salon, sans son (sw.js, salonCalme) */
@@ -442,7 +514,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     const aller = async k => { if (!l.length) return; i = (k + l.length) % l.length; n.textContent = (i + 1) + "/" + l.length + (l.length === 50 ? "+" : ""); await allerAuMessage(l[i]); };
     q.oninput = () => { clearTimeout(t); t = setTimeout(async () => {
       const v = q.value.trim(); l = []; n.textContent = ""; if (v.length < 2) return;
-      const r = await sb.from("msg_messages").select("id,cree_le").eq("salon_id", s.id).eq("supprime", false).ilike("texte", "%" + v.replace(/[\\%_]/g, "\\$&") + "%").order("cree_le", { ascending: false }).limit(50);
+      const r = await depuis(sb.from("msg_messages").select("id,cree_le").eq("salon_id", s.id).eq("supprime", false), s).ilike("texte", "%" + v.replace(/[\\%_]/g, "\\$&") + "%").order("cree_le", { ascending: false }).limit(50);
       if (S.cur !== s || q.value.trim() !== v) return;
       if (r.error) { n.textContent = coupure(r.error) ? "Pas de réseau" : "Erreur"; return; }
       l = r.data || []; if (l.length) aller(0); else n.textContent = "Aucun";
@@ -452,7 +524,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     const vieux = document.getElementById("msgIci"); if (vieux) vieux.remove(); B.before(F); q.focus();
   }
   const panneauMedias = s => panneauPlus("🖼 " + titreDe(s), async c => {
-    const { data, error } = await sb.from("msg_messages").select("*").eq("salon_id", s.id).eq("supprime", false).not("fichier", "is", null).order("cree_le", { ascending: false }).limit(60); if (error) throw error;
+    const { data, error } = await depuis(sb.from("msg_messages").select("*").eq("salon_id", s.id).eq("supprime", false), s).not("fichier", "is", null).order("cree_le", { ascending: false }).limit(60); if (error) throw error;
     const l = (data || []).filter(m => m.fichier && m.fichier.chemin), photo = m => /^image\//.test(m.fichier.type || ""); await urlsDe(l);
     if (!l.length) return c.replaceChildren(h("p", { class: "msg-vide" }, "Aucun fichier dans cette discussion. Les fichiers sont effacés après 90 jours."));
     c.replaceChildren(h("div", { class: "msg-grille" }, l.filter(photo).map(m => h("button", { type: "button", "aria-label": "Photo du " + fr(m.cree_le), onclick: () => voirPhoto(m.fichier) }, h("img", { src: S.urls[cheminVu(m.fichier)], alt: "", loading: "lazy" })))),
@@ -555,8 +627,8 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       e("🔎 Chercher dans la discussion", () => chercherIci(s)), e("🖼 Photos et documents", () => panneauMedias(s)), s.kind === "salon" ? null : e(s.kind === "groupe" ? "👥 Infos du groupe" : "👤 Infos", () => infos(s)), peutPhoto(s) ? e(s.kind === "groupe" ? "📷 Photo du groupe" : "📷 Photo du salon", () => formPhoto(s)) : null,
       s.cle === "annonces" ? null : e(x.epingle ? "📌 Ne plus épingler" : "📌 Épingler la discussion", () => ranger(s, "epingle")), s.cle === "annonces" ? null : e(x.archive ? "📦 Sortir des archives" : "📦 Archiver la discussion", () => ranger(s, "archive")),
       s.kind === "salon" && s.cle !== "annonces" && S.suivis ? e(S.suivis.has(s.id) ? "🔕 Ne plus me prévenir" : "🔔 Me prévenir (sans son)", () => suivre(s)) : null,
-      sonne(s) ? e(S.sourdine.has(s.id) ? "🔔 Rétablir les notifications" : "🔕 Mettre en sourdine", () => basculerSourdine(s).then(() => menuTete(s))) : null,
-      e("⭐ Messages importants", panneauImportants), t === "etudiant" || t === "master" ? e(S.bloq.has(u) ? "Débloquer cette personne" : "🚫 Bloquer cette personne", () => bloquer(s)) : null)) : h("span", { id: "msgMenuD", hidden: true });
+      sonne(s) ? e(S.sourdine.has(s.id) ? "🔔 Rétablir les notifications" : "🔕 Mettre en sourdine", () => S.v374 && !S.sourdine.has(s.id) ? choixSourdine(s) : basculerSourdine(s).then(() => menuTete(s))) : null,
+      e("⭐ Messages importants", panneauImportants), t === "etudiant" || t === "master" ? e(S.bloq.has(u) ? "Débloquer cette personne" : "🚫 Bloquer cette personne", () => bloquer(s)) : null, S.v374 && u ? e("🗑 Supprimer pour moi", () => supprimerPourMoi(s)) : null)) : h("span", { id: "msgMenuD", hidden: true });
     if (v) v.replaceWith(n); return n;
   }
   /* @mentions : proposer les noms dans les groupes et les salons */
@@ -693,7 +765,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   const titreDe = s => s.kind === "prive" ? nomDe(autrePrive(s)) : s.nom;
   /* v1114 : une discussion n’est « lue » que si elle est vraiment sous les yeux (écran allumé, GSTF au premier plan, onglet Serasera affiché) */
   const sousLesYeux = () => { const F = document.getElementById("msgFlux"); return !!S.cur && !document.hidden && !!F && F.getClientRects().length > 0; };
-  const nonLus = s => (S.cur && S.cur.id === s.id && sousLesYeux()) ? 0 : (S.nl[s.id] || 0);
+  const nonLus = s => (S.cur && S.cur.id === s.id && sousLesYeux()) || cachee(s) ? 0 : (S.nl[s.id] || ((S.rang[s.id] || {}).non_lu ? 1 : 0));   /* v1157 : marquée non lue à la main : 1 */
   const APPEL_MANQUE = /^(📞|🎥) Appel (vidéo|vocal) · sans réponse$/;
   const enAbsence = s => { const m = S.dernier[s.id]; return !!(m && m.user_id !== S.moi && !m.supprime && nonLus(s) && APPEL_MANQUE.test(m.texte || "")); };   /* v1112 */
   function apercu(s) {
@@ -841,10 +913,10 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   }
   function ligne(s) {
     const n = nonLus(s), m = S.dernier[s.id], br = !(S.cur && S.cur.id === s.id) && (S.brouillons[s.id] || "").trim();
-    return h("button", { type: "button", class: "msg-it" + (S.cur && S.cur.id === s.id ? " on" : "") + (n ? " neuf" : "") + (s.cle === "annonces" ? " ann" : ""), onclick: () => ouvrirSalon(s) }, rondDe(s),
+    return appuiLong(h("button", { type: "button", class: "msg-it" + (S.cur && S.cur.id === s.id ? " on" : "") + (n ? " neuf" : "") + (s.cle === "annonces" ? " ann" : ""), onclick: () => ouvrirSalon(s) }, rondDe(s),
       h("div", { class: "msg-mi" }, h("b", {}, titreDe(s)), h("small", enAbsence(s) ? { class: "msg-abs" } : {}, br ? "✏️ Brouillon : " + br : apercu(s))),
       h("div", { class: "msg-dr" + (n ? " neuf" : "") }, m && m.cree_le ? h("time", {}, heureListe(m.cree_le)) : null,
-        h("span", {}, S.sourdine.has(s.id) ? "🔕" : s.cle === "annonces" || (S.rang[s.id] || {}).epingle ? "📌" : "", n ? h("span", { class: "msg-n" }, n > 99 ? "99+" : n) : null)));
+        h("span", {}, S.sourdine.has(s.id) ? "🔕" : s.cle === "annonces" || (S.rang[s.id] || {}).epingle ? "📌" : "", n ? h("span", { class: "msg-n" }, n > 99 ? "99+" : n) : null))), () => menuDiscussion(s));
   }
   /* v1101 : partage reçu d’une autre application (Facebook, WhatsApp, Chrome…) : on choisit la discussion, le texte y est déjà écrit */
   function partage() { try { const p = JSON.parse(localStorage.getItem("gstf-partage") || "null"); if (p && p.t && Date.now() - p.le < 18e5) return p.t; localStorage.removeItem("gstf-partage"); } catch { } return ""; }
@@ -877,7 +949,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     else {
       const l = [];
       (r.data || []).sort((a, b) => new Date(b.cree_le) - new Date(a.cree_le)).forEach(m => {
-        const x = APPEL.exec(m.texte || ""), s = x && S.salons.find(y => y.id === m.salon_id && y.kind === "prive"); if (!s) return;
+        const x = APPEL.exec(m.texte || ""), s = x && S.salons.find(y => y.id === m.salon_id && y.kind === "prive"); if (!s || !visible(s, m)) return;
         const moi = m.user_id === S.moi, manque = !moi && x[2] === "sans réponse", jour = new Date(m.cree_le).toDateString(), a = l[l.length - 1];
         if (a && a.s === s && a.moi === moi && a.manque === manque && a.jour === jour) a.n++;
         else l.push({ s, moi, manque, jour, n: 1, video: /vidéo/.test(x[1]), detail: x[2], t: m.cree_le });
@@ -919,7 +991,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   }
   const LARGE = matchMedia("(min-width:761px)"); try { LARGE.addEventListener("change", () => { if (S.moi && document.querySelector("#msgList .msg-haut")) dessinerListe(); }); } catch { }
   function dessinerListe() {
-    const L = document.getElementById("msgList"); if (!L) return; teinter();
+    const L = document.getElementById("msgList"); if (!L) return; teinter(); sourdinesFinies();
     const y0 = L.scrollTop, cherche = champCherche(dessinerListe);
     const btn = (t, titre, f, id) => h("button", { type: "button", class: "msg-ic", title: titre, "aria-label": titre, onclick: f, id }, t);
     const prevenir = S.horsLigne ? null : bandeauNotif();   /* v1129 : notifications en place : le réglage est dans ⋮ ; le bandeau ne reste que s’il y a quelque chose à activer */
@@ -933,7 +1005,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
       return;
     }
     const v = sansAccent(S.filtre.trim()), date = s => { const m = S.dernier[s.id]; return +new Date((m && m.cree_le) || s.cree_le || 0); };
-    const vues = S.salons.filter(s => (!v || sansAccent(titreDe(s)).includes(v)) && (v || (S.tri === "archive") === !!(S.rang[s.id] || {}).archive) && (v || !S.tri || S.tri === "archive" || (S.tri === "nl" ? nonLus(s) > 0 : s.kind === S.tri)))
+    const vues = S.salons.filter(s => !cachee(s) && (!v || sansAccent(titreDe(s)).includes(v)) && (v || (S.tri === "archive") === !!(S.rang[s.id] || {}).archive) && (v || !S.tri || S.tri === "archive" || (S.tri === "nl" ? nonLus(s) > 0 : s.kind === S.tri)))
       .sort((a, b) => (b.cle === "annonces") - (a.cle === "annonces") || !!(S.rang[b.id] || {}).epingle - !!(S.rang[a.id] || {}).epingle || date(b) - date(a));
     const gens = v ? personnes() : [];
     remplir(L, haut(btn(ico("loupe"), "Rechercher", () => { S.loupe = !S.loupe; if (!S.loupe) S.filtre = ""; dessinerListe(); const c = document.querySelector("#msgList .msg-cherche"); if (S.loupe && c) { L.scrollTop = 0; c.focus(); } }, "msgLoupe"), menuListe()), chercher,
@@ -993,7 +1065,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
 
   /* ───── Discussion ───── */
   const PAGE = 100;
-  const derniers = s => sb.from("msg_messages").select("*").eq("salon_id", s.id).order("cree_le", { ascending: false }).limit(PAGE);
+  const derniers = s => depuis(sb.from("msg_messages").select("*").eq("salon_id", s.id), s).order("cree_le", { ascending: false }).limit(PAGE);
   /* v1114 : « recents » (du plus récent au plus ancien) rejoint les messages déjà affichés, sans perdre les anciens ni ceux arrivés entre-temps.
      Un message déjà connu garde son objet (ses boutons restent justes). S’il manque des messages entre les deux, on repart des récents. */
   function fusionner(recents) {
@@ -1011,7 +1083,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     const s = S.cur, F = document.getElementById("msgFlux"); if (!s || !F || !S.anciens || S.chercheAnciens || !S.msgs.length) return false;
     S.chercheAnciens = 1; dessinerFlux(false);
     const nb = n || 50;
-    let q; try { q = await sb.from("msg_messages").select("*").eq("salon_id", s.id).lt("cree_le", S.msgs[0].cree_le).order("cree_le", { ascending: false }).limit(nb); } catch (e) { q = { error: e }; }
+    let q; try { q = await depuis(sb.from("msg_messages").select("*").eq("salon_id", s.id), s).lt("cree_le", S.msgs[0].cree_le).order("cree_le", { ascending: false }).limit(nb); } catch (e) { q = { error: e }; }
     S.chercheAnciens = 0;
     if (S.cur !== s) return false;
     if (q.error) { dessinerFlux(false); bad("Anciens messages non chargés", coupure(q.error) ? "Pas de réseau : réessayez plus tard." : q.error); return false; }
@@ -1038,6 +1110,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     garderBrouillon(); finIci(); S.edit = null; S.nouveau = false;
     S.cur = s; S.rep = null; S.msgs = []; S.repere = null; S.anciens = false;
     const neufs = S.nl[s.id] || 0; S.chercheAnciens = 0;
+    if ((S.rang[s.id] || {}).non_lu) { S.rang[s.id].non_lu = false; noterRang(s, { non_lu: false }).catch(() => { }); }
     ouvrirVue();
     const C = document.getElementById("msgChat");
     const peutEcrire = !s.ecriture_admin || S.admin;
@@ -1049,7 +1122,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
         s.kind === "prive" ? h("button", { type: "button", class: "btn btn-sm", id: "msgAppelVideo", title: "Appel vidéo", "aria-label": "Appel vidéo", onclick: () => appeler(s, true) }, ico("video")) : null,
         s.kind === "groupe" ? h("button", { type: "button", class: "btn btn-sm", id: "msgGerer", style: "margin-left:auto", title: "Gérer le groupe", "aria-label": "Gérer le groupe", onclick: () => gererGroupe(s) }, "⚙") : null,
         s.kind === "groupe" && s.cree_par === S.moi ? h("button", { type: "button", class: "btn btn-sm", id: "msgAjout", title: "Ajouter des membres", "aria-label": "Ajouter des membres", onclick: () => formAjout(s) }, "👤+") : null,
-        sonne(s) ? h("button", { type: "button", class: "btn btn-sm", id: "msgCloche", style: s.kind === "prive" || s.kind === "groupe" ? "" : "margin-left:auto", onclick: () => basculerSourdine(s),
+        sonne(s) ? h("button", { type: "button", class: "btn btn-sm", id: "msgCloche", style: s.kind === "prive" || s.kind === "groupe" ? "" : "margin-left:auto", onclick: () => S.v374 && !S.sourdine.has(s.id) ? choixSourdine(s) : basculerSourdine(s),
           title: S.sourdine.has(s.id) ? "Discussion en sourdine : pas de notification" : "Notifications de cette discussion : activées", "aria-label": "Sourdine" }, S.sourdine.has(s.id) ? "🔕" : "🔔") : null, menuTete(s)),
       h("div", { class: "msg-hl", id: "msgHl", hidden: navigator.onLine !== false }, "Pas de réseau : vos messages et vos fichiers partiront dès le retour de la connexion."),
       h("div", { class: "msg-pin", id: "msgPin", hidden: true }),
@@ -1061,7 +1134,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     { const ta = document.getElementById("msgTxt"); if (ta && S.brouillons[s.id]) ta.value = S.brouillons[s.id]; }
     { const t = peutEcrire && partage(), ta = document.getElementById("msgTxt");   // v1101 : texte partagé, prêt à envoyer (on peut le modifier)
       if (t && ta) { ta.value = t; try { localStorage.removeItem("gstf-partage"); } catch { } ta.dispatchEvent(new Event("input")); setTimeout(() => ta.focus(), 50); } }
-    { const g = ((lireCache() || {}).msgs || {})[s.id]; if (g && g.length) { S.msgs = g.slice(); S.reac = {}; S.votes = {}; S.vu = null; dessinerFlux(true); } }   /* v1104 : messages déjà connus, tout de suite */
+    { const g = (((lireCache() || {}).msgs || {})[s.id] || []).filter(m => visible(s, m)); if (g && g.length) { S.msgs = g.slice(); S.reac = {}; S.votes = {}; S.vu = null; dessinerFlux(true); } }   /* v1104 : messages déjà connus, tout de suite */
     const { data, error } = await derniers(s);
     if (S.cur !== s) return;   /* une autre discussion a été ouverte entre-temps */
     if (error && !coupure(error)) return bad("Messages non chargés", error);
@@ -1388,7 +1461,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     let t = 0;
     q.oninput = () => { clearTimeout(t); t = setTimeout(async () => {
       const v = q.value.trim(); if (v.length < 2) return res.replaceChildren();
-      const { data, error } = await sb.rpc("msg_chercher", { p_q: v });
+      const { data: tout, error } = await sb.rpc("msg_chercher", { p_q: v }), data = (tout || []).filter(x => visible({ id: x.salon_id }, x));
       if (error) return res.replaceChildren(h("p", { class: "msg-vide" }, "Recherche impossible : " + err(error)));
       if (!data || !data.length) return res.replaceChildren(h("p", { class: "msg-vide" }, "Aucun message trouvé."));
       res.replaceChildren(...data.map(x => { const s = S.salons.find(y => y.id === x.salon_id);
@@ -1467,14 +1540,14 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     try { if (m && m.id && sb.functions) sb.functions.invoke("inviter", { body: { action: "msg_push", id: m.id } }).catch(() => { }); } catch { }
   }
   const sonne = s => !!s && (s.kind !== "salon" || s.cle === "annonces");
-  async function basculerSourdine(s) {
+  async function basculerSourdine(s, fin) {
     const muet = S.sourdine.has(s.id);
     const r = muet ? await sb.from("msg_sourdine").delete().eq("salon_id", s.id).eq("user_id", S.moi)
-      : await sb.from("msg_sourdine").insert({ user_id: S.moi, salon_id: s.id });
+      : S.v374 ? await sb.from("msg_sourdine").upsert({ user_id: S.moi, salon_id: s.id, jusqu_a: fin || null }) : await sb.from("msg_sourdine").insert({ user_id: S.moi, salon_id: s.id });
     if (r.error) return bad("Réglage non enregistré", r.error);
-    muet ? S.sourdine.delete(s.id) : S.sourdine.add(s.id);
+    muet ? S.sourdine.delete(s.id) : S.sourdine.add(s.id); delete S.finSourd[s.id]; if (!muet && fin) S.finSourd[s.id] = fin;
     const b = document.getElementById("msgCloche"); if (b) { b.textContent = muet ? "🔔" : "🔕"; b.title = muet ? "Notifications de cette discussion : activées" : "Discussion en sourdine : pas de notification"; }
-    try { toast(muet ? "🔔 Notifications rétablies" : "🔕 Discussion en sourdine", muet ? "Vous serez prévenu des nouveaux messages de cette discussion." : "Plus de notification pour cette discussion ; le compteur de non lus reste."); } catch { }
+    try { toast(muet ? "🔔 Notifications rétablies" : "🔕 Discussion en sourdine", muet ? "Vous serez prévenu des nouveaux messages de cette discussion." : (fin ? "Jusqu’au " + fr(fin) + ". " : "") + "Plus de notification pour cette discussion ; le compteur de non lus reste."); } catch { }
   }
   /* File d’attente sans réseau (textes seulement), gardée sur l’appareil jusqu’à l’envoi. */
   function attente() { try { const l = JSON.parse(localStorage.getItem(ATTENTE) || "[]"); return Array.isArray(l) ? l.filter(x => x && x.u === S.moi) : []; } catch { return []; } }
@@ -2970,7 +3043,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     const bb = document.querySelector('#barreBas [data-bb="messagerie"]'), barre = !!bb && bb.getClientRects().length > 0;   /* v1121 */
     b.hidden = barre || dansMsg || !!document.getElementById("msgAppel");
     document.body.classList.toggle("avec-bulle", !b.hidden);   // v1102 : place en bas de page pour que la bulle ne cache rien
-    const n = S.salons.reduce((t, s) => t + (S.sourdine.has(s.id) ? 0 : (S.nl[s.id] || 0)), 0), c = b.querySelector(".n");
+    const n = S.salons.reduce((t, s) => t + (S.sourdine.has(s.id) || cachee(s) ? 0 : (S.nl[s.id] || ((S.rang[s.id] || {}).non_lu ? 1 : 0))), 0), c = b.querySelector(".n");
     c.hidden = !n; c.textContent = n > 99 ? "99+" : String(n); pastille(n);
     if (bb) {
       let k = bb.querySelector(".bb-n"); if (!k) { k = h("span", { class: "bb-n", hidden: true, "aria-hidden": "true" }); bb.append(k); }

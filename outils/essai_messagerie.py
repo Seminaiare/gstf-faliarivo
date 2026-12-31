@@ -306,9 +306,9 @@ with sync_playwright() as p:
     pg.click(".msg-it:has-text('Annonces')"); pg.wait_for_timeout(300)
     verifier(pg.locator("#msgTxt").count() == 0 and "réservé à l’administration" in pg.inner_text("#msgChat"), "Annonces : un étudiant peut écrire")
     verifier(pg.inner_text("#msgCloche") == "🔔", "v1065 : cloche absente du salon Annonces")
-    pg.click("#msgCloche"); pg.wait_for_timeout(200)
+    pg.click("#msgCloche"); pg.wait_for_timeout(500); pg.click(".msg-feuille .msg-choix:has-text('Toujours')"); pg.wait_for_timeout(200)   # v1157 : la durée se choisit
     so = pg.evaluate("window.__sourdine||[]")
-    verifier(pg.inner_text("#msgCloche") == "🔕" and any(x[0] == "insert" and x[1].get("salon_id") == "s-ann" for x in so), f"v1065 : sourdine non enregistrée ({so})")
+    verifier(pg.inner_text("#msgCloche") == "🔕" and any(x[0] == "upsert" and x[1].get("jusqu_a", 0) is None and x[1].get("salon_id") == "s-ann" for x in so), f"v1065 : sourdine non enregistrée ({so})")
     pg.click("#msgCloche"); pg.wait_for_timeout(200)
     so = pg.evaluate("window.__sourdine||[]")
     verifier(pg.inner_text("#msgCloche") == "🔔" and any(x[0] == "delete" and x[2].get("salon_id") == "s-ann" for x in so), f"v1065 : sourdine non retirée ({so})")
