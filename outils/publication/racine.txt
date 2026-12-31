@@ -36,6 +36,7 @@ inscription-seminaire.html
 bibliotheque-seminaire.html
 soutenir-seminaire.html
 preparer-son-memoire.html
+confidentialite.html
 
 # --- Pages des articles et des homélies (fabriquées chaque heure par le robot)
 articles/
