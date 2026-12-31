@@ -1985,6 +1985,12 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     netAppliquer(avant);
   }
   const mo = o => (o / 1048576).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " Mo";
+  const voixDebit = () => (wifi() ? 32000 : 24000), ecoVoulue = () => { try { return localStorage.getItem(ECO_CLE) === "1"; } catch { return false; } }, wifi = () => { const c = navigator.connection || {}; return c.type ? /wifi|ethernet/.test(c.type) : false; };
+  /* v1152 : la voix s’allège après deux mesures avec des pertes (8 s), et redevient claire après six bonnes mesures (24 s) */
+  function voixSelonReseau(perte) {   // A.voixMal, A.voixBonne : remis à zéro à chaque appel
+    if (perte > .08) { A.voixBonne = 0; if (++A.voixMal >= 2 && !A.voixBasse) { A.voixBasse = true; prioriteVoix(); } }
+    else { A.voixMal = 0; if (A.voixBasse && perte < .03 && ++A.voixBonne >= 6) { A.voixBasse = false; A.voixBonne = 0; prioriteVoix(); } }
+  }
   function sdpEco(d) {
     try {
       const m = /a=rtpmap:(\d+) opus\/48000/i.exec(d.sdp); if (!m) return d;
@@ -1992,19 +1998,24 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
          (12 en 2G), rien pendant les silences, pertes corrigées, et paquets de 60 ms au lieu de 20 : trois fois moins
          d’en-têtes, qui pèsent autant que la voix elle-même à ce débit. Un peu plus de délai (40 ms), inaudible. */
       const g2 = (() => { try { return /2g/.test((navigator.connection && navigator.connection.effectiveType) || ""); } catch { return false; } })();
-      const pt = m[1], re = new RegExp("a=fmtp:" + pt + " ([^\\r\\n]*)"), aj = ["maxaveragebitrate=" + (g2 ? 12000 : 16000), "maxplaybackrate=16000", "sprop-maxcapturerate=16000", "usedtx=1", "useinbandfec=1", "stereo=0", "minptime=20"];
+      /* v1152 : demande du Père Préfet : meilleure voix, mais données épargnées. Données mobiles : 24 kbit/s et 24 kHz (avant 16 et 16),
+         Wi-Fi : 32 kbit/s et 48 kHz ; paquets de 40 ms.
+         NE PAS remettre 60 ms au-dessus de 20 kbit/s : à chaque pause, Chromium envoie alors des rafales (0,8 Mo/min mesurés au lieu de 0,4). Chaque téléphone annonce ce qu’IL veut recevoir et limite
+         ce qu’IL envoie (prioriteVoix) : celui qui est en données mobiles est protégé même si l’autre est en Wi-Fi. */
+      const claire = !g2 && !ecoVoulue(), large = claire && wifi(), lot = claire ? 40 : 60, hz = large ? 48000 : claire ? 24000 : 16000;
+      const pt = m[1], re = new RegExp("a=fmtp:" + pt + " ([^\\r\\n]*)"), aj = ["maxaveragebitrate=" + (g2 ? 12000 : claire ? voixDebit() : 16000), "maxplaybackrate=" + hz, "sprop-maxcapturerate=" + hz, "usedtx=1", "useinbandfec=1", "stereo=0", "minptime=20"];
       let sdp = re.test(d.sdp) ? d.sdp.replace(re, (x, q) => "a=fmtp:" + pt + " " + q.split(";").map(k => k.trim()).filter(k => k && !/^(maxaveragebitrate|maxplaybackrate|sprop-maxcapturerate|usedtx|useinbandfec|stereo|minptime)=/.test(k)).concat(aj).join(";"))
         : d.sdp.replace(m[0], m[0] + "\r\na=fmtp:" + pt + " " + aj.join(";"));
-      sdp = sdp.replace(/(m=audio[^\r\n]*\r\n)((?:(?!m=)[^\r\n]*\r\n)*)/, (x, ligne, reste) => ligne + reste.replace(/a=(ptime|maxptime):[^\r\n]*\r\n/g, "") + "a=ptime:60\r\na=maxptime:120\r\n");
+      sdp = sdp.replace(/(m=audio[^\r\n]*\r\n)((?:(?!m=)[^\r\n]*\r\n)*)/, (x, ligne, reste) => ligne + reste.replace(/a=(ptime|maxptime):[^\r\n]*\r\n/g, "") + "a=ptime:" + lot + "\r\na=maxptime:120\r\n");
       return { type: d.type, sdp };
     } catch { return d; }
   }
   async function prioriteVoix() {
-    try { const snd = A.pc && A.pc.getSenders().find(y => y.track && y.track.kind === "audio"); if (!snd) return; const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].priority = "high"; p.encodings[0].networkPriority = "high"; p.encodings[0].maxBitrate = 16000;   /* v1091 */ await snd.setParameters(p); } catch { }
+    try { const snd = A.pc && A.pc.getSenders().find(y => y.track && y.track.kind === "audio"); if (!snd) return; const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].priority = "high"; p.encodings[0].networkPriority = "high"; p.encodings[0].maxBitrate = A.voixBasse || ecoVoulue() ? 16000 : voixDebit();   /* v1091, v1152 */ await snd.setParameters(p); } catch { }
   }
   const appliquer = () => regler(A.niveau || 0, true);
   function ecoBasculer() { try { localStorage.getItem(ECO_CLE) === "1" ? localStorage.removeItem(ECO_CLE) : localStorage.setItem(ECO_CLE, "1"); if (localStorage.getItem(ECO_CLE) === "1" && A.moiNet) netChoisir(false); } catch { } A.moiEco = moiEco(); signal("eco", { on: A.moiEco }); A.mauvais = 0; if (A.niveau === 3) regler(2); else appliquer(); return A.moiEco; }
-  try { navigator.connection && navigator.connection.addEventListener("change", () => { if (!A.id || !A.debut) return; const e = moiEco(); if (e !== A.moiEco) { A.moiEco = e; signal("eco", { on: e }); appliquer(); } }); } catch { }
+  try { navigator.connection && navigator.connection.addEventListener("change", () => { if (!A.id || !A.debut) return; const e = moiEco(); if (e !== A.moiEco) { A.moiEco = e; signal("eco", { on: e }); appliquer(); } prioriteVoix(); }); } catch { }
   document.addEventListener("visibilitychange", () => { if (A.id && A.debut && A.video) { signal("voir", { on: !document.hidden && !A.budgetAtteint }); direPause(); } });
   const AVERT_VIDEO = "🎥 Vous êtes sur les données mobiles.\n\nUn appel vidéo consomme beaucoup plus de données que la voix seule, même en petite image.\n\nOK : appel vidéo · Annuler : voix seule";
   /* v1151 : une demande déjà partie est attendue, pas refaite (avant : deux demandes l’une après l’autre au décroché) */
@@ -2336,6 +2347,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     if (oct) { A.octets = oct; A.env = env; A.rec = rec; const z = document.getElementById("msgAppelMo"); if (z) z.textContent = "📶 " + mo(oct) + (A.video && ecoAppel() && !A.budgetAtteint ? " · vidéo " + mo(vid) + " sur " + Math.round((A.budget || BUDGET_MO * 1048576) / 1048576) + " Mo" : ""); }
     A.vid = vid;
     if (A.parRelais && !relaisAvant && A.video) { A.plus = false; regler(A.niveau || 0, true); }   /* v1110 : relais : image moins gourmande */
+    voixSelonReseau(perteVoix);
     if (!A.video) return;
     /* l’image de l’autre avance-t-elle ? (vrai aussi avec un téléphone resté sur une ancienne version) */
     if (images >= 0) { if (images > (A.images || 0)) { A.sansImage = 0; if (A.autrePause && A.autrePause !== "camera" && Date.now() - (A.autrePauseT || 0) > 5000) A.autrePause = null; } else if (A.images) A.sansImage = (A.sansImage || 0) + 1; A.images = images; }
@@ -2361,7 +2373,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     }
     if (n > 0 && perte < .04 && (!debit || debit > haut)) { A.bons = (A.bons || 0) + 1; if (A.bons >= (nette && n === 1 ? 3 + 4 * Math.min(A.netRates || 0, 3) : 3)) { A.bons = 0; regler(n - 1); } } else A.bons = 0;
   }
-  window.__APPEL_RESEAU = { regler, mesurer, relancer, eco: v => { if (!!v !== moiEco()) ecoBasculer(); return A.moiEco; }, sdpEco };
+  window.__APPEL_RESEAU = { voixSelonReseau, regler, mesurer, relancer, eco: v => { if (!!v !== moiEco()) ecoBasculer(); return A.moiEco; }, sdpEco };
   const duree = () => { const s = Math.round((Date.now() - (A.debut || Date.now())) / 1000); return Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s"; };
   /* Application Android 2.1 : l’appelé a décroché dans l’application ; la suite passe par son canal secret (« pont »), pas par celui de la discussion */
   function signal(ev, p) { try { const c = A.pont || A.canal; c && c.send({ type: "broadcast", event: ev, payload: Object.assign({ id: A.id, de: S.moi }, p || {}) }); } catch { } }
@@ -2441,7 +2453,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     if (video && moiEco() && !confirm(AVERT_VIDEO)) video = false;   /* v1080 */
     const autre = autreDe(s); if (!autre) return bad("Appel impossible", "Personne à appeler dans cette discussion.");
     if (!window.RTCPeerConnection || !navigator.mediaDevices) return bad("Appel impossible", "Ce navigateur ne permet pas les appels. Utilisez Chrome ou l’application GSTF.");
-    Object.assign(A, { id: nouvelleCle(), salon: s, video: !!video, role: "appelant", debut: 0, file: [], loin: null, rang: 0 });
+    Object.assign(A, { id: nouvelleCle(), salon: s, video: !!video, role: "appelant", debut: 0, file: [], loin: null, rang: 0, voixBasse: false, voixMal: 0, voixBonne: 0 });
     ecran("Appel en cours…", video ? "Appel vidéo" : "Appel vocal", [h("button", { type: "button", class: "rouge", title: "Annuler", "aria-label": "Annuler", onclick: () => raccrocher(true, "annule") }, "✆")], A.video);
     tonalite(true);   /* v1083 */
     /* v1089 : appel vocal : le micro ne s’ouvre qu’au décroché (Android passerait sinon le son dans l’écouteur pendant la sonnerie) */
@@ -2587,7 +2599,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     serveursIce().catch(() => { });   /* v1151 : décroché par la notification, le relais n’était demandé qu’à l’arrivée de l’offre : 2 s perdues en 3G */
     if (video && moiEco() && !confirm(AVERT_VIDEO)) video = false;   /* v1080 */
     finSonnerie(); fermerNotifAppel(p.salon); appelFin(p.salon, p.id);
-    Object.assign(A, { id: p.id, salon: S.salons.find(x => x.id === p.salon) || { id: p.salon, kind: "prive" }, video: !!video, role: "appele", debut: 0, file: [], loin: null });
+    Object.assign(A, { id: p.id, salon: S.salons.find(x => x.id === p.salon) || { id: p.salon, kind: "prive" }, video: !!video, role: "appele", debut: 0, file: [], loin: null, voixBasse: false, voixMal: 0, voixBonne: 0 });
     A.entrant = null;
     ecran("Connexion…", "", [], A.video);
     /* v1094 : caméra/micro et canal d’appel en même temps (avant : l’un après l’autre) */
@@ -2627,7 +2639,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
     const c1 = A.canal, c2 = A.canalSonne, c3 = A.pont; clearTimeout(A.absT); lacher(A.canalIci); A.canalIci = null;
     setTimeout(() => { try { c1 && sb.removeChannel(c1); } catch { } try { c2 && sb.removeChannel(c2); } catch { } try { c3 && sb.removeChannel(c3); } catch { } }, 800);
     clearInterval(A.veille); clearTimeout(A.netAttente); Object.assign(A, { moiNet: false, autreNet: false, netAttente: 0, netT: 0, netRates: 0, plus: false, plusRates: 0, modeEco: null });
-    Object.assign(A, { pc: null, pont: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, occupe: false, refuse: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false, parRelais: false, env: 0, rec: 0, perdu: 0, vid: 0, budget: 0, demandeT: 0, ditPause: null, autrePause: null, autrePauseT: 0, images: 0, sansImage: 0, mauvais: 0, pauseT: 0, attente: 0, essaiT: 0 }); clearTimeout(A.tRelance); clearTimeout(A.tAbandon);
+    Object.assign(A, { pc: null, pont: null, canal: null, canalSonne: null, flux: null, loin: null, id: null, role: null, debut: 0, accepte: false, occupe: false, refuse: false, file: [], qualite: 0, niveau: 0, bons: 0, octets: 0, moiEco: false, autreEco: false, cache: false, budgetAtteint: false, parRelais: false, voixBasse: false, voixMal: 0, voixBonne: 0, env: 0, rec: 0, perdu: 0, vid: 0, budget: 0, demandeT: 0, ditPause: null, autrePause: null, autrePauseT: 0, images: 0, sansImage: 0, mauvais: 0, pauseT: 0, attente: 0, essaiT: 0 }); clearTimeout(A.tRelance); clearTimeout(A.tAbandon);
     { const E = document.getElementById("msgAppel"); if (E) setTimeout(() => { if (document.getElementById("msgAppel") === E) fermerEcran(); },  motif === "fini" || motif === "echec" ? 1200 : 0); }
     /* L’appelant laisse une trace dans la discussion (comme WhatsApp) */
     if (appelant && salon && motif !== "erreur") {
