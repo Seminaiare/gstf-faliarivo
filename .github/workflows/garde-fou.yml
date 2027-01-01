@@ -390,6 +390,7 @@ jobs:
           python3 outils/essai_lectures.py .
           python3 outils/essai_messagerie_ranger.py .
           python3 outils/essai_anciens.py .
+          python3 outils/essai_fetes_auto.py .
           python3 outils/page_confidentialite.py --verifier
 
       - name: Appel vocal décroché dans l'application Android 2.1 (canal secret, vrai WebRTC, application imitée)

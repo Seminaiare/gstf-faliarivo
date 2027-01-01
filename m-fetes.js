@@ -9,6 +9,7 @@
    - Citations bibliques en français : Bible de Jérusalem (règle du 4 décembre 2026). */
 (() => {
   const DEFAUT = {
+    fetes_auto: "oui",
     noel_afficher: "oui",
     noel_annee: "Noël 2026",
     noel_entete_1: "Grand Séminaire de Théologie",
@@ -92,6 +93,9 @@
 
   /* [clé, libellé, genre] : genre = text, long (toute la largeur), area, color, date, ou select:valeur=Libellé,… */
   const CHAMPS = [
+    ["Mise à jour de la page", [
+      ["fetes_auto", "Mise à jour automatique selon le calendrier", "select:oui=Oui (Noël en son temps\u00a0; fête patronale suivante),non=Non (tout à la main)"]
+    ]],
     ["Noël · la carte", [
       ["noel_afficher", "Montrer Noël dans l’onglet Fêtes", "select:oui=Oui,non=Non"],
       ["noel_modele", "Modèle de la carte", "select:therese=Sainte Thérèse (médaillon, pluie de roses),sakafo=Marial, comme le Sakafom-pitiavana (photo du Séminaire, lys),roses=Roses et houx,nuit=Nuit de Bethléem (ciel étoilé),vitrail=Vitrail (verres de couleur),icone=Icône dorée (fond d’or),malagasy=Malagasy (lamba et terre rouge),enluminure=Enluminure (manuscrit, vigne et or),mosaique=Mosaïque (tesselles d’or et de bleu),brocart=Brocart (velours rouge et or),banque_v=Carte bancaire debout (105 × 148),banque_h=Carte bancaire couchée (148 × 105, pliée en haut)"],
@@ -189,6 +193,54 @@
   const plein = (x) => String(x == null ? "" : x).trim() !== "";
   const majuscule = (t) => String(t || "").replace(/^./, (c) => c.toUpperCase());
   const dateFr = (d) => { try { return d ? majuscule(skDateFr(d)) : ""; } catch (e) { return ""; } };
+
+  /* ---------- mise à jour automatique (décision du Père Préfet, 1er janvier 2027) ----------
+     Calculée à l’affichage, sans rien écrire dans la base :
+     - Noël paraît du 1er dimanche de l’Avent au Baptême du Seigneur, avec les années justes ;
+     - la fête patronale est le dernier dimanche d’octobre ; le lendemain, l’édition suivante est annoncée, « programme à venir ».
+     Une date enregistrée et pas encore passée est toujours respectée. « fetes_auto » = non : tout reste à la main. */
+  const isoJ = (a, m, j) => new Date(Date.UTC(a, m, j)).toISOString().slice(0, 10), semJ = (a, m, j) => new Date(Date.UTC(a, m, j)).getUTCDay();
+  const avent1 = (a) => isoJ(a, 11, 25 - (semJ(a, 11, 25) || 7) - 21);
+  const bapteme = (a) => { const e = 2 + (7 - semJ(a, 0, 2)) % 7; return isoJ(a, 0, e + (e >= 7 ? 1 : 7)); }; /* même règle que liturgieDuJour */
+  const patronale = (a) => isoJ(a, 9, 31 - semJ(a, 9, 31));
+  const jourFetes = () => (typeof jourMg == "function" ? jourMg() : TODAY);
+  const decaler = (t, n) => String(t == null ? "" : t).replace(/\b20\d\d\b/g, (x) => String(Number(x) + n));
+  const noelAnnees = (R, annee) => {
+    const m = String(R.noel_annee || "").match(/\b20\d\d\b/) || String(R.noel_pied || "").match(/\b20\d\d\b/), n = m ? annee - Number(m[0]) : 0;
+    if (!n) return R;
+    const S = { ...R };
+    CHAMPS.forEach(([, l]) => l.forEach(([k, , g]) => { if (/^noel_/.test(k) && k !== "noel_legende" && ["text", "long", "area"].includes(g)) S[k] = decaler(R[k], n); }));
+    return S;
+  };
+  /* l’édition suivante de la fête patronale, ou null si la date enregistrée n’est pas passée */
+  function patronaleSuivante(R, jour) {
+    const d = String(R.fp_date || "");
+    if (!/^\d{4}-\d\d-\d\d$/.test(d) || jour <= d) return null;
+    let a = Number(d.slice(0, 4)) + 1;
+    while (patronale(a) < jour) a++;
+    return { annee: a, date: patronale(a), titre: decaler(R.fp_titre, a - Number(d.slice(0, 4))) };
+  }
+  /* ce que la page publique montre ce jour-là */
+  function fetesDuJour(R0, jour = jourFetes()) {
+    if (R0.fetes_auto === "non") return R0;
+    const a = Number(jour.slice(0, 4)), noel = jour <= bapteme(a) ? a - 1 : jour >= avent1(a) ? a : 0;
+    const R = noel ? { ...noelAnnees(R0, noel) } : { ...R0, noel_afficher: "non" }, s = patronaleSuivante(R0, jour);
+    if (s) Object.assign(R, { fp_titre: s.titre, fp_date: s.date, fp_heure: "", fp_lieu: "", fp_programme: "", fp_participation: "", fp_reservations: "", fp_note: "Programme à venir.", fp_carte: "non", fp_attente: true });
+    return R;
+  }
+  /* le formulaire de l’administration : les années du Noël en cours, ou du prochain */
+  function fetesPreparer(R, jour = jourFetes()) {
+    if (R.fetes_auto === "non") return R;
+    const a = Number(jour.slice(0, 4));
+    return noelAnnees(R, jour <= bapteme(a) ? a - 1 : a);
+  }
+  function fetesEtat(R0, jour = jourFetes()) {
+    if (R0.fetes_auto === "non") return "Mise à jour automatique arrêtée : la page montre exactement ce qui est enregistré.";
+    const R = fetesDuJour(R0, jour), a = Number(jour.slice(0, 4)), l = [];
+    l.push(R0.noel_afficher === "non" ? "Noël caché par votre réglage" : R.noel_afficher === "non" ? `Noël caché jusqu’au ${dateFr(avent1(a)).toLowerCase()}` : `Noël affiché jusqu’au ${dateFr(bapteme(jour <= bapteme(a) ? a : a + 1)).toLowerCase()}`);
+    l.push(R0.fp_afficher === "non" ? "fête patronale cachée par votre réglage" : `fête patronale du ${dateFr(R.fp_date).toLowerCase()}${R.fp_attente ? ", programme à venir" : ""}`);
+    return `Aujourd’hui, la page montre : ${l.join(" ; ")}.`;
+  }
 
   async function lire() {
     try {
@@ -1079,7 +1131,7 @@ ${logo(146, 14, 16)}
     const app = $("#fetesApp");
     if (!app) return;
     if (!charge) { app.innerHTML = '<p class="text-muted">Chargement…</p>'; await lire(); }
-    const R = F, morceaux = [];
+    const R = fetesDuJour(F), morceaux = [];
     if (R.noel_afficher !== "non") {
       morceaux.push(`<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start max-w-4xl">
   <div>${vitrine(R, "Carte de vœux : " + [R.noel_titre, R.noel_sous_titre].filter(plein).join(" "))}
@@ -1105,7 +1157,7 @@ ${logo(146, 14, 16)}
   ${plein(R.fp_note) ? `<p class="text-sm text-muted mt-2">${esc(R.fp_note)}</p>` : ""}
   ${R.fp_carte === "oui" ? `<div class="mt-4" data-fn-quoi="fete">${vitrine(mapFete(R), "Invitation : " + [R.fp_titre_carte, R.fp_saint].filter(plein).join(", "))}
   <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-print-f>🖨 Imprimer (A4, 2 cartes)</button> <button type="button" class="btn btn-ghost btn-sm mt-3" data-fn-env-print-f>✉ Imprimer l’enveloppe (C6)</button>${CONSEIL_IMPR}${boutonsDiffuser(false, true)}</div>` : ""}
-  <p class="mt-4"><button type="button" class="btn btn-sm" data-fn-repondre>✉️ Répondre à l’invitation (code sur votre carte)</button></p>
+  ${R.fp_attente ? "" : '<p class="mt-4"><button type="button" class="btn btn-sm" data-fn-repondre>✉️ Répondre à l’invitation (code sur votre carte)</button></p>'}
 </div>`);
     }
     app.innerHTML = morceaux.join("") || '<p class="text-muted">Aucune fête n’est annoncée pour le moment.</p>';
@@ -1252,11 +1304,14 @@ ${logo(146, 14, 16)}
     if (!e) return;
     e.innerHTML = '<p class="text-muted">Chargement…</p>';
     await lire();
+    F = fetesPreparer(F);
+    const suite = F.fetes_auto === "non" ? null : patronaleSuivante(F, jourFetes());
     e.innerHTML = `<div class="flex flex-col gap-5 max-w-5xl">
   <div><h2 class="h2">✨ Fêtes</h2><p class="text-sm text-muted">L’onglet « Fêtes » du site : la carte de vœux de Noël et la fête patronale. Un champ laissé vide n’apparaît pas sur le site. Citations bibliques en français : Bible de Jérusalem.</p></div>
+  <div class="cadre-info text-sm" id="fnAuto"><p>${esc(fetesEtat(F))}</p>${suite ? `<p class="mt-2"><button type="button" class="btn btn-ghost btn-sm" id="fnSuite">📅 Préparer l’édition suivante (${suite.annee})</button></p>` : ""}</div>
   <details class="bg-surface border border-line rounded-lg p-4"><summary class="font-semibold cursor-pointer">📖 Mode d’emploi pour les responsables (chaque année)</summary>
     <ol class="text-sm mt-3" style="list-style:decimal;padding-left:1.3rem;line-height:1.6">
-      <li><b>Nouvelle année</b> : cliquez sur « 📅 Passer à l’année suivante » : toutes les années des textes de Noël avancent d’un an (2026 → 2027, 2027 → 2028). Relisez ensuite chaque texte.</li>
+      <li><b>Nouvelle année</b> : rien à faire. Noël paraît seul du 1er dimanche de l’Avent au Baptême du Seigneur, avec les bonnes années ; il se cache le reste de l’année. Relisez les textes avant l’Avent. Pour tout régler à la main : « Mise à jour automatique » sur Non, puis « 📅 Passer à l’année suivante ».</li>
       <li><b>Choisir le modèle</b> : « Modèle de la carte » (Sainte Thérèse, Nuit de Bethléem, Vitrail, Icône dorée, Malagasy, Enluminure, Mosaïque, Brocart, Carte bancaire debout ou couchée, marial, Roses et houx), puis « Couleurs » (Marevaka, Rouge royal, Vert sapin, Bleu marial ou Douces). L’aperçu change aussitôt.</li>
       <li><b>Choisir les images</b> : le tableau de la Nativité, la photo du médaillon et la photo du dos peuvent être remplacés par une image de l’ordinateur ou du téléphone (« 📷 Choisir une image… »). N’utilisez que des images libres de droits (œuvres anciennes du domaine public, photos du Séminaire). Indiquez le peintre et l’œuvre dans « Légende sous le tableau ».</li>
       <li><b>Choisir le décor</b> : anges, guirlandes, ornements dorés et feux d’artifice se montrent ou se cachent un par un.</li>
@@ -1266,7 +1321,7 @@ ${logo(146, 14, 16)}
       <li><b>Imprimer les enveloppes</b> : « ✉ Imprimer l’enveloppe (C6) », sur enveloppes C6 (114 × 162 mm), avec « Marges : aucune » et « Échelle : 100 % ». Le dessin garde 5 mm de blanc sur les bords. Faites d’abord un essai sur papier ordinaire.</li>
       <li><b>Envoyer et afficher</b> (cadre « 📤 Envoyer et afficher la carte ») : « 📱 Partager (WhatsApp…) » sur le téléphone ; « Statut WhatsApp » ; « Affiche A4 (ou A3) » pour le panneau ; « Image pour écran » pour la télévision ou le projecteur ; pour l’e-mail, télécharger l’image, « Préparer l’e-mail », puis joindre l’image.</li>
       <li><b>Invitation à la fête patronale</b> (dernier dimanche d’octobre) : même carte que Noël, avec son propre contenu, dans le groupe « Fête patronale · l’invitation ». Remplir la date, l’heure, le lieu et le programme, choisir les couleurs et l’image, puis regarder l’« Aperçu de l’invitation ». Mettre « Montrer l’invitation » sur Oui quand tout est confirmé. Imprimer et envoyer comme la carte de Noël.</li>
-      <li><b>Après Noël</b> : mettez « Montrer Noël dans l’onglet Fêtes » sur Non, et préparez la fête patronale (dernier dimanche d’octobre) dans la partie « Fête patronale ».</li>
+      <li><b>Après la fête patronale</b> : dès le lendemain, la page annonce seule l’édition suivante (dernier dimanche d’octobre), « programme à venir ». Quand le programme est prêt : « 📅 Préparer l’édition suivante », relisez l’heure, le lieu et le programme, puis enregistrez.</li>
     </ol>
   </details>
   ${repetitions(F).length ? `<div class="cadre-info text-sm" id="fnRepet"><p><b>Carte de Noël : des textes se répètent.</b> Les textes d’origine ont changé (version 837), mais les réglages enregistrés gardent les anciens :</p><ul style="list-style:disc;padding-left:1.2rem;margin:.4rem 0">${repetitions(F).map(([, m]) => `<li>${esc(m)}</li>`).join("")}</ul><p>Rien n’est changé sans vous : <button type="button" class="btn btn-ghost btn-sm" id="fnRepetOk">Mettre les nouveaux textes dans le formulaire</button>, relisez l’aperçu, puis « Enregistrer les réglages ».</p></div>` : ""}
@@ -1321,7 +1376,14 @@ ${logo(146, 14, 16)}
       f.click();
     });
     e.querySelectorAll("[data-fn-retirer]").forEach((b) => b.onclick = () => majImage(b.dataset.fnRetirer, ""));
+    if ($("#fnSuite")) $("#fnSuite").onclick = () => {
+      const mettre = (k, v) => { const x = e.querySelector(`[data-fn="${k}"]`); if (x) x.value = v; };
+      mettre("fp_titre", suite.titre); mettre("fp_date", suite.date); mettre("fp_carte", "non");
+      apercu();
+      $("#fnMsg").textContent = `Édition ${suite.annee} préparée : relisez l’heure, le lieu, le programme et l’invitation, puis « Enregistrer les réglages ».`;
+    };
     $("#fnAnnee").onclick = () => {
+      if (lireForm().fetes_auto !== "non") { $("#fnMsg").textContent = "Inutile : la mise à jour automatique avance déjà les années."; return; }
       let n = 0;
       e.querySelectorAll("[data-fn]").forEach((x) => {
         if (!/^noel_/.test(x.dataset.fn) || /^noel_img_/.test(x.dataset.fn) || x.tagName === "SELECT" || x.type === "color" || x.type === "hidden") return;
@@ -1360,6 +1422,7 @@ ${logo(146, 14, 16)}
       b.disabled = false;
       if (error) { $("#fnMsg").textContent = ""; toast("Non enregistré", errText(error), "bad"); return; }
       F = { ...DEFAUT, ...R };
+      const et = $("#fnAuto p"); if (et) et.textContent = fetesEtat(F); const bs = $("#fnSuite"); if (bs) bs.hidden = !(F.fetes_auto !== "non" && patronaleSuivante(F, jourFetes()));
       $("#fnMsg").textContent = "Enregistré : l’onglet Fêtes est à jour.";
       toast("Enregistré", "Réglages des fêtes");
     };
