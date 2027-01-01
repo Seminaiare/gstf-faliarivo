@@ -407,6 +407,11 @@ jobs:
         continue-on-error: true
         run: python3 outils/essai_appareils.py .
 
+      - name: Carte du personnel, durée du blocage (v1159)
+        id: carte_personnel
+        continue-on-error: true
+        run: python3 outils/essai_carte_personnel.py .
+
       - name: Portails étudiant et professeur (cadre « À faire », cloche, dates passées, v1141)
         id: portails
         continue-on-error: true
