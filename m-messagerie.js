@@ -2515,6 +2515,7 @@ html.mar-sombre .msg-haut::before{content:"";position:absolute;inset:0;backgroun
   }
   window.__APPEL_INTER = () => { INTER.t = 0; };
   async function appeler(s, video) {
+    if (window.GSTF_EXERCICE) { try { toast("Exercice : pas d’appel", "Avec un vrai compte, " + titreDe(s) + " entendrait sonner son téléphone.", "warn"); } catch { } return; }   /* v1158 */
     if (A.id) return bad("Appel en cours", "Raccrochez d’abord l’appel en cours.");
     debloquerTonalite();   /* v1089 : pendant le toucher, avant toute attente */
     serveursIce().catch(() => { });   /* v1094 : relais demandé pendant que ça sonne */

@@ -217,7 +217,9 @@ jobs:
       - name: 2 octies. Mode exercice (C2, aucune requête vers la vraie base)
         id: exercice
         continue-on-error: true
-        run: python3 outils/essai_exercice.py .
+        run: |
+          python3 outils/essai_exercice.py .
+          python3 outils/essai_exercice_serasera.py .
 
       - name: 2 terdecies. Fenêtres d’impression sans code dans la page
         id: impression
