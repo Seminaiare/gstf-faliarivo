@@ -23,7 +23,8 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for nom, l, h in (("téléphone", 360, 740), ("ordinateur", 1280, 860)):
         tel = l < 700; c = b.new_context(viewport={"width": l, "height": h}, service_workers="block", locale="fr-FR", timezone_id="Europe/Rome", is_mobile=tel, has_touch=tel); pg = c.new_page(); pg.set_default_timeout(8000)
-        err, reseau = [], []; pg.on("pageerror", lambda e: err.append(str(e))); pg.on("request", lambda r: reseau.clear() if r.is_navigation_request() else reseau.append(r.url));   # une nouvelle page repart de zéro
+        err, reseau = [], []; pg.on("pageerror", lambda e: err.append(str(e))); pg.on("request", lambda r: reseau.clear() if r.is_navigation_request() else reseau.append(r.url) if "/index.html" not in r.frame.url else None)
+        # une nouvelle page repart de zéro. Tant qu'elle n'est pas arrivée, l'ancienne (/index.html, site normal) peut encore lire la base : ces lectures ne comptent pas (échec du 1er janvier 2027)
         pg.on("dialog", lambda d: d.accept())
         def route(r):
             u = r.request.url
@@ -41,7 +42,7 @@ with sync_playwright() as p:
         if lien.count(): lien.first.click()
         else: pg.goto(B + "/?essai=1")
         pg.wait_for_selector("#msgList .msg-it", timeout=15000); pg.wait_for_timeout(1200); photo("2-liste")
-        t = pg.inner_text("body"); V("EXERCICE · rien n’est enregistré" in t, "bandeau absent"); V(not tel or pg.evaluate("document.querySelector('#msgWrap').getBoundingClientRect().top>=document.querySelector('#exoBandeau').offsetHeight-1"), "le bandeau cache le haut de Serasera"); V("undefined" not in t, "« undefined » affiché"); V("essai=1" not in pg.url, "l'adresse garde ?essai=1")
+        t = pg.inner_text("body"); V("EXERCICE · rien n’est enregistré" in t, "bandeau absent"); V(not tel or pg.evaluate("document.querySelector('#msgWrap').getBoundingClientRect().top>=document.querySelector('#exoBandeau').offsetHeight-1"), "le bandeau cache le haut de Serasera"); V("undefined" not in t, "« undefined » affiché"); V("essai=1" not in pg.url, "l'adresse garde ?essai=1"); V("/index.html" not in pg.url, "l'exercice s'ouvre sur /index.html : ses requêtes ne seraient plus comptées")
         V(pg.evaluate("state.profil.type") == "etudiant", "ce n'est pas le compte d'étudiant")
         it = lambda n: pg.locator("#msgList .msg-it").filter(has=pg.locator("b", has_text=n))
         V(it("ESSAI Paul").count() == 1 and it("Chorale").count() == 1 and it("Annonces").count() == 1, "discussions d'exercice absentes"); V(it("ESSAI Paul").locator(".msg-n").count() == 1, "pas de message non lu au départ")
@@ -77,6 +78,8 @@ with sync_playwright() as p:
             pg.evaluate("o=>{try{showTab(o)}catch(e){setTimeout(()=>{throw new Error(o+' : '+e.message)})}}", o); pg.wait_for_timeout(450); n = len(err)
             if n: fautes.append(f"[{nom}] onglet {o} : {err[0][:160]}"); del err[:]
         pg.evaluate("showTab('portails')"); pg.wait_for_timeout(700); photo("4-espace")
+        # témoin : une vraie requête partie de l'exercice doit être vue, sinon le compte ne prouve rien
+        avant = len(reseau); pg.evaluate("fetch('https://temoin-essai.supabase.co/x').catch(()=>{})"); pg.wait_for_timeout(300); V(any("temoin-essai" in u for u in reseau[avant:]), "une requête de l'exercice n'est pas vue par l'essai"); reseau[:] = [u for u in reseau if "temoin-essai" not in u]
         m = [u for u in reseau if "supabase.co" in u or "/functions/v1/" in u]; V(not m, f"{len(m)} requête(s) vers la vraie base : {m[:1]}")
         pg.click("#exoQuitter"); pg.wait_for_timeout(2500); V(pg.locator("#exoBandeau").count() == 0 and pg.evaluate("localStorage.getItem('gstf-msg-cache')") == "VRAI", "« Quitter » ne revient pas au site normal")
         for e in err: fautes.append(f"[{nom}] erreur JavaScript : {e[:200]}")
