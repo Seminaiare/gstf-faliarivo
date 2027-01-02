@@ -82,7 +82,7 @@ async function scriptVersionne(u) {
 // Servir depuis le téléphone, puis rafraîchir en arrière-plan.
 // Une nouvelle page n'est gardée qu'une fois son code (app.js) gardé aussi : l'application s'ouvre toujours, même sans Internet.
 /* v450 : à chaque nouvelle version, garder tout de suite tout le code (Aide, nouveautés) et les pages du Séminaire */
-const PAGES_SEMINAIRE = ['/le-seminaire.html', '/programme-des-etudes.html', '/corps-enseignant.html', '/calendrier-academique.html', '/contact-acces.html', '/inscription-seminaire.html', '/bibliotheque-seminaire.html', '/soutenir-seminaire.html'];
+const PAGES_SEMINAIRE = ['/le-seminaire.html', '/programme-des-etudes.html', '/corps-enseignant.html', '/calendrier-academique.html', '/contact-acces.html', '/inscription-seminaire.html', '/bibliotheque-seminaire.html', '/soutenir-seminaire.html', '/liens-utiles.html'];
 /* v513 : chaque fichier a sa propre empreinte, écrite dans la page (window.GSTF_EMP = {"aide.js": "…", …}) */
 function empreintes(html) { try { const m = html.match(/GSTF_EMP=(\{[^<]*?\})<\/script>/); return m ? JSON.parse(m[1]) : {}; } catch (_) { return {}; } }
 /* v514 (vitesse) : l'Aide et les nouveautés ne sont gardées d'avance que pour ceux qui les ont déjà ouvertes sur cet appareil ;

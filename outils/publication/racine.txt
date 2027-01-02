@@ -35,6 +35,7 @@ contact-acces.html
 inscription-seminaire.html
 bibliotheque-seminaire.html
 soutenir-seminaire.html
+liens-utiles.html
 preparer-son-memoire.html
 confidentialite.html
 

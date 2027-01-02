@@ -12,6 +12,35 @@ main{max-width:760px;margin:0 auto;padding:24px 18px 40px}h1{font-size:30px;line
 <nav><a href="/aujourdhui.html">Aujourd’hui (léger)</a><a href="/le-seminaire.html">Le Séminaire</a><a href="/inscription-seminaire.html">Inscription</a><a href="/programme-des-etudes.html">Programme</a><a href="/calendrier-academique.html">Calendrier</a><a href="/bibliotheque-seminaire.html">Bibliothèque</a><a href="/contact-acces.html">Contact et accès</a><a href="/soutenir-seminaire.html">Soutenir</a></nav>
 <main><h1>La bibliothèque du Grand Séminaire</h1><p class="lead">La bibliothèque de théologie du Grand Séminaire de Faliarivo est ouverte au public. Son catalogue se consulte en ligne.</p>
 <ul><li><b>Chercher un livre</b> par titre, auteur, sujet ou cote, et voir s’il est disponible.</li><li><b>Emprunter en ligne</b> : le livre vous est gardé trois jours ; venez le prendre avec une pièce d’identité.</li><li><b>Réserver</b> un livre déjà prêté : vous êtes prévenu à son retour. <b>Renouveler</b> un prêt en ligne.</li><li><b>Résumé et couverture</b> de chaque livre, et la référence prête à citer aux normes du Séminaire.</li><li>Une <b>bibliothèque numérique</b> de ressources gratuites : documents du Magistère, Concile Vatican II, Catéchisme, Bible, Pères de l’Église, revues.</li><li>Pour les étudiants : un <b>assistant de mémoire</b> (bibliographie de départ sur un sujet) et un <b>correcteur de bibliographie</b>.</li></ul>
+<h2>Horaires d’ouverture</h2>
+<div id="bpHoraires"><p><b>Du lundi au vendredi, de 8 h à 12 h et de 14 h à 16 h</b>, comme le secrétariat.</p><p>Fermée en août, les samedis, les dimanches et les jours fériés. Renseignements : ☎ <a href="tel:+261382122021">+261 38 21 220 21</a>.</p></div>
+<h2>Conditions de prêt</h2>
+<ul><li id="bpConditions">3 livres au plus, pour 14 jours ; 1 prolongation possible.</li><li>Les livres marqués « sur place » se consultent à la bibliothèque.</li><li>Un rappel part par email 2 jours avant la date de retour, puis en cas de retard.</li></ul>
+<h2>Règlement</h2>
+<ul id="bpReglement"><li>Silence dans la salle de lecture.</li><li>Les usuels et dictionnaires se consultent sur place.</li><li>Un livre emprunté se rend à la date prévue ; un livre perdu ou abîmé est remplacé.</li><li>Pas de nourriture ni de boisson près des livres.</li></ul>
+<h2>Livre introuvable ?</h2>
 <p>Si la bibliothèque n’a pas le livre ou l’article cherché, le site propose les meilleurs résultats trouvés ailleurs sur internet (Google Livres, Gallica, Persée, Cairn…).</p><p><b>Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus</b><br>Faliarivo – Ambanidia, Lot VB 5 bis<br>101 Antananarivo, Madagascar<br>☎ <a href="tel:+261382122021">+261 38 21 220 21</a> · ✉ <a href="mailto:seminairetheo@yahoo.fr">seminairetheo@yahoo.fr</a></p>
 <p style="margin-top:28px"><a class="btn" href="/?src=page-bibliotheque-seminaire#bibliotheque">Chercher un livre dans le catalogue →</a></p></main>
-<footer>© 2026 Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus – Faliarivo · <a href="/">gstf-faliarivo.ovh</a></footer></body></html>
+<footer>© 2027 Grand Séminaire de Théologie Sainte Thérèse de l’Enfant-Jésus – Faliarivo · <a href="/">gstf-faliarivo.ovh</a></footer><script>/* v1162 : horaires, conditions et règlement enregistrés dans l’administration (Bibliothèque › Infos pratiques). Sans réponse, le texte de la page reste. */
+(async () => {
+  try {
+    const r = await fetch("https://lznusbdqkzcxhskgdyip.supabase.co/rest/v1/reglages?select=cle,valeur&cle=in.(bibliotheque,bibliotheque_pratique)", { headers: { apikey: "sb_publishable_o9nFSTGscnNs3K14ADejxA_X6hPgTDW" } });
+    if (!r.ok) return;
+    const v = {}; (await r.json()).forEach((x) => { v[x.cle] = x.valeur || {}; });
+    const $ = (i) => document.getElementById(i), el = (b, t) => { const e = document.createElement(b); e.textContent = t; return e; };
+    const c = v.bibliotheque, p = v.bibliotheque_pratique;
+    if (c && c.max && c.duree) $("bpConditions").textContent = `${c.max} livre${c.max > 1 ? "s" : ""} au plus, pour ${c.duree} jours ; ` + (c.prolongations > 0 ? `${c.prolongations} prolongation${c.prolongations > 1 ? "s" : ""} possible${c.prolongations > 1 ? "s" : ""}.` : "pas de prolongation.");
+    if (!p) return;
+    const regles = String(p.reglement || "").split("\n").map((x) => x.trim()).filter(Boolean);
+    if (regles.length) $("bpReglement").replaceChildren(...regles.map((x) => el("li", x)));
+    const h = (p.horaires || []).filter((x) => x && x.jour);
+    if (!h.some((x) => x.heures && !/^ferm/i.test(x.heures))) return;   // jours d’ouverture pas encore remplis
+    const jour = new Intl.DateTimeFormat("en-CA", { timeZone: "Indian/Antananarivo" }).format(new Date());
+    const fr = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+    const l = document.createElement("ul"); h.forEach((x) => { const i = el("li", ""); i.append(el("b", x.jour), " : " + (x.heures || "non communiqué")); l.append(i); });
+    const suite = [l]; if (p.semaine) suite.unshift(el("p", p.semaine)); if (p.note) suite.push(el("p", p.note));
+    const f = (p.fermetures || []).filter((x) => x && x.du && (x.au || x.du) >= jour).sort((a, b) => a.du.localeCompare(b.du)).slice(0, 6);
+    if (f.length) { const u = document.createElement("ul"); f.forEach((x) => u.append(el("li", fr(x.du) + (x.au ? " → " + fr(x.au) : "") + (x.motif ? " : " + x.motif : "")))); suite.push(el("p", "Fermetures à venir :"), u); }
+    $("bpHoraires").replaceChildren(...suite);
+  } catch (e) { /* hors connexion : le texte de la page reste */ }
+})();</script></body></html>

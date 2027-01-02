@@ -8513,6 +8513,24 @@
     "Valider les livres proposés chaque semaine (professeurs et Préfet)"
    ],
    "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Où sont les liens utiles ?",
+   "attendu": "Liens utiles : évêques, diocèses, Vatican, liturgie",
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "site des évêques de Madagascar",
+   "attendu": "Liens utiles : évêques, diocèses, Vatican, liturgie",
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "lien vers le site du Vatican",
+   "attendu": "Liens utiles : évêques, diocèses, Vatican, liturgie",
+   "ref": "juste"
   }
  ],
  "detresse": [
