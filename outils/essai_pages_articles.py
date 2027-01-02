@@ -28,5 +28,24 @@ with tempfile.TemporaryDirectory() as d:
         if x.mauvais: fautes.append(f"{nom} : {x.mauvais[:4]}")
         if "SECRET PAYANT" in t: fautes.append(f"{nom} : texte payant visible")
         if not x.mauvais and len(x.scripts) == 1 and "/1-" in f and "articles/" in f and json.loads(x.json)["author"]["name"] != P: fautes.append("le nom de l'auteur est abîmé dans les données pour Google")
+# v1165 : la page légère montre aussi les dates publiques du calendrier académique (jamais les dates réservées)
+with tempfile.TemporaryDirectory() as d:
+    os.mkdir(d + "/outils")
+    for n in ("page_aujourdhui.js", "liturgie.js"): shutil.copy(os.path.join(R, "outils", n), d + "/outils/")
+    cal = {"1": {"items": [["2026-12-22", "Vacances de Noël (après-midi)"], ["2027-01-07", "Rentrée des internes"], ["2027-01-25", "Examens semestriels, jusqu’au 3 février", True], ["2027-01-20", "DATE RÉSERVÉE", True, {"pour": "professeurs"}], ["2026-10-25", "DATE PASSÉE"], ["2027-01-30", P]]}, "2": {"items": [["2027-02-08", "Début des cours"]]}}
+    F = {"AGENDA": [dict(titre="Rentrée des internes", debut="2027-01-07", fin=None, heure=None)], "AIDE": [], "APPARENCE": [], "CALENDRIER": [{"valeur": cal}]}
+    def legere(jour, **k):
+        env = dict(os.environ, JOUR=jour)
+        for n, v in dict(F, **k).items(): json.dump(v, open(f"{d}/{n}.json", "w", encoding="utf-8")); env[n + "_JSON"] = f"{d}/{n}.json"
+        r = subprocess.run(["node", d + "/outils/page_aujourdhui.js"], env=env, capture_output=True, text=True)
+        if r.returncode: fautes.append("page légère : " + r.stderr[-300:]); return ""
+        return open(d + "/aujourdhui.html", encoding="utf-8").read()
+    t = legere("2027-01-02"); x = Lire(); x.feed(t)
+    if "jusqu’au mercredi 6 janvier 2027" not in t or "Examens semestriels" not in t or "Début des cours" not in t: fautes.append("page légère : il manque une date publique du calendrier")
+    if "RÉSERVÉE" in t or "PASSÉE" in t or "Aucun événement" in t: fautes.append("page légère : date réservée, passée, ou « Aucun événement » à tort")
+    if t.count("<br>Rentrée des internes") != 1: fautes.append("page légère : une date de l’agenda et du calendrier paraît deux fois")
+    if x.mauvais or any(s != "application/ld+json" for s in x.scripts): fautes.append("page légère : programme ajouté par un titre")
+    if "Examens semestriels" not in legere("2027-02-03"): fautes.append("page légère : les examens disparaissent avant leur dernier jour")
+    if "Aucun événement public" not in legere("2027-06-30", AGENDA=[], CALENDRIER=[]): fautes.append("page légère : sans aucune date, le message prévu manque")
 if fautes: print("essai_pages_articles : ÉCHEC\n  - " + "\n  - ".join(fautes)); sys.exit(1)
 print("essai_pages_articles : tout est en ordre (titre, auteur, résumé, texte, images et vidéos piégés ; payant, réservé et futur absents)")

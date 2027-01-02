@@ -3,9 +3,9 @@
    Lancée chaque heure par GitHub (.github/workflows/pages-articles.yml), à côté des pages des articles.
    Texte seul : aucune police extérieure, aucune image, aucun script ; moins de 15 Ko.
    Lit seulement des données PUBLIQUES, comme un visiteur non connecté (clé publique du site) :
-   l’agenda public et les réponses de « Aide » complétées par l’administration (horaires des messes).
+   l’agenda public, les dates publiques du calendrier académique (v1165) et les réponses de « Aide » complétées par l’administration (horaires des messes).
    La liturgie vient de outils/liturgie.js, copie exacte du calcul du site (faire_liturgie.py).
-   Essai sans réseau : AGENDA_JSON=fichier.json AIDE_JSON=fichier.json node outils/page_aujourdhui.js */
+   Essai sans réseau : AGENDA_JSON=fichier.json CALENDRIER_JSON=fichier.json AIDE_JSON=fichier.json node outils/page_aujourdhui.js */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { liturgieDuJour, iso, plusJours, parseIso } = require('./liturgie.js');
@@ -25,18 +25,42 @@ const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const dateFr = d => { const x = parseIso(d); return `${JOURS[x.getDay()]} ${x.getDate() === 1 ? '1er' : x.getDate()} ${MOIS[x.getMonth()]} ${x.getFullYear()}`; };
 
+/* v1165 : les dates PUBLIQUES du calendrier académique (réglage « calendrier »), comme dans l’onglet Agenda :
+   avant, seule la table « agenda » était lue, et la page disait « aucun événement » avant une rentrée ou des examens.
+   Un élément = [date, titre, important, {pour, fin}] ; « pour » absent ou « public » = visible de tous. */
+const sansAccent = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function finDe(debut, titre) {
+  const m = titre.match(/jusqu[’']au (\d{1,2})(?:er)? (\p{L}+)/u) || titre.match(/\(\d{1,2} et (\d{1,2}) (\p{L}+)\)/u);
+  const n = m ? MOIS.indexOf(m[2].toLowerCase()) : -1; if (n < 0) return '';
+  return `${+debut.slice(0, 4) + (n + 1 < +debut.slice(5, 7) ? 1 : 0)}-${String(n + 1).padStart(2, '0')}-${String(+m[1]).padStart(2, '0')}`;
+}
+function datesCalendrier(cal, auj) {
+  const tout = [1, 2].flatMap(n => (cal && cal[n] && Array.isArray(cal[n].items)) ? cal[n].items : [])
+    .filter(x => Array.isArray(x) && /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && x[1]).sort((a, b) => a[0].localeCompare(b[0]));
+  return tout.map((x, i) => {
+    const extra = (x[3] && typeof x[3] === 'object') ? x[3] : {}, titre = String(x[1]);
+    let fin = extra.fin || finDe(x[0], titre);
+    if (!fin && /^vacances/i.test(titre)) { const r = tout.slice(i + 1).find(y => /rentrée|reprise/i.test(y[1])); if (r) fin = iso(plusJours(parseIso(r[0]), -1)); }
+    return { titre, debut: x[0], fin, pour: extra.pour || 'public' };
+  }).filter(x => x.pour === 'public' && (x.fin && x.fin > x.debut ? x.fin : x.debut) >= auj);
+}
+
 async function main() {
-  const mg = new Date(Date.now() + 3 * 3600e3);   // heure de Madagascar (UTC+3, sans heure d’été)
+  const mg = process.env.JOUR ? new Date(process.env.JOUR + 'T09:00:00Z') : new Date(Date.now() + 3 * 3600e3);   // heure de Madagascar (UTC+3, sans heure d’été)
   const auj = `${mg.getUTCFullYear()}-${String(mg.getUTCMonth() + 1).padStart(2, '0')}-${String(mg.getUTCDate()).padStart(2, '0')}`;
   const maj = dateFr(auj);   // la date seule : la page ne change qu’une fois par jour (ou quand l’agenda change), donc peu d’enregistrements
   const L = liturgieDuJour(auj);
   let ag = [], plus = [];
   try { ag = await lire('AGENDA', `/rest/v1/agenda?select=titre,debut,fin,heure&public=eq.true&debut=gte.${auj}&order=debut&limit=7`); } catch (e) { console.error(e.message); }
+  let cal = [];
+  try { const r = await lire('CALENDRIER', '/rest/v1/reglages?select=valeur&cle=eq.calendrier'); cal = datesCalendrier(r[0] && r[0].valeur, auj); } catch (e) { console.error(e.message); }
+  cal = cal.filter(c => !ag.some(a => a.debut === c.debut && sansAccent(a.titre) === sansAccent(c.titre)));   // pas deux fois la même date
+  const proches = [...ag, ...cal].sort((a, b) => a.debut.localeCompare(b.debut)).slice(0, 7);
   try { const r = await lire('AIDE', '/rest/v1/reglages?select=valeur&cle=eq.aide_plus'); plus = (r[0] && r[0].valeur) || []; if (!Array.isArray(plus)) plus = plus.liste || []; } catch (e) { console.error(e.message); }
   const fiche = t => plus.find(x => x && x.q === t);
   const messes = fiche('Horaires des messes au Séminaire');
   const fete = L.fete ? `<p><b>${E(L.fete)}</b>${L.rang ? ` (${E(L.rang.toLowerCase())})` : ''}</p>` : L.facult.length ? `<p>Mémoire facultative : ${E(L.facult.join(' ; '))}</p>` : '';
-  const evts = ag.map(a => `<li><b>${E(dateFr(a.debut))}</b>${a.heure ? ` · ${E(a.heure)}` : ''}<br>${E(a.titre)}</li>`).join('');
+  const evts = proches.map(a => `<li><b>${a.debut < auj ? `En ce moment, jusqu’au ${E(dateFr(a.fin))}` : E(dateFr(a.debut))}</b>${a.heure ? ` · ${E(a.heure)}` : ''}<br>${E(a.debut < auj ? a.titre.replace(/\s*\(après-midi\)/, '') : a.titre)}</li>`).join('');
   const ld = ag.map(a => ({ '@context': 'https://schema.org', '@type': 'Event', name: a.titre, startDate: a.debut, ...(a.fin ? { endDate: a.fin } : {}),
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
     location: { '@type': 'Place', name: 'Grand Séminaire de Théologie de Faliarivo', address: { '@type': 'PostalAddress', streetAddress: 'Faliarivo - Ambanidia, Lot VB 5 bis', postalCode: '101', addressLocality: 'Antananarivo', addressCountry: 'MG' } },
@@ -89,6 +113,6 @@ ${messes ? `<p>Messes : ${E((messes.e || []).join(' '))}</p>` : '<p>Messes : dem
   });
   fs.writeFileSync(path.join(RACINE, 'aujourdhui.json'), json + '\n');
   console.log('aujourdhui.json :', Buffer.byteLength(json), 'octets');
-  console.log('aujourdhui.html :', Buffer.byteLength(html), 'octets ·', L.libelle, '·', ag.length, 'événement(s)');
+  console.log('aujourdhui.html :', Buffer.byteLength(html), 'octets ·', L.libelle, '·', proches.length, 'date(s) :', ag.length, 'de l’agenda,', cal.length, 'du calendrier');
 }
 main().catch(e => { console.error(e); process.exit(1); });

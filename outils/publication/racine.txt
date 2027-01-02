@@ -32,6 +32,9 @@ programme-des-etudes.html
 corps-enseignant.html
 calendrier-academique.html
 contact-acces.html
+je-pense-au-sacerdoce.html
+dioceses-congregations.html
+familles.html
 inscription-seminaire.html
 bibliotheque-seminaire.html
 soutenir-seminaire.html
