@@ -8573,6 +8573,42 @@
    "q": "qui a quitté le séminaire cette année",
    "attendu": "les séminaristes qui ont quitté le Séminaire cette année",
    "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "Quand ce site a été créé ?",
+   "attendu": "Quand le site a-t-il été créé ?",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "Quand ce site a été créé ?",
+   "attendu": "Quand le site a-t-il été créé ?",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "date de création du site",
+   "attendu": "Quand le site a-t-il été créé ?",
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "depuis quand existe votre site",
+   "attendu": "Quand le site a-t-il été créé ?",
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "when was this website created",
+   "attendu": "Quand le site a-t-il été créé ?",
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "qui a créé ce site",
+   "attendu": "Qui gère le site ?",
+   "ref": "juste"
   }
  ],
  "detresse": [
