@@ -8531,6 +8531,48 @@
    "q": "lien vers le site du Vatican",
    "attendu": "Liens utiles : évêques, diocèses, Vatican, liturgie",
    "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "où est mon relevé",
+   "attendu": "Obtenir mon relevé de notes",
+   "ref": "juste"
+  },
+  {
+   "role": "v",
+   "q": "quand est la fête patronale",
+   "attendu": "Quand est la fête patronale du Séminaire ?",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "un séminariste demande une permission de sortie",
+   "attendu": "Permission de sortie d’un séminariste (Portail Éducateurs)",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "avec quel professeur faire mon TP",
+   "attendu": "Choisir le cours ou le directeur de mon TP (faire une demande)",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "fais mon TP en Trinité",
+   "attendu": "@re:Je ne rédige pas",
+   "ref": "juste"
+  },
+  {
+   "role": "e",
+   "q": "peux-tu faire mon TP avec moi",
+   "attendu": "@re:Je ne rédige pas",
+   "ref": "juste"
+  },
+  {
+   "role": "a",
+   "q": "qui a quitté le séminaire cette année",
+   "attendu": "les séminaristes qui ont quitté le Séminaire cette année",
+   "ref": "juste"
   }
  ],
  "detresse": [
